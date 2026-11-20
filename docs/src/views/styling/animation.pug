@@ -40,7 +40,7 @@ block content
 					td Faster or slower than the defaults of each chart type, as a factor: #[code 1.25] is a quarter faster, #[code 0.8] is slower. Every time is divided by it, also an element time or a maximum you set, so the chart types keep their own differences. The default is #[code 1].
 				tr
 					td: code --tablechart-animation-element-duration
-					td The time that one element (a bar, column, point or slice) transitions: 0.4s by default.
+					td The time that one element (a bar, column, marker or slice) transitions: 0.4s by default.
 				tr
 					td: code --tablechart-animation-stagger
 					td When the next element starts. It is a ratio of the #[code --tablechart-animation-element-duration]: 0.25 by default. At 1, each element starts when the one before it is finished. At 0, all elements start together.
@@ -171,7 +171,7 @@ block content
 					td The chart is revealed in one movement. The default for lines and areas. A donut draws its ring in one sweep, and a waterfall builds at one speed. Columns and bars always grow.
 
 		h3 Lines
-		p A line sweeps from left to right by default. With #[code grow], it grows from zero as a whole, also below zero. The points move with the line, and the numbers appear when it is done.
+		p A line sweeps from left to right by default. With #[code grow], it grows from zero as a whole, also below zero. The markers move with the line, and the numbers appear when it is done.
 
 		.grid-2
 			div

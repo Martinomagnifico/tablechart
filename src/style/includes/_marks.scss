@@ -110,6 +110,12 @@
 	stroke-dasharray: var(--tablechart-series-dash-dot, 6 4 0 4);
 }
 
+// Without `linehalos` or `markerhalos` in autocontrast, a line or its points over columns get no edge in the background colour.
+[data-autocontrast~="linehalos"] .tablechart-halo[data-kind="line"],
+[data-autocontrast~="markerhalos"] .tablechart-halo[data-kind="point"] {
+	display: none;
+}
+
 // Over columns, an edge in the background colour behind a line and its points: 60% of `--tablechart-halo-width`.
 .tablechart-halo {
 	fill: none;
@@ -126,9 +132,9 @@
 }
 
 .tablechart-point {
-	fill: var(--tablechart-point-color, #{$seriesink});
+	fill: var(--tablechart-marker-color, var(--tablechart-point-color, #{$seriesink}));
 	// The same stroke on a filled and an open point, whatever the width of the line, so both have the same outer size.
-	stroke: var(--tablechart-point-color, #{$seriesink});
+	stroke: var(--tablechart-marker-color, var(--tablechart-point-color, #{$seriesink}));
 	stroke-width: 2px;
 	vector-effect: non-scaling-stroke;
 

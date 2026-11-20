@@ -2,24 +2,24 @@ extends /views/templates/layouts/_base
 
 append variables
 	- pagetitle = "Styling | Parts of a chart"
-	- pagedescription = "Styling lines and points, the baseline, waterfall connectors, badges, bar width and rounded ends in Tablechart."
+	- pagedescription = "Styling lines and markers, the baseline, waterfall connectors, badges, bar width and rounded ends in Tablechart."
 
 block content
 	.lane
 		.container
 			.page-header
 				h1 Parts of a chart
-				p.lead Lines and points, the baseline, connectors, the badge, the bar width and rounded ends and slices.
+				p.lead Lines and markers, the baseline, connectors, the badge, the bar width and rounded ends and slices.
 
-	+section("Lines and points")
-		p These variables set the lines of a line chart or an area chart, and their points. The colours of the lines are on #[a(href=url('/styling/colours.html')) Colours]. Which line has which point and pattern is on #[a(href=url('/types/line.html#points')) Line].
+	+section("Lines and markers")
+		p These variables set the lines of a line chart or an area chart, and their markers. The colours of the lines are on #[a(href=url('/styling/colours.html')) Colours]. Which line gets which marker and pattern is on #[a(href=url('/types/line.html#markers')) Line].
 
 		+style.
 			.bold-lines {
 				--tablechart-series-width: 3px;
 				--tablechart-series-dash: 10 6;
 				--tablechart-series-dash-dot: 10 6 0 6;
-				--tablechart-point-color: light-dark(#c8500a, #ffb366);
+				--tablechart-marker-color: light-dark(#c8500a, #ffb366);
 			}
 
 		+chart(null, '1')
@@ -59,8 +59,8 @@ block content
 					td: code --tablechart-series-dash-dot
 					td The pattern of a dash-dot line, in pixels: #[code 6 4 0 4] by default
 				tr
-					td: code --tablechart-point-color
-					td The points on a line, also in the legend and the tooltip: the colour of the line by default
+					td: code --tablechart-marker-color
+					td The markers on a line, also in the legend and the tooltip: the colour of the line by default
 				tr
 					td #[code --tablechart-area-color] / #[code -opacity] / #[code -fade]
 					td The fill under a line, in an area chart
@@ -195,7 +195,7 @@ block content
 	+section("Rounded ends")
 		p #[code --tablechart-corner-radius] rounds the corners of columns, bars and donut slices, in #[code px] or #[code em]. If one of them needs another value, #[code --tablechart-bar-radius] sets it for columns and bars, and #[code --tablechart-slice-radius] for slices.
 
-		p On a column or bar, the end that shows the value gets rounded. The end at the baseline stays square. In a stack, only the outer end of the stack is rounded. A column shorter than the radius gets a smaller radius. A waterfall stays square.
+		p On a column or bar, the end that shows the value gets rounded. The end at the baseline is square. In a stack, only the outer end of the stack is rounded. A column shorter than the radius gets a smaller radius. The columns of a waterfall are always square.
 
 		+chart(null, '1')
 			figure(data-chart="column" style="--tablechart-corner-radius: 6px")

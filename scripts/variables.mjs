@@ -2,7 +2,7 @@
 //
 //   npm run check:variables
 //
-// The palette numbers after --tablechart-color-1 are left out.
+// The palette numbers after --tablechart-color-1 are left out, and the names from 1.5.0 that still work.
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,10 +20,12 @@ const source = files(join(ROOT, 'src'))
 	.map((file) => readFileSync(file, 'utf8'))
 	.join('\n');
 
+const OLD_NAMES = new Set(['--tablechart-bar-edge', '--tablechart-bar-edge-width', '--tablechart-point-color']);
+
 const used = new Set(
 	[...source.matchAll(/--tablechart-[\w-]*\w/g)]
 		.map((m) => m[0])
-		.filter((name) => !/^--tablechart-color-(\d+|n)$/.test(name))
+		.filter((name) => !OLD_NAMES.has(name) && !/^--tablechart-color-(\d+|n)$/.test(name))
 );
 
 const page = readFileSync(PAGE, 'utf8');

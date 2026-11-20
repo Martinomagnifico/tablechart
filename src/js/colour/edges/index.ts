@@ -1,7 +1,8 @@
-// A column or bar whose colour has too little contrast with the background gets an edge that has enough (WCAG 1.4.11).
+// A column or bar whose colour has too little contrast with the background gets an edge that has enough (WCAG 1.4.11),
+// or a border in `--tablechart-bar-border-color` if that is set, whatever its contrast.
 import { BAR_CLASS, PIECE_CLASS, RULE_CLASS } from "../../config";
 import { short, svgEl } from "../../draw/svg";
-import { surfaceOf } from "../colour";
+import { adjusts, surfaceOf } from "../colour";
 import { contrastOf, methodOf } from "../core/methods";
 import { css, over, rgbOf } from "../core/rgb";
 import { clearBaseline, edgeColour } from "./colours";
@@ -47,7 +48,7 @@ const clipOf = (mark: SVGGeometryElement, id: string): SVGClipPathElement => {
 
 // ---------------------------------------------------------------------------------------------------------------------------------
 
-/** Gives an edge to each column or bar with too little contrast, but not along the baseline or a gap in a stack; `--tablechart-bar-edge: none` leaves it out. */
+/** Gives an edge to each column or bar with too little contrast, but not along the baseline or a gap in a stack; `--tablechart-bar-border: none` leaves it out. */
 export const edgeBars = (figure: HTMLElement, svg: SVGSVGElement | null = figure.querySelector("svg")): void => {
 	if (!svg) return;
 	const marks = Array.from(svg.querySelectorAll<SVGGeometryElement>(`:is(.${BAR_CLASS}, .${PIECE_CLASS}):not(g)`));
@@ -57,19 +58,32 @@ export const edgeBars = (figure: HTMLElement, svg: SVGSVGElement | null = figure
 
 	const style = getComputedStyle(figure);
 	const pixels = svg.getBoundingClientRect().width;
-	const turnedOff = style.getPropertyValue("--tablechart-bar-edge").trim() === "none";
+	// `--tablechart-bar-edge` and `-edge-width` are the names from 1.5.0.
+	const setting = (name: string) =>
+		style.getPropertyValue(`--tablechart-bar-border${name}`).trim() || style.getPropertyValue(`--tablechart-bar-edge${name}`).trim();
+
+	const turnedOff = setting("") === "none";
 	if (turnedOff || (!marks.length && !slices) || !pixels) return;
 
 	// The edge is inside the bar, so the bar keeps its size: a stroke twice as wide, clipped to the bar.
 	const unit = svg.viewBox.baseVal.width / pixels;
-	const pixelWidth = Number.parseFloat(style.getPropertyValue("--tablechart-bar-edge-width")) || 1;
+	const pixelWidth = Number.parseFloat(setting("-width")) || 1;
 	const width = pixelWidth * unit * 2;
 	const method = methodOf(figure);
 	const needed = method.part;
 	const surface = surfaceOf(figure).slice(0, 3);
 	const text = rgbOf(style.color).slice(0, 3);
 
-	const edgeOf = (fill: number[]) => edgeColour(fill, text, surface, method, needed);
+	// Your own edge colour, on the figure, a series or a row, comes first; else, with autocontrast, an edge only where the contrast is too low.
+	const automatic = adjusts(figure, "bordercolor");
+
+	const edgeOf = (fill: number[], element: Element): string | null => {
+		const own = getComputedStyle(element).getPropertyValue("--tablechart-bar-border-color").trim();
+		if (own) return own;
+		if (!automatic) return null;
+		const colour = edgeColour(fill, text, surface, method, needed);
+		return colour && css(colour);
+	};
 
 	edgeSamples(figure, edgeOf);
 
@@ -90,9 +104,8 @@ export const edgeBars = (figure: HTMLElement, svg: SVGSVGElement | null = figure
 
 		// The fill over the background, as it is seen.
 		const fill = over(rgbOf(paint), surface);
-		const colour = edgeColour(fill, text, surface, method, needed);
+		const colour = edgeOf(fill, mark);
 		if (!colour) continue;
-		clearest = Math.max(clearest, contrastOf(method, colour, surface));
 
 		if (!defs) {
 			defs = svgEl("defs");
@@ -102,13 +115,15 @@ export const edgeBars = (figure: HTMLElement, svg: SVGSVGElement | null = figure
 		snapToPixels(mark, svg);
 		defs.append(clipOf(mark, `${prefix}${index}`));
 
-		const rgb = css(colour);
 		mark.setAttribute("clip-path", `url(#${prefix}${index})`);
 		mark.setAttribute("data-edge", "");
-		mark.style.setProperty("--_edge", rgb);
+		mark.style.setProperty("--_edge", colour);
+
+		// The edge as it is seen, also your own, so the baseline can be clearer than the clearest edge.
+		clearest = Math.max(clearest, contrastOf(method, over(rgbOf(getComputedStyle(mark).stroke), surface), surface));
 		mark.style.setProperty("--_edge-width", `${short(width)}px`);
 		mark.style.setProperty("--_edge-dash", dashOf(mark, openSides(mark, rules)));
-		colours.set(mark, rgb);
+		colours.set(mark, colour);
 	}
 
 	// A gap between two parts gets the side lines of the part past it, or else of the part before it.
@@ -125,5 +140,5 @@ export const edgeBars = (figure: HTMLElement, svg: SVGSVGElement | null = figure
 	}
 
 	// The baseline is darker than the edges, as text is: 4.5:1, or Lc 60.
-	if (clearest) clearBaseline(rules, surface, method, Math.max(clearest, method.text), pixelWidth);
+	if (clearest && automatic) clearBaseline(rules, surface, method, Math.max(clearest, method.text), pixelWidth);
 };

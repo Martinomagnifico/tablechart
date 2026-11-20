@@ -28,7 +28,7 @@ block content
 								th= row[0]
 								td= row[1]
 
-		p The table stays on the page, but it is hidden for sighted users. Screen readers, search engines and translation scripts can still read it. If JavaScript does not run, the table is all there is.
+		p The table is not removed, just hidden for sighted users. Screen readers, search engines and translation scripts can still read it. If JavaScript does not run, the table is all there is.
 		p The #[code figcaption] is the title of the chart. Text after a #[code br] is shown as its subtitle. A #[code figcaption] is not needed: you can also put a heading above the figure, and style it like the other headings on your page.
 
 	+section("Several value columns")
@@ -69,7 +69,7 @@ block content
 				tr
 					td: code data-marker
 					td A column header
-					td Sets the point of a line
+					td Sets the marker of a line
 				tr
 					td: code data-line
 					td A column header

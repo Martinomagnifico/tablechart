@@ -61,7 +61,7 @@ block content
 		])
 
 	+section("Values")
-		p A value is the number on a bar, column or point.
+		p A value is the number on a bar, column or marker.
 
 		+vars([
 			['--tablechart-value-align', '<code>end</code>, <code>center</code> on a waterfall', 'Where a number inside its bar goes: <code>start</code>, <code>center</code> or <code>end</code>'],
@@ -74,8 +74,9 @@ block content
 	+section("Bars and columns")
 		+vars([
 			['--tablechart-bar-color', 'The text colour', 'All bars and a single line'],
-			['--tablechart-bar-edge', 'None', '<code>none</code> leaves out the edge of a column or bar with too little contrast'],
-			['--tablechart-bar-edge-width', '<code>1px</code>', 'How wide that edge is'],
+			['--tablechart-bar-border', 'None', '<code>none</code> leaves out every border of a column, bar or slice, also your own'],
+			['--tablechart-bar-border-color', 'None', 'A border in this colour on every column, bar and slice, whatever its contrast'],
+			['--tablechart-bar-border-width', '<code>1px</code>', 'How wide that border is'],
 			['--tablechart-bar-max', '<code>60px</code>', 'The widest a bar may be'],
 			['--tablechart-bar-radius', '<code>--tablechart-corner-radius</code>', 'How round the end of a column or bar is, in <code>px</code> or <code>em</code>'],
 			['--tablechart-corner-radius', '<code>0</code>', 'How round the corners of columns, bars and slices are, in <code>px</code> or <code>em</code>'],
@@ -100,7 +101,7 @@ block content
 			['--tablechart-area-color', 'The colour of its line', 'The fill under a line, in an area chart'],
 			['--tablechart-area-fade', '<code>0.05</code>', 'The opacity of that fill at the baseline. Stacked areas have no fade'],
 			['--tablechart-area-opacity', '<code>0.4</code>, <code>0.5</code> when stacked', 'The opacity of that fill at the top of the chart'],
-			['--tablechart-point-color', 'The colour of its line', 'The points on a line'],
+			['--tablechart-marker-color', 'The colour of its line', 'The markers on a line'],
 			['--tablechart-series-color', 'The bar colour', 'Lines without a palette. Each next line is lighter'],
 			['--tablechart-series-color-end', 'None', 'An end colour: the lines or parts then go from the first colour to this one, in even steps'],
 			['--tablechart-series-color-start', 'The bar colour', 'Another name for <code>--tablechart-series-color</code>, to go with the end colour. If both are set, <code>--tablechart-series-color</code> is used'],
@@ -112,7 +113,7 @@ block content
 			['--tablechart-series-muted-share', '<code>45%</code>', 'How much of its colour a line keeps next to a highlighted line'],
 			['--tablechart-series-own-color', 'From the palette or the series colour', 'The colour of one line, set on <code>[data-series="2"]</code> and so on'],
 			['--tablechart-series-width', '<code>2px</code>', 'The width of a line'],
-			['--tablechart-halo-width', '<code>2.5px</code>', 'The edge in the background colour around a number of a line that touches a column, so they stand out from a column of a similar colour, and around a number that crosses a line. The line and its points get 60% of it'],
+			['--tablechart-halo-width', '<code>2.5px</code>', 'The edge in the background colour around a number of a line that touches a column, so they stand out from a column of a similar colour, and around a number that crosses a line. The line and its markers get 60% of it'],
 		])
 
 	+section("Donut")
@@ -255,7 +256,7 @@ block content
 
 		+vars([
 			['--tablechart-animation-ease', '<code>ease-in-out</code>', 'The easing of bars, donuts, and lines and areas that grow'],
-			['--tablechart-animation-element-duration', '<code>0.4s</code>', 'How long one bar, column, point or donut slice takes'],
+			['--tablechart-animation-element-duration', '<code>0.4s</code>', 'How long one bar, column, marker or donut slice takes'],
 			['--tablechart-animation-max', '<code>2s</code>', 'The longest a chart may take to build'],
 			['--tablechart-animation-min', '<code>0.5s</code>', 'The shortest a chart takes to build'],
 			['--tablechart-animation-speed', '<code>1</code>', 'Faster or slower than the defaults of each chart type, as a factor, such as <code>1.25</code>'],

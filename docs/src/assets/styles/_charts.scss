@@ -219,6 +219,17 @@
 	margin-inline: auto;
 }
 
+// Two small charts next to each other, to compare them; under each other on a narrow screen.
+.chart-pair {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 1.5rem;
+
+	@media (max-width: 600px) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
 // The overview of chart types: each type in a card of its own, with a link to its page.
 .overview-charts {
 	display: grid;

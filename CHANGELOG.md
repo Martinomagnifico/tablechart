@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.6.0] - [Unreleased]
+
+### Added
+- `autocontrast` and `data-chart-autocontrast`, to turn off what Tablechart adjusts for contrast: all of it with `false`, or parts, such as `{ textcolor: false }`.
+- `--tablechart-bar-border-color`: a border in your own colour on every column, bar and slice, also without autocontrast.
+- On the Colours page: the inherited colour, for text and for shapes, and autocontrast on and off side by side.
+
+### Changed
+- `--tablechart-bar-edge` and `--tablechart-bar-edge-width` are now `--tablechart-bar-border` and `--tablechart-bar-border-width`. The old names still work.
+- `--tablechart-point-color` is now `--tablechart-marker-color`. The old name still works. In the docs, the symbol on a line is now a marker.
+- The contrast warning for a bar with a border now checks the border, also one in your own colour.
+
+
 ## [1.5.3] - [Unreleased]
 
 ### Changed

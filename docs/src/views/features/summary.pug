@@ -56,7 +56,7 @@ block content
 		ul
 			li The summary script, loaded and started before #[code init()]. A page without it loads nothing extra. See #[a(href='#start-the-summary') Start the summary].
 			li Sentences in the figure: a #[code div] with the class #[code chart-summary], with your sentences and their placeholders. Without sentences, there is nothing to fill, and the chart has no summary.
-		p So a chart without sentences stays as it is, also on a page that loads the summary script.
+		p So a chart without sentences is not changed, also on a page that loads the summary script.
 
 	+section("Shown or hidden")
 		p By default, a summary is not on the page for everyone to see. Screen readers read it, right after the title of the chart. In print and in a PDF, it is printed if the chart has to omit numbers and its table is not printed.
@@ -244,7 +244,7 @@ block content
 					td The name of the value column
 
 		p A number is written as on the chart: in the language of the page, with the decimals of its column, and with the text around it in the table, such as #[code %]. A row with #[code data-kind="total"] does not count.
-		p If a sentence has a placeholder that does not exist, the placeholder stays as you wrote it, and a message in the console shows this.
+		p If a sentence has a placeholder that does not exist, the placeholder is not replaced, and a message in the console shows this.
 		p If your template engine uses single braces itself, use other characters:
 
 		+codeblock('JS').
@@ -413,7 +413,7 @@ block content
 					return last;
 				};
 				var between = function (a, b) { return a + Math.random() * (b - a); };
-				// Takes out the slope of its own, so a flat or unclear kind is not tilted by chance.
+				// Takes out any slope in the random values, so a flat or unclear kind is not tilted by chance.
 				var level = function (list) {
 					var n = list.length, mx = (n - 1) / 2, my = list.reduce(function (a, b) { return a + b; }, 0) / n, sxy = 0, sxx = 0;
 					list.forEach(function (y, x) { sxy += (x - mx) * (y - my); sxx += (x - mx) * (x - mx); });
@@ -549,7 +549,7 @@ block content
 
 		p A row with #[code data-each="groups"] is repeated for each group. In it, #[code {from}] and #[code {to}] are the names of the first and the last row of the group, and #[code {lowest}], #[code {average}] and #[code {highest}] are its values. Rows of a table and items of a list (#[code li]) are repeated as they are. In a sentence, the items are joined as a list.
 		p The headers are in the template, so they are translated like the sentences. A screen reader can go down a column and compare the groups.
-		p The #[code groups] setting is the number of groups: 10 by default. If there are fewer rows than groups, each row is a group of its own.
+		p The #[code groups] setting is the number of groups: 10 by default. If there are fewer rows than groups, each row is a separate group.
 
 	+section("Rows in order")
 		p A change and a trend only make sense if the rows are in order, such as months or years. The rows of a line, area or #[a(href=url('/types/candlestick.html#summary')) candlestick] chart are. On another chart, add #[code data-chart-ordered] to the figure. Without it, the sentences of #[code change], #[code trend] and #[code outliers] are not shown, also not the ones with #[code data-none].
@@ -649,7 +649,7 @@ block content
 		p In the print preview of this page, the charts above print their summaries, because they have #[code data-chart-summary="always"].
 
 	+section("Translation")
-		p The sentence with its placeholders is the template. It stays in the page, hidden, with its translation key, so a translation script can translate it. Tablechart writes the filled sentence right after it, without the key, so the script does not overwrite the numbers.
+		p The sentence with its placeholders is the template. It is kept in the page, hidden, with its translation key, so a translation script can translate it. Tablechart writes the filled sentence right after it, without the key, so the script does not overwrite the numbers.
 		p When a template changes, or the #[code lang] attribute of the page, the sentence is filled again. A name in a sentence keeps its own translation key, so it is translated too. See #[a(href=url('/features/translation.html')) Translation].
 		p The buttons do what a translation script does: they replace the text of each element with a key, and then set the #[code lang] attribute of the page.
 		p This page has no real translation engine. The buttons use a small script that only knows the words of this example, as a demo. On your site, use your own translation solution. 
@@ -701,7 +701,7 @@ block content
 					nl: { 'fruit-title': 'Appels en sinaasappels in 2025', 'fruit-unit': 'ton verkocht', 'fruit-month': 'Maand', 'fruit-col1': 'Appels', 'fruit-col2': 'Sinaasappels', 'fruit-s1': 'De meeste appels werden verkocht in {highest.name}: {highest.value} ton.', 'fruit-s2': 'De meeste sinaasappels werden verkocht in {highest.name}: {highest.value} ton.' },
 					es: { 'fruit-title': 'Manzanas y naranjas en 2025', 'fruit-unit': 'toneladas vendidas', 'fruit-month': 'Mes', 'fruit-col1': 'Manzanas', 'fruit-col2': 'Naranjas', 'fruit-s1': 'Las manzanas más vendidas fueron en {highest.name}: {highest.value} toneladas.', 'fruit-s2': 'Las naranjas más vendidas fueron en {highest.name}: {highest.value} toneladas.' }
 				};
-				// The names of the months, long and short, as a translation file would have them.
+				// The names of the months, long and short, like a translation file would have them.
 				Object.keys(words).forEach(function (lang) {
 					var long = new Intl.DateTimeFormat(lang, { month: 'long' });
 					var short = new Intl.DateTimeFormat(lang, { month: 'short' });
@@ -737,6 +737,6 @@ block content
 			await page.evaluate(() => document.fonts.ready);
 			await page.pdf({ format: "A4", margin: { top: "12.7mm", right: "12.7mm", bottom: "12.7mm", left: "12.7mm" }, tagged: true, outline: true });
 
-		p When all charts are there, Tablechart sets #[code data-tablechart-ready] on #[code html] and sends the event #[code tablechart:ready]. When all summaries are filled, Summary sets #[code data-summary-ready] and sends #[code tablechart:summary-ready]. If a page has no summaries or does not load Summary, the script only needs to wait for #[code data-tablechart-ready]. If a data source fails, a summary stays empty and #[code data-summary-ready] does not come, so the script needs a timeout.
+		p When all charts are there, Tablechart sets #[code data-tablechart-ready] on #[code html] and sends the event #[code tablechart:ready]. When all summaries are filled, Summary sets #[code data-summary-ready] and sends #[code tablechart:summary-ready]. If a page has no summaries or does not load Summary, the script only needs to wait for #[code data-tablechart-ready]. If a data source fails, a summary is empty and #[code data-summary-ready] does not come, so the script needs a timeout.
 		p With #[code tagged: true], the headings and the tables are in the structure of the PDF, so a screen reader can go through a printed table as a table. The drawing is a figure with the caption as its alt text. The summary and the table are outside that figure, so a screen reader reads them too.
 		p Template engines such as Twig, Liquid and Handlebars use double braces, such as #[code {{ client.name }}]. They leave #[code {highest.value}] alone, so the server fills its part, and the browser fills the summary.

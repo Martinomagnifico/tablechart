@@ -2,19 +2,19 @@ extends /views/templates/layouts/_base
 
 append variables
 	- pagetitle = "Styling | Colours"
-	- pagedescription = "Colours in Tablechart: the text colour, one colour for all bars, colours for a waterfall, and a palette."
+	- pagedescription = "Colours in Tablechart: the inherited colour, one colour for all bars, colours for a waterfall, and a palette."
 
 block content
 	.lane
 		.container
 			.page-header
 				h1 Colours
-				p.lead The text colour, one colour for all bars, colours for a waterfall, and a palette.
+				p.lead The inherited colour, one colour for all bars, colours for a waterfall, and a palette.
 
-	+section("The text colour")
-		p A chart has the text colour of the element it is in. The bars, the lines, the names and the numbers next to the bars all get that colour. Without a palette, each next line or slice is a lighter shade of it. If the page has another text colour in dark mode, the chart gets that colour too. See #[a(href=url('/styling/light-dark.html')) Light and dark].
+	+section("Inherited colour")
+		p If no colour is set, a chart gets the colour of the element it is in, like text does. If the page gets another colour in dark mode, the chart gets it too. See #[a(href=url('/styling/light-dark.html')) Light and dark].
 
-		p In this example, no colour is set, so the chart has the text colour of this page:
+		p In this example, no colour is set, so the bars get the same colour as the text on this page:
 
 		.plain
 			+chart
@@ -26,7 +26,13 @@ block content
 									th= row[0]
 									td= row[1]
 
-		p If you want another colour for the chart only, set #[code --tablechart-color] on the figure. If you want the bars in another colour than the text, see #[a(href="#one-colour") One colour].
+		p If you want another colour for the whole chart, set #[code --tablechart-color] on the figure.
+
+		h3#inherited-text Text
+		p The names, the numbers above or next to the bars, and the numbers and titles along the axes get the inherited colour. If you want another colour for one of them, set #[code --tablechart-name-color], #[code --tablechart-value-color] or #[code --tablechart-axis-text-color]. A number inside a bar gets a colour with enough contrast with the bar instead. See #[a(href=url('/styling/text.html#text-colours')) Text colours] and #[a(href=url('/styling/text.html#numbers-inside-bars-or-columns')) Numbers inside bars or columns].
+
+		h3#inherited-shapes-and-lines Shapes and lines
+		p The bars, lines and slices get the inherited colour too. Without a palette, each next line or slice gets a lighter shade of it. If you want the bars in another colour, see #[a(href="#one-colour") One colour]. The lines of the axes get the inherited colour at 55%, and the gridlines get it at an opacity of 9%. See #[a(href=url('/styling/axes.html#the-variables')) Axes].
 
 	+section("One colour")
 		p #[code --tablechart-bar-color] sets the colour of all bars, and of a single line.
@@ -46,7 +52,63 @@ block content
 								td= row[1]
 
 	+section("Colours with low contrast")
-		p If a column or bar has a colour with less than 3:1 contrast with the background, it gets an edge that has enough (WCAG 1.4.11). The edge is in the colour of the bar, moved towards the text colour as far as needed. It is inside the bar, so the bar keeps its size. Where the bar is on the baseline, the baseline is its edge. Then the baseline gets a contrast of 4.5:1, so it is darker than the edges. #[code --tablechart-bar-edge-width] sets the width of the edge (1px by default). If you want no edge, set #[code --tablechart-bar-edge: none].
+		h3#autocontrast Autocontrast
+		p Tablechart adjusts some colours for contrast. If a part of a chart has too little contrast, it gets a border, an edge in the background colour, or another colour. This is autocontrast, and it is on by default. It has five parts:
+
+		table
+			thead
+				tr
+					th Part
+					th Adjusts
+			tbody
+				tr
+					td: code bordercolor
+					td A border on a column, bar or slice with too little contrast, and a darker baseline next to it
+				tr
+					td: code linehalos
+					td An edge in the background colour behind a line over columns
+				tr
+					td: code markerhalos
+					td The same edge behind the markers of that line
+				tr
+					td: code texthalos
+					td An edge around a number of a line where it touches a column
+				tr
+					td: code textcolor
+					td The colour of numbers inside bars and slices, of names next to lines, and of the numbers of the crosshair
+
+		p In these two charts, the colours of the stack have too little contrast with the background. With autocontrast, on the left, the parts get a border. Without it, on the right, they get none.
+
+		.card
+			.demo.chart-pair
+				each off in [false, true]
+					figure.pastel(data-chart="column" data-chart-stack data-chart-autocontrast=off ? "false" : false)
+						figcaption: b= off ? "Autocontrast off" : "Autocontrast on"
+						table
+							thead
+								tr
+									th Season
+									th Apples
+									th Pears
+							tbody
+								each row in [['Spring', '20', '14'], ['Summer', '31', '22'], ['Autumn', '42', '28']]
+									tr
+										th= row[0]
+										td= row[1]
+										td= row[2]
+
+		p If you want to choose these colours yourself, set the #[code autocontrast] option to #[code false], or to an object with the parts that are off. Parts that are not in the object are #[code true], the default. #[code data-chart-autocontrast] on a figure does the same, with the object as JSON.
+
+		+codeblock('JS').
+			init({ autocontrast: { textcolor: false } });
+
+		+codeblock('HTML').
+			<figure data-chart="column" data-chart-autocontrast='{ "bordercolor": false }'>
+
+		p Without #[code textcolor], a number inside a dark bar is white, and a number inside a light bar is black. The warnings in the console still run, and show each colour with too little contrast. A border of your own colour is always there, also with #[code autocontrast: false].
+
+		h3#borders Borders
+		p If a column or bar has a colour with less than 3:1 contrast with the background, it gets a border that has enough (WCAG 1.4.11). The border is in the colour of the bar, moved towards the text colour as far as needed. It is inside the bar, so the bar keeps its size. Where the bar is on the baseline, the baseline is its border. Then the baseline gets a contrast of 4.5:1, so it is darker than the borders. #[code --tablechart-bar-border-width] sets the width of the border (1px by default). If you want no border, set #[code --tablechart-bar-border: none].
 
 		+style.
 			.pale {
@@ -71,13 +133,13 @@ block content
 								th= row[0]
 								td= row[1]
 
-		p A palette works the same way: each series gets an edge only if its own colour has too little contrast. In the chart below, the first two colours get an edge and the third does not. Between the parts of a stack is a gap in the background colour. The parts have no edge along it, and the edges at the sides go on across it. The squares in the legend and in the tooltip get the same edge.
+		p A palette works the same way: each series gets a border only if the colour of that series has too little contrast. In the chart below, the first two colours get a border and the third does not. Between the parts of a stack is a gap in the background colour. The parts have no border along it, and the borders at the sides go on across it. The squares in the legend and in the tooltip get the same border.
 
 		+style.
 			.pastel {
 				--tablechart-color-1: light-dark(#a8d8ea, #2e4a6b);
 				--tablechart-color-2: light-dark(#f6c6a8, #6b3a2e);
-				--tablechart-color-3: light-dark(#5a7d9a, #9fc3e0);
+				--tablechart-color-3: light-dark(#2f4f6b, #9fc3e0);
 			}
 
 		+chart(null, '1')
@@ -97,7 +159,7 @@ block content
 								td= row[2]
 								td= row[3]
 
-		p A slice of a donut or pie gets the same edge, all round its shape: along the outside and the inside of the ring, along the gaps, and round the corners if the slices are rounded. A pie has no inside, so it has no edge there. The dots in the legend get the edge too.
+		p A slice of a donut or pie gets the same border, all round its shape: along the outside and the inside of the ring, along the gaps, and round the corners if the slices are rounded. A pie has no inside, so it has no border there. The squares in the legend get the border too.
 
 		+chart(null, '1')
 			figure.pastel(data-chart="donut")
@@ -125,7 +187,7 @@ block content
 								th= row[0]
 								td= row[1]
 
-		p In a combo chart, the columns get the edge. A line has no edge, so in the chart below it has a dark colour of its own.
+		p In a combo chart, the columns get the border. A line gets no border, so in the chart below the line is set to a dark colour.
 
 		+style.
 			.pale-combo {
@@ -147,6 +209,25 @@ block content
 								th= row[0]
 								td= row[1]
 								td= row[2]
+
+		h3#your-own-border Your own border
+		p If you want a border on every column, bar and slice, whatever its contrast, set #[code --tablechart-bar-border-color]. It comes before the border that Tablechart adds, and #[code --tablechart-bar-border-width] sets its width. On the class of a row, it gives one bar a different border. If your border has less than 3:1 contrast with the background, a warning in the console shows it.
+
+		+style.
+			.outlined {
+				--tablechart-bar-color: light-dark(#f3d77a, #4a4a8a);
+				--tablechart-bar-border-color: light-dark(#7a5c00, #c9c9ff);
+				--tablechart-bar-border-width: 2px;
+			}
+
+		+chart(null, '1')
+			figure.outlined(data-chart="column")
+				table
+					tbody
+						each row in [['Spring', '58'], ['Summer', '72'], ['Autumn', '70'], ['Winter', '91']]
+							tr
+								th= row[0]
+								td= row[1]
 
 	+section("Waterfall colours")
 		p These set the colours of rising steps, falling steps and totals. The number inside a bar gets a colour with enough contrast with the bar. See #[a(href=url('/styling/text.html#numbers-inside-bars-or-columns')) Numbers inside bars or columns].
@@ -242,7 +323,7 @@ block content
 
 	+section("A range of colours")
 		p If you set an end colour, the lines, the parts of a stack or the slices go from the first colour to the end colour, in even steps, instead of getting lighter. With two lines they are the first and the end colour; with three there is also the colour exactly in between, and so on.
-		p If both colours have a contrast of at least 3:1 with the background, and both are darker than the background, or both lighter, every colour in between has that too. If both have at least 4.5:1, the numbers inside the parts can stay in the background colour.
+		p If both colours have a contrast of at least 3:1 with the background, and both are darker than the background, or both lighter, every colour in between has that too. If both have at least 4.5:1, the numbers inside the parts can be in the background colour.
 
 		+style.
 			.dark-range {

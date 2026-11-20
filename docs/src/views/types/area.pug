@@ -12,7 +12,7 @@ block content
 				p.lead A line chart with the space under the line filled.
 
 	+section("Area chart")
-		p Each row of the table is a point. The space between the line and zero is filled. The number is shown above each point.
+		p Each row of the table is a point. The space between the line and zero is filled. The number is shown above each marker.
 
 		+chart
 			figure(data-chart="area")
@@ -44,7 +44,7 @@ block content
 								td= row[1]
 
 	+section("Grow")
-		p If the figure has #[code data-chart-animate="grow"], the area grows from zero instead of from left to right. The points move with it, and the numbers appear when it is done.
+		p If the figure has #[code data-chart-animate="grow"], the area grows from zero instead of from left to right. The markers move with it, and the numbers appear when it is done.
 
 		+chart(null, '1')
 			figure(data-chart="area" data-chart-shape="smooth" data-chart-animate="grow")
@@ -62,7 +62,7 @@ block content
 		p If you want to make every line and area grow, set the #[code animate] option to #[code "grow"]. A chart with triggered steps (like from Reveal.js fragments) still builds from left to right. See #[a(href=url('/styling/animation.html')) Animation].
 
 	+section("Below zero")
-		p Below zero, the area hangs down from the zero line, and a number is shown under its point.
+		p Below zero, the area hangs down from the zero line, and a number is shown under its marker.
 
 		+chart(null, '7-8,10')
 			figure(data-chart="area" data-chart-shape="smooth" data-chart-animate="grow")
@@ -96,7 +96,7 @@ block content
 								td= row[1]
 								td= row[2]
 
-		p The numbers work as in a #[a(href=url('/types/line.html')) line chart]. With two areas, the number of the lower point is below it. If there is no room for it above zero, it is above the point.
+		p The numbers work as in a #[a(href=url('/types/line.html')) line chart]. With two areas, the number of the lower marker is below it. If there is no room for it above zero, it is above the marker.
 
 	+section("Highlight an area")
 		p If the header of a column has #[code data-kind="focus"], that area keeps its colour and shows its numbers. The other areas are shown fainter.
@@ -225,7 +225,7 @@ block content
 								td= row[1]
 
 	+section("Axis and gridlines")
-		p By default there is no value axis: the numbers on the points show the values. If you want numbers along the axis, on the left, add #[code data-chart-axis]. If you want a light line at each of those numbers, add #[code data-chart-grid]. You can add one of them, or both. If you want to add them to every chart, set the #[code axis] and #[code grid] options to #[code true].
+		p By default there is no value axis: the numbers on the markers show the values. If you want numbers along the axis, on the left, add #[code data-chart-axis]. If you want a light line at each of those numbers, add #[code data-chart-grid]. You can add one of them, or both. If you want to add them to every chart, set the #[code axis] and #[code grid] options to #[code true].
 
 		+chart(null, '1')
 			figure(data-chart="area" data-chart-axis data-chart-grid)

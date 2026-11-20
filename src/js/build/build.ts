@@ -1,5 +1,6 @@
 import { note } from "../annotations/note";
 import {
+	AUTOCONTRAST_PARTS,
 	AXIS_CLASS,
 	TICK_CLASS,
 	CATEGORIES_CLASS,
@@ -153,6 +154,23 @@ const lineStyles = (figure: HTMLElement, series: Series[], kind: string, config:
 };
 
 /** `data-chart-legend`, or else the `legend` option: true, false or "toggle". */
+// The parts of `autocontrast` that are off, on the figure as `data-autocontrast`; null if all are on.
+const autocontrastOf = (figure: HTMLElement, config: Config): string | null => {
+	const asked = figure.getAttribute("data-chart-autocontrast");
+	let value: Config["autocontrast"] = config.autocontrast;
+
+	if (asked !== null) {
+		try {
+			value = asked.trim() === "" ? true : JSON.parse(asked);
+		} catch {
+			debug.log(`data-chart-autocontrast="${asked}" is not true, false or an object such as {"textcolor": false}.`, figure);
+		}
+	}
+
+	const off = AUTOCONTRAST_PARTS.filter((part) => value === false || (typeof value === "object" && value?.[part] === false));
+	return off.length ? off.join(" ") : null;
+};
+
 const legendOf = (figure: HTMLElement, config: Config): boolean | "toggle" => {
 	const asked = figure.getAttribute("data-chart-legend");
 	if (asked === null) return config.legend;
@@ -507,9 +525,13 @@ export const build = (
 	const plan = animated(figure, config) ? planSteps(figure, Boolean(type.axes)) : null;
 
 	if (type.axes && tableOf(figure)?.querySelector("tbody [data-fragment], thead [data-fragment]"))
-		debug.log(`A ${kind} chart has one step, with data-fragment on the figure; its rows and columns have no steps of their own.`, figure);
+		debug.log(`A ${kind} chart has one step, with data-fragment on the figure; so its rows and columns get no separate steps.`, figure);
 
 	if (plan) figure.setAttribute("data-steps", "");
+
+	const autocontrast = autocontrastOf(figure, config);
+	if (autocontrast) figure.setAttribute("data-autocontrast", autocontrast);
+	else figure.removeAttribute("data-autocontrast");
 	const keys = figure.getAttribute("data-chart-keys");
 
 	const controls =

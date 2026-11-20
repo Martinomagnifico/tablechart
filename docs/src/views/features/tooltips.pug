@@ -72,7 +72,7 @@ block content
 				const south = 1.45 + i * 0.015 + season * 0.12 + (((i * 3) % 4) - 1.5) * 0.025;
 				return [`${monthNames[i % 12]} ${2023 + Math.floor(i / 12)}`, String(2023 + Math.floor(i / 12)), north.toFixed(2), south.toFixed(2)];
 			});
-		p With #[code data-chart-tooltip="crosshair"], a line or area chart shows a crosshair instead of a tooltip: a thin line down through the place you hover over, and one across through the point nearest to the pointer. Each line gets a dot, and its value at the side of the value axis, in the colour of its line. The name of the row is under the line down. Values that would touch are pushed apart.
+		p With #[code data-chart-tooltip="crosshair"], a line or area chart shows a crosshair instead of a tooltip: a thin line down through the place you hover over, and one across through the marker nearest to the pointer. Each line gets a dot, and its value at the side of the value axis, in the colour of its line. The name of the row is under the line down. Values that would touch are pushed apart.
 		p Together with #[code data-chart-values="none"] and #[code data-chart-axis], the chart shows clean lines, and exact values only where you hover or tap. This chart has #[code data-chart-axis="right"], so the values go over the numbers on the right. See #[a(href=url('/styling/axes.html')) Axes and gridlines].
 
 		+chart(null, '1')

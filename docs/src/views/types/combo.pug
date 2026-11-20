@@ -12,7 +12,7 @@ block content
 				p.lead Columns with a line, and a second value axis on the right.
 
 	+section("Columns and a line")
-		p If you want to show a value column as a line over the columns, add #[code data-chart="line"] to its header. The line uses the same scale as the columns, unless it has #[a(href='#two-value-axes') a value axis of its own]. Each point is in the middle of its column, and arrives with it.
+		p If you want to show a value column as a line over the columns, add #[code data-chart="line"] to its header. The line uses the same scale as the columns, unless it has #[a(href='#two-value-axes') a separate value axis]. Each marker is in the middle of its column, and arrives with it.
 
 		+chart(null, '5')
 			figure(data-chart="column")
@@ -34,7 +34,7 @@ block content
 								td= row[2]
 
 		p A line suits values that have an order, such as months or years. The legend shows a box for the columns and a line for the line.
-		p The line and its points have an edge in the background colour, so they stand out from a column of a similar colour. A number of the line that is fully inside a column gets the colour of the numbers of the columns. A number that is partly over a column, or touches the line inside a column, gets the edge. #[code --tablechart-halo-width] sets how wide that edge is. The numbers of the columns are inside the columns if they fit. If the line or one of its points would cover a number inside a column, that number moves to the foot of its column. If the line covers it there too, or a number has no room, the chart has to omit it. If you hover over a column (or tap it on a touch device), a tooltip shows all numbers at that place.
+		p The line and its markers have an edge in the background colour, so they stand out from a column of a similar colour. A number of the line that is fully inside a column gets the colour of the numbers of the columns. A number that is partly over a column, or touches the line inside a column, gets the edge. #[code --tablechart-halo-width] sets how wide that edge is. The numbers of the columns are inside the columns if they fit. If the line or one of its markers would cover a number inside a column, that number moves to the foot of its column. If the line covers it there too, or a number has no room, the chart has to omit it. If you hover over a column (or tap it on a touch device), a tooltip shows all numbers at that place.
 
 	+section("Several columns and a line")
 		p With more than one value column without #[code data-chart="line"], each row is a group of columns, and the line goes through the middle of each group. Several columns can have #[code data-chart="line"], and each one is a line.
@@ -61,7 +61,7 @@ block content
 								td= row[3]
 
 	+section("Two value axes")
-		p If two columns have different units, such as rainfall and temperature, one scale does not fit both. If a column header has #[code data-axis="right"], that column gets a value axis of its own, on the right. The other columns keep the axis on the left.
+		p If two columns have different units, such as rainfall and temperature, one scale does not fit both. If a column header has #[code data-axis="right"], that column gets a separate value axis, on the right. The other columns keep the axis on the left.
 
 		+chart(null, '5')
 			figure(data-chart="column" data-chart-grid)
@@ -86,7 +86,7 @@ block content
 		p Each column keeps its own decimal places.
 
 	+section("Columns on both axes")
-		p A column on the right can also be columns rather than a line. Then each row is a group, and each column of the group has the scale of its own axis.
+		p A column on the right can also be columns rather than a line. Then each row is a group, and each column of the group uses the scale of the axis it is on.
 
 		+chart(null, '5')
 			figure(data-chart="column" data-chart-grid)

@@ -12,8 +12,8 @@
 }
 
 .tablechart-crosshair-point {
-	fill: var(--tablechart-point-color, #{$seriesink});
-	stroke: var(--tablechart-point-color, #{$seriesink});
+	fill: var(--tablechart-marker-color, var(--tablechart-point-color, #{$seriesink}));
+	stroke: var(--tablechart-marker-color, var(--tablechart-point-color, #{$seriesink}));
 	stroke-width: 2px;
 	vector-effect: non-scaling-stroke;
 

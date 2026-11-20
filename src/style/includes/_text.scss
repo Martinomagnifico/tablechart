@@ -167,7 +167,7 @@
 	}
 	// The edge of its bars, if their colour has too little contrast.
 	&[data-swatch="box"][data-edge]::before {
-		box-shadow: inset 0 0 0 var(--tablechart-bar-edge-width, 1px) var(--_edge);
+		box-shadow: inset 0 0 0 var(--tablechart-bar-border-width, var(--tablechart-bar-edge-width, 1px)) var(--_edge);
 	}
 }
 
@@ -310,7 +310,7 @@
 
 // The edge of its slice, if the colour has too little contrast.
 .tablechart-categories :where(span[data-slice][data-edge])::before {
-	box-shadow: inset 0 0 0 var(--tablechart-bar-edge-width, 1px) var(--_edge);
+	box-shadow: inset 0 0 0 var(--tablechart-bar-border-width, var(--tablechart-bar-edge-width, 1px)) var(--_edge);
 }
 
 .tablechart-categories[data-place="key"] {

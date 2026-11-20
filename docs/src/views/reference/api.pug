@@ -50,7 +50,7 @@ block content
 					td Redraws every chart, for example after a script has changed the text of a chart
 				tr
 					td: code destroy()
-					td Stops watching scroll, size and language. The charts stay as they are.
+					td Stops watching scroll, size and language. The charts are not changed.
 
 	+section("create()")
 		p #[code create()] makes a chart of one figure, and builds it when it scrolls into view. It returns a promise with the chart, or #[code null] if the figure has no data to draw. If the figure is already a chart, it returns that chart.
@@ -65,7 +65,7 @@ block content
 		p The options are the same as for #[code init()]. #[code selector] is not used.
 
 	+section("addType()")
-		p #[code addType()] adds one of the additional types. The first argument is the value of #[code data-chart], the second the type. It needs to come before #[code init()] or #[code create()]. A type can bring annotations of its own: adding #[code scatter] also adds #[code quadrant]. See #[a(href=url('/types/additional-types.html')) Additional types].
+		p #[code addType()] adds one of the additional types. The first argument is the value of #[code data-chart], the second the type. It needs to come before #[code init()] or #[code create()]. A type can also add annotations: adding #[code scatter] also adds #[code quadrant]. See #[a(href=url('/types/additional-types.html')) Additional types].
 
 		+codeblock('JS').
 			import { addType, init } from "@martinomagnifico/tablechart";
@@ -102,7 +102,7 @@ block content
 					td Takes the chart back to its start, to build when it scrolls into view
 				tr
 					td: code destroy()
-					td Stops watching scroll, size and language for this chart. The chart stays as it is, and #[code tablechart] is removed from the element.
+					td Stops watching scroll, size and language for this chart. The chart is not changed, and #[code tablechart] is removed from the element.
 				tr
 					td: code next()
 					td On a chart that steps: shows one step more. See #[a(href=url('/features/steps.html')) Step by step].

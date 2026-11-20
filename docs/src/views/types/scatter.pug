@@ -33,7 +33,7 @@ block content
 								td= row[2]
 
 		p The axes start a little below the lowest value and end a little above the highest value, so they do not always start at zero. The numbers along the axes have the same format as the numbers in the table, with the same text around them, such as #[code %].
-		p If a row has no number in one of the two columns, it has no marker. The row stays in the table.
+		p If a row has no number in one of the two columns, it has no marker. The row is still in the table.
 
 	+section("Bubbles")
 		p If there is a third value column, it sets the size of each marker: the area of a marker matches its value. The largest marker is #[code --tablechart-bubble-max] wide, #[code 24px] by default. A small value never gets a marker smaller than #[code --tablechart-bubble-min], #[code 6px] by default, so it stays visible. The header of the column is shown in the legend, with a small and a large circle.
@@ -164,7 +164,7 @@ block content
 		p If you want one overshoot without the bounces, a #[code cubic-bezier()] with a value above 1 works too, such as #[code cubic-bezier(0.34, 1.56, 0.64, 1)]. #[code linear()] works in Safari 17.2, Chrome 113 and Firefox 112, and later. See #[a(href=url('/styling/animation.html')) Animation].
 
 	+section("Load it")
-		p The scatter chart is not in the main script. It is an additional type, in a script of its own. See #[a(href=url('/types/additional-types.html')) Additional types].
+		p The scatter chart is not in the main script. It is an additional type, in a separate script. See #[a(href=url('/types/additional-types.html')) Additional types].
 
 		+codeblock('JS').
 			import { addType, init } from "@martinomagnifico/tablechart";

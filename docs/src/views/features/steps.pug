@@ -26,7 +26,7 @@ block content
 		+chart(null, '1')
 			+seasons({ "data-fragment": "" })
 
-		p The table stays complete, so screen readers read every row, whatever step the chart is at. Without animation, or on paper, a chart shows all its steps at once.
+		p The table is always complete, so screen readers read every row, whatever step the chart is at. Without animation, or on paper, a chart shows all its steps at once.
 
 	+section("Rows that are there from the start")
 		p If only some rows have #[code data-fragment], rows without it are there from the start, and the others arrive one step each.
@@ -53,7 +53,7 @@ block content
 								td= row[1]
 
 	+section("A column on its own step")
-		p On a chart with several value columns, add #[code data-fragment] to a column header. That column arrives whole, on a step of its own. An annotation can have #[code data-fragment] too; otherwise it arrives with the rows it is about.
+		p On a chart with several value columns, add #[code data-fragment] to a column header. That column arrives whole, on a separate step. An annotation can have #[code data-fragment] too; otherwise it arrives with the rows it is about.
 
 		+chart(null, '4')
 			figure(data-chart="line")
@@ -71,7 +71,7 @@ block content
 								td= row[2]
 
 	+section("Point by point")
-		p If cells have #[code data-fragment], each cell arrives on a step of its own, and cells without it are there from the start. The steps go down each column of the table: one line point by point, then the next.
+		p If cells have #[code data-fragment], each cell arrives on a separate step, and cells without it are there from the start. The steps go down each column of the table: one line point by point, then the next.
 
 		+chart(null, '7-10')
 			figure(data-chart="line")
@@ -171,4 +171,4 @@ block content
 
 	+section("In a presentation")
 		p A scatter chart has one step. With #[code data-fragment] on the figure, it starts with its axes, its gridlines and a quadrant, and all dots arrive on the first step, from left to right. See #[a(href=url('/features/annotations.html#quadrant')) Quadrant].
-		p In reveal.js-tablechart, Reveal's fragments step the chart, so the same #[code data-fragment] works there, and the chart has no buttons of its own.
+		p In reveal.js-tablechart, Reveal's fragments step the chart, so the same #[code data-fragment] works there, and the chart gets no Previous and Next buttons.

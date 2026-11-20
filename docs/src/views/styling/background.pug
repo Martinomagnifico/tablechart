@@ -12,12 +12,12 @@ block content
 				p.lead The colour behind a chart, which lighter lines and slices are mixed with.
 
 	+section("What uses the background colour")
-		p Tablechart measures the background colour behind a chart: the first background that is not transparent, such as that of the page, a card or a section. In Reveal.js, the #[code data-background-color] of a slide counts as its background. The chart itself stays transparent.
+		p Tablechart measures the background colour behind a chart: the first background that is not transparent, such as that of the page, a card or a section. In Reveal.js, the #[code data-background-color] of a slide counts as its background. The chart itself is transparent.
 		p Each line after the first is lighter than the one before it, and so is each donut slice. The lighter colour is the line or slice colour mixed with the background colour. Borders of scatter markers have that colour too, and so does a number inside a bar, if it has enough contrast. See #[a(href=url('/styling/text.html#numbers-inside-bars-or-columns')) Numbers inside bars or columns].
 		p If you set a colour for each line or slice with a #[a(href=url('/styling/colours.html')) palette], the background colour is not used for them.
 		p These parts are cut out of the chart, so they show the real background:
 		ul
-			li the inside of open points on a line;
+			li the inside of open markers on a line;
 			li the badge of a bracket or trend arrow;
 			li the gaps between donut slices;
 			li the break in a scale.

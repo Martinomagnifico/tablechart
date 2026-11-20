@@ -159,7 +159,7 @@ export const adoptTables = (figures: HTMLElement[]): HTMLElement[] =>
 		if (annotations) wrapper.append(annotations);
 
 		debug?.log?.(
-			`A ${table ? "table" : "caption"} with chart attributes was wrapped in a figure of its own`
+			`A ${table ? "table" : "caption"} with chart attributes was wrapped in a new figure`
 		);
 
 		return wrapper;

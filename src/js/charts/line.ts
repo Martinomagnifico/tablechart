@@ -7,6 +7,7 @@ import { avoidCollisions, overlaps, type Box } from "../layout/collision";
 import { curveTo, fixed, tangentsWithGaps } from "../draw/smooth";
 import { cutOut, fadeFill, placeAt, svgEl } from "../draw/svg";
 import { trendOf } from "../scale/trend";
+import { adjusts } from "../colour/colour";
 import type { Cell, ChartType, Geometry, Row, Segment } from "../types";
 
 type Point = [number, number];
@@ -834,6 +835,11 @@ const trend = (area: boolean): ChartType => ({
 				})
 			);
 
+			// Without `textcolor`, a number inside a column keeps the colour of its line, and gets an edge instead, unless `texthalos` is off too.
+			const figure = svg.closest<HTMLElement>("[data-chart]");
+			const halos = !figure || adjusts(figure, "texthalos");
+			const inked = !figure || adjusts(figure, "textcolor");
+
 			for (const seriesIndex of own) {
 				for (const label of seriesValues[seriesIndex]) {
 					const shown = label.dataset.place !== "none" && !label.hasAttribute("data-left-out");
@@ -842,9 +848,9 @@ const trend = (area: boolean): ChartType => ({
 					const holder = shown && !onLine ? columns.find((column) => within(digits, column.box)) : undefined;
 					const reaches = shown && !holder && columns.some((column) => overlaps(digits, column.box));
 
-					label.toggleAttribute("data-halo", reaches);
+					label.toggleAttribute("data-halo", halos && (reaches || (!!holder && !inked)));
 
-					if (holder) label.dataset.over = holder.series;
+					if (holder && inked) label.dataset.over = holder.series;
 					else {
 						delete label.dataset.over;
 						label.style.removeProperty("--_ink");

@@ -71,7 +71,7 @@ block content
 
 	+section("The table")
 		p The first four value columns are the open, the high, the low and the close, in that order. Their headers are the names in the tooltip, so they can be in any language.
-		p If a row has no number in one of the four columns, it has no candle. The row stays in the table.
+		p If a row has no number in one of the four columns, it has no candle. The row is still in the table.
 		p If rows next to each other have the same short name in #[code data-short], such as the month, the name is shown once under the chart. See #[a(href=url('/features/many-rows.html')) Many rows].
 
 	+section("The axis")
@@ -201,7 +201,7 @@ block content
 		p Green and red alone are hard to tell apart for many people. If you use them, a hollow rising body still helps.
 
 	+section("Load it")
-		p The candlestick chart is not in the main script. It is an additional type, in a script of its own. See #[a(href=url('/types/additional-types.html')) Additional types].
+		p The candlestick chart is not in the main script. It is an additional type, in a separate script. See #[a(href=url('/types/additional-types.html')) Additional types].
 
 		+codeblock('JS').
 			import { addType, init } from "@martinomagnifico/tablechart";

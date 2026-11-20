@@ -27,6 +27,10 @@ export const NAME_CLASS = "tablechart-name";
 export const LEGEND_CLASS = "tablechart-legend";
 export const POINT_CLASS = "tablechart-point";
 export const HALO_CLASS = "tablechart-halo";
+
+/** The parts of `autocontrast`. */
+export const AUTOCONTRAST_PARTS = ["bordercolor", "linehalos", "markerhalos", "texthalos", "textcolor"] as const;
+export type AutocontrastPart = (typeof AUTOCONTRAST_PARTS)[number];
 export const HOLE_CLASS = "tablechart-hole";
 export const CENTRE_CLASS = "tablechart-centre";
 export const LEADER_CLASS = "tablechart-leader";
@@ -117,6 +121,9 @@ export interface Config {
 	/** The name of each marker beside it, on a scatter chart. A figure overrides it with `data-chart-names`. */
 	names: boolean;
 
+	/** What Tablechart adjusts for contrast: `true` all, `false` nothing, or an object such as `{ textcolor: false }`; parts that are not in the object are `true`, the default. A figure overrides it with `data-chart-autocontrast`, also as JSON. */
+	autocontrast: boolean | Partial<Record<AutocontrastPart, boolean>>;
+
 	/** A tooltip with the values of a row that is pointed at or tapped: `"auto"`, the default, only on a chart that does not show all its numbers; `true` always; `false` never. `"crosshair"`, on a line or area chart, shows a line through the row with its values at the side. A figure overrides it with `data-chart-tooltip`. */
 	tooltip: boolean | "auto" | "crosshair";
 
@@ -190,6 +197,7 @@ export const defaultConfig: Config = {
 	axis: false,
 	grid: false,
 	names: true,
+	autocontrast: true,
 	tooltip: "auto",
 	tooltipparent: null,
 	table: "never",

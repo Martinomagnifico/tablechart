@@ -70,7 +70,7 @@ block content
 			</figure>
 
 	+section("What if my API gives other JSON?")
-		p Tablechart reads the structures above. Many APIs send their data in a structure of their own, for example with every column in a list of its own:
+		p Tablechart reads the structures above. Many APIs send their data in another structure, for example with every column in a separate list:
 
 		+codeblock('JSON').
 			{
@@ -210,7 +210,7 @@ block content
 			li the transform throws an error, or gives back something that is not one of the structures
 			li the rows fail one of the checks below
 
-		p The message is #[em "The data for this chart could not be loaded."] The #[code loaderror] option sets another text. It has #[code role="status"], so a screen reader announces it without interrupting, and the translation key #[code tablechart-load-error], so a translation script translates it. In the console, a message shows the figure, the step that failed (fetch, parse, transform or check), and the cause. The table written in the figure stays as it was.
+		p The message is #[em "The data for this chart could not be loaded."] The #[code loaderror] option sets another text. It has #[code role="status"], so a screen reader announces it without interrupting, and the translation key #[code tablechart-load-error], so a translation script translates it. In the console, a message shows the figure, the step that failed (fetch, parse, transform or check), and the cause. The table written in the figure is not changed.
 
 		h3#checks Checks
 		p Before a chart is rendered, the rows are checked for:

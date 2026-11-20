@@ -152,7 +152,10 @@ const rowLines = (state: ChartState, index: number, config: Config): TooltipLine
 						marker: named.dataset.marker ?? null,
 						open: named.hasAttribute("data-open"),
 						line: named.dataset.line ?? null,
-						point: getComputedStyle(named).getPropertyValue("--tablechart-point-color").trim(),
+						// `--tablechart-point-color` is the name from before 1.6.0.
+						point:
+							getComputedStyle(named).getPropertyValue("--tablechart-marker-color").trim() ||
+							getComputedStyle(named).getPropertyValue("--tablechart-point-color").trim(),
 						box: named.dataset.swatch === "box",
 						edge: named.style.getPropertyValue("--_edge"),
 					}
@@ -238,7 +241,7 @@ const show = (state: ChartState, index: number, config: Config): void => {
 				key.dataset.sample = "line";
 				if (sample.marker) key.dataset.marker = sample.marker;
 				if (sample.line) key.dataset.line = sample.line;
-				if (sample.point) key.style.setProperty("--tablechart-point-color", sample.point);
+				if (sample.point) key.style.setProperty("--tablechart-marker-color", sample.point);
 				key.toggleAttribute("data-open", sample.open);
 			}
 

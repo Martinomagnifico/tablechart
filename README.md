@@ -51,7 +51,7 @@ Or with a script tag:
 </script>
 ```
 
-The scatter and candlestick charts are additional types, in a script of their own. To use them, see [Additional types](#additional-types).
+The scatter and candlestick charts are additional types, in a separate script. To use them, see [Additional types](#additional-types).
 
 ## A chart
 
@@ -74,7 +74,7 @@ Use `bar`, `line`, `area`, `waterfall` or `donut` for the other types. With more
 
 ### Additional types
 
-The scatter and candlestick charts are additional types, in a script of their own. If you want to use one, add it before `init()`:
+The scatter and candlestick charts are additional types, in a separate script. If you want to use one, add it before `init()`:
 
 ```js
 import { addType, init } from "@martinomagnifico/tablechart";

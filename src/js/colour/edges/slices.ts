@@ -1,7 +1,7 @@
 // A slice of a donut or pie whose colour has too little contrast gets an edge all round its shape, also along the gaps and round corners.
 // Under the slice is a copy in the colour of the edge; the slice itself is one edge width narrower, and its gaps one edge width wider.
 import { short } from "../../draw/svg";
-import { css, rgbOf } from "../core/rgb";
+import { rgbOf } from "../core/rgb";
 
 export const SLICE_EDGE_CLASS = "tablechart-slice-edge";
 
@@ -82,6 +82,7 @@ export const clearSlices = (svg: SVGSVGElement): void => {
 		setShape(slice, JSON.parse(slice.dataset.full ?? "{}") as Shape);
 		delete slice.dataset.full;
 		slice.removeAttribute("data-edge");
+		slice.style.removeProperty("--_edge");
 
 		if (home) home.append(slice);
 		else group?.before(slice);
@@ -97,18 +98,18 @@ export const clearSlices = (svg: SVGSVGElement): void => {
 	group?.remove();
 };
 
-/** Gives each slice with too little contrast an edge all round, and the dot in the legend the same edge. */
+/** Gives each slice with too little contrast, or with an edge colour of its own, an edge all round, and the square in the legend the same edge. */
 export const edgeSlices = (
 	figure: HTMLElement,
 	svg: SVGSVGElement,
 	unit: number,
 	pixelWidth: number,
-	edge: (fill: number[]) => number[] | null
+	edge: (fill: number[], element: Element) => string | null
 ): void => {
 	const width = pixelWidth * unit;
 
 	for (const slice of Array.from(svg.querySelectorAll<SVGCircleElement>(`circle.${SLICE_CLASS}`))) {
-		const colour = edge(rgbOf(getComputedStyle(slice).stroke).slice(0, 3));
+		const colour = edge(rgbOf(getComputedStyle(slice).stroke).slice(0, 3), slice);
 		const key = figure.querySelector<HTMLElement>(`.tablechart-categories span[data-slice="${slice.getAttribute("data-slice")}"]`);
 
 		// A slice with an edge has enough contrast at that edge, so the contrast check leaves it out.
@@ -120,15 +121,15 @@ export const edgeSlices = (
 			continue;
 		}
 
-		const rgb = css(colour);
-		key?.style.setProperty("--_edge", rgb);
+		key?.style.setProperty("--_edge", colour);
+		slice.style.setProperty("--_edge", colour);
 
 		// The copy in the colour of the edge has the whole shape, in the place of the slice.
 		const copy = slice.cloneNode() as SVGCircleElement;
 		copy.setAttribute("class", SLICE_EDGE_CLASS);
 		copy.removeAttribute("data-slice");
 		copy.removeAttribute("data-edge");
-		copy.style.setProperty("--_edge", rgb);
+		copy.style.setProperty("--_edge", colour);
 		slice.before(copy);
 
 		// The slice itself, narrower, over it.

@@ -89,7 +89,7 @@ block content
 		p A parent can be invisible, with an opacity of 0, until its own script starts the animation. If the chart comes into view before that, Tablechart waits until the parent starts to animate in, or becomes visible.
 
 	+section("In print")
-		p When the page is printed, Tablechart shows every chart whole. But a parent that has not animated in yet is still invisible, so its chart is not printed. Make the parent visible in print, as the example above does:
+		p When the page is printed, Tablechart shows every chart whole. But a parent that has not animated in yet is still invisible, so its chart is not printed. If you want the chart in print, the parent needs to be visible in print too, like in the example above:
 
 		+codeblock('CSS').
 			@media print {

@@ -12,7 +12,7 @@ block content
 				p.lead A line through the values, or several lines.
 
 	+section("Line chart")
-		p Each row of the table is a point. The number is shown above each point.
+		p Each row of the table is a point. The number is shown above each marker.
 
 		+chart
 			figure(data-chart="line")
@@ -28,7 +28,7 @@ block content
 								td= row[1]
 
 	+section("Smooth")
-		p If the figure has #[code data-chart-shape="smooth"], the line is a curve through every point. It never goes higher or lower than the points on either side of it, so the curve shows no peak or dip that is not in the data, and a flat stretch stays flat.
+		p If the figure has #[code data-chart-shape="smooth"], the line is a curve through every point. It never goes higher or lower than the points on either side of it, so the curve shows no peak or dip that is not in the data, and a flat stretch is flat in the curve too.
 
 		+chart(null, '1')
 			figure(data-chart="line" data-chart-shape="smooth")
@@ -46,7 +46,7 @@ block content
 		p If you want to make every line and area smooth, set the #[code shape] option to #[code "smooth"]. Then #[code data-chart-shape="straight"] makes one chart straight again.
 
 	+section("Grow")
-		p If the figure has #[code data-chart-animate="grow"], the line grows from zero instead of from left to right. The points move with it, and the numbers appear when it is done.
+		p If the figure has #[code data-chart-animate="grow"], the line grows from zero instead of from left to right. The markers move with it, and the numbers appear when it is done.
 
 		+chart(null, '1')
 			figure(data-chart="line" data-chart-shape="smooth" data-chart-animate="grow")
@@ -64,7 +64,7 @@ block content
 		p If you want to make every line and area grow, set the #[code animate] option to #[code "grow"]. A chart with triggered steps (like from Reveal.js fragments) still builds from left to right. See #[a(href=url('/styling/animation.html')) Animation].
 
 	+section("Below zero")
-		p A line can cross zero. A number below zero is shown under its point, and a grey line marks zero.
+		p A line can cross zero. A number below zero is shown under its marker, and a grey line marks zero.
 
 		+chart(null, '7-8,10')
 			figure(data-chart="line" data-chart-shape="smooth" data-chart-animate="grow")
@@ -100,12 +100,12 @@ block content
 
 		p The numbers depend on the number of lines:
 		ul
-			li One line: the number is above each point.
-			li Two lines: the number of the higher point is above it, the number of the lower point below it.
-			li Three lines or more: if there is room, the number is above its point. If not, it is below it. If there is no room there either, the chart has to omit it. If you hover over the chart above a name (or tap it on a touch device), a tooltip shows all numbers at that place. If one line is highlighted, only that line shows its numbers.
+			li One line: the number is above each marker.
+			li Two lines: the number of the higher marker is above it, the number of the lower marker below it.
+			li Three lines or more: if there is room, the number is above its marker. If not, it is below it. If there is no room there either, the chart has to omit it. If you hover over the chart above a name (or tap it on a touch device), a tooltip shows all numbers at that place. If one line is highlighted, only that line shows its numbers.
 
-	+section("Points")
-		p With several lines, each line has its own point. There are six points, always in the same order. After six lines, the points start again with the next line style. So there are 24 different lines, and the 25th line looks like the first. The legend shows the same points.
+	+section("Markers")
+		p With several lines, each line gets a different marker. There are six markers, always in the same order. After six lines, the markers start again with the next line style. So there are 24 different lines, and the 25th line looks like the first. The legend shows the same markers.
 
 		- const looks = [['circle', 'Filled circle'], ['circle open', 'Open circle'], ['square', 'Filled square'], ['square open', 'Open square'], ['diamond', 'Filled diamond'], ['diamond open', 'Open diamond']]
 		- const rounds = [['', 'Solid'], ['dashed', 'Dashed'], ['dotted', 'Dotted'], ['dash-dot', 'Dash-dot']]
@@ -145,7 +145,7 @@ block content
 								td= row[3]
 								td= row[4]
 
-		p If you want another point on a line, add #[code data-marker] to its column header: #[code circle], #[code square] or #[code diamond]. If you want an open point, add #[code open], such as #[code data-marker="diamond open"].
+		p If you want another marker on a line, add #[code data-marker] to its column header: #[code circle], #[code square] or #[code diamond]. If you want an open marker, add #[code open], such as #[code data-marker="diamond open"].
 
 		+chart(null, '4')
 			figure(data-chart="line" data-chart-legend)
@@ -162,7 +162,7 @@ block content
 								td= row[1]
 								td= row[2]
 
-		p An open point is cut out of the line, so the background shows through it.
+		p An open marker is cut out of the line, so the background shows through it.
 
 	+section("Dashed and dotted lines")
 		p If the column header of a line has #[code data-line="dashed"], #[code data-line="dotted"] or #[code data-line="dash-dot"], the line is dashed, dotted or has dashes and dots. The legend shows the same line.
@@ -189,7 +189,7 @@ block content
 								td= row[4]
 								td= row[5]
 
-		p If you want another pattern or another line width, see #[a(href=url('/styling/parts.html#lines-and-points')) Lines and points].
+		p If you want another pattern or another line width, see #[a(href=url('/styling/parts.html#lines-and-markers')) Lines and markers].
 		p If you want to give each line its own colour, use a #[a(href=url('/styling/colours.html')) palette].
 
 	+section("Your own order")
@@ -207,7 +207,7 @@ block content
 		p #[code data-marker] and #[code data-line] on a column header still set the look of that one line. On a column chart with a line over it, only the lines count.
 		p If you want this for one chart or one part of a page, add #[code data-chart-lines] to the figure or to an element around it, with the same list as JSON.
 
-		p Some lines do not need to be told apart, such as the lines of a forecast. If you want all lines to look the same, use a list with one item. With #[code marker: "none"], the lines have no points. On one line, #[code data-marker="none"] on its column header does the same.
+		p Some lines do not need to be told apart, such as the lines of a forecast. If you want all lines to look the same, use a list with one item. With #[code marker: "none"], the lines have no markers. On one line, #[code data-marker="none"] on its column header does the same.
 
 		.card
 			.demo
@@ -266,7 +266,7 @@ block content
 								td= row[3]
 
 	+section("Steps")
-		p If the figure has #[code data-chart-shape="step"], each value is a flat line across the width of its row, and the line goes straight up or down to the next row. A step line has no points. A number is shown only where the value changes, in the middle of the rows that have that value.
+		p If the figure has #[code data-chart-shape="step"], each value is a flat line across the width of its row, and the line goes straight up or down to the next row. A step line has no markers. A number is shown only where the value changes, in the middle of the rows that have that value.
 
 		+chart(null, '1')
 			figure(data-chart="line" data-chart-shape="step")
@@ -373,7 +373,7 @@ block content
 					td: code auto last
 					td All values if they fit, and else only the ones after #[code auto].
 
-		p A row with #[code data-value="show"] always shows its value, such as the month a new press came into use. A point is shown where a value is. Each value goes above, below or beside its point, where it is clear of the lines, the names and the other values; a value at a dip tries below first. If there is no such place, it may cross a line, which then stops under the value, but it never covers another value, a name or a point. If two values would still touch, the chart has to omit one of them, with its point. Which one stays goes in this order: a row with #[code data-value="show"], then the last value, the first, the highest, the lowest and the outliers.
+		p A row with #[code data-value="show"] always shows its value, such as the month a new press came into use. A marker is shown where a value is. Each value goes above, below or beside its marker, where it is clear of the lines, the names and the other values; a value at a dip goes below its marker first, if there is room. If there is no such place, it may cross a line, which then stops under the value, but it never covers another value, a name or a marker. If two values would still touch, one of them is left out, together with its marker. The value that is kept is the first in this order: a row with #[code data-value="show"], then the last value, the first, the highest, the lowest and the outliers.
 
 		p If the lines have names at their ends and #[code data-chart-values] has a set with #[code last], the last number of each line goes between the end of the line and its name. With #[code auto], that happens when the values do not all fit. If lines end close together, their numbers move apart with their names.
 
@@ -405,7 +405,7 @@ block content
 		p A value that is not shown is in the tooltip of its row, and in the table for screen readers. In print, #[code data-chart-table="auto"] prints the table, or the summary if the table is long. See #[a(href=url('/features/summary.html')) Summary].
 
 	+section("Axis and gridlines")
-		p By default there is no value axis: the numbers on the points show the values. If you want numbers along the axis, on the left, add #[code data-chart-axis]. If you want a light line at each of those numbers, add #[code data-chart-grid]. You can add one of them, or both. If you want to add them to every chart, set the #[code axis] and #[code grid] options to #[code true].
+		p By default there is no value axis: the numbers on the markers show the values. If you want numbers along the axis, on the left, add #[code data-chart-axis]. If you want a light line at each of those numbers, add #[code data-chart-grid]. You can add one of them, or both. If you want to add them to every chart, set the #[code axis] and #[code grid] options to #[code true].
 
 		+chart(null, '1')
 			figure(data-chart="line" data-chart-axis data-chart-grid)

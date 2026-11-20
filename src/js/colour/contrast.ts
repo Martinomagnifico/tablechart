@@ -1,7 +1,7 @@
 import { LIBRARY_NAME, SHOWN_CLASS } from "../config";
 import { markOf, paintOf, surfaceOf } from "./colour";
 import { APCA, methodOf } from "./core/methods";
-import { over, rgbOf } from "./core/rgb";
+import { css, over, resolve, rgbOf } from "./core/rgb";
 import { tableOf } from "../shared/table";
 
 // How each method writes a contrast in a warning. A line, slice or bar needs 3:1 with the background (WCAG 1.4.11), or Lc 30 with
@@ -45,14 +45,15 @@ export const checkContrast = (figure: HTMLElement): void => {
 	];
 
 	// One message per kind, column and colour, with the rows that have that colour if not all of them do.
-	const found = new Map<string, { kind: string; column: string; rows: Set<string>; all: number; contrast: number }>();
+	const found = new Map<string, { kind: string; column: string; rows: Set<string>; all: number; contrast: number; edged: boolean }>();
 
 	for (const [selector, kind, paint] of parts) {
-		// A bar with an edge has enough contrast at that edge.
-		const elements = Array.from(figure.querySelectorAll(`:is(${selector}):not([data-muted], [data-edge])`));
+		const elements = Array.from(figure.querySelectorAll(`:is(${selector}):not([data-muted])`));
 
 		for (const element of elements) {
-			const paintOf = paint(element);
+			// A mark with an edge is seen by its edge, which may be your own colour.
+			const edge = element.hasAttribute("data-edge") && getComputedStyle(element).getPropertyValue("--_edge").trim();
+			const paintOf = edge ? css(resolve(figure, edge)) : paint(element);
 
 			// A see-through colour is what it makes on the background.
 			const color = over(rgbOf(paintOf), surface);
@@ -62,14 +63,14 @@ export const checkContrast = (figure: HTMLElement): void => {
 			const row = rows[Number(element.getAttribute("data-row") ?? 0) - 1] ?? "";
 			const column = kind === "Slice" ? "" : seriesAttribute ? names[Number(seriesAttribute)] : "";
 			const key = `${kind}|${column}|${paintOf}`;
-			const entry = found.get(key) ?? { kind, column, rows: new Set(), all: 0, contrast };
+			const entry = found.get(key) ?? { kind, column, rows: new Set(), all: 0, contrast, edged: !!edge };
 			entry.rows.add(row);
 			entry.all = elements.filter((other) => other.getAttribute("data-series") === seriesAttribute).length;
 			found.set(key, entry);
 		}
 	}
 
-	for (const { kind, column, rows: hit, all, contrast } of found.values()) {
+	for (const { kind, column, rows: hit, all, contrast, edged } of found.values()) {
 		const named = Array.from(hit).filter(Boolean).map((row) => `"${row}"`);
 		const list = named.join(", ");
 		const several = named.length > 1;
@@ -85,7 +86,7 @@ export const checkContrast = (figure: HTMLElement): void => {
 						: `${several ? "Bars" : "Bar"} ${list}${column ? ` in column "${column}"` : ""} ${several ? "have" : "has"}`;
 
 		console.warn(
-			`[${LIBRARY_NAME}] ${what} a contrast of ${method.show(contrast)} with the background. It needs at least ${method.need(method.part, contrast)} (${method.partRule}).`,
+			`[${LIBRARY_NAME}] ${what} ${edged ? "a border with " : ""}a contrast of ${method.show(contrast)} with the background. It needs at least ${method.need(method.part, contrast)} (${method.partRule}).`,
 			figure
 		);
 	}

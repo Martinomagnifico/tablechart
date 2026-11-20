@@ -33,7 +33,7 @@ block content
 	+section("Names under the chart")
 		ul
 			li If the names under the chart do not fit, they get smaller, down to 70%. If they still do not fit, only every second, third or more is shown, evenly spaced, at full size. A name at an end moves in, so it stays inside the chart.
-			li Each name has a tick above it, at the place of its row, so you can see which point it belongs to, also when it moved in. They have the colour and width of the gridlines, a little stronger. #[code --tablechart-tick-color], #[code --tablechart-tick-opacity] and #[code --tablechart-tick-width] change them. #[code data-chart-ticks="false"], or the #[code ticks] option, turns the ticks off.
+			li Each name has a tick above it, at the place of its row, so you can see which marker it belongs to, also when it moved in. They have the colour and width of the gridlines, a little stronger. #[code --tablechart-tick-color], #[code --tablechart-tick-opacity] and #[code --tablechart-tick-width] change them. #[code data-chart-ticks="false"], or the #[code ticks] option, turns the ticks off.
 
 		p A short name under the chart needs less room. A row can have its full name in the table, which a screen reader and the tooltip read, and a short name for under the chart in #[code data-short].
 
@@ -66,7 +66,7 @@ block content
 
 	+section("Numbers on a line or an area")
 		p If the values of a line would touch, only a few are shown: the first, the last, the highest, the lowest and the values far from the trend. See #[a(href=url('/types/line.html#which-values-are-shown')) Which values are shown].
-		p A point is shown where a value is. If all values are shown and the points would touch each other, the line has no points.
+		p A marker is shown where a value is. If all values are shown and the markers would touch each other, the line gets no markers.
 
 	+section("Numbers on columns and bars")
 		p With many columns, only the numbers of the largest values are shown, each where it is clear of the other columns and numbers.

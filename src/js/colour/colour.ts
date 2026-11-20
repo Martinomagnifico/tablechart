@@ -1,7 +1,12 @@
+import type { AutocontrastPart } from "../config";
 import { contrastOf, luminance, methodOf } from "./core/methods";
 import { blackOrWhite, BLACK, pick, WHITE } from "./core/pick";
 import { css, over, resolve, rgbOf } from "./core/rgb";
 import { towards } from "./core/towards";
+
+/** Whether Tablechart adjusts this part of a chart for contrast: on unless `autocontrast` turns it off. */
+export const adjusts = (figure: HTMLElement, part: AutocontrastPart): boolean =>
+	!(figure.getAttribute("data-autocontrast") ?? "").split(" ").includes(part);
 
 /**
  * Measures the colour behind a chart, as `--_surface`: the first background up from the figure that is not see-through, with
@@ -60,6 +65,13 @@ export const paintOf = (mark: Element): string => {
 export const inkInside = (figure: HTMLElement): void => {
 	const values = figure.querySelectorAll<HTMLElement>(".tablechart-value:is([data-place='inside'], [data-over])");
 	if (!values.length) return;
+
+	// Without `textcolor`, a number inside a dark bar is white, and inside a light bar black: `ink()` in the CSS.
+	if (!adjusts(figure, "textcolor")) {
+		for (const value of values) value.style.removeProperty("--_ink");
+		return;
+	}
+
 	const ink = inkerOf(figure);
 
 	for (const value of values) {
@@ -116,7 +128,7 @@ export const inkNames = (figure: HTMLElement): void => {
 	for (const name of names) {
 		const line = figure.querySelector(`.tablechart-series[data-series="${name.dataset.series}"]:not([data-muted])`);
 		name.style.removeProperty("--_ink");
-		if (!line) continue;
+		if (!line || !adjusts(figure, "textcolor")) continue;
 		const own = rgbOf(getComputedStyle(line).stroke).slice(0, 3);
 		if (contrastOf(method, own, surface) < needed) name.style.setProperty("--_ink", css(towards(own, text, surface, needed, method)));
 	}

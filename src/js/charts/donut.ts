@@ -1,5 +1,5 @@
 import { sizeOf } from "../layout/measure";
-import { measureSurface, paintOf, sharedInk } from "../colour/colour";
+import { adjusts, measureSurface, paintOf, sharedInk } from "../colour/colour";
 import { rgbOf } from "../colour/core/rgb";
 import { DIVIDE_CLASS, LEADER_CLASS, SLICE_CLASS, VIEWBOX_WIDTH } from "../config";
 import { sweepTiming, timing } from "../shared/timing";
@@ -170,7 +170,7 @@ const ring = (fill?: number): ChartType => ({
 		if (within.length) {
 			const figure = svg.closest<HTMLElement>("[data-chart]");
 
-			if (figure) {
+			if (figure && adjusts(figure, "textcolor")) {
 				measureSurface(figure);
 				const { ink, fits } = sharedInk(figure, within.map(({ slice }) => rgbOf(paintOf(slice))));
 				within.forEach(({ label, outside }, index) => (fits[index] ? label.style.setProperty("--_ink", ink) : outside()));
@@ -236,7 +236,9 @@ const ring = (fill?: number): ChartType => ({
 			defs.appendChild(gapMask(id, 0));
 
 			// The mask for slices inside an edge, one edge width narrower all round; used only if a slice gets an edge.
-			const edgeWidth = (Number.parseFloat(getComputedStyle(svg).getPropertyValue("--tablechart-bar-edge-width")) || 1) * unit;
+			const svgStyle = getComputedStyle(svg);
+			const borderWidth = svgStyle.getPropertyValue("--tablechart-bar-border-width") || svgStyle.getPropertyValue("--tablechart-bar-edge-width");
+			const edgeWidth = (Number.parseFloat(borderWidth) || 1) * unit;
 			defs.appendChild(gapMask(`${id}-inside`, edgeWidth));
 			svg.dataset.sliceMask = `${id}-inside`;
 			svg.prepend(defs, group);
