@@ -135,7 +135,7 @@ block content
 										tr(data-kind="total")
 											th End
 											td 123
-						p.playground-card-note A waterfall multiplies the stagger by 2.4, so it builds column by column. If you want it to build like the other charts, set #[code --tablechart-waterfall-stagger-factor] to #[code 1].
+						p.playground-card-note A waterfall multiplies the stagger by 2.4, so it builds column by column. If you want it to build like the other charts, set #[code --tablechart-animation-waterfall-factor] to #[code 1].
 
 	+section("The settings")
 		dl.playground-settings
@@ -144,7 +144,7 @@ block content
 			dt Element time
 			dd How long one bar, column, marker or slice takes. Default: 0.4s.
 			dt Stagger
-			dd When the next element starts, as a share of the element time. At 0 all start together, at 1 each waits for the one before it. Default: 0.25. Note that a waterfall multiplies it by 2.4, so it builds column by column. If you want it to build like the other charts, set #[code --tablechart-waterfall-stagger-factor] to #[code 1].
+			dd When the next element starts, as a share of the element time. At 0 all start together, at 1 each waits for the one before it. Default: 0.25. Note that a waterfall multiplies it by 2.4, so it builds column by column. If you want it to build like the other charts, set #[code --tablechart-animation-waterfall-factor] to #[code 1].
 				span.playground-limit(data-limit="stagger")
 			dt Minimum
 			dd The shortest a whole chart takes. If a chart would end sooner, its columns and their starts slow down together until it takes this long. Default: 0.5s.

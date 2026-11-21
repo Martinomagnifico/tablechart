@@ -95,7 +95,7 @@
 	transform: translate(0, -50%);
 	white-space: nowrap;
 	font-size: #{$namesize};
-	color: var(--_ink, #{$seriesink});
+	color: var(--tablechart-series-name-color, var(--_ink, #{$seriesink}));
 }
 
 .tablechart-legend {

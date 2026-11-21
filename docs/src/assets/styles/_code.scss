@@ -180,3 +180,17 @@ button.copy {
 .code-note {
 	margin: 0;
 }
+
+// A setting for all charts and for one chart: next to each other on a wide screen, under each other on a narrow one.
+.setting-pair {
+	display: grid;
+	gap: 1rem;
+
+	@container (min-width: 700px) {
+		grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+	}
+
+	.code-block {
+		min-width: 0;
+	}
+}

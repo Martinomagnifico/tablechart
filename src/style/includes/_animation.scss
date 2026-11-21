@@ -73,7 +73,7 @@
 			transform: scale(0);
 			transform-box: fill-box;
 			transform-origin: center;
-			transition: transform #{$duration} var(--tablechart-marker-ease, #{$easing}), opacity #{$fade} ease;
+			transition: transform #{$duration} var(--tablechart-animation-marker-ease, var(--tablechart-marker-ease, #{$easing})), opacity #{$fade} ease;
 			transition-delay: calc(var(--i) * #{$stagger});
 		}
 
@@ -137,7 +137,7 @@
 		:where(.tablechart-line) {
 			stroke-dasharray: var(--len);
 			stroke-dashoffset: var(--len);
-			transition: stroke-dashoffset calc(var(--tablechart-annotation-duration, 0.6s) / #{$speed}) #{$easing};
+			transition: stroke-dashoffset calc(var(--tablechart-animation-annotation-duration, var(--tablechart-annotation-duration, 0.6s)) / #{$speed}) #{$easing};
 			transition-delay: calc(var(--after) * #{$stagger});
 		}
 
@@ -171,7 +171,7 @@
 	// A waterfall grows column by column: its stagger is 2.4 times that of other charts, so 0.6 by default, and the next column starts
 	// when the one before it is nearly done. Under the maximum its columns get shorter too, so they keep their order.
 	:where([data-chart="waterfall"]:not([data-animate="sweep"])) {
-		--_factor: var(--tablechart-waterfall-stagger-factor, 2.4);
+		--_factor: var(--tablechart-animation-waterfall-factor, var(--tablechart-waterfall-stagger-factor, 2.4));
 		--_keep: 1;
 	}
 
@@ -419,7 +419,7 @@
 	// A chart in a sequence waits hidden and fades in as its marks start to build.
 
 	:where([data-animate]) {
-		transition: opacity var(--tablechart-queue-duration, 0.4s) ease;
+		transition: opacity var(--tablechart-animation-queue-duration, var(--tablechart-queue-duration, 0.4s)) ease;
 	}
 
 	:where([data-animate].tablechart-queued) {

@@ -580,7 +580,9 @@ block content
 		p A change to these attributes is used the next time the summary is filled, such as after #[code Summary.fill(figure)].
 
 	+section("Who sees what")
-		p #[code data-chart-summary] on the figure, or the #[code summary] option for all charts, says when the summary is shown. It takes the same values as #[code data-chart-table].
+		p #[code summary] sets when the summary is shown. It takes the same values as #[code table].
+
+		+setting('init({ summary: "always" });', '<figure data-chart-summary="always">')
 
 		table
 			thead
@@ -640,10 +642,14 @@ block content
 
 	+section("On paper")
 		p On paper there is nothing only for screen readers: text that is hidden on the page does not reach a PDF. So in print, a chart that has to omit numbers needs its table or its summary.
-		p With #[code data-chart-table="auto"], the table is printed if it has no more than 15 values, rows times value columns. A listener who hears more numbers than that loses track, so a longer table is not printed, and the summary is printed instead. The #[code tablelimit] option sets the number.
+		p With #[code table] set to #[code "auto"], the table is printed if it has no more than 15 values, rows times value columns. A listener who hears more numbers than that loses track, so a longer table is not printed, and the summary is printed instead.
+
+		+setting('init({ table: "auto" });', '<figure data-chart-table="auto">')
+
+		p The #[code tablelimit] option sets the number. It is only an option.
 
 		+codeblock('JS').
-			init({ table: "auto", tablelimit: 24 });
+			init({ tablelimit: 24 });
 
 		p If a chart has to omit numbers, and it prints neither its table nor a summary, those numbers are not on paper at all.
 		p In the print preview of this page, the charts above print their summaries, because they have #[code data-chart-summary="always"].

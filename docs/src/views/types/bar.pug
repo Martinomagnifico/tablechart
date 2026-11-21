@@ -166,7 +166,9 @@ block content
 					span(data-annotation="axis-break" data-from="20")
 
 	+section("Axis and gridlines")
-		p By default there is no value axis: the numbers on the bars show the values. If you want numbers along the axis, under the bars, add #[code data-chart-axis]. If you want a light line at each of those numbers, add #[code data-chart-grid]. You can add one of them, or both. If you want to add them to every chart, set the #[code axis] and #[code grid] options to #[code true].
+		p By default there is no value axis: the numbers on the bars show the values. If you want numbers along the axis, under the bars, set #[code axis] to #[code true]. If you want a light line at each of those numbers, set #[code grid] to #[code true]. You can set one of them, or both.
+
+		+setting('init({ axis: true, grid: true });', '<figure data-chart-axis data-chart-grid>')
 
 		+chart(null, '1')
 			figure(data-chart="bar" data-chart-axis data-chart-grid)

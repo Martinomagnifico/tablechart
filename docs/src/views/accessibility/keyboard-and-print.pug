@@ -18,7 +18,7 @@ block content
 		p If the visitor has asked for reduced motion in their system settings, charts are shown without animation.
 
 	+section("In print and PDF")
-		p If a chart has to omit numbers, the tooltip shows them on screen. On paper there is no tooltip, so such a chart also needs its table. #[code data-chart-table], or the #[code table] option for all charts, says when the table is shown under the chart:
+		p If a chart has to omit numbers, the tooltip shows them on screen. On paper there is no tooltip, so such a chart also needs its table. #[code table] sets when the table is shown under the chart:
 
 		table
 			thead
@@ -47,8 +47,7 @@ block content
 		p If your pages become PDFs, use #[code auto]. Then a table only takes room on the page when the chart needs it.
 		p With #[code auto], a table with more than 15 values is not printed, and the summary is printed instead. A chart that has neither on paper has no alternative in the PDF. See #[a(href=url('/accessibility/screen-readers.html#a-summary-for-a-long-table')) A summary for a long table].
 
-		+codeblock('JS').
-			init({ table: "auto" });
+		+setting('init({ table: "auto" });', '<figure data-chart-table="auto">')
 
 		p Whether a chart has to omit numbers depends on its width. #[code auto] uses the width the chart has on the page.
 

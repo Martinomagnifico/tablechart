@@ -44,6 +44,13 @@ block content
 			li It hides the table from view and adds the chart. Screen readers still read the table, and a translation script still finds the names in it.
 			li When the chart scrolls into view, it builds.
 
+	+section("All charts or one chart")
+		p Most settings are an option of #[code init()] for all charts, and an attribute on a figure for one chart. If a figure has the attribute, the attribute wins over the option.
+
+		+setting('init({ legend: true });', '<figure data-chart-legend="false">')
+
+		p In this example, every chart has a legend except that one. See #[a(href=url('/reference/options.html')) Options] and #[a(href=url('/reference/attributes.html')) Attributes].
+
 	+section("Animation")
 		p By default, a chart builds with an animation when it scrolls into view: when half of the chart is in view. If you want to change how much must be in view, set #[code threshold], from #[code 0] to #[code 1].
 		p If #[code replay] is #[code true], a chart builds again each time it scrolls back into view. If not, it builds once.
@@ -72,15 +79,9 @@ block content
 				document.getElementById('build-demo').tablechart.replay();
 			});
 
-		p If you want a chart on the page from the start, without animation, add #[code data-chart-animate="false"] to the figure. The chart is then shown as soon as the page is ready, also when it is not in view.
+		p If you want a chart on the page from the start, without animation, set #[code animate] to #[code false]. The chart is then shown as soon as the page is ready, also when it is not in view. See #[a(href=url('/styling/animation.html#no-animation')) No animation].
 
-		+codeblock('HTML').
-			<figure data-chart="column" data-chart-animate="false">
-
-		p If you want to do this for every chart, set the #[code animate] option to #[code false]. See #[a(href=url('/styling/animation.html#no-animation')) No animation].
-
-		+codeblock('JS').
-			init({ animate: false });
+		+setting('init({ animate: false });', '<figure data-chart-animate="false">')
 
 	+section("Inside an animated container")
 		p If a chart is inside an element that animates in, for example with a CSS animation, the chart builds when that animation is halfway. Then the chart builds in a container that can already be seen. See #[a(href=url('/features/animated-parents.html')) Animated parents].

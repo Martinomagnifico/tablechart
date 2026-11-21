@@ -54,6 +54,7 @@ block content
 
 		+vars([
 			['--tablechart-name-color', 'The text colour', 'The colour of the names'],
+			['--tablechart-series-name-color', 'The colour of its line, with at least 5:1', 'The names next to the lines. If you want them in the text colour, set <code>currentColor</code>'],
 			['--tablechart-name-gap', '<code>0.45em</code>', 'The space between the columns and the names under them'],
 			['--tablechart-name-max', '<code>40%</code>', 'The widest a name beside a bar may be, as a share of the chart’s width. A longer name wraps'],
 			['--tablechart-name-padding', '<code>0 0.2em</code>', 'The padding of a name under a column'],
@@ -206,7 +207,7 @@ block content
 			['--tablechart-bubble-min', '<code>6px</code>', 'How wide the smallest bubble is, so a small value stays visible'],
 			['--tablechart-marker-size', '<code>10px</code>', 'How wide a marker is, on a chart without a column for the size'],
 			['--tablechart-marker-gap', '<code>2px</code>', 'The edge in the background colour around a marker, so it stands apart from the lines and markers under it'],
-			['--tablechart-marker-ease', 'The easing of the chart', 'How a marker grows as the chart builds, such as an elastic <code>linear()</code> curve'],
+			['--tablechart-animation-marker-ease', 'The easing of the chart', 'How a marker grows as the chart builds, such as an elastic <code>linear()</code> curve'],
 		])
 
 	+section("Candlestick")
@@ -269,8 +270,8 @@ block content
 			['--tablechart-animation-min', '<code>0.5s</code>', 'The shortest a chart takes to build'],
 			['--tablechart-animation-speed', '<code>1</code>', 'Faster or slower than the defaults of each chart type, as a factor, such as <code>1.25</code>'],
 			['--tablechart-animation-stagger', '<code>0.25</code>', 'When the next element starts, as a share of the element time'],
-			['--tablechart-waterfall-stagger-factor', '<code>2.4</code>', 'How many times the stagger a waterfall has, so it builds column by column'],
-			['--tablechart-annotation-duration', '<code>0.6s</code>', 'How long an annotation line takes'],
-			['--tablechart-queue-duration', '<code>0.4s</code>', 'How long a chart in a sequence takes to fade in'],
+			['--tablechart-animation-waterfall-factor', '<code>2.4</code>', 'How many times the stagger a waterfall has, so it builds column by column'],
+			['--tablechart-animation-annotation-duration', '<code>0.6s</code>', 'How long an annotation line takes'],
+			['--tablechart-animation-queue-duration', '<code>0.4s</code>', 'How long a chart in a sequence takes to fade in'],
 		])
 

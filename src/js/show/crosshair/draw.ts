@@ -1,5 +1,5 @@
 import { AXIS_GAP, VIEWBOX_WIDTH } from "../../config";
-import { adjusts, boxOf, inkerOf } from "../../colour/colour";
+import { adjusts, boxerOf, inkerOf } from "../../colour/colour";
 import { rgbOf } from "../../colour/core/rgb";
 import { placeAt, svgEl } from "../../draw/svg";
 import { spread } from "../../layout/labels";
@@ -65,6 +65,7 @@ export const drawCrosshair = (state: ChartState, index: number, near: number): n
 	labels.setAttribute("aria-hidden", "true");
 	labels.inert = true;
 	const ink = adjusts(state.figure, "textcolor") ? inkerOf(state.figure) : null;
+	const boxer = ink ? boxerOf(state.figure) : null;
 
 	const valueLabel = (text: string, colour: string, y: number) => {
 		const label = document.createElement("span");
@@ -72,10 +73,10 @@ export const drawCrosshair = (state: ChartState, index: number, near: number): n
 		label.textContent = text;
 		label.style.setProperty("--_line", colour);
 
-		if (ink) {
+		if (ink && boxer) {
 			const text = ink(rgbOf(colour));
 			label.style.setProperty("--_ink", text);
-			label.style.setProperty("--_line", boxOf(rgbOf(colour), rgbOf(text)));
+			label.style.setProperty("--_line", boxer(rgbOf(colour), rgbOf(text)));
 		}
 		if (axis) label.dataset.axis = axis;
 		labels.append(label);

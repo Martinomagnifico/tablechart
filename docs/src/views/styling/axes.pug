@@ -29,9 +29,9 @@ block content
 	+section("Showing axes and gridlines")
 		p Axes and gridlines are not always shown by default. For all charts with a horizontal or vertical value axis, the main axis (the 'baseline') is always shown. You can see that in for example the column and line chart, it is at the bottom, in the bar chart it is at the left. But the value axis is not shown by default, unless the chart type really requires it, such as a #[a(href=url('/types/scatter.html')) scatter chart].
 		
-		p If you want to turn the axes on, add #[code data-chart-axis]. If you want to turn the grid on, add #[code data-chart-grid]. That works for every type except the donut.
-		
-		p If you want to turn it on by default via the config, use the #[code axis] and #[code grid] options.
+		p If you want to turn the axes on, set #[code axis] to #[code true]. If you want to turn the grid on, set #[code grid] to #[code true]. That works for every type except the donut.
+
+		+setting('init({ axis: true, grid: true });', '<figure data-chart-axis data-chart-grid>')
 
 		+chart(null, '1')
 			figure(data-chart="line" data-chart-axis data-chart-grid)
@@ -44,8 +44,11 @@ block content
 								td= row[1]
 
 	+section("The axis on the right")
-		p If you want the numbers of the value axis on the right, set #[code data-chart-axis="right"]. That works on a column, line, area or waterfall chart. On a line chart, the names at the ends of the lines go between the lines and the axis, and the gridlines reach the axis. With a #[a(href=url('/features/tooltips.html#crosshair')) crosshair], the values go over the numbers on the right.
-		p If you want it on the right for all charts, set the #[code axis] option to #[code "right"]. #[code data-chart-axis="left"] then puts it back on the left for one chart.
+		p If you want the numbers of the value axis on the right, set #[code axis] to #[code "right"]. That works on a column, line, area or waterfall chart. On a line chart, the names at the ends of the lines go between the lines and the axis, and the gridlines reach the axis. With a #[a(href=url('/features/tooltips.html#crosshair')) crosshair], the values go over the numbers on the right.
+
+		+setting('init({ axis: "right" });', '<figure data-chart-axis="right">')
+
+		p If every chart has the axis on the right, #[code data-chart-axis="left"] puts it back on the left for one chart.
 
 		+chart(null, '1')
 			figure(data-chart="line" data-chart-axis="right" data-chart-grid)

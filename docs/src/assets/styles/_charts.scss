@@ -123,6 +123,11 @@
 	--tablechart-slice-min: 70%;
 }
 
+// Dark text on the mid teal passes 5:1 but looks weak, so the crosshair values aim for 7:1.
+[data-chart-tooltip="crosshair"] {
+	--tablechart-value-contrast: 7;
+}
+
 // A donut or pie is as tall as it is wide, so on its own it gets a narrower box.
 .demo :is([data-chart="donut"], [data-chart="pie"]) {
 	max-width: 32rem;

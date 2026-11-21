@@ -54,7 +54,7 @@ block content
 					td: code --tablechart-animation-ease
 					td The easing of bars, donuts, and lines and areas that grow: #[code ease-in-out] by default, slow at the start and the end. A line that sweeps does so at an even speed.
 				tr
-					td: code --tablechart-annotation-duration
+					td: code --tablechart-animation-annotation-duration
 					td How long an annotation line takes: 0.6s by default.
 
 		p These are CSS variables, so they can be set on a chart, a section or a whole page. Set on a section, the maximum holds for each chart in it.
@@ -96,7 +96,7 @@ block content
 
 	+section("Waterfalls")
 		p A waterfall grows column by column, like a column chart, but its stagger is 2.4 times that of other charts: 0.6 by default. Each column starts when the one before it is nearly done, so they come one after the other without a pause. Its connector draws as the next column starts. If the whole chart would take longer than the maximum, the columns get shorter, so they keep coming one after the other.
-		p If you want a waterfall to build differently, set #[code --tablechart-waterfall-stagger-factor]. At #[code 1], a waterfall builds like a column chart. The factor multiplies #[code --tablechart-animation-stagger], so if you change the stagger of all charts, a waterfall follows.
+		p If you want a waterfall to build differently, set #[code --tablechart-animation-waterfall-factor]. At #[code 1], a waterfall builds like a column chart. The factor multiplies #[code --tablechart-animation-stagger], so if you change the stagger of all charts, a waterfall follows.
 
 		+chart
 			figure(data-chart="waterfall")
@@ -155,7 +155,7 @@ block content
 		p If you want to draw the ring in one sweep instead, see #[a(href="#grow-or-sweep") Grow or sweep].
 
 	+section("Grow or sweep")
-		p #[code data-chart-animate] on a figure sets how the chart builds:
+		p #[code animate] sets how the chart builds:
 
 		table
 			thead
@@ -335,16 +335,11 @@ block content
 							<table>…</table>
 						</figure>
 
-		p If you want to set it for every chart, use the #[code animate] option. Then #[code data-chart-animate] on a figure sets it for that one chart. A line or area with triggered steps (like from Reveal.js fragments) always sweeps.
+		+setting('init({ animate: "grow" });', '<figure data-chart-animate="grow">')
 
-		+codeblock('JS').
-			init({ animate: "grow" });
+		p A line or area with triggered steps (like from Reveal.js fragments) always sweeps.
 
 	+section("No animation")
-		p If you want to show a chart without animation, add #[code data-chart-animate="false"] to the figure. The chart is then on the page from the start, also when it is not in view. If you want to do this for every chart, set the #[code animate] option to #[code false]. If the visitor prefers reduced motion, charts build without animation anyway.
+		p If you want to show a chart without animation, set #[code animate] to #[code false]. The chart is then on the page from the start, also when it is not in view. If the visitor prefers reduced motion, charts build without animation anyway.
 
-		+codeblock('HTML').
-			<figure data-chart="column" data-chart-animate="false">
-
-		+codeblock('JS').
-			init({ animate: false });
+		+setting('init({ animate: false });', '<figure data-chart-animate="false">')

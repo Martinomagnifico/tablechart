@@ -58,10 +58,9 @@ block content
 								th= row[0]
 								td= row[1]
 
-		p #[code data-chart-tooltip="false"] turns it off. If you want to set it for every chart, use the #[code tooltip] option: #[code "auto"] by default, #[code true], #[code false] or #[code "crosshair"].
+		p #[code tooltip] can be #[code "auto"], the default, #[code true], #[code false] or #[code "crosshair"].
 
-		+codeblock('JS').
-			init({ tooltip: true });
+		+setting('init({ tooltip: true });', '<figure data-chart-tooltip="true">')
 
 	-
 		const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -98,16 +97,17 @@ block content
 		+codeblock('HTML').
 			<figure data-chart="line" data-chart-tooltip="crosshair" data-chart-values="none" data-chart-axis data-chart-grid data-chart-scale="1.2 2.2">
 
-		p On other chart types, #[code crosshair] gives the normal tooltip. If you want a crosshair on every line and area chart, set the #[code tooltip] option to #[code "crosshair"].
+		+setting('init({ tooltip: "crosshair" });', '<figure data-chart-tooltip="crosshair">')
+
+		p On other chart types, #[code crosshair] gives the normal tooltip.
 		p Like the tooltip, the crosshair works with a pointer or a tap, and a second tap on the same place closes it. It is not printed, and screen readers read the table instead.
 		p The line of the crosshair is #[code --tablechart-crosshair-color] and #[code --tablechart-crosshair-width], and the size of its text is #[code --tablechart-crosshair-size].
 
 	+section("On a touch screen")
 		p If a finger starts to move sideways over a chart with a tooltip or crosshair, the chart gets the drag. The tooltip or crosshair follows the finger, also if it then moves up or down, and the page does not scroll. If the finger starts to move up or down, the page scrolls. Two fingers always zoom the page.
-		p The first 4 pixels of movement decide. A start closer than 60° to horizontal goes to the chart. If you want another angle or distance, set the #[code touchdrag] option or #[code data-chart-touchdrag]. If you want the page to scroll in every direction, set it to #[code false].
+		p The first 4 pixels of movement decide. A start closer than 60° to horizontal goes to the chart. If you want another angle or distance, set #[code touchdrag]. If you want the page to scroll in every direction, set it to #[code false].
 
-		+codeblock('JS').
-			init({ touchdrag: { angle: 45, distance: 8 } });
+		+setting('init({ touchdrag: { angle: 45, distance: 8 } });', `<figure data-chart-touchdrag='{"angle": 45, "distance": 8}'>`)
 
 		p While the chart has the drag, the plot has #[code data-dragging]. In a presentation, a sideways drag that starts on a chart does not go to the next slide.
 

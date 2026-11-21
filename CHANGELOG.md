@@ -3,22 +3,25 @@
 ## [1.6.0] - [Unreleased]
 
 ### Added
-- `autocontrast` and `data-chart-autocontrast`, to turn off what Tablechart adjusts for contrast: all of it with `false`, or parts, such as `{ textcolor: false }`.
-- `--tablechart-bar-border-color`: a border in your own colour on every column, bar and slice, also without autocontrast.
-- On the Colours page: the inherited colour, for text and for shapes, and autocontrast on and off side by side.
-- Patterns on columns, bars and slices, to tell series apart without colour: `@martinomagnifico/tablechart/patterns`, with `data-chart-patterns` and `data-pattern`.
-- Accessibility is now a folder of pages: Contrast, Colour vision, Screen readers, and Keyboard, motion and print.
-- With `debug`, a warning shows series that look nearly the same, also with a colour vision deficiency, and have no different patterns.
-- `checks` and `data-chart-checks`, to turn off the warnings in the console, all or by part.
-- `touchdrag` and `data-chart-touchdrag`: on a touch screen, a drag that starts sideways over a chart with a tooltip or crosshair stays with the chart, so a finger can follow a line.
+- `autocontrast` and `data-chart-autocontrast`, to turn off contrast adjustments, all or by part.
+- `--tablechart-bar-border-color`: a border in your own colour, also without autocontrast.
+- Patterns, to tell series apart without colour: `@martinomagnifico/tablechart/patterns`, with `data-chart-patterns` and `data-pattern`.
+- With `debug`, a warning for series that look nearly the same.
+- `checks` and `data-chart-checks`, to turn off the console warnings, all or by part.
+- `touchdrag` and `data-chart-touchdrag`: a sideways drag on a touch screen stays with the chart.
+- `--tablechart-series-name-color`, for the names next to the lines.
+- Docs: Accessibility is a folder of pages, the Colours page shows autocontrast on and off, and every setting shows its option and attribute side by side.
 
 ### Changed
 - `--tablechart-bar-edge` and `--tablechart-bar-edge-width` are now `--tablechart-bar-border` and `--tablechart-bar-border-width`. The old names still work.
-- `--tablechart-point-color` is now `--tablechart-marker-color`. The old name still works. In the docs, the symbol on a line is now a marker.
-- The contrast warning for a bar with a border now checks the border, also one in your own colour.
-- The shadow of the tooltip is stronger in dark mode, so the tooltip stands out from a dark page.
-- On a scroll, the tooltip moves along with its row and fades out, instead of closing at once.
-- A value of the crosshair gets a lighter or darker box where needed, so its text has APCA Lc 60, also with WCAG 2.
+- `--tablechart-point-color` is now `--tablechart-marker-color`. The old name still works.
+- `--tablechart-marker-ease`, `--tablechart-annotation-duration` and `--tablechart-queue-duration` now start with `--tablechart-animation-`, and `--tablechart-waterfall-stagger-factor` is `--tablechart-animation-waterfall-factor`. The old names still work.
+- The contrast warning for a bar with a border checks the border.
+- The tooltip has a stronger shadow in dark mode.
+- On a scroll, the tooltip fades out with its row.
+- On a touch screen, the tooltip and crosshair open and close when the finger lifts, so a scroll does not open them.
+- The value boxes of the crosshair get enough contrast.
+- Names next to a line get 5:1 contrast, like numbers inside bars.
 
 
 ## [1.5.3] - [Unreleased]

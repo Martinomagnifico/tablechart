@@ -43,7 +43,9 @@ block content
 								th= row[0]
 								td= row[1]
 
-		p If you want to make every line and area smooth, set the #[code shape] option to #[code "smooth"]. Then #[code data-chart-shape="straight"] makes one chart straight again.
+		+setting('init({ shape: "smooth" });', '<figure data-chart-shape="smooth">')
+
+		p If every chart is smooth, #[code data-chart-shape="straight"] makes one chart straight again.
 
 	+section("Grow")
 		p If the figure has #[code data-chart-animate="grow"], the line grows from zero instead of from left to right. The markers move with it, and the numbers appear when it is done.
@@ -61,7 +63,9 @@ block content
 								th= row[0]
 								td= row[1]
 
-		p If you want to make every line and area grow, set the #[code animate] option to #[code "grow"]. A chart with triggered steps (like from Reveal.js fragments) still builds from left to right. See #[a(href=url('/styling/animation.html')) Animation].
+		+setting('init({ animate: "grow" });', '<figure data-chart-animate="grow">')
+
+		p A chart with triggered steps (like from Reveal.js fragments) still builds from left to right. See #[a(href=url('/styling/animation.html')) Animation].
 
 	+section("Below zero")
 		p A line can cross zero. A number below zero is shown under its marker, and a grey line marks zero.
@@ -193,19 +197,11 @@ block content
 		p If you want to give each line its own colour, use a #[a(href=url('/styling/colours.html')) palette].
 
 	+section("Your own order")
-		p If you want another look for every line chart, also later ones, set the #[code lines] option. Each next line gets the next item, and after the last item the order starts again. An item can have #[code marker], #[code open] and #[code line]. The legend and the tooltip show the same look.
+		p If you want another look for the lines, use a list. Each next line gets the next item, and after the last item the order starts again. An item can have #[code marker], #[code open] and #[code line]. The legend and the tooltip show the same look.
 
-		+codeblock('JS').
-			init({
-				lines: [
-					{ marker: "square" },
-					{ marker: "diamond", open: true, line: "dashed" },
-					{ marker: "circle", line: "dotted" },
-				],
-			});
+		+setting('init({\n\tlines: [\n\t\t{ marker: "square" },\n\t\t{ marker: "diamond", open: true, line: "dashed" },\n\t],\n});', `<figure data-chart-lines='[\n\t{"marker": "square"},\n\t{"marker": "diamond", "open": true, "line": "dashed"}\n]'>`)
 
-		p #[code data-marker] and #[code data-line] on a column header still set the look of that one line. On a column chart with a line over it, only the lines count.
-		p If you want this for one chart or one part of a page, add #[code data-chart-lines] to the figure or to an element around it, with the same list as JSON.
+		p The attribute also works on an element around several charts. #[code data-marker] and #[code data-line] on a column header still set the look of that one line. On a column chart with a line over it, only the lines count.
 
 		p Some lines do not need to be told apart, such as the lines of a forecast. If you want all lines to look the same, use a list with one item. With #[code marker: "none"], the lines have no markers. On one line, #[code data-marker="none"] on its column header does the same.
 
@@ -349,7 +345,9 @@ block content
 				(20 + i * 0.35 + 4 * Math.cos(((i % 12) / 6) * Math.PI) + ((i * 7) % 5) * 0.4).toFixed(1),
 				i === 14,
 			]);
-		p A value for every row is too much on a line with many rows. With #[code data-chart-values], or the #[code values] option for all charts, you choose which values a line or an area chart shows:
+		p A value for every row is too much on a line with many rows. #[code values] sets which values a line or an area chart shows:
+
+		+setting('init({ values: "first last" });', '<figure data-chart-values="first last">')
 
 		table
 			thead
@@ -405,7 +403,9 @@ block content
 		p A value that is not shown is in the tooltip of its row, and in the table for screen readers. In print, #[code data-chart-table="auto"] prints the table, or the summary if the table is long. See #[a(href=url('/features/summary.html')) Summary].
 
 	+section("Axis and gridlines")
-		p By default there is no value axis: the numbers on the markers show the values. If you want numbers along the axis, on the left, add #[code data-chart-axis]. If you want a light line at each of those numbers, add #[code data-chart-grid]. You can add one of them, or both. If you want to add them to every chart, set the #[code axis] and #[code grid] options to #[code true].
+		p By default there is no value axis: the numbers on the markers show the values. If you want numbers along the axis, on the left, set #[code axis] to #[code true]. If you want a light line at each of those numbers, set #[code grid] to #[code true]. You can set one of them, or both.
+
+		+setting('init({ axis: true, grid: true });', '<figure data-chart-axis data-chart-grid>')
 
 		+chart(null, '1')
 			figure(data-chart="line" data-chart-axis data-chart-grid)

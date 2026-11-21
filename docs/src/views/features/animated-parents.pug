@@ -75,15 +75,9 @@ block content
 			})();
 
 	+section("Earlier or later")
-		p By default, the chart builds when the element around it is halfway. If you want another moment, add #[code data-chart-entrance] to the figure, from #[code 0] to #[code 1]. With #[code 0], the chart builds as soon as the element starts to move. With #[code 1], it builds when the element is in.
+		p By default, the chart builds when the element around it is halfway. If you want another moment, set #[code entrance] from #[code 0] to #[code 1]. With #[code 0], the chart builds as soon as the element starts to move. With #[code 1], it builds when the element is in.
 
-		+codeblock('HTML').
-			<figure data-chart="column" data-chart-entrance="0.25">
-
-		p If you want to set it for every chart, use the #[code entrance] option.
-
-		+codeblock('JS').
-			init({ entrance: 0.25 });
+		+setting('init({ entrance: 0.25 });', '<figure data-chart-entrance="0.25">')
 
 	+section("A parent that is still hidden")
 		p A parent can be invisible, with an opacity of 0, until its own script starts the animation. If the chart comes into view before that, Tablechart waits until the parent starts to animate in, or becomes visible.

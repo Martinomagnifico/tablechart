@@ -92,14 +92,11 @@ block content
 		p If the full range of the data does not fit in the chart, the chart will start to hide the first rows, and more if the screen gets smaller or the data larger. The table and a summary still keep all rows.
 
 		p If that cropping happens, then a line (the #[code croptext] in the global options) under the chart informs the user about it: #[code "Showing the last {shown} of {rows} rows. The table still contains all rows."]. 
-		p You can change that informative line with the #[code croptext] option in the global options, or do it per chart with #[code data-chart-croptext]. You can use some placeholders in it: #[code {shown}] is the number of candles that are shown, and #[code {rows}] the number of rows. Both get the number formatting of the page. 
-		
-		p Set it globally:
+		p #[code croptext] changes that line. You can use some placeholders in it: #[code {shown}] is the number of candles that are shown, and #[code {rows}] the number of rows. Both get the number formatting of the page.
 
-		+codeblock('JS').
-			init({ croptext: "Showing the last {shown} of {rows} days. The table still contains all rows." });
+		+setting('init({ croptext: "The last {shown} of {rows} days." });', '<figure data-chart="candlestick" data-chart-croptext="The last {shown} of {rows} days.">')
 
-		p Or per chart type. Only candlestick charts are cropped now, but other types may be later, and words such as "trading days" only fit candlesticks. #[code default] is the text for all other types. Without it, they get the text of Tablechart:
+		p The option can also have a text per chart type. Only candlestick charts are cropped now, but other types may be later, and words such as "trading days" only fit candlesticks. #[code default] is the text for all other types. Without it, they get the text of Tablechart:
 
 		+codeblock('JS').
 			init({
@@ -108,11 +105,6 @@ block content
 					default: "The chart shows {shown} of {rows} rows. The others are in the table.",
 				},
 			});
-
-		p Or per instance:
-
-		+codeblock('HTML').
-			<figure data-chart="candlestick" data-chart-croptext="The last {shown} of {rows} trading days.">
 
 		p With #[code data-chart-keys], the line gets a translation key that ends in #[code -crop]. The text with #[code {shown}] and #[code {rows}] is in a hidden template, and a translation script translates that template by its key. If the #[code lang] attribute changes, the chart is redrawn, and the line is filled again from the template. The chart adds the line and its template itself. In the page, they look like this:
 

@@ -97,13 +97,9 @@ block content
 										td= row[1]
 										td= row[2]
 
-		p If you want to choose these colours yourself, set the #[code autocontrast] option to #[code false], or to an object with the parts that are off. Parts that are not in the object are #[code true], the default. #[code data-chart-autocontrast] on a figure does the same, with the object as JSON.
+		p If you want to choose these colours yourself, set #[code autocontrast] to #[code false], or to an object with the parts that are off. Parts that are not in the object are #[code true], the default.
 
-		+codeblock('JS').
-			init({ autocontrast: { textcolor: false } });
-
-		+codeblock('HTML').
-			<figure data-chart="column" data-chart-autocontrast='{ "bordercolor": false }'>
+		+setting('init({ autocontrast: { textcolor: false } });', `<figure data-chart-autocontrast='{"textcolor": false}'>`)
 
 		p Without #[code textcolor], a number inside a dark bar is white, and a number inside a light bar is black. The warnings in the console still run, and show each colour with too little contrast. A border of your own colour is always there, also with #[code autocontrast: false].
 

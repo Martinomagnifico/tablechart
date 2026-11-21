@@ -12,7 +12,7 @@ block content
 				p.lead Everything init() takes.
 
 	+section("Set options")
-		p The options go to #[code init()]. Options that you leave out keep their default.
+		p The options go to #[code init()]. Options that you leave out keep their default. Most options also have an attribute for one figure, such as #[code data-chart-legend] for #[code legend]. If a figure has the attribute, the attribute wins over the option.
 
 		+codeblock('JS').
 			init({

@@ -4,6 +4,7 @@ import { place } from "../layout/place";
 import { noteCell } from "../build/read-table";
 import type { ChartState, TooltipLine } from "../types";
 import { tableOf } from "../shared/table";
+import { tapOf } from "./tap";
 
 // ---------------------------------------------------------------------------------------------------------------------------------
 
@@ -394,11 +395,16 @@ export const attachTooltip = (state: ChartState, config: Config, auto = false): 
 	};
 
 	let pointed: number | null = null;
+	const tap = tapOf(plot);
 
 	const point = (event: PointerEvent) => {
+		const touch = event.pointerType !== "mouse";
+		const touched = touch ? tap(event) : null;
+		if (touch && !touched) return;
+
 		// A click or a tap is meant; a mouse that did not move is not.
-		if (event.type === "pointerdown") resting = false;
-		else if (event.pointerType === "mouse" && (!moved || resting)) return;
+		if (event.type === "pointerdown" || touch) resting = false;
+		else if (event.type === "pointerup" || !moved || resting) return;
 
 		if (!plot.classList.contains(PLACED_CLASS) || !state.figure.classList.contains(SHOWN_CLASS)) return;
 
@@ -410,8 +416,8 @@ export const attachTooltip = (state: ChartState, config: Config, auto = false): 
 		// Off every row but still on the plot, such as between the markers of a scatter chart: closed at once.
 		if (index === null || busy(index)) return owner === state ? hide() : undefined;
 
-		// A second tap on the row whose tooltip is open closes it.
-		if (event.type === "pointerdown" && event.pointerType !== "mouse" && owner === state && shownRow === index) return hide();
+		// A second short tap on the open row closes it.
+		if (touched !== "drag" && touch && owner === state && shownRow === index) return touched === "short" ? hide() : undefined;
 		show(state, index, config);
 	};
 
@@ -439,7 +445,12 @@ export const attachTooltip = (state: ChartState, config: Config, auto = false): 
 	state.svg.addEventListener("transitioncancel", arrive);
 	plot.addEventListener("pointermove", point);
 	plot.addEventListener("pointerdown", point);
-	plot.addEventListener("pointercancel", () => owner === state && leave());
+	plot.addEventListener("pointerup", point);
+
+	plot.addEventListener("pointercancel", (event) => {
+		tap(event);
+		if (owner === state) leave();
+	});
 
 	plot.addEventListener("pointerleave", (event) => {
 		// A tap ends with the pointer leaving; the tooltip stays until the next tap elsewhere.

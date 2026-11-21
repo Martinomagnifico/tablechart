@@ -59,7 +59,9 @@ block content
 								th= row[0]
 								td= row[1]
 
-		p If you want to make every line and area grow, set the #[code animate] option to #[code "grow"]. A chart with triggered steps (like from Reveal.js fragments) still builds from left to right. See #[a(href=url('/styling/animation.html')) Animation].
+		+setting('init({ animate: "grow" });', '<figure data-chart-animate="grow">')
+
+		p A chart with triggered steps (like from Reveal.js fragments) still builds from left to right. See #[a(href=url('/styling/animation.html')) Animation].
 
 	+section("Below zero")
 		p Below zero, the area hangs down from the zero line, and a number is shown under its marker.
@@ -225,7 +227,9 @@ block content
 								td= row[1]
 
 	+section("Axis and gridlines")
-		p By default there is no value axis: the numbers on the markers show the values. If you want numbers along the axis, on the left, add #[code data-chart-axis]. If you want a light line at each of those numbers, add #[code data-chart-grid]. You can add one of them, or both. If you want to add them to every chart, set the #[code axis] and #[code grid] options to #[code true].
+		p By default there is no value axis: the numbers on the markers show the values. If you want numbers along the axis, on the left, set #[code axis] to #[code true]. If you want a light line at each of those numbers, set #[code grid] to #[code true]. You can set one of them, or both.
+
+		+setting('init({ axis: true, grid: true });', '<figure data-chart-axis data-chart-grid>')
 
 		+chart(null, '1')
 			figure(data-chart="area" data-chart-axis data-chart-grid)

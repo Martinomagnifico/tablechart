@@ -193,6 +193,15 @@ mixin codeblock(type, label, lines)
 						+reindent_block_html()
 							block
 
+//- A setting for all charts and for one chart, side by side on a wide screen. The code is given as text, so JSON quotes stay as they are.
+mixin setting(option, attribute)
+	.setting-pair
+		if option
+			+codeblock('JS', 'All charts')
+				| !{option}
+		if attribute
+			+codeblock('HTML', 'One chart')
+				| !{attribute}
 
 mixin coffee()
 	svg(xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="inherit" stroke-linecap="round" stroke-linejoin="round")

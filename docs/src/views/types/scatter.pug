@@ -93,10 +93,9 @@ block content
 		p If there is room, a name is shown to the right of its marker. If not, it goes to the left, above, below, or to one of the corners. A name does not cover a marker or another name, and stays inside the axes. Larger markers get their place first.
 		p If a name has no room at all, the chart has to omit it. The chart then has a tooltip: if you hover over a marker (or tap it on a touch device), its name is shown. See #[a(href=url('/features/tooltips.html')) Tooltips].
 		p If rows have the same two numbers, their markers are in the same place. They then share one name, with the number of the other rows, such as #[strong Boskoop +1] above. The tooltip of that marker shows all their names.
-		p If you want to turn the names off, add #[code data-chart-names="false"]. The tooltip then shows the name of the marker you hover over or tap. If you want to turn them off on every scatter chart, set the #[code names] option to #[code false].
+		p If you want to turn the names off, set #[code names] to #[code false]. The tooltip then shows the name of the marker you hover over or tap.
 
-		+codeblock('HTML').
-			<figure data-chart="scatter" data-chart-names="false">
+		+setting('init({ names: false });', '<figure data-chart="scatter" data-chart-names="false">')
 
 		p If a chart has more than 400 markers, the chart has to omit all names, because finding room for each of them would take too long. If you hover over a marker (or tap it on a touch device), the tooltip shows its name.
 
@@ -122,7 +121,9 @@ block content
 		p If you do not give numbers, the axis goes up in steps of 1, 2 or 5 times 10, 100 and so on. If the chart is narrow, it shows fewer numbers, so they do not touch.
 
 	+section("Gridlines")
-		p If you want a light line at each number along both axes, add #[code data-chart-grid]. If you want to add them to every chart, set the #[code grid] option to #[code true].
+		p If you want a light line at each number along both axes, set #[code grid] to #[code true].
+
+		+setting('init({ grid: true });', '<figure data-chart="scatter" data-chart-grid>')
 
 		+chart(null, '1')
 			figure(data-chart="scatter" data-chart-grid)
@@ -143,10 +144,10 @@ block content
 		p #[code --tablechart-grid-color], #[code --tablechart-grid-opacity] and #[code --tablechart-grid-width] set how the gridlines look. #[code --tablechart-axis-color], #[code --tablechart-axis-width] and #[code --tablechart-axis-size] set the axes and the text along them. See #[a(href=url('/styling/axes.html')) Axes and gridlines].
 
 	+section("Elastic markers")
-		p A marker grows from its middle as the chart builds, with the easing of the chart. #[code --tablechart-marker-ease] sets the easing of the markers only. If it goes above 1, a marker grows a bit too large and settles, and with a #[code linear()] curve it bounces a few times. A bounce is easier to see with a longer element time, such as #[code 1.2s]. The element time can be as long as the maximum, #[code 2s] by default.
+		p A marker grows from its middle as the chart builds, with the easing of the chart. #[code --tablechart-animation-marker-ease] sets the easing of the markers only. If it goes above 1, a marker grows a bit too large and settles, and with a #[code linear()] curve it bounces a few times. A bounce is easier to see with a longer element time, such as #[code 1.2s]. The element time can be as long as the maximum, #[code 2s] by default.
 
 		+chart(null, '1')
-			figure(data-chart="scatter" data-chart-grid style="--tablechart-marker-ease: linear(0, 0.64 10%, 1.11 20%, 1.21 28%, 1.11 40%, 0.98 52%, 0.95 62%, 0.98 75%, 1.01 88%, 1); --tablechart-animation-element-duration: 1.2s")
+			figure(data-chart="scatter" data-chart-grid style="--tablechart-animation-marker-ease: linear(0, 0.64 10%, 1.11 20%, 1.21 28%, 1.11 40%, 0.98 52%, 0.95 62%, 0.98 75%, 1.01 88%, 1); --tablechart-animation-element-duration: 1.2s")
 				figcaption: b Elastic markers
 				table
 					thead

@@ -100,12 +100,11 @@ block content
 		p The file has no column names. A screen reader reads the chart as a table, and uses the header row to say what each value is: "Rain (mm), 67" instead of only "67". So the header row is written in the figure, and the rows of the transform go under it. See #[a(href="#missing-names") Missing names].
 
 		h3#one-transform-for-every-chart One transform for every chart
-		p If every endpoint on a page has the same structure, the #[code transform] option sets one transform for every figure with #[code data-chart-src]:
+		p If every endpoint on a page has the same structure, #[code transform] sets one transform for every figure with #[code data-chart-src]. The transforms themselves are only an option.
 
-		+codeblock('JS').
-			init({ transforms: { perMonth }, transform: "perMonth" });
+		+setting('init({ transforms: { perMonth }, transform: "perMonth" });', '<figure data-chart-src="rain.json" data-chart-transform="perMonth">')
 
-		p A figure with #[code data-chart-transform] uses its own transform instead. If a file is already in one of the structures above, #[code data-chart-transform="none"] on its figure reads the file as it is.
+		p If a file is already in one of the structures above, #[code data-chart-transform="none"] on its figure reads the file as it is.
 
 		h3#what-a-transform-does What a transform does
 		ul
