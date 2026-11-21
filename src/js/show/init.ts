@@ -6,7 +6,9 @@ import { layout } from "../layout/layout";
 import { animated } from "../shared/settings";
 import { putMasksOn, setShown } from "./shown";
 import { inkInside, inkNames, measureSurface } from "../colour/colour";
+import { applyPatterns } from "../patterns/hook";
 import { edgeBars } from "../colour/edges";
+import { checkAlike } from "../colour/alike";
 import { checkContrast, checkTextContrast } from "../colour/contrast";
 import { debug } from "../shared/debug";
 import { assignKeys } from "../build/read-table";
@@ -264,8 +266,16 @@ const watch = (first: ChartState, config: Config): TablechartChart => {
 
 		if (!checked) {
 			checked = true;
-			checkContrast(state.figure);
-			checkTextContrast(state.figure);
+			// The warnings in the console, unless `checks` turns them off.
+			const off = (state.figure.getAttribute("data-checks") ?? "").split(" ");
+
+			if (!off.includes("contrast")) {
+				checkContrast(state.figure);
+				checkTextContrast(state.figure);
+			}
+
+			// Whether colours look too much alike is advice, not a measure of WCAG: only while working on a page.
+			if (debug.enabled && !off.includes("similarcolours")) checkAlike(state.figure);
 		}
 
 		placed = width;
@@ -492,6 +502,7 @@ const followScheme = (): void => {
 			textColours.set(figure, text);
 
 			if (changed) {
+				applyPatterns(figure);
 				inkInside(figure);
 				inkNames(figure);
 				edgeBars(figure);

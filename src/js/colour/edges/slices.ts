@@ -1,6 +1,7 @@
 // A slice of a donut or pie whose colour has too little contrast gets an edge all round its shape, also along the gaps and round corners.
 // Under the slice is a copy in the colour of the edge; the slice itself is one edge width narrower, and its gaps one edge width wider.
 import { short } from "../../draw/svg";
+import { paintOf } from "../colour";
 import { rgbOf } from "../core/rgb";
 
 export const SLICE_EDGE_CLASS = "tablechart-slice-edge";
@@ -109,7 +110,7 @@ export const edgeSlices = (
 	const width = pixelWidth * unit;
 
 	for (const slice of Array.from(svg.querySelectorAll<SVGCircleElement>(`circle.${SLICE_CLASS}`))) {
-		const colour = edge(rgbOf(getComputedStyle(slice).stroke).slice(0, 3), slice);
+		const colour = edge(rgbOf(paintOf(slice)).slice(0, 3), slice);
 		const key = figure.querySelector<HTMLElement>(`.tablechart-categories span[data-slice="${slice.getAttribute("data-slice")}"]`);
 
 		// A slice with an edge has enough contrast at that edge, so the contrast check leaves it out.

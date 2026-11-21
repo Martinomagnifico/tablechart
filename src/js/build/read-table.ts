@@ -78,6 +78,7 @@ export const readSeries = (figure: HTMLElement, rows: Row[], langattribute: stri
 			key: (langattribute && head?.getAttribute(langattribute)) || null,
 			focus: head?.getAttribute("data-kind") === "focus",
 			marker: head?.getAttribute("data-marker") ?? null,
+			pattern: head?.getAttribute("data-pattern") ?? null,
 			line: lineOf(head?.getAttribute("data-line")),
 			group: !!head?.hasAttribute("data-group"),
 			chart: head?.getAttribute("data-chart") === "line" ? "line" : null,

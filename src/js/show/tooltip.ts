@@ -128,6 +128,8 @@ const colourOf = (state: ChartState, series: number): string | undefined => {
 	// An area that fades has no one colour; its line does. A halo has the colour of the background.
 	const mark = state.svg.querySelector(`[data-series="${series + 1}"]:not(.tablechart-hole, .tablechart-halo, .tablechart-area:not([data-stacked]))`);
 	if (!mark) return undefined;
+	const plain = mark.getAttribute("data-plain");
+	if (plain) return plain;
 	const style = getComputedStyle(mark);
 	return style.fill && style.fill !== "none" ? style.fill : style.stroke;
 };
@@ -158,6 +160,7 @@ const rowLines = (state: ChartState, index: number, config: Config): TooltipLine
 							getComputedStyle(named).getPropertyValue("--tablechart-point-color").trim(),
 						box: named.dataset.swatch === "box",
 						edge: named.style.getPropertyValue("--_edge"),
+						pattern: named.style.getPropertyValue("--_pattern"),
 					}
 				: undefined,
 		});
@@ -234,6 +237,7 @@ const show = (state: ChartState, index: number, config: Config): void => {
 			if (sample?.box) {
 				key.dataset.sample = "box";
 				if (sample.edge) key.style.setProperty("--_edge", sample.edge);
+				if (sample.pattern) key.style.setProperty("--_pattern", sample.pattern);
 			}
 
 			// A series without a box is a line, also a step line without points.

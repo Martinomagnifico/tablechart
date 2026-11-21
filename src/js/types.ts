@@ -58,6 +58,9 @@ export interface Series {
 	marker: string | null;
 	line: "dashed" | "dotted" | "dash-dot" | null;
 
+	/** `data-pattern` on the header, such as `stripes` or `url(leaf.svg)`. */
+	pattern: string | null;
+
 	/** `data-group` on the header: the cells name a group, such as "Predefined". */
 	group: boolean;
 
@@ -320,7 +323,7 @@ export interface TooltipLine {
 	colour?: string;
 
 	/** The shape of that key, as in the legend: a line with its point, or a box. */
-	sample?: { marker: string | null; open: boolean; line: string | null; box: boolean; point?: string; edge?: string };
+	sample?: { marker: string | null; open: boolean; line: string | null; box: boolean; point?: string; edge?: string; pattern?: string };
 }
 
 export interface HeadroomInput {

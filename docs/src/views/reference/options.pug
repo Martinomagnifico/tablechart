@@ -73,9 +73,17 @@ block content
 					td: code false
 					td If #[code true], the names of the lines are in a legend under the chart. If #[code "toggle"], a click on a name also turns its series off and on. #[code data-chart-legend] on a figure sets it for one chart.
 				tr
+					td: code patterns
+					td: code false
+					td Patterns on columns, bars and slices: #[code true] for the built-in order, or a list such as #[code ["stripes", "dots"]]. Needs the script of the patterns. #[code data-chart-patterns] on a figure or a parent sets it for those charts. See #[a(href=url('/features/patterns.html')) Patterns].
+				tr
 					td: code autocontrast
 					td: code true
 					td What Tablechart adjusts for contrast: #[code true] all, #[code false] nothing, or an object with the parts that are off, such as #[code { textcolor: false }]. #[code data-chart-autocontrast] on a figure sets it for one chart. See #[a(href=url('/styling/colours.html#autocontrast')) Autocontrast].
+				tr
+					td: code checks
+					td: code true
+					td The warnings in the console: #[code true] all, #[code false] none, or an object with the parts that are off: #[code contrast] and #[code similarcolours]. #[code data-chart-checks] on a figure sets it for one chart.
 				tr
 					td: code axis
 					td: code false
@@ -99,7 +107,7 @@ block content
 				tr
 					td: code table
 					td: code "never"
-					td When the table is shown under the chart: #[code "always"], only in #[code "print"], in print when the chart does not show all its numbers (#[code "auto"]), or #[code "never"]. #[code data-chart-table] on a figure sets it for one chart. See #[a(href=url('/accessibility.html')) Accessibility].
+					td When the table is shown under the chart: #[code "always"], only in #[code "print"], in print when the chart does not show all its numbers (#[code "auto"]), or #[code "never"]. #[code data-chart-table] on a figure sets it for one chart. See #[a(href=url('/accessibility/keyboard-and-print.html#in-print-and-pdf')) In print and PDF].
 				tr
 					td: code lines
 					td: code null
@@ -167,7 +175,7 @@ block content
 				tr
 					td: code debug
 					td: code false
-					td If #[code true], Tablechart shows messages in the console, with how long each chart takes to build and to draw. A chart that takes more than 50 ms gets a warning. The contrast check runs without it too. See #[a(href=url('/accessibility.html')) Accessibility].
+					td If #[code true], Tablechart shows messages in the console, with how long each chart takes to build and to draw. A chart that takes more than 50 ms gets a warning, and series that look nearly the same get one too. The contrast check runs without it too. See #[a(href=url('/accessibility/contrast.html')) Contrast].
 
 	+section("Next")
 		p For the attributes on a chart, see #[a(href=url('/reference/attributes.html')) Attributes]. For what #[code init()] returns, see #[a(href=url('/reference/api.html')) API].

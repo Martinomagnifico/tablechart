@@ -55,6 +55,12 @@ block content
 					td: code data-chart-autocontrast
 					td What Tablechart adjusts for contrast: #[code false], or the parts that are off as JSON, such as #[code {"textcolor": false}]. See #[a(href=url('/styling/colours.html#autocontrast')) Autocontrast].
 				tr
+					td: code data-chart-checks
+					td The warnings in the console for this chart: #[code "false"], or the parts that are off as JSON, such as #[code {"similarcolours": false}].
+				tr
+					td: code data-chart-patterns
+					td Patterns on columns, bars and slices, in the built-in order without a value, or in the order of a JSON list such as #[code ["stripes", "dots"]]. Also on an element around the figure. See #[a(href=url('/features/patterns.html')) Patterns].
+				tr
 					td: code data-fragment
 					td On the figure, every row is a step; on a row, a column header or an annotation, that one is. See #[a(href=url('/features/steps.html')) Step by step].
 				tr
@@ -145,6 +151,9 @@ block content
 				tr
 					td: code data-line
 					td Makes the line #[code dashed], #[code dotted] or #[code dash-dot]. See #[a(href=url('/types/line.html#your-own-order')) Your own order]
+				tr
+					td: code data-pattern
+					td Sets the pattern of the columns, bars or parts of this column: #[code stripes], #[code backstripes], #[code cross], #[code dots], #[code rings], #[code triangles], #[code none], or an image with #[code url()]: an SVG, or a PNG or WebP with a transparent background. See #[a(href=url('/features/patterns.html#one-series')) One series]
 				tr
 					td: code data-chart="line"
 					td On a column chart: shows this column as a line over the columns, on the same scale. See #[a(href=url('/types/combo.html#columns-and-a-line')) Columns and a line].

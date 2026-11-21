@@ -30,6 +30,7 @@ import type { Scale } from "../scale/axis";
 import { withCrop } from "./crop";
 import type { Box } from "./collision";
 import { inkInside, inkNames, measureSurface } from "../colour/colour";
+import { applyPatterns } from "../patterns/hook";
 import { edgeBars } from "../colour/edges";
 import { applySteps } from "../show/steps";
 import { drawFrame, frameScalesOf, leftSeries, placeFrame, placeValueAxis, valueAxisOf } from "./chart-axes";
@@ -663,6 +664,7 @@ const layoutOne = withCrop((state: ChartState, config: Config): boolean => {
 	);
 
 	if (geo.barRadius) roundEnds(svg, geo.barRadius);
+	applyPatterns(state.figure, svg);
 	measureSurface(state.figure);
 	inkInside(state.figure);
 	inkNames(state.figure);

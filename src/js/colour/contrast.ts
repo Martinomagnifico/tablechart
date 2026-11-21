@@ -40,8 +40,8 @@ export const checkContrast = (figure: HTMLElement): void => {
 
 	const parts: [string, string, (element: Element) => string][] = [
 		[".tablechart-series", "Line", (element) => getComputedStyle(element).stroke],
-		[".tablechart-slice", "Slice", (element) => getComputedStyle(element).stroke],
-		[".tablechart-bar, .tablechart-piece", "Bar", (element) => getComputedStyle(element).fill],
+		[".tablechart-slice", "Slice", paintOf],
+		[".tablechart-bar, .tablechart-piece", "Bar", paintOf],
 	];
 
 	// One message per kind, column and colour, with the rows that have that colour if not all of them do.
@@ -53,16 +53,16 @@ export const checkContrast = (figure: HTMLElement): void => {
 		for (const element of elements) {
 			// A mark with an edge is seen by its edge, which may be your own colour.
 			const edge = element.hasAttribute("data-edge") && getComputedStyle(element).getPropertyValue("--_edge").trim();
-			const paintOf = edge ? css(resolve(figure, edge)) : paint(element);
+			const seen = edge ? css(resolve(figure, edge)) : paint(element);
 
 			// A see-through colour is what it makes on the background.
-			const color = over(rgbOf(paintOf), surface);
+			const color = over(rgbOf(seen), surface);
 			const contrast = method.measure(color, surface);
 			if (Math.abs(contrast) >= method.part) continue;
 			const seriesAttribute = element.getAttribute("data-series");
 			const row = rows[Number(element.getAttribute("data-row") ?? 0) - 1] ?? "";
 			const column = kind === "Slice" ? "" : seriesAttribute ? names[Number(seriesAttribute)] : "";
-			const key = `${kind}|${column}|${paintOf}`;
+			const key = `${kind}|${column}|${seen}`;
 			const entry = found.get(key) ?? { kind, column, rows: new Set(), all: 0, contrast, edged: !!edge };
 			entry.rows.add(row);
 			entry.all = elements.filter((other) => other.getAttribute("data-series") === seriesAttribute).length;

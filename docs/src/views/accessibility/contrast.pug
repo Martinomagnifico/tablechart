@@ -1,0 +1,60 @@
+extends /views/templates/layouts/_base
+
+append variables
+	- pagetitle = "Accessibility | Contrast"
+	- pagedescription = "Contrast in Tablechart: the minimums of WCAG 2 and APCA, the borders and text colours that Tablechart adjusts, and the warnings in the console."
+
+block content
+	.lane
+		.container
+			.page-header
+				h1 Contrast
+				p.lead What a chart needs to be seen well.
+
+	+section("Contrast")
+		p A bar, a line, a slice or a part of a stack needs a contrast of at least 3:1 with the background, so it can be seen well. A value #[em inside] a bar or column is still text, and needs 4.5:1 contrast with the bar. These are the requirements of WCAG 1.4.11 and 1.4.3.
+		ul
+			li A number #[em inside] a bar or column gets at least 5:1 with it where possible, a little more than the 4.5:1 that is needed, so it is easier to read. It is in one of two colours that you can set, or else black or white. #[code --tablechart-value-contrast] sets the 5:1. With APCA it is Lc 60, see below. See #[a(href=url('/styling/text.html#numbers-inside-bars-or-columns')) Numbers inside bars or columns].
+			li The parts of a stack and the slices of a donut have a gap in the background colour between them. So two parts in similar colours do not need contrast with each other, only with the background.
+			li Without a palette, each next line, part or slice is lighter than the one before it, so it has less contrast with the background. With many lines or slices, the last ones can have less than 3:1. If so, a palette or a range of colours helps: if both ends of a range have at least 3:1 with the background, every step between them has too. See #[a(href=url('/styling/colours.html#a-range-of-colours')) A range of colours].
+			li If a column, bar or slice has a colour with less than 3:1 contrast with the background, Tablechart gives it a border that has enough. See #[a(href=url('/styling/colours.html#colours-with-low-contrast')) Colours with low contrast]. A line gets no border, so its colour still needs 3:1.
+			li A name next to a line has the colour of its line. A line only needs 3:1, but a name is text and needs 4.5:1. If the colour of the line has less, the name gets darker or lighter towards the text colour, just far enough to reach 4.5:1, so it still looks like its line.
+		p If you want to choose these colours yourself, set the #[code autocontrast] option to #[code false], or turn off only some of its parts, such as #[code textcolor]. See #[a(href=url('/styling/colours.html#autocontrast')) Autocontrast].
+		p For each line, bar, slice or text with too little contrast, a warning in the console shows its name and the contrast it has. That is also text on the background, such as the names next to the lines and the numbers along an axis. The check runs for every chart once it is rendered, also without the #[code debug] option, because a printed page or a PDF has the same colours.
+		p If you want no warnings in the console, set the #[code checks] option to #[code false], or #[code data-chart-checks="false"] on a figure. #[code { contrast: false }] turns off only these contrast warnings.
+
+	+section("WCAG 2 or APCA")
+		p By default, Tablechart measures contrast as WCAG 2 does, with a ratio such as 4.5:1. That is the standard that most accessibility rules ask for now. APCA follows what people see more closely. APCA™ is the candidate contrast method for WCAG 3, and is currently in public beta. On a middle colour, such as a teal or a brown, WCAG 2 often prefers black text where white is easier to read.
+		p If you want APCA, set #[code --tablechart-contrast-wcag] to #[code 3]. Tablechart then uses APCA for everything: to choose the colour of a number inside a bar, and for the warnings in the console. Contrast is then a value such as Lc 60.
+		table
+			thead
+				tr
+					th
+					th WCAG 2, the default
+					th APCA, with #[code 3]
+			tbody
+				tr
+					td A bar, line or slice needs
+					td 3:1
+					td Lc 30
+				tr
+					td A number inside a bar needs
+					td 4.5:1, or 3:1 if it is large
+					td Lc 60, or Lc 45 if it is large
+				tr
+					td A number inside a bar aims for
+					td 5:1
+					td Lc 60
+				tr
+					td Large text is
+					td 24px, or 18.66px bold
+					td 36px, or 24px bold
+		p APCA gives light text on a dark background a negative Lc, such as Lc -60. The console shows it with its sign. The minimums in this table count both ways.
+		p Tablechart measures APCA with #[a(href="https://github.com/Myndex/apca-w3" target="_blank" rel="noopener") apca-w3#[span.sr-only= ' (opens in a new tab)']], version 0.1.9 (APCA 0.0.98G-4g). For what APCA is, see #[a(href="https://git.apcacontrast.com/documentation/WhyAPCA" target="_blank" rel="noopener") Why APCA#[span.sr-only= ' (opens in a new tab)']]. For questions about APCA, see the #[a(href="https://github.com/Myndex/SAPC-APCA/discussions" target="_blank" rel="noopener") APCA discussions#[span.sr-only= ' (opens in a new tab)']]. APCA is a trademark of Myndex Research and Andrew Somers.
+		p With APCA, a page can have text that an audit tool for WCAG 2 reports, because those tools measure the WCAG 2 way.
+		p The dropdown in this example switches between the two.
+
+		+wcagDemo('wcag-accessibility')
+
+	+section("Next")
+		p For colours that look alike to some people, see #[a(href=url('/accessibility/colour-vision.html')) Colour vision].

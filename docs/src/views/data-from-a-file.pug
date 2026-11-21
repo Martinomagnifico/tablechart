@@ -1,7 +1,7 @@
 extends /views/templates/layouts/_base
 
 append variables
-	- pagetitle = "Data from a file or API"
+	- pagetitle = "Data | From a file or API"
 	- pagedescription = "A chart in Tablechart from a JSON file or an API endpoint, a transform for JSON in another structure, and what happens if the data cannot load."
 
 block content
@@ -9,10 +9,10 @@ block content
 		.container
 			.page-header
 				h1 Data from a file or API
-				p.lead A table from a JSON file or an API endpoint, after the page has loaded.
+				p.lead A table from a JSON file or an API.
 
 	+section("A JSON file or endpoint")
-		p A table can also arrive after the page has loaded, from a JSON file or from an API endpoint. The response is turned into a table, and the chart is rendered from that table. This needs JavaScript and a server: a page opened from your computer, with an address that starts with #[code file://], cannot read a file. Without JavaScript, only the header row written in the figure remains, if there is one. See #[a(href=url('/accessibility.html')) Accessibility].
+		p A table can also arrive after the page has loaded, from a JSON file or from an API endpoint. The response is turned into a table, and the chart is rendered from that table. This needs JavaScript and a server: a page opened from your computer, with an address that starts with #[code file://], cannot read a file. Without JavaScript, only the header row written in the figure remains, if there is one. See #[a(href=url('/accessibility/keyboard-and-print.html#without-javascript')) Without JavaScript].
 
 		p If the figure has #[code data-chart-src] with the address of a JSON file, Tablechart reads the file and makes a table from it. If you #[strong also] had an HTML table in there, that is then replaced, unless it has a #[em header row]: see #[a(href="#missing-names") Missing names].
 
@@ -225,4 +225,4 @@ block content
 		p If a transform fails, the response is not read as it is. A response in the wrong structure could be read as a different table, and a wrong chart is worse than no chart. If you want the response read as it is, set #[code data-chart-transform="none"] on the figure.
 
 	+section("Next")
-		p For a table in the page, or from Markdown, see #[a(href=url('/data.html')) Data in the page]. For what a screen reader gets from a chart, see #[a(href=url('/accessibility.html')) Accessibility].
+		p For a table in the page, or from Markdown, see #[a(href=url('/data.html')) Data in the page]. For what a screen reader gets from a chart, see #[a(href=url('/accessibility/screen-readers.html')) Screen readers].

@@ -28,6 +28,10 @@
       "types": "./dist/tablechart-summary.d.mts",
       "import": "./dist/tablechart-summary.mjs"
     },
+    "./patterns": {
+      "types": "./dist/tablechart-patterns.d.mts",
+      "import": "./dist/tablechart-patterns.mjs"
+    },
     "./style.css": "./dist/tablechart.css"
   },
   "files": [

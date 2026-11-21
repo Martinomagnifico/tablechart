@@ -84,6 +84,7 @@ export default defineConfig(({ mode }) => {
                 { src: '../dist/tablechart.js', dest: 'lib' },
                 { src: '../dist/tablechart-additional-types.js', dest: 'lib' },
                 { src: '../dist/tablechart-summary.js', dest: 'lib' },
+                { src: '../dist/tablechart-patterns.js', dest: 'lib' },
                 { src: '../dist/tablechart.css', dest: 'lib' },
                 { src: '../node_modules/panelset/dist/panelset.js', dest: 'lib' },
                 { src: '../node_modules/panelset/dist/panelset.css', dest: 'lib' },
@@ -136,6 +137,12 @@ export default defineConfig(({ mode }) => {
 					replacement: isDev
 						? resolve(import.meta.dirname, '../src/js/summary.ts')
 						: resolve(import.meta.dirname, '../dist/tablechart-summary.mjs')
+				},
+				{
+					find: /^@martinomagnifico\/tablechart\/patterns$/,
+					replacement: isDev
+						? resolve(import.meta.dirname, '../src/js/patterns.ts')
+						: resolve(import.meta.dirname, '../dist/tablechart-patterns.mjs')
 				},
 				{
 					find: /^@martinomagnifico\/tablechart\/additional-types$/,

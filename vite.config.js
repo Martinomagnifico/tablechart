@@ -54,6 +54,10 @@ const iifeBuild = () => ({
       external: kit,
       output: { globals: (id) => (kit(id) ? 'Tablechart.kit' : id) }
     });
+    await iife('src/js/patterns.iife.ts', 'tablechart-patterns.js', {
+      external: kit,
+      output: { globals: (id) => (kit(id) ? 'Tablechart.kit' : id) }
+    });
   }
 });
 
@@ -78,6 +82,7 @@ export default defineConfig({
         'tablechart-core': CORE_ENTRY,
         'tablechart-additional-types': resolve(import.meta.dirname, 'src/js/additional-types.ts'),
         'tablechart-summary': resolve(import.meta.dirname, 'src/js/summary.ts'),
+        'tablechart-patterns': resolve(import.meta.dirname, 'src/js/patterns.ts'),
       },
       formats: ['es'],
       fileName: (_format, name) => `${name}.mjs`,

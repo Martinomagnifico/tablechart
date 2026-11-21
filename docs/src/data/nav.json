@@ -28,8 +28,34 @@
             ]
         },
         {
-            "text": "Accessibility",
-            "href": "/accessibility.html"
+            "title": "Accessibility",
+            "links": [
+                {
+                    "text": "Accessibility | Overview",
+                    "label": "Overview",
+                    "href": "/accessibility/index.html"
+                },
+                {
+                    "text": "Accessibility | Contrast",
+                    "label": "Contrast",
+                    "href": "/accessibility/contrast.html"
+                },
+                {
+                    "text": "Accessibility | Colour vision",
+                    "label": "Colour vision",
+                    "href": "/accessibility/colour-vision.html"
+                },
+                {
+                    "text": "Accessibility | Screen readers",
+                    "label": "Screen readers",
+                    "href": "/accessibility/screen-readers.html"
+                },
+                {
+                    "text": "Accessibility | Keyboard, motion and print",
+                    "label": "Keyboard, motion and print",
+                    "href": "/accessibility/keyboard-and-print.html"
+                }
+            ]
         },
         {
             "title": "Chart types",
@@ -129,6 +155,11 @@
                     "text": "Features | Numbers",
                     "label": "Numbers",
                     "href": "/features/numbers.html"
+                },
+                {
+                    "text": "Features | Patterns",
+                    "label": "Patterns",
+                    "href": "/features/patterns.html"
                 },
                 {
                     "text": "Features | Scale break",

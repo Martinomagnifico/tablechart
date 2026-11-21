@@ -1,5 +1,6 @@
 /** Building blocks under `init()`: `prepare`, `build`, `layout`, then `setShown`. Imported as `@martinomagnifico/tablechart/core`. */
 export { addType } from "./charts/registry";
+export { usePatterns } from "./patterns/hook";
 export { build, relabel, unbuild } from "./build/build";
 export { layout } from "./layout/layout";
 export { setShown } from "./show/shown";

@@ -1,6 +1,8 @@
 import { note } from "../annotations/note";
+import { patternOrder } from "../patterns/hook";
 import {
 	AUTOCONTRAST_PARTS,
+	CHECK_PARTS,
 	AXIS_CLASS,
 	TICK_CLASS,
 	CATEGORIES_CLASS,
@@ -153,24 +155,31 @@ const lineStyles = (figure: HTMLElement, series: Series[], kind: string, config:
 	});
 };
 
-/** `data-chart-legend`, or else the `legend` option: true, false or "toggle". */
-// The parts of `autocontrast` that are off, on the figure as `data-autocontrast`; null if all are on.
-const autocontrastOf = (figure: HTMLElement, config: Config): string | null => {
-	const asked = figure.getAttribute("data-chart-autocontrast");
-	let value: Config["autocontrast"] = config.autocontrast;
+// The parts of an option with parts, such as `autocontrast`, that are off: from the attribute of the figure, or else the option.
+// `false` turns all of them off, an object some of them. Null if all are on.
+const partsOff = (figure: HTMLElement, attribute: string, option: boolean | Record<string, boolean | undefined>, parts: readonly string[]): string | null => {
+	const asked = figure.getAttribute(attribute);
+	let value = option;
 
 	if (asked !== null) {
 		try {
 			value = asked.trim() === "" ? true : JSON.parse(asked);
 		} catch {
-			debug.log(`data-chart-autocontrast="${asked}" is not true, false or an object such as {"textcolor": false}.`, figure);
+			debug.log(`${attribute}="${asked}" is not true, false or an object such as {"${parts[0]}": false}.`, figure);
 		}
 	}
 
-	const off = AUTOCONTRAST_PARTS.filter((part) => value === false || (typeof value === "object" && value?.[part] === false));
+	const off = parts.filter((part) => value === false || (typeof value === "object" && value?.[part] === false));
 	return off.length ? off.join(" ") : null;
 };
 
+// Sets or takes away an attribute on the figure, such as `data-autocontrast` with the parts that are off.
+const setOrRemove = (figure: HTMLElement, name: string, value: string | null): void => {
+	if (value) figure.setAttribute(name, value);
+	else figure.removeAttribute(name);
+};
+
+/** `data-chart-legend`, or else the `legend` option: true, false or "toggle". */
 const legendOf = (figure: HTMLElement, config: Config): boolean | "toggle" => {
 	const asked = figure.getAttribute("data-chart-legend");
 	if (asked === null) return config.legend;
@@ -529,9 +538,12 @@ export const build = (
 
 	if (plan) figure.setAttribute("data-steps", "");
 
-	const autocontrast = autocontrastOf(figure, config);
-	if (autocontrast) figure.setAttribute("data-autocontrast", autocontrast);
-	else figure.removeAttribute("data-autocontrast");
+	setOrRemove(figure, "data-autocontrast", partsOff(figure, "data-chart-autocontrast", config.autocontrast, AUTOCONTRAST_PARTS));
+	setOrRemove(figure, "data-checks", partsOff(figure, "data-chart-checks", config.checks, CHECK_PARTS));
+
+	const patterns = patternOrder(figure, config, series, kind, rows.length);
+	if (patterns) figure.setAttribute("data-patterns", JSON.stringify(patterns));
+	else figure.removeAttribute("data-patterns");
 	const keys = figure.getAttribute("data-chart-keys");
 
 	const controls =

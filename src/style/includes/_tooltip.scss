@@ -18,7 +18,11 @@
 	// White in light mode; in dark mode the chart's background, which the contrast of the series colours is checked against.
 	background: var(--tablechart-tooltip-surface, light-dark(#fff, var(--tablechart-surface, var(--_surface, Canvas))));
 	color: var(--tablechart-tooltip-color, var(--_color, CanvasText));
-	box-shadow: var(--tablechart-tooltip-shadow, 0 1px 3px rgb(0 0 0 / 0.12), 0 6px 18px rgb(0 0 0 / 0.18));
+	box-shadow: var(
+		--tablechart-tooltip-shadow,
+		0 1px 3px light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.4)),
+		0 6px 18px light-dark(rgb(0 0 0 / 0.18), rgb(0 0 0 / 0.6))
+	);
 	line-height: 1.35;
 
 	&[hidden] {
@@ -78,6 +82,8 @@
 		width: 0.7em;
 		height: 0.7em;
 		border-radius: 0.15em;
+		background-image: var(--_pattern, none);
+		background-size: 100% 100%;
 		box-shadow: inset 0 0 0 var(--tablechart-bar-border-width, var(--tablechart-bar-edge-width, 1px)) var(--_edge, transparent);
 	}
 }

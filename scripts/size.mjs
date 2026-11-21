@@ -27,6 +27,8 @@ const entries = {
 	'tablechart/additional-types': { code: `export * from './src/js/additional-types';` },
 	// Takes the helpers from the core's script, as it ships.
 	'Additional types script tag': { file: './src/js/additional-types.iife.ts', iife: true, kit: true },
+	'tablechart/patterns': { code: `export * from './src/js/patterns';` },
+	'Patterns script tag': { file: './src/js/patterns.iife.ts', iife: true, kit: true },
 };
 const kit = (id) => /[/\\]kit(\.ts)?$/.test(id);
 

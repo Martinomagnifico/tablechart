@@ -2,7 +2,7 @@
 // or a border in `--tablechart-bar-border-color` if that is set, whatever its contrast.
 import { BAR_CLASS, PIECE_CLASS, RULE_CLASS } from "../../config";
 import { short, svgEl } from "../../draw/svg";
-import { adjusts, surfaceOf } from "../colour";
+import { adjusts, paintOf, surfaceOf } from "../colour";
 import { contrastOf, methodOf } from "../core/methods";
 import { css, over, rgbOf } from "../core/rgb";
 import { clearBaseline, edgeColour } from "./colours";
@@ -99,7 +99,7 @@ export const edgeBars = (figure: HTMLElement, svg: SVGSVGElement | null = figure
 	const colours = new Map<SVGGeometryElement, string>();
 
 	for (const [index, mark] of marks.entries()) {
-		const paint = getComputedStyle(mark).fill;
+		const paint = paintOf(mark);
 		if (paint.startsWith("url")) continue;
 
 		// The fill over the background, as it is seen.

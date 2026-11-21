@@ -31,6 +31,10 @@ export const HALO_CLASS = "tablechart-halo";
 /** The parts of `autocontrast`. */
 export const AUTOCONTRAST_PARTS = ["bordercolor", "linehalos", "markerhalos", "texthalos", "textcolor"] as const;
 export type AutocontrastPart = (typeof AUTOCONTRAST_PARTS)[number];
+
+/** The parts of `checks`: the warnings in the console. */
+export const CHECK_PARTS = ["contrast", "similarcolours"] as const;
+export type CheckPart = (typeof CHECK_PARTS)[number];
 export const HOLE_CLASS = "tablechart-hole";
 export const CENTRE_CLASS = "tablechart-centre";
 export const LEADER_CLASS = "tablechart-leader";
@@ -121,8 +125,14 @@ export interface Config {
 	/** The name of each marker beside it, on a scatter chart. A figure overrides it with `data-chart-names`. */
 	names: boolean;
 
+	/** Patterns on columns, bars and slices, to tell series apart without colour: `true` for the built-in order, or a list such as `["stripes", "dots"]`. `data-chart-patterns` on a figure or a parent sets it for those charts. */
+	patterns: boolean | string[];
+
 	/** What Tablechart adjusts for contrast: `true` all, `false` nothing, or an object such as `{ textcolor: false }`; parts that are not in the object are `true`, the default. A figure overrides it with `data-chart-autocontrast`, also as JSON. */
 	autocontrast: boolean | Partial<Record<AutocontrastPart, boolean>>;
+
+	/** The warnings in the console: `true` all, `false` none, or an object such as `{ similarcolours: false }`; parts that are not in the object are `true`. A figure overrides it with `data-chart-checks`, also as JSON. */
+	checks: boolean | Partial<Record<CheckPart, boolean>>;
 
 	/** A tooltip with the values of a row that is pointed at or tapped: `"auto"`, the default, only on a chart that does not show all its numbers; `true` always; `false` never. `"crosshair"`, on a line or area chart, shows a line through the row with its values at the side. A figure overrides it with `data-chart-tooltip`. */
 	tooltip: boolean | "auto" | "crosshair";
@@ -198,6 +208,8 @@ export const defaultConfig: Config = {
 	grid: false,
 	names: true,
 	autocontrast: true,
+	checks: true,
+	patterns: false,
 	tooltip: "auto",
 	tooltipparent: null,
 	table: "never",

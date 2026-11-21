@@ -85,6 +85,13 @@ block content
 			['--tablechart-value-on-light', 'The text colour; the measured background on a dark background', 'The colour of a number on a light bar'],
 		])
 
+	+section("Patterns")
+		+vars([
+			['--tablechart-pattern-opacity', '<code>0.2</code>', 'How strong a pattern is, from 0 to 1. About 0.5 gives the 3:1 of WCAG 1.4.11'],
+			['--tablechart-pattern-size', '<code>10px</code>', 'The space between the lines or shapes of a pattern'],
+			['--tablechart-pattern-width', '<code>1px</code>', 'The width of a line of a pattern'],
+		])
+
 	+section("Waterfall")
 		+vars([
 			['--tablechart-connector-color', 'The text colour', 'The line between two columns'],
@@ -140,7 +147,8 @@ block content
 			['--tablechart-legend-focus-offset', '<code>2px</code>', 'The space between that focus ring and the name'],
 			['--tablechart-legend-focus-width', '<code>2px</code>', 'How wide that focus ring is'],
 			['--tablechart-legend-gap', '<code>0.6em</code>', 'The space above the legend'],
-			['--tablechart-legend-key-size', '<code>0.7em</code>', 'The square before each name in the legend of columns, bars, areas, donuts and pies'],
+			['--tablechart-legend-key-size', '<code>0.7em</code>, or <code>1em</code> with patterns', 'The square before each name in the legend of columns, bars, areas, donuts and pies'],
+			['--tablechart-legend-pattern-opacity', '<code>0.5</code>', 'How strong the shape of a pattern in a square of the legend is'],
 			['--tablechart-legend-off-opacity', '<code>0.3</code>', 'The sample of a series that is turned off in a legend with toggles'],
 			['--tablechart-legend-padding', '<code>0</code>', 'The padding of the legend'],
 			['--tablechart-legend-radius', '<code>0</code>', 'The corners of the legend'],

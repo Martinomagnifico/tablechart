@@ -8,3 +8,8 @@ export { markerEl, type Shape } from "./draw/markers";
 export { sizeOf } from "./layout/measure";
 export { htmlEl, placeAt, short, svgEl, withRow } from "./draw/svg";
 export { timing } from "./shared/timing";
+export { adjusts, markOf } from "./colour/colour";
+export { contrastOf, WCAG } from "./colour/core/methods";
+export { BLACK, WHITE } from "./colour/core/pick";
+export { css, resolve, rgbOf } from "./colour/core/rgb";
+export { cssLength } from "./shared/settings";

@@ -50,8 +50,10 @@ export const markOf = (figure: HTMLElement, value: HTMLElement): Element | null 
 	);
 };
 
-/** The colour of a mark: a slice is a stroke, a bar a fill. */
+/** The colour of a mark: a slice is a stroke, a bar a fill. With a pattern, the colour under it. */
 export const paintOf = (mark: Element): string => {
+	const plain = mark.getAttribute("data-plain");
+	if (plain) return plain;
 	const style = getComputedStyle(mark);
 	return mark.classList.contains("tablechart-slice") ? style.stroke : style.fill;
 };
