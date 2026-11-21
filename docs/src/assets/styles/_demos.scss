@@ -68,6 +68,12 @@
   background: var(--demo-surface-tint);
   border: 3px solid var(--special-demoblock);
   border-radius: 8px;
+  transition: border-color 0.15s ease;
+
+  // A stronger border while a chart has the drag of a finger.
+  &:has(.tablechart-plot[data-dragging]) {
+    border-color: light-dark(var(--color-special-tint-600), var(--color-special-tint-100));
+  }
 }
 
 .example.demo {

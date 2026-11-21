@@ -29,12 +29,42 @@ let owner: ChartState | null = null;
 let shownRow: number | null = null;
 let timer = 0;
 
+// While the tooltip fades out after a scroll, it follows its chart.
+const LEAVE_TIME = 300;
+let leaving = 0;
+let origin = { left: 0, top: 0, scale: 1 };
+
 const hide = (): void => {
 	clearTimeout(timer);
+	cancelAnimationFrame(leaving);
+	leaving = 0;
 	if (!tip || !owner) return;
 	tip.hidden = true;
+	tip.removeAttribute("data-leaving");
+	tip.style.removeProperty("translate");
 	owner = null;
 	shownRow = null;
+};
+
+// Fades the tooltip out, and keeps it next to its row while the page moves.
+const leave = (): void => {
+	if (!tip || !owner || leaving) return;
+	if (matchMedia("(prefers-reduced-motion: reduce)").matches) return hide();
+
+	const node = tip;
+	const plot = owner.plot;
+	const start = performance.now();
+	node.setAttribute("data-leaving", "");
+
+	const follow = (now: number) => {
+		const rect = plot.getBoundingClientRect();
+		node.style.translate = `${(rect.left - origin.left) / origin.scale}px ${(rect.top - origin.top) / origin.scale}px`;
+
+		if (now - start < LEAVE_TIME) leaving = requestAnimationFrame(follow);
+		else hide();
+	};
+
+	leaving = requestAnimationFrame(follow);
 };
 
 // Only a mouse that moves opens a tooltip. A key or a scroll closes it, and a page that changes
@@ -62,11 +92,12 @@ const watch = (): void => {
 		{ capture: true, passive: true }
 	);
 
-	// A key, or a scroll: the page changes under the pointer. A scroll also moves the
-	// row away from a tooltip that is fixed to the window.
-	const rest = () => {
+	// A key, or a scroll: the page changes under the pointer. After a scroll, the tooltip fades out next to its row.
+	const rest = (event: Event) => {
 		resting = true;
-		hide();
+
+		if (event.type === "scroll") leave();
+		else hide();
 	};
 
 	document.addEventListener("keydown", rest, true);
@@ -110,7 +141,7 @@ const make = (): HTMLElement => {
 
 	document.addEventListener("pointerdown", (event) => {
 		const target = event.target as Node;
-		if (owner && !owner.plot.contains(target) && !node.contains(target)) hide();
+		if (owner && !owner.plot.contains(target) && !node.contains(target)) leave();
 	});
 
 	window.addEventListener("resize", hide);
@@ -219,7 +250,8 @@ const anchorOf = (state: ChartState, index: number): DOMRect => {
 
 const show = (state: ChartState, index: number, config: Config): void => {
 	clearTimeout(timer);
-	if (owner === state && shownRow === index) return;
+	if (owner === state && shownRow === index && !leaving) return;
+	if (leaving) hide();
 	const lines = (state.type.tooltip ?? rowLines)(state, index, config);
 	if (!lines.length) return hide();
 	if (owner && owner !== state) hide();
@@ -319,6 +351,9 @@ const show = (state: ChartState, index: number, config: Config): void => {
 	const chart = scaleOf(state.plot, state.plot.getBoundingClientRect().width);
 	tip.style.fontSize = `${(Number.parseFloat(style.fontSize) * chart) / frame.scale}px`;
 	place(tip, arrow, anchorOf(state, index), frame);
+
+	const plot = state.plot.getBoundingClientRect();
+	origin = { left: plot.left, top: plot.top, scale: frame.scale };
 };
 
 // ---------------------------------------------------------------------------------------------------------------------------------
@@ -404,6 +439,7 @@ export const attachTooltip = (state: ChartState, config: Config, auto = false): 
 	state.svg.addEventListener("transitioncancel", arrive);
 	plot.addEventListener("pointermove", point);
 	plot.addEventListener("pointerdown", point);
+	plot.addEventListener("pointercancel", () => owner === state && leave());
 
 	plot.addEventListener("pointerleave", (event) => {
 		// A tap ends with the pointer leaving; the tooltip stays until the next tap elsewhere.

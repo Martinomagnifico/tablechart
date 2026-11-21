@@ -10,12 +10,15 @@
 - Accessibility is now a folder of pages: Contrast, Colour vision, Screen readers, and Keyboard, motion and print.
 - With `debug`, a warning shows series that look nearly the same, also with a colour vision deficiency, and have no different patterns.
 - `checks` and `data-chart-checks`, to turn off the warnings in the console, all or by part.
+- `touchdrag` and `data-chart-touchdrag`: on a touch screen, a drag that starts sideways over a chart with a tooltip or crosshair stays with the chart, so a finger can follow a line.
 
 ### Changed
 - `--tablechart-bar-edge` and `--tablechart-bar-edge-width` are now `--tablechart-bar-border` and `--tablechart-bar-border-width`. The old names still work.
 - `--tablechart-point-color` is now `--tablechart-marker-color`. The old name still works. In the docs, the symbol on a line is now a marker.
 - The contrast warning for a bar with a border now checks the border, also one in your own colour.
 - The shadow of the tooltip is stronger in dark mode, so the tooltip stands out from a dark page.
+- On a scroll, the tooltip moves along with its row and fades out, instead of closing at once.
+- A value of the crosshair gets a lighter or darker box where needed, so its text has APCA Lc 60, also with WCAG 2.
 
 
 ## [1.5.3] - [Unreleased]

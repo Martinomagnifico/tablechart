@@ -1,5 +1,5 @@
 import { AXIS_GAP, VIEWBOX_WIDTH } from "../../config";
-import { adjusts, inkerOf } from "../../colour/colour";
+import { adjusts, boxOf, inkerOf } from "../../colour/colour";
 import { rgbOf } from "../../colour/core/rgb";
 import { placeAt, svgEl } from "../../draw/svg";
 import { spread } from "../../layout/labels";
@@ -71,7 +71,12 @@ export const drawCrosshair = (state: ChartState, index: number, near: number): n
 		label.className = `${CLASS}-value`;
 		label.textContent = text;
 		label.style.setProperty("--_line", colour);
-		if (ink) label.style.setProperty("--_ink", ink(rgbOf(colour)));
+
+		if (ink) {
+			const text = ink(rgbOf(colour));
+			label.style.setProperty("--_ink", text);
+			label.style.setProperty("--_line", boxOf(rgbOf(colour), rgbOf(text)));
+		}
 		if (axis) label.dataset.axis = axis;
 		labels.append(label);
 		return { label, y };

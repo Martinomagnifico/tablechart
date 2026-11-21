@@ -140,6 +140,9 @@ export interface Config {
 	/** Where the tooltip goes in the page: an element or a selector, `body` by default. In a scaled element, such as the slides of a presentation, the tooltip has their scale. */
 	tooltipparent: HTMLElement | string | null;
 
+	/** With a tooltip or crosshair, a finger that starts to move sideways over the chart drags along the chart, also up and down, and the page does not scroll: `true`, `false`, or an object such as `{ angle: 45, distance: 8 }`. A figure overrides it with `data-chart-touchdrag`, also as JSON. */
+	touchdrag: boolean | Partial<{ angle: number; distance: number }>;
+
 	/** The table under the chart: `"always"`, only in `"print"`, in print when numbers are left out (`"auto"`), or `"never"`. A figure overrides it with `data-chart-table`. */
 	table: "never" | "auto" | "print" | "always";
 
@@ -212,6 +215,7 @@ export const defaultConfig: Config = {
 	patterns: false,
 	tooltip: "auto",
 	tooltipparent: null,
+	touchdrag: true,
 	table: "never",
 	tablelimit: 15,
 	lines: null,

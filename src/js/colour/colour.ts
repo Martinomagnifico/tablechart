@@ -1,5 +1,5 @@
 import type { AutocontrastPart } from "../config";
-import { contrastOf, luminance, methodOf } from "./core/methods";
+import { APCA, contrastOf, luminance, methodOf } from "./core/methods";
 import { blackOrWhite, BLACK, pick, WHITE } from "./core/pick";
 import { css, over, resolve, rgbOf } from "./core/rgb";
 import { towards } from "./core/towards";
@@ -113,6 +113,21 @@ export const inkerOf = (figure: HTMLElement): ((fill: number[]) => string) => {
 		const { colour, fits } = pick([best, WHITE, BLACK], [fill], needed, method);
 		return css(fits[0] ? colour : blackOrWhite(fill, method));
 	};
+};
+
+/**
+ * The background of a small label in the colour of its line, such as a value of the crosshair. WCAG 2 passes dark text on many
+ * mid tones that still look weak, so the label also gets lighter or darker, in steps, until its text has APCA Lc 60.
+ */
+export const boxOf = (fill: number[], ink: number[]): string => {
+	const away = luminance(ink) < luminance(fill) ? WHITE : BLACK;
+	let box = fill.slice(0, 3);
+
+	for (let share = 0.05; contrastOf(APCA, ink, box) < APCA.text && share <= 1; share += 0.05) {
+		box = fill.slice(0, 3).map((value, channel) => Math.round(value + (away[channel] - value) * share));
+	}
+
+	return css(box);
 };
 
 /**

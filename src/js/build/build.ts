@@ -27,6 +27,7 @@ import { debug } from "../shared/debug";
 import { makeControls, planSteps, stepTo } from "../show/steps";
 import { attachTooltip, releaseTooltip } from "../show/tooltip";
 import { attachCrosshair } from "../show/crosshair/attach";
+import { attachTouchDrag } from "../show/touch-drag";
 import { writeNumber } from "../shared/numbers";
 import type { ChartState, Motion, Series } from "../types";
 import { ANNOTATIONS, CHARTS } from "../charts/registry";
@@ -651,6 +652,7 @@ export const build = (
 	// A crosshair is for a line, an area or a type that has one; another chart gets the tooltip.
 	if (tooltip === "crosshair" && (kind === "line" || kind === "area" || type.crosshair)) attachCrosshair(state);
 	else if (tooltip) attachTooltip(state, config, tooltip === "auto");
+	if (tooltip) attachTouchDrag(state.plot, figure, config, () => tooltip !== "auto" || figure.hasAttribute("data-left-out"));
 
 	relabel(state, config);
 	return state;

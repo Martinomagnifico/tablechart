@@ -39,6 +39,7 @@ block content
 			li The tooltip uses the names and numbers of the chart, so it has the same number format and the same translations.
 			li It goes above the row, or below it if there is no room above. It stays inside the window.
 			li Pressing any key, tapping somewhere else, or moving the pointer away closes the tooltip. On a touch device, a second tap on the same place closes it too.
+			li If the page scrolls, the tooltip moves along with its row and fades out.
 			li Only a mouse that moves opens a tooltip. If the page changes under a mouse that rests, for example when a key shows the next slide of a presentation or the page scrolls, no tooltip opens.
 			li The text has the size of the chart's text on the screen, also when the chart is scaled.
 			li On a chart with steps, a row that has not arrived yet has no tooltip.
@@ -62,16 +63,16 @@ block content
 		+codeblock('JS').
 			init({ tooltip: true });
 
+	-
+		const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+		// Three years of the price of a kilo of apples at two markets: a slow rise, with the seasons in it.
+		const markets = Array.from({ length: 36 }, (_, i) => {
+			const season = Math.cos(((i % 12) - 1) / 6 * Math.PI);
+			const north = 1.6 + i * 0.012 + season * 0.18 + (((i * 7) % 5) - 2) * 0.02;
+			const south = 1.45 + i * 0.015 + season * 0.12 + (((i * 3) % 4) - 1.5) * 0.025;
+			return [`${monthNames[i % 12]} ${2023 + Math.floor(i / 12)}`, String(2023 + Math.floor(i / 12)), north.toFixed(2), south.toFixed(2)];
+		});
 	+section("Crosshair")
-		-
-			const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-			// Three years of the price of a kilo of apples at two markets: a slow rise, with the seasons in it.
-			const markets = Array.from({ length: 36 }, (_, i) => {
-				const season = Math.cos(((i % 12) - 1) / 6 * Math.PI);
-				const north = 1.6 + i * 0.012 + season * 0.18 + (((i * 7) % 5) - 2) * 0.02;
-				const south = 1.45 + i * 0.015 + season * 0.12 + (((i * 3) % 4) - 1.5) * 0.025;
-				return [`${monthNames[i % 12]} ${2023 + Math.floor(i / 12)}`, String(2023 + Math.floor(i / 12)), north.toFixed(2), south.toFixed(2)];
-			});
 		p With #[code data-chart-tooltip="crosshair"], a line or area chart shows a crosshair instead of a tooltip: a thin line down through the place you hover over, and one across through the marker nearest to the pointer. Each line gets a dot, and its value at the side of the value axis, in the colour of its line. The name of the row is under the line down. Values that would touch are pushed apart.
 		p Together with #[code data-chart-values="none"] and #[code data-chart-axis], the chart shows clean lines, and exact values only where you hover or tap. This chart has #[code data-chart-axis="right"], so the values go over the numbers on the right. See #[a(href=url('/styling/axes.html')) Axes and gridlines].
 
@@ -98,8 +99,53 @@ block content
 			<figure data-chart="line" data-chart-tooltip="crosshair" data-chart-values="none" data-chart-axis data-chart-grid data-chart-scale="1.2 2.2">
 
 		p On other chart types, #[code crosshair] gives the normal tooltip. If you want a crosshair on every line and area chart, set the #[code tooltip] option to #[code "crosshair"].
-		p As the tooltip, the crosshair works with a pointer or a tap, and a second tap on the same place closes it. It is not printed, and screen readers read the table instead.
+		p Like the tooltip, the crosshair works with a pointer or a tap, and a second tap on the same place closes it. It is not printed, and screen readers read the table instead.
 		p The line of the crosshair is #[code --tablechart-crosshair-color] and #[code --tablechart-crosshair-width], and the size of its text is #[code --tablechart-crosshair-size].
+
+	+section("On a touch screen")
+		p If a finger starts to move sideways over a chart with a tooltip or crosshair, the chart gets the drag. The tooltip or crosshair follows the finger, also if it then moves up or down, and the page does not scroll. If the finger starts to move up or down, the page scrolls. Two fingers always zoom the page.
+		p The first 4 pixels of movement decide. A start closer than 60° to horizontal goes to the chart. If you want another angle or distance, set the #[code touchdrag] option or #[code data-chart-touchdrag]. If you want the page to scroll in every direction, set it to #[code false].
+
+		+codeblock('JS').
+			init({ touchdrag: { angle: 45, distance: 8 } });
+
+		p While the chart has the drag, the plot has #[code data-dragging]. In a presentation, a sideways drag that starts on a chart does not go to the next slide.
+
+		p With an angle of 90°, every drag that starts on the chart goes to the chart, in any direction. The page then only scrolls if the finger starts outside the chart.
+
+		.card
+			.demo
+				figure(data-chart="line" data-chart-tooltip="crosshair" data-chart-touchdrag='{"angle": 90}' data-chart-values="none" data-chart-axis data-chart-grid data-chart-legend data-chart-scale="1.2 2.2" data-chart-shape="smooth")
+					figcaption
+						b The price of apples
+						br
+						span euro per kilo
+					table
+						thead
+							tr
+								th Month
+								th North
+								th(data-line="dashed") South
+						tbody
+							each row in markets
+								tr
+									th(data-short=row[1])= row[0]
+									td= row[2]
+									td= row[3]
+
+			+codeblock('HTML', null, '1').
+				<figure data-chart="line" data-chart-tooltip="crosshair" data-chart-touchdrag='{"angle": 90}' data-chart-values="none" data-chart-axis data-chart-grid data-chart-legend data-chart-scale="1.2 2.2" data-chart-shape="smooth">
+					<figcaption><b>The price of apples</b><br><span>euro per kilo</span></figcaption>
+					<table>
+						<thead>
+							<tr><th>Month</th><th>North</th><th data-line="dashed">South</th></tr>
+						</thead>
+						<tbody>
+							<tr><th data-short="2023">Jan 2023</th><td>1.72</td><td>1.52</td></tr>
+							…
+						</tbody>
+					</table>
+				</figure>
 
 	+section("Style it")
 		p The background, text, border, corners and shadow of the tooltip are CSS variables. See #[a(href=url('/styling/tooltips.html')) Styling tooltips], with examples.
