@@ -86,6 +86,7 @@ export const applyPatterns = (figure: HTMLElement, svg: SVGSVGElement | null = f
 
 	let defs = svg.querySelector<SVGDefsElement>(":scope > defs");
 	const made = new Map<string, string>();
+	const madeOfPlace = new Map<number, number>();
 	const plainOfPlace = new Map<number, string>();
 
 	for (const mark of svg.querySelectorAll<SVGElement>(":is(.tablechart-bar, .tablechart-piece):not(g), circle.tablechart-slice")) {
@@ -102,8 +103,11 @@ export const applyPatterns = (figure: HTMLElement, svg: SVGSVGElement | null = f
 		const key = `${place}|${plain}`;
 		let id = made.get(key);
 
+		// Named by the series, so after a toggle a copy that fades out does not get the pattern of another series.
 		if (!id) {
-			id = `${prefix}-${made.size}`;
+			const count = madeOfPlace.get(place) ?? 0;
+			madeOfPlace.set(place, count + 1);
+			id = `${prefix}-${place}${count ? `-${count}` : ""}`;
 			const tile = tileOf(pattern, plain, { ...styles.marks, ink: inkOn(plain) }, id, again);
 			if (!tile) continue;
 

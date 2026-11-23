@@ -3,14 +3,17 @@
 ## [1.6.0] - [Unreleased]
 
 ### Added
+- Patterns, to tell series apart without colour.
+
+### Some more additions:
+- A warning for series that look nearly the same (with debug only).
 - `autocontrast` and `data-chart-autocontrast`, to turn off contrast adjustments, all or by part.
 - `--tablechart-bar-border-color`: a border in your own colour, also without autocontrast.
-- Patterns, to tell series apart without colour: `@martinomagnifico/tablechart/patterns`, with `data-chart-patterns` and `data-pattern`.
-- With `debug`, a warning for series that look nearly the same.
 - `checks` and `data-chart-checks`, to turn off the console warnings, all or by part.
 - `touchdrag` and `data-chart-touchdrag`: a sideways drag on a touch screen stays with the chart.
 - `--tablechart-series-name-color`, for the names next to the lines.
-- Docs: Accessibility is a folder of pages, the Colours page shows autocontrast on and off, and every setting shows its option and attribute side by side.
+- `toggleSeries` and `listenToLegend` are moved to `@martinomagnifico/tablechart/core`, so code that uses the building blocks also has a legend with toggles.
+- Documentation changes: a more logical structure.
 
 ### Changed
 - `--tablechart-bar-edge` and `--tablechart-bar-edge-width` are now `--tablechart-bar-border` and `--tablechart-bar-border-width`. The old names still work.
@@ -22,6 +25,12 @@
 - On a touch screen, the tooltip and crosshair open and close when the finger lifts, so a scroll does not open them.
 - The value boxes of the crosshair get enough contrast.
 - Names next to a line get 5:1 contrast, like numbers inside bars.
+
+### Fixed
+- The contrast warning no longer mentions text that is hidden with CSS. Nobody sees that text, so its contrast does not matter.
+- Enter or Space on a legend toggle now works.
+- A chart keeps its height when a legend toggle turns a series off or on.
+- Numbers inside bars get their colour again when the chart is shown. If the bar colours changed after the chart was built, the numbers could get the same colour as their bars.
 
 
 ## [1.5.3] - [Unreleased]

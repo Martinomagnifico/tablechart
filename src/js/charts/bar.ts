@@ -154,7 +154,10 @@ export const bar: ChartType = {
 
 			geo.rows.forEach((row, rowIndex) => {
 				const reach = stackReach(row, geo.series.length);
-				const piece = stackMarks(geo, row, rowIndex, { "data-grow": "right" }, reach.bottom < 0 ? `${zero - x(reach.bottom)}px center` : "");
+				const across = reach.bottom < 0;
+				const fromLeft = zero - x(reach.bottom);
+				const share = across ? fromLeft / Math.max(x(reach.top) - x(reach.bottom), 1e-9) : undefined;
+				const piece = stackMarks(geo, row, rowIndex, { "data-grow": "right" }, across ? `${fromLeft}px center` : "", share);
 				const top = cy(rowIndex) - thickness / 2;
 				const pieces = stackOf(row, geo.series.length);
 

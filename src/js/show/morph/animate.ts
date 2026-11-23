@@ -1,4 +1,7 @@
 // The moves themselves: fading in, fading out, moving a shape, and changing the shape of paths.
+import { RULE_CLASS } from "../../config";
+import { dashOf } from "../../colour/edges/lines";
+import { openSides } from "../../colour/edges/sides";
 import type { Box } from "./snapshot";
 
 // The curve of `easeOut` below, so a path that changes shape keeps up with the points and numbers on it.
@@ -13,24 +16,157 @@ export interface Reshape {
 
 // ---------------------------------------------------------------------------------------------------------------------------------
 
-export const fadeIn = (element: Element, duration: number): void => {
-	element.animate([{ opacity: 0 }, {}], { duration, easing: EASE });
+// The shape in the clip of a border: the border is a stroke twice as wide, clipped to a copy of the mark.
+const borderClipOf = (element: Element): Element | null => {
+	const id = /url\(["']?#([^"')]+)/.exec(element.getAttribute("clip-path") ?? "")?.[1];
+	return id ? (element.ownerDocument.getElementById(id)?.firstElementChild ?? null) : null;
+};
+
+/**
+ * A border of half the width instead of the clipped one, which looks the same, while another clip or a copy takes the place of
+ * its own. Its sides stay as they are. Returns how to put the clipped border back.
+ */
+export const innerBorder = (element: Element): (() => void) => {
+	if (!element.hasAttribute("data-edge")) return () => {};
+
+	const style = (element as SVGElement).style;
+	const width = Number.parseFloat(getComputedStyle(element).strokeWidth) || 0;
+	const clip = element.getAttribute("clip-path");
+	element.removeAttribute("clip-path");
+	style.strokeWidth = `${width / 2}`;
+
+	return () => {
+		if (clip) element.setAttribute("clip-path", clip);
+		style.removeProperty("stroke-width");
+	};
+};
+
+// The dashes that leave out the sides of a border along the baseline or a gap, worked out again for the size the mark has now.
+const borderDash = (element: Element): (() => void) => {
+	if (!element.hasAttribute("data-edge")) return () => {};
+	const rules = Array.from(element.closest("svg")?.querySelectorAll<SVGLineElement>(`line.${RULE_CLASS}`) ?? []);
+	const open = openSides(element as SVGGeometryElement, rules);
+	return () => (element as SVGElement).style.setProperty("--_edge-dash", dashOf(element as SVGGeometryElement, open));
+};
+
+// Faded to `amount`.
+const faded = (amount = 0): Keyframe => ({ opacity: amount });
+
+// The edge of a number on a pattern goes to the background colour as the number fades (`--_edge-fade`), so on its fading mark it has
+// the colour of that mark, without the pattern. Set on each frame, so it needs no registered property.
+const fadeEdge = (element: Element, fading: Animation): void => {
+	if (!element.hasAttribute("data-on-pattern")) return;
+	const style = (element as HTMLElement).style;
+
+	const frame = () => {
+		if (fading.playState !== "running") {
+			style.removeProperty("--_edge-fade");
+			return;
+		}
+
+		style.setProperty("--_edge-fade", String(1 - Number.parseFloat(getComputedStyle(element).opacity)));
+		requestAnimationFrame(frame);
+	};
+
+	frame();
+};
+
+/** Fades in, from `from`: more than 0 for a mark that was still fading when the chart changed again. */
+export const fadeIn = (element: Element, duration: number, from = 0): void => {
+	fadeEdge(element, element.animate([faded(from), {}], { duration, easing: EASE }));
+};
+
+// The copies of old patterns in a drawing, by their old id, and how many fading copies of marks use each.
+const kept = new WeakMap<Element, Map<string, { pattern: Element; users: number }>>();
+
+// A copy keeps the pattern of the old drawing while it fades: that pattern goes into the new drawing until no copy uses it.
+const keepPattern = (ghost: Element, element: Element, into: Element): (() => void) => {
+	const svg = into.closest("svg");
+	const used: string[] = [];
+	if (!svg) return () => {};
+
+	const patterns = kept.get(svg) ?? new Map<string, { pattern: Element; users: number }>();
+	kept.set(svg, patterns);
+
+	for (const mark of [ghost, ...ghost.querySelectorAll("[data-plain]")]) {
+		const plain = mark.getAttribute("data-plain");
+		if (!plain) continue;
+
+		const property = mark.classList.contains("tablechart-slice") ? "stroke" : "fill";
+		const style = (mark as SVGElement).style;
+		const id = /url\(["']?#([^"')]+)/.exec(style.getPropertyValue(property))?.[1];
+		if (!id || svg.querySelector(`[id="${id}"]`)) continue;
+
+		let entry = patterns.get(id);
+		const old = element.closest("svg")?.querySelector(`[id="${id}"]`);
+
+		if (!entry && old) {
+			const pattern = old.cloneNode(true) as Element;
+			pattern.id = `${id}-gone`;
+			svg.querySelector("defs")?.append(pattern);
+			entry = { pattern, users: 0 };
+			patterns.set(id, entry);
+		}
+
+		if (!entry) {
+			style.setProperty(property, plain);
+			continue;
+		}
+
+		entry.users += 1;
+		used.push(id);
+		style.setProperty(property, `url(#${entry.pattern.id})`);
+	}
+
+	return () => {
+		for (const id of used) {
+			const entry = patterns.get(id);
+			if (!entry || --entry.users > 0) continue;
+			entry.pattern.remove();
+			patterns.delete(id);
+		}
+	};
 };
 
 // A copy of what is gone, in the new drawing, that fades out where it was and is then removed.
-export const fadeOut = (element: Element, into: Element, duration: number, first = false, place?: (ghost: Element) => void): Element => {
+export const fadeOut = (element: Element, into: Element, duration: number, first = false, place?: (ghost: Element) => void, from = 1): Element => {
 	const ghost = element.cloneNode(true) as Element;
 	place?.(ghost);
 	ghost.removeAttribute("mask");
 	ghost.removeAttribute("clip-path");
+
+	const release = keepPattern(ghost, element, into);
 	ghost.setAttribute("data-ghost", "");
 
 	if (first) into.prepend(ghost);
 	else into.append(ghost);
 
-	const fade = ghost.animate([{}, { opacity: 0 }], { duration: duration * 0.6, easing: EASE });
-	fade.onfinish = () => ghost.remove();
+	// The copy has no clip of its own, so its border goes inside its edge.
+	for (const mark of [ghost, ...ghost.querySelectorAll("[data-edge]")]) innerBorder(mark);
+
+	const fade = ghost.animate([faded(from), faded()], { duration: duration * 0.6, easing: EASE });
+	fadeEdge(ghost, fade);
+
+	fade.onfinish = () => {
+		ghost.remove();
+		release();
+	};
+
 	return ghost;
+};
+
+// A mark is revealed or hidden by a clip, as a part of a stack with a pattern is, so its pattern is not squeezed.
+export const clip = (element: Element, from: string, to: string, duration: number): void => {
+	const clipping = element.animate([{ clipPath: from }, { clipPath: to }], { duration, easing: EASE, fill: "forwards" });
+	const restore = element.hasAttribute("data-ghost") ? () => {} : innerBorder(element);
+
+	// Once a mark is whole, its own clip from the CSS and its own border apply again.
+	if (to === "inset(0)") {
+		clipping.onfinish = () => {
+			clipping.cancel();
+			restore();
+		};
+	}
 };
 
 // A mark or number also moves from one transform to another, such as with the baseline. A copy keeps its last transform until it is gone.
@@ -52,8 +188,51 @@ export const slide = (element: HTMLElement, start: { left: string; top: string }
 	element.animate([start, {}], { duration, easing: EASE });
 };
 
+// A bar with a pattern changes its box instead, so its pattern is not squeezed. It stops if a new layout sets another box.
+const resize = (element: Element, from: Box, to: Box, duration: number): void => {
+	if (from.every((value, index) => Math.abs(value - to[index]) < 0.01)) return;
+
+	const names = ["x", "y", "width", "height"];
+	const start = performance.now();
+	let written = "";
+
+	// The clip and the dashes of a border change with the mark, so the border keeps its width and its sides.
+	const border = borderClipOf(element);
+	const dash = borderDash(element);
+
+	const write = (progress: number) => {
+		const values = names.map((_name, index) => from[index] + (to[index] - from[index]) * progress);
+
+		names.forEach((name, index) => {
+			element.setAttribute(name, String(values[index]));
+			border?.setAttribute(name, String(values[index]));
+		});
+
+		dash();
+
+		written = names.map((name) => element.getAttribute(name)).join();
+	};
+
+	const frame = (now: number) => {
+		const current = names.map((name) => element.getAttribute(name)).join();
+		if (!element.isConnected || current !== written) return;
+
+		const progress = Math.min((now - start) / duration, 1);
+		write(easeOut(progress));
+		if (progress < 1) requestAnimationFrame(frame);
+	};
+
+	write(0);
+	requestAnimationFrame(frame);
+};
+
 // A shape moves, and a bar also scales, from its old box to its new one.
 export const move = (element: Element, from: Box, to: Box, duration: number): void => {
+	if (element.tagName === "rect" && (element.hasAttribute("data-plain") || element.hasAttribute("data-edge"))) {
+		resize(element, from, to, duration);
+		return;
+	}
+
 	const [fromX, fromY, fromWidth, fromHeight] = from;
 	const [toX, toY, toWidth, toHeight] = to;
 

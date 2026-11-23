@@ -10,9 +10,10 @@
 	stroke-linejoin: round;
 }
 
-// A number on a pattern has an edge in the colour of its mark, so the pattern stops around its digits.
+// A number on a pattern has an edge in the colour of its mark, so the pattern stops around its digits. While it fades on a
+// legend toggle, `--_edge-fade` takes that edge towards the background colour, as its mark fades.
 .tablechart-value[data-on-pattern] {
-	-webkit-text-stroke: calc(2 * var(--tablechart-halo-width, 2.5px)) var(--_under);
+	-webkit-text-stroke: calc(2 * var(--tablechart-halo-width, 2.5px)) color-mix(in srgb, var(--_under), #{$surface} calc(var(--_edge-fade, 0) * 100%));
 	paint-order: stroke fill;
 	stroke-linejoin: round;
 }

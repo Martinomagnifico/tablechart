@@ -1,0 +1,46 @@
+@use "tokens" as *;
+
+// A bar with a pattern is revealed by a clip instead of scaled, so its pattern keeps its angle and size while it grows.
+$shown: "clamp(0, var(--_step, 0) - var(--step, -1), 1)";
+
+// `--_zero` is where the bar grows from, as a share of its box: from the top for a column, from the left for a bar.
+// A stack with parts on both sides of zero has its own. `$part` is how much of the bar is still hidden.
+@mixin hidden($part) {
+	clip-path: inset(calc(var(--_zero) * #{$part}) 0 calc((1 - var(--_zero)) * #{$part}) 0);
+
+	&:where([data-grow="right"], [data-grow="left"]) {
+		clip-path: inset(0 calc((1 - var(--_zero)) * #{$part}) 0 calc(var(--_zero) * #{$part}));
+	}
+}
+
+@media screen {
+	:where([data-animate][data-patterns]) :where(.tablechart-bar, .tablechart-piece) {
+		--_zero: 1;
+
+		&:where([data-grow="down"], [data-grow="right"]) {
+			--_zero: 0;
+		}
+	}
+
+	:where([data-animate][data-patterns]) :where(.tablechart-bar, [data-steps] .tablechart-piece) {
+		transform: none;
+		transition-property: clip-path;
+		@include hidden(100%);
+	}
+
+	// Once built, the clip is off again, so the clip of a border applies.
+	:where([data-animate][data-patterns].is-shown:not(.is-built)) :where(.tablechart-bar) {
+		transform: none;
+		clip-path: inset(0);
+	}
+
+	:where([data-animate][data-patterns].is-built) :where(.tablechart-bar) {
+		transform: none;
+		clip-path: none;
+	}
+
+	:where([data-animate][data-patterns][data-steps].is-shown) :where(.tablechart-bar, .tablechart-piece) {
+		transform: none;
+		@include hidden("(1 - #{$shown}) * 100%");
+	}
+}

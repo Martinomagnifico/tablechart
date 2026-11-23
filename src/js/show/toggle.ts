@@ -1,5 +1,13 @@
 // A legend with toggles: a click, Enter or Space on a name turns its series off or on again.
-import { NAME_CLASS } from "../config";
+import { build, unbuild } from "../build/build";
+import { type Config, NAME_CLASS, SHOWN_CLASS } from "../config";
+import { animated } from "../shared/settings";
+import type { ChartState } from "../types";
+import { morph, snapshot } from "./morph";
+import { stepTo } from "./steps";
+
+/** The series of a chart that are turned off, by their place in the table. */
+export const seriesOff = (state: ChartState): Set<number> => new Set(state.series.flatMap((one, index) => (one.off ? [index] : [])));
 
 /** The series that are off after series `series` is pressed, or null if it is the last one on, which stays on. */
 export const toggled = (off: ReadonlySet<number>, series: number, count: number): Set<number> | null => {
@@ -28,7 +36,9 @@ export const listenToLegend = (figure: HTMLElement, press: (series: number) => v
 	const key = (event: KeyboardEvent) => {
 		const name = nameOf(event);
 		if (!name || (event.key !== "Enter" && event.key !== " ")) return;
+		// The key is for the name, not for the page's own keys, such as Space for the next slide in a deck.
 		event.preventDefault();
+		event.stopPropagation();
 		press(seriesOf(name));
 	};
 
@@ -44,4 +54,34 @@ export const listenToLegend = (figure: HTMLElement, press: (series: number) => v
 /** The legend is made again, so the focus goes to the new name of the series that was pressed. */
 export const focusName = (figure: HTMLElement, series: number): void => {
 	figure.querySelector<HTMLElement>(`.${NAME_CLASS}[role="button"][data-series="${series + 1}"]`)?.focus();
+};
+
+/**
+ * The chart built again with series `series` turned off or on. `place` lays out the new chart and is told if the old one was shown;
+ * then the marks that stay move from where they were. Null if nothing changes, as for the last series that is on.
+ */
+export const toggleSeries = (
+	state: ChartState,
+	config: Config,
+	series: number,
+	place: (next: ChartState, shown: boolean) => void,
+	kind: string | null = null
+): ChartState | null => {
+	const wanted = toggled(seriesOff(state), series, state.series.length);
+	if (!wanted) return null;
+	const shown = state.figure.classList.contains(SHOWN_CLASS);
+	const before = shown && animated(state.figure, config) && !matchMedia("(prefers-reduced-motion: reduce)").matches ? snapshot(state) : null;
+	// In viewBox units, not pixels: a page can scale the chart, as a slide deck does.
+	const units = state.svg.viewBox.baseVal?.height ?? 0;
+	const figureWidth = state.figure.clientWidth;
+	const next = build(state.figure, config, kind, wanted);
+	if (!next) return null;
+
+	if (units) next.keptHeight = { units, figureWidth };
+	unbuild(state);
+	stepTo(next, state.step, true);
+	place(next, shown);
+	if (before) morph(before, next);
+	focusName(next.figure, series);
+	return next;
 };

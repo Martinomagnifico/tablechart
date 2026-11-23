@@ -5,6 +5,7 @@ import { morphMarks } from "./marks";
 import { morphNames } from "./names";
 import { mapBetween } from "./paths";
 import { frameOf, type Snapshot } from "./snapshot";
+import { stackMoves } from "./stacks";
 import { morphTexts } from "./texts";
 
 export { type Snapshot, snapshot } from "./snapshot";
@@ -29,7 +30,8 @@ export const morph = (before: Snapshot, state: ChartState): void => {
 	const frame = frameOf(state);
 	const mapping = mapBetween(before.frame, frame);
 	const baseline = baselineDrift(before, state, mapping);
-	morphMarks(before, state, mapping, baseline, duration);
-	morphTexts(before, state, frame, baseline, duration);
+	const stacks = stackMoves(before, state, mapping);
+	morphMarks(before, state, mapping, baseline, stacks, duration);
+	morphTexts(before, state, frame, baseline, stacks, duration);
 	morphNames(before, state, duration);
 };

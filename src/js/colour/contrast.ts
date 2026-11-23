@@ -100,14 +100,15 @@ export const checkTextContrast = (figure: HTMLElement): void => {
 	let tries = 0;
 
 	const run = () => {
+		// Text hidden by the page's own CSS, such as with `display: none`, has no boxes and is left out.
 		const values = Array.from(figure.querySelectorAll<HTMLElement>(".tablechart-value:is([data-place='inside'], [data-place='middle'], [data-over])")).filter(
-			(value) => !value.hasAttribute("data-left-out") && !value.hidden
+			(value) => !value.hasAttribute("data-left-out") && !value.hidden && value.getClientRects().length
 		);
 
 		// Other text in a chart is on the background, such as the name next to a line.
 		const onSurface = Array.from(figure.querySelectorAll<HTMLElement>(TEXT_ON_SURFACE)).filter(
 			// A faint name of a line that is out of focus is left out, as its line is.
-			(text) => !text.hasAttribute("data-left-out") && !text.hidden && text.style.getPropertyValue("--m") !== "1" && (text.textContent ?? "").trim() && getComputedStyle(text).visibility !== "hidden"
+			(text) => !text.hasAttribute("data-left-out") && !text.hidden && text.getClientRects().length && text.style.getPropertyValue("--m") !== "1" && (text.textContent ?? "").trim() && getComputedStyle(text).visibility !== "hidden"
 		);
 
 		// Text that is still fading in, such as on a slide that is not in view, is measured again a bit later.

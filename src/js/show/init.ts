@@ -16,8 +16,7 @@ import { adoptTables, readMarkdownRows } from "../build/sources";
 import { loadSources } from "../build/source";
 import { stepTo } from "./steps";
 import { releaseTooltip } from "./tooltip";
-import { morph, snapshot } from "./morph";
-import { focusName, listenToLegend, toggled } from "./toggle";
+import { listenToLegend, seriesOff, toggleSeries } from "./toggle";
 import type { ChartState } from "../types";
 
 // ---------------------------------------------------------------------------------------------------------------------------------
@@ -337,31 +336,25 @@ const watch = (first: ChartState, config: Config): TablechartChart => {
 
 	// The marks that stay move to their new place, unless the chart has no animation.
 	const press = (series: number): void => {
-		const wanted = toggled(off, series, state.series.length);
-		if (!wanted) return;
-		const shown = state.figure.classList.contains(SHOWN_CLASS);
-		const before = shown && animated(state.figure, config) && !reduced() ? snapshot(state) : null;
-		const keptHeight = { pixels: state.svg.getBoundingClientRect().height, figureWidth: state.figure.clientWidth };
-		const next = build(state.figure, config, kind, wanted);
-		if (!next) return;
+		toggleSeries(
+			state,
+			config,
+			series,
+			(next, shown) => {
+				state = next;
+				off = seriesOff(next);
+				placed = null;
+				keepShown = shown;
+				place();
 
-		next.keptHeight = keptHeight;
-		off = wanted;
-		unbuild(state);
-		stepTo(next, state.step, true);
-		state = next;
-		placed = null;
-		keepShown = shown;
-		place();
-
-		// A layout can change the width of the plot, such as for the numbers of an axis: rendered again before anything moves.
-		for (let tries = 0; tries < 2 && state.plot.clientWidth !== placed; tries++) {
-			placed = null;
-			place();
-		}
-
-		if (before) morph(before, state);
-		focusName(state.figure, series);
+				// A layout can change the width of the plot, such as for the numbers of an axis: rendered again before anything moves.
+				for (let tries = 0; tries < 2 && state.plot.clientWidth !== placed; tries++) {
+					placed = null;
+					place();
+				}
+			},
+			kind
+		);
 	};
 
 	const stopPresses = listenToLegend(state.figure, press);

@@ -3,6 +3,7 @@ import {
 	BUILT_CLASS,
 	SHOWN_CLASS,
 } from "../config";
+import { inkInside, inkNames, measureSurface } from "../colour/colour";
 import type { ChartState } from "../types";
 
 /**
@@ -10,6 +11,13 @@ import type { ChartState } from "../types";
  * without transitions, such as a chart in view when the page opens, or one hidden where nobody sees it.
  */
 export const setShown = (state: ChartState, shown: boolean, atOnce = false): void => {
+	// Colours can change between layout and showing, such as when a slide elsewhere recolours the page, so text inside marks is picked again.
+	if (shown) {
+		measureSurface(state.figure);
+		inkInside(state.figure);
+		inkNames(state.figure);
+	}
+
 	// The marks move back without masks too, and wait for them again on the next build.
 	if (!shown && !state.figure.hasAttribute("data-steps")) takeMasksOff(state.svg);
 	state.figure.classList.remove(BUILT_CLASS);

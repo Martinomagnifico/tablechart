@@ -111,12 +111,13 @@ export const stackMarks = (
 	row: Row,
 	rowIndex: number,
 	attrs: Record<string, string | number> = {},
-	origin = ""
+	origin = "",
+	zero?: number
 ) => {
 	const bar = { class: withRow(BAR_CLASS, row), "data-kind": "bar", "data-row": rowIndex + 1, ...attrs };
 
-	// A stack with parts on both sides of zero grows from zero, not from its end.
-	const style = timing("--i", row.slot) + (origin ? `; transform-origin: ${origin}` : "");
+	// A stack with parts on both sides of zero grows from zero, not from its end. `--_zero` is that place for a clip, as a share of the stack.
+	const style = timing("--i", row.slot) + (origin ? `; transform-origin: ${origin}` : "") + (zero !== undefined ? `; --_zero: ${zero}` : "");
 	const group = svgEl("g", { ...bar, "data-stack": "", style });
 	geo.svg.appendChild(group);
 

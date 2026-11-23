@@ -33,7 +33,10 @@ export const column: ChartType = {
 
 			geo.rows.forEach((row, rowIndex) => {
 				const reach = stackReach(row, geo.series.length);
-				const piece = stackMarks(geo, row, rowIndex, {}, reach.bottom < 0 ? `center ${baseline - y(reach.top)}px` : "");
+				const across = reach.bottom < 0;
+				const fromTop = baseline - y(reach.top);
+				const zero = across ? fromTop / Math.max(y(reach.bottom) - y(reach.top), 1e-9) : undefined;
+				const piece = stackMarks(geo, row, rowIndex, {}, across ? `center ${fromTop}px` : "", zero);
 				const x = cx(rowIndex) - barWidth / 2;
 				const pieces = stackOf(row, geo.series.length);
 
