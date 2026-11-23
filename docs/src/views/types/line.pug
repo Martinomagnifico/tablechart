@@ -84,7 +84,7 @@ block content
 								td= row[1]
 
 	+section("Several lines")
-		p Each value column is a line. The column header is the name of the line, shown at the end of the line. If the lines end close together, and their names and values crowd each other there, show the names in a legend instead: see #[a(href=url('/features/legends.html')) Legends].
+		p Each value column is a line. The column header is the name of the line, shown at the end of the line. If the lines end close together, and their names and values crowd each other there, you can show the names in a legend instead. See #[a(href=url('/features/legends.html')) Legends].
 
 		+chart(null, '5')
 			figure(data-chart="line")
@@ -345,7 +345,7 @@ block content
 				(20 + i * 0.35 + 4 * Math.cos(((i % 12) / 6) * Math.PI) + ((i * 7) % 5) * 0.4).toFixed(1),
 				i === 14,
 			]);
-		p A value for every row is too much on a line with many rows. #[code values] sets which values a line or an area chart shows:
+		p On a line with many rows, a value for every row does not fit. #[code values] sets which values a line or an area chart shows:
 
 		+setting('init({ values: "first last" });', '<figure data-chart-values="first last">')
 
@@ -371,7 +371,7 @@ block content
 					td: code auto last
 					td All values if they fit, and else only the ones after #[code auto].
 
-		p A row with #[code data-value="show"] always shows its value, such as the month a new press came into use. A marker is shown where a value is. Each value goes above, below or beside its marker, where it is clear of the lines, the names and the other values; a value at a dip goes below its marker first, if there is room. If there is no such place, it may cross a line, which then stops under the value, but it never covers another value, a name or a marker. If two values would still touch, one of them is left out, together with its marker. The value that is kept is the first in this order: a row with #[code data-value="show"], then the last value, the first, the highest, the lowest and the outliers.
+		p A row with #[code data-value="show"] always shows its value, such as the month a new press came into use. A marker is shown where a value is. Each value goes above, below or beside its marker, where it is clear of the lines, the names and the other values. A value at a dip goes below its marker first, if there is room. If there is no such place, it may cross a line, which then stops under the value, but it never covers another value, a name or a marker. If two values would still touch, the chart has to omit one of them, together with its marker. The value that is kept is the first in this order: a row with #[code data-value="show"], then the last value, the first, the highest, the lowest and the outliers.
 
 		p If the lines have names at their ends and #[code data-chart-values] has a set with #[code last], the last number of each line goes between the end of the line and its name. With #[code auto], that happens when the values do not all fit. If lines end close together, their numbers move apart with their names.
 

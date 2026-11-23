@@ -78,7 +78,7 @@ block content
 		p A candlestick chart has the numbers along its value axis by default, as a candle has no numbers on it. If you want them on the right, as in many trading charts, set #[code data-chart-axis="right"]. #[code data-chart-axis="false"] turns them off.
 
 	+section("What if the candles do not fit?")
-		p A candle needs at least 4 pixels: a free pixel, then its body with an outline of a pixel on each side. If the rows do not all fit, the chart will be cropped.
+		p A candle needs at least 4 pixels: a free pixel, then its body with an outline of a pixel on each side. If the rows do not all fit, the chart is cropped.
 		p On a phone, the following candlestick chart shows the last part of the half year. On a wide screen, it shows all of it.
 		+chart(null, '1')
 			figure(data-chart="candlestick" data-chart-axis="right" data-chart-grid)
@@ -88,10 +88,10 @@ block content
 					span euro, per day
 				+prices(halfYear, true)
 
-		h3(id="the-chart-will-be-cropped") The chart will be cropped, and the user informed
-		p If the full range of the data does not fit in the chart, the chart will start to hide the first rows, and more if the screen gets smaller or the data larger. The table and a summary still keep all rows.
+		h3(id="the-chart-will-be-cropped") Cropping
+		p If the full range of the data does not fit in the chart, the chart hides the first rows, and more if the screen gets smaller or the data larger. The table and a summary still have all rows.
 
-		p If that cropping happens, then a line (the #[code croptext] in the global options) under the chart informs the user about it: #[code "Showing the last {shown} of {rows} rows. The table still contains all rows."]. 
+		p If the chart is cropped, a line under the chart says so. By default, the #[code croptext] option is #[code "Showing the last {shown} of {rows} rows. The table still contains all rows."].
 		p #[code croptext] changes that line. You can use some placeholders in it: #[code {shown}] is the number of candles that are shown, and #[code {rows}] the number of rows. Both get the number formatting of the page.
 
 		+setting('init({ croptext: "The last {shown} of {rows} days." });', '<figure data-chart="candlestick" data-chart-croptext="The last {shown} of {rows} days.">')

@@ -207,7 +207,7 @@ block content
 								td= row[2]
 
 		h3#your-own-border Your own border
-		p If you want a border on every column, bar and slice, whatever its contrast, set #[code --tablechart-bar-border-color]. It comes before the border that Tablechart adds, and #[code --tablechart-bar-border-width] sets its width. On the class of a row, it gives one bar a different border. If your border has less than 3:1 contrast with the background, a warning in the console shows it.
+		p If you want a border on every column, bar and slice, whatever its contrast, set #[code --tablechart-bar-border-color]. It is used instead of the border that Tablechart adds, and #[code --tablechart-bar-border-width] sets its width. On the class of a row, it gives one bar a different border. If your border has less than 3:1 contrast with the background, a warning in the console shows it.
 
 		+style.
 			.outlined {
@@ -318,7 +318,7 @@ block content
 					td The colour of one line, set on [data-series="2"] and so on.
 
 	+section("A range of colours")
-		p If you set an end colour, the lines, the parts of a stack or the slices go from the first colour to the end colour, in even steps, instead of getting lighter. With two lines they are the first and the end colour; with three there is also the colour exactly in between, and so on.
+		p If you set an end colour, the lines, the parts of a stack or the slices go from the first colour to the end colour, in even steps, instead of getting lighter. With two lines they are the first and the end colour. With three there is also the colour exactly in between, and so on.
 		p If both colours have a contrast of at least 3:1 with the background, and both are darker than the background, or both lighter, every colour in between has that too. If both have at least 4.5:1, the numbers inside the parts can be in the background colour.
 
 		+style.

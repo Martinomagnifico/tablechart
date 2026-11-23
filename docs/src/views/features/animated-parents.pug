@@ -2,7 +2,7 @@ extends /views/templates/layouts/_base
 
 append variables
 	- pagetitle = "Features | Animated parents"
-	- pagedescription = "Charts inside elements that animate in: Tablechart waits until the element is half way in, then builds the chart."
+	- pagedescription = "Charts inside elements that animate in: the chart builds when the element is halfway in."
 
 block content
 	.lane
@@ -13,7 +13,7 @@ block content
 
 	+section("Waiting for the parent")
 		p A chart can be inside an element that animates in: a block that slides in, a panel that opens, a tab that fades in. If the chart built at the same time, it would be half done before you could see it.
-		p So if an element around the chart has a CSS animation or a CSS transition, Tablechart waits until it is halfway, and then builds the chart. This works for the parent of the chart and for any element further up. You do not need to set anything.
+		p So if an element around the chart has a CSS animation or a CSS transition, the chart builds when that animation is halfway. This works for the parent of the chart and for any element further up. You do not need to set anything.
 
 	+section("Example")
 		p This block slides in from the right when it scrolls into view. The chart starts when the block is halfway.
@@ -80,7 +80,7 @@ block content
 		+setting('init({ entrance: 0.25 });', '<figure data-chart-entrance="0.25">')
 
 	+section("A parent that is still hidden")
-		p A parent can be invisible, with an opacity of 0, until its own script starts the animation. If the chart comes into view before that, Tablechart waits until the parent starts to animate in, or becomes visible.
+		p A parent can be invisible, with an opacity of 0, until its own script starts the animation. If the chart comes into view before that, it builds when the parent starts to animate in, or becomes visible.
 
 	+section("In print")
 		p When the page is printed, Tablechart shows every chart whole. But a parent that has not animated in yet is still invisible, so its chart is not printed. If you want the chart in print, the parent needs to be visible in print too, like in the example above:
@@ -94,7 +94,7 @@ block content
 			}
 
 	+section("Animations that follow the scroll")
-		p A CSS animation with #[code animation-timeline] follows the scroll position, and has no duration in seconds. Tablechart does not wait for it.
+		p A CSS animation with #[code animation-timeline] follows the scroll position, and has no duration in seconds. Such an animation is ignored.
 
 	+section("Reduced motion")
-		p If the visitor has asked for reduced motion in their system settings, Tablechart does not wait, and charts are shown without animation.
+		p If the visitor has asked for reduced motion in their system settings, charts are shown at once, without animation.

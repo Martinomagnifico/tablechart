@@ -24,8 +24,8 @@ block content
 	+section("Try it")
 		p If you change a setting and press Set, the charts in view build again. The other charts build with the new settings when they are scrolled into view. On a wide screen, the sliders stay in view while the page scrolls. A setting that is not changed keeps its default.
 
-		p The pink part of a slider shows where the other setting holds it back, for the number of columns and bars under the sliders. The stagger and the maximum depend on each other: the more columns or bars a chart has, the sooner the maximum moves the starts closer together.
-		p The maximum always wins. If it holds the stagger back, a hollow mark on the stagger slider shows the stagger that is used, and the value beside the slider shows both, such as 0.6 → 0.10. Your CSS keeps the stagger you set: on a chart with fewer columns, it is used as it is.
+		p The pink part of a slider shows where the other setting limits it, for the number of columns and bars under the sliders. The stagger and the maximum depend on each other: the more columns or bars a chart has, the sooner the maximum moves the starts closer together.
+		p The maximum always comes first. If it limits the stagger, a hollow mark on the stagger slider shows the stagger that is used, and the value beside the slider shows both, such as 0.6 → 0.10. Your CSS keeps the stagger you set: on a chart with fewer columns, it is used as it is.
 
 
 
@@ -144,7 +144,7 @@ block content
 			dt Element time
 			dd How long one bar, column, marker or slice takes. Default: 0.4s.
 			dt Stagger
-			dd When the next element starts, as a share of the element time. At 0 all start together, at 1 each waits for the one before it. Default: 0.25. Note that a waterfall multiplies it by 2.4, so it builds column by column. If you want it to build like the other charts, set #[code --tablechart-animation-waterfall-factor] to #[code 1].
+			dd When the next element starts, as a share of the element time. At 0 all start together, at 1 each starts when the one before it is done. Default: 0.25. Note that a waterfall multiplies it by 2.4, so it builds column by column. If you want it to build like the other charts, set #[code --tablechart-animation-waterfall-factor] to #[code 1].
 				span.playground-limit(data-limit="stagger")
 			dt Minimum
 			dd The shortest a whole chart takes. If a chart would end sooner, its columns and their starts slow down together until it takes this long. Default: 0.5s.
@@ -167,7 +167,7 @@ block content
 			pre
 				code.live-code.language-css.playground-css
 
-		p The settings are kept in this browser only, so they are still here when you come back. They do not go anywhere else. If you want to use them on your own site, in a Reveal.js presentation or with Tablechart from npm, add the CSS to your own stylesheet. On #[code :root] they hold for every chart on the page. You can also put them on one figure, or on a section with several charts. In Reveal.js, #[code .reveal] works as well.
+		p The settings are kept in this browser only, so they are still here when you come back. They do not go anywhere else. If you want to use them on your own site, in a Reveal.js presentation or with Tablechart from npm, add the CSS to your own stylesheet. On #[code :root], they are for every chart on the page. You can also put them on one figure, or on a section with several charts. In Reveal.js, #[code .reveal] works as well.
 
 	//- Its script runs before Tablechart starts, so it can keep the column and bar charts as written.
 	if isProd

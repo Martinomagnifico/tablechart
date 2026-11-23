@@ -45,7 +45,7 @@ block content
 				--tablechart-bar-color: light-dark(seagreen, palegreen);
 			}
 
-		p #[code light-dark()] only works if the page says it has a light and a dark mode, with #[code color-scheme]. If you want to follow the setting of the system, set it on #[code :root]:
+		p #[code light-dark()] only works if the page has a light and a dark mode in #[code color-scheme]. If you want to use the setting of the system, set it on #[code :root]:
 
 		+codeblock('CSS').
 			:root {
@@ -112,7 +112,7 @@ block content
 			});
 
 	+section("The long way")
-		p Without #[code light-dark()], set the variable again for dark mode. This follows the setting of the system only.
+		p If you do not use #[code light-dark()], you can set the variable again for dark mode. That only works with the setting of the system.
 
 		+codeblock('CSS').
 			.granny {

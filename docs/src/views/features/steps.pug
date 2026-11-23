@@ -53,7 +53,7 @@ block content
 								td= row[1]
 
 	+section("A column on its own step")
-		p On a chart with several value columns, add #[code data-fragment] to a column header. That column arrives whole, on a separate step. An annotation can have #[code data-fragment] too; otherwise it arrives with the rows it is about.
+		p On a chart with several value columns, a column header can also have #[code data-fragment]. That column arrives whole, on a separate step. An annotation can have #[code data-fragment] too. If not, it arrives with the rows it is about.
 
 		+chart(null, '4')
 			figure(data-chart="line")
@@ -88,7 +88,7 @@ block content
 								td(data-fragment)= row[1]
 								td(data-fragment)= row[2]
 
-		p This works on any chart with several value columns. Grouped columns and bars arrive one at a time, and a stack is built piece by piece: first the bottom layer, then the next layer on top. The total above a stack arrives with its last piece. For another order, give the cells a #[code data-fragment-index].
+		p This works on any chart with several value columns. Grouped columns and bars arrive one at a time, and a stack is built piece by piece: first the bottom layer, then the next layer on top. The total above a stack arrives with its last piece. If you want another order, set #[code data-fragment-index] on the cells.
 
 		+chart(null, '7-9')
 			figure(data-chart="column" data-chart-stack)
@@ -106,7 +106,7 @@ block content
 								td(data-fragment)= row[2]
 
 	+section("Your own buttons")
-		p If you want to step the chart from your own script, set the #[code controls] option to #[code false]: the buttons are then left out. Each chart has #[code next()], #[code previous()] and #[code stepTo(step)], and #[code step] and #[code steps] say where it is. The figure sends a #[code tablechart:step] event at each step.
+		p If you want to step the chart from your own script, set the #[code controls] option to #[code false]: the buttons are then left out. Each chart has #[code next()], #[code previous()] and #[code stepTo(step)], and #[code step] and #[code steps] are the current step and the number of steps. The figure sends a #[code tablechart:step] event at each step.
 
 		+codeblock('JS').
 			const { charts } = await init({ controls: false });
@@ -136,7 +136,7 @@ block content
 					td #[code --tablechart-control-padding] / #[code -border] / #[code -radius] / #[code -surface]
 					td The padding, border, corners and background of a button
 
-		p For only icons, at the sides of the chart and in the middle of it, as on a carousel, place the buttons over the chart and hide the text from sight. Screen readers still read it.
+		p If you want only icons, at the sides of the chart and in the middle of it, like on a carousel, you can place the buttons over the chart and hide the text from sight. Screen readers still read it.
 
 		+style.
 			.carousel {

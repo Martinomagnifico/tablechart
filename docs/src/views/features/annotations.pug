@@ -124,11 +124,14 @@ block content
 				.chart-annotations
 					span(data-annotation="reference" data-value="1.5" data-axis="y") €1.50
 
-		p The line is dashed. If you add #[code data-line="dotted"], it is dotted. The text of the annotation is the label, on the line. If two labels would cover each other, the second one moves beside its line, or one line lower. If the annotation has no text, there is only the line. Where the line crosses a number or a name on the chart, it stops a little before it and goes on after it.
+		p The line is dashed. If you add #[code data-line="dotted"], it is dotted. Where the line crosses a number or a name on the chart, it stops a little before it and goes on after it.
+
+		h3#the-label The label
+		p The text of the annotation is the label, on the line. If the annotation has no text, there is only the line. If two labels would cover each other, the second one moves beside its line, or one line lower.
 		p If the label has a number and the line uses #[code mean] or #[code median], Tablechart checks it, to the decimals you wrote, and shows a warning in the console if they differ. Your text is always the one shown.
 
 	+section("Quadrant")
-		p A quadrant divides a scatter chart in four, with a line up and a line across, and names each part in its outer corner. The lines are not in the middle unless you want them there: #[code data-x] and #[code data-y] say where they are, as a number, #[code mean] or #[code median]. Each name has #[code data-corner]: #[code top left], #[code top right], #[code bottom left] or #[code bottom right]. The quadrant comes with the scatter chart type, so it works once you add #[code scatter].
+		p A quadrant divides a scatter chart in four, with a line up and a line across, and names each part in its outer corner. #[code data-x] and #[code data-y] set where the lines are, as a number, #[code mean] or #[code median]. Each name has #[code data-corner]: #[code top left], #[code top right], #[code bottom left] or #[code bottom right]. The quadrant is part of the scatter chart type, so it works once you add #[code scatter].
 
 		+chart(null, '20')
 			figure(data-chart="scatter" data-chart-grid)
@@ -152,7 +155,7 @@ block content
 						span(data-corner="bottom left") Fading
 						span(data-corner="bottom right") Steady
 
-		p The quadrant is there from the start, before the dots. Its lines are whole until the name of a dot arrives over them; then the line makes room for the name. If the name of a dot would cover a corner name, the chart has to omit the name of the dot. The tooltip of the dot still shows it. Screen readers read the names of the corners with the annotations, under the table.
+		p The quadrant is there from the start, before the dots. Its lines are whole until the name of a dot arrives over them. Then the line stops around the name. If the name of a dot would cover a corner name, the chart has to omit the name of the dot. The tooltip of the dot still shows it. Screen readers read the names of the corners with the annotations, under the table.
 		p With #[code data-fragment] on the figure, the axes and the quadrant are shown first, and all dots arrive on the next step. Then you can explain the quadrants before the data comes in. See #[a(href=url('/features/steps.html')) Step by step].
 		p The lines are dashed by default. If you want to change them, set the #[code --tablechart-quadrant-] variables: see #[a(href=url('/reference/variables.html#annotations')) CSS variables].
 

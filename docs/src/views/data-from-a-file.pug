@@ -57,7 +57,7 @@ block content
 
 		p If the file has only rows (so data only, like the top 3 examples above), without #[code label] and #[code series], the table has no header row, and screen readers cannot say what the columns are.
 
-		p Then write just the header row in the figure yourself, in a table with only a #[code thead]. Tablechart keeps it and adds the rows from the file. A header row in the figure goes before the names in the file. Screen readers use the header row to name the columns, and with #[code data-i18n] on a #[code th], a translation script translates it.
+		p Then you can write the header row in the figure yourself, in a table with only a #[code thead]. Tablechart keeps it and adds the rows from the file. A header row in the figure goes before the names in the file. Screen readers use the header row to name the columns, and with #[code data-i18n] on a #[code th], a translation script translates it.
 
 		+codeblock('HTML').
 			<figure data-chart="column" data-chart-src="/api/profit-per-month/">
@@ -134,8 +134,8 @@ block content
 				}
 			}
 
-		h3#what-tablechart-expects What Tablechart expects
-		p For a chart with the rain per month, Tablechart expects twelve rows, each with a name and a value:
+		h3#what-tablechart-expects What the chart needs
+		p A chart with the rain per month needs twelve rows, each with a name and a value:
 
 		+codeblock('JSON').
 			[
@@ -221,7 +221,7 @@ block content
 		p The message in the console shows the row that failed. The same checks apply to a file that is read without a transform.
 
 		h3#no-fallback No fallback
-		p If a transform fails, the response is not read as it is. A response in the wrong structure could be read as a different table, and a wrong chart is worse than no chart. If you want the response read as it is, set #[code data-chart-transform="none"] on the figure.
+		p If a transform fails, the response is not read as it is. A response in the wrong structure could be read as a different table, and give a wrong chart. If you want the response read as it is, set #[code data-chart-transform="none"] on the figure.
 
 	+section("Next")
 		p For a table in the page, or from Markdown, see #[a(href=url('/data.html')) Data in the page]. For what a screen reader gets from a chart, see #[a(href=url('/accessibility/screen-readers.html')) Screen readers].

@@ -99,7 +99,7 @@ block content
 					td Builds the chart again, with its animation. A chart that steps goes back to its first step
 				tr
 					td: code reset()
-					td Takes the chart back to its start, to build when it scrolls into view
+					td Sets the chart back to its start, to build when it scrolls into view
 				tr
 					td: code destroy()
 					td Stops watching scroll, size and language for this chart. The chart is not changed, and #[code tablechart] is removed from the element.
@@ -122,7 +122,7 @@ block content
 		p A chart that steps sends a #[code tablechart:step] event from its figure at each step, with #[code step] and #[code steps] in #[code event.detail].
 
 	+section("Building blocks")
-		p For a script or a plugin that decides itself when a chart is built and shown, #[code @martinomagnifico/tablechart/core] has the steps that #[code init()] and #[code create()] take.
+		p If a script or a plugin sets when a chart is built and shown, it can use #[code @martinomagnifico/tablechart/core]. It has the steps that #[code init()] and #[code create()] use.
 
 		+codeblock('JS').
 			import { prepare, build, layout, setShown, defaultConfig } from "@martinomagnifico/tablechart/core";
@@ -163,8 +163,8 @@ block content
 					td: code stepTo()
 					td Shows a chart that steps up to a step. A presentation plugin calls it for its own steps, with #[code controls] set to #[code false].
 
-		p #[code build()] also gives the chart its tooltip, as the #[code tooltip] option says. #[code unbuild()] closes it.
-		p #[code init()] and #[code create()] get every chart ready for print. With the building blocks, do that yourself before the page prints: add #[code PRINTING_CLASS] to the figure, so the chart has no transitions, and show it. After printing, the class can go again.
+		p #[code build()] also gives the chart its tooltip, as set in the #[code tooltip] option. #[code unbuild()] closes it.
+		p #[code init()] and #[code create()] get every chart ready for print. If you use the building blocks, you need to do that yourself before the page prints: add #[code PRINTING_CLASS] to the figure, so the chart has no transitions, and show it. After printing, the class can go again.
 
 		+codeblock('JS').
 			import { setShown, PRINTING_CLASS } from "@martinomagnifico/tablechart/core";

@@ -31,7 +31,7 @@ block content
 				p.lead Sometimes a table is just too long.
 
 	+section("Why?")
-		p Tablechart keeps the original (or JSON generated) tables inside the #[code figure] elements, alongside the generated charts. Screenreaders can read it. But sometimes you will want to summarize the data for easier consumption.
+		p Tablechart keeps the table in the #[code figure], next to the chart, also a table made from JSON. Screen readers can read it. But sometimes a short summary of the data is easier to follow.
 
 		.card.no-padding
 			div(role="tablist").tabs
@@ -41,15 +41,15 @@ block content
 			.card-content(data-panelset)
 				.panel-wrapper
 					div(role="tabpanel" id="too-much-online" class="active")
-						p Imagine a nice line chart. Imagine that it has 60 data points, one for each month. Tablechart will suppress the values inside the chart itself if there is a danger of overlapping values, and tooltips may help in that case. But screen readers can not do that. And they can not reasd the chart. They rely on the table inside the figure to access the data.
-						p A screenreader will still have access to the full table inside the figure, ensuring that all data points are available for those who need them. However, 60 rows can be overwhelming to navigate sequentially, which is why a summary is useful.
+						p Imagine a line chart with 60 values, one for each month. If values would overlap, the chart has to omit them, and the tooltip shows them. But screen readers cannot use the tooltip, and they cannot read the chart. They read the table in the figure.
+						p So a screen reader still has every value. But 60 rows, one after the other, are a lot to listen to. A summary gives the main facts first.
 
 					div(role="tabpanel" id="too-much-print")
-						p Charts can be used in a PDF, but only sighted users may understand them. If the PDF is on a computer, screen readers can read the text, but not the chart.
-						p This is why Tablechart keeps the table available so that it may be shown under (or near) the chart. However, such a table can take up a lot of space. This makes a summary useful for conveying the key information without overwhelming the layout.
+						p A chart can be used in a PDF, but only sighted readers can see it. If the PDF is on a computer, screen readers can read the text, but not the chart.
+						p So Tablechart can show the table under the chart. But a table can take up a lot of space. A summary gives the main facts in a few sentences.
 
 
-		p A summary says in a few sentences what matters, such as the highest and the lowest value. You write the sentences. Tablechart fills in the numbers from the table, formatted as on the chart.
+		p A summary says in a few sentences what matters, such as the highest and the lowest value. You write the sentences. Tablechart fills in the numbers from the table, formatted like on the chart.
 
 	+section("What a summary needs")
 		p A chart only gets a summary if two things are there:
@@ -110,7 +110,7 @@ block content
 				</figure>
 
 		p The summary is where you put it in the figure. Here it is under the table, so it is under the chart. A screen reader reads it right after the title of the chart.
-		p Each month has its full name in the table, which a screen reader and the summary read, and a short name under the chart, in #[code data-short]. See #[a(href='#short-names') Short names].
+		p Each month has its full name in the table, for a screen reader and the summary, and a short name under the chart, in #[code data-short]. See #[a(href='#short-names') Short names].
 
 	+section("Many values")
 		.card
@@ -296,7 +296,8 @@ block content
 			li #[code unclear] otherwise: the values go up and down more than the line does, so a straight line does not say much about them.
 
 		p Whether a slope is chance is the slope over its standard error, against the threshold of the t-test at 95%. That is 4.3 with 4 rows, about 2.2 with 12, and 2.0 from 30 rows on.
-		p A value more than 25% away from the line is an outlier. An outlier pulls the line towards itself, so the line is drawn again without the outliers, and the trend is that second line. If more than a fifth of the values are that far from the line, they are not outliers: the values are spread wide, and they all count. The #[code flat] and #[code outliers] options set the two percentages. If the values go below and above zero, such as profit and loss, the percentages are of the range of the values.
+		h3#outliers Outliers
+		p A value more than 25% away from the line is an outlier. An outlier pulls the line towards itself, so the line is calculated again without the outliers, and the trend is that second line. If more than a fifth of the values are that far from the line, they are not outliers: the values are spread wide, and they all count. The #[code flat] and #[code outliers] options set the two percentages. If the values go below and above zero, such as profit and loss, the percentages are of the range of the values.
 
 		.card
 			.demo
@@ -335,7 +336,7 @@ block content
 
 		p An element with #[code data-each="outliers"] is repeated for each outlier, and the outliers are joined as a list in the language of the page: "A, B and C". In it, #[code {name}] and #[code {value}] are those of the outlier, #[code {expected}] is the value of the line there, #[code {deviation}] is how far the value is from it, and #[code {side}] is #[code above] or #[code below].
 		p #[code {outliers.count|one:One month is|other:# months are}] picks the words for the number, by the rules of the language of the page. #[code #] is the number. English has #[code one] and #[code other]; other languages also have #[code zero], #[code two], #[code few] and #[code many].
-		p Say what an outlier is, so the reader knows what "far" means: #[code {outliers.percent}] is the percentage from the #[code outliers] option.
+		p A sentence can say what an outlier is, so the reader knows what "far" means: #[code {outliers.percent}] is the percentage from the #[code outliers] option.
 		p If a reader needs to know how the trend was found, a sentence can say so, with a part that is only there when outliers were left out, as in the first sentence about the trend above:
 
 		+codeblock('HTML').
@@ -343,6 +344,8 @@ block content
 				the trend is {trend}.</p>
 
 		p Without a clear trend there is nothing to be far from, so there are no outliers either, and their sentences are not shown.
+
+		h3#values-with-a-season Values with a season
 		p A trend is a straight line, so it is for values without a season. Apples sold, as in the first example, go up and down every year, and many months would be far from a straight line.
 
 	+section("Four kinds of trend")
@@ -558,7 +561,7 @@ block content
 			<figure data-chart="column" data-chart-ordered>
 
 	+section("Short names")
-		p A screen reader, the summary and the tooltip read the names in the table. Under the chart there may be little room. If a row has a short name in #[code data-short], the chart shows that instead.
+		p A screen reader, the summary and the tooltip use the names in the table. Under the chart there may be little room. If a row has a short name in #[code data-short], the chart shows that instead.
 
 		+codeblock('HTML').
 			<tr><th data-short="Nov ’21">November 2021</th><td>83.4</td></tr>
@@ -587,24 +590,24 @@ block content
 		table
 			thead
 				tr
-					th Value
+					th Setting
 					th On screen
 					th In print and PDF
 			tbody
 				tr
-					td: code never
+					td: code summary: "never"
 					td For screen readers only
 					td Not printed
 				tr
-					td: code auto
+					td: code summary: "auto"
 					td For screen readers only
 					td Printed, if the chart has to omit numbers and its table is not printed. The default.
 				tr
-					td: code print
+					td: code summary: "print"
 					td For screen readers only
 					td Printed
 				tr
-					td: code always
+					td: code summary: "always"
 					td Shown
 					td Printed
 
@@ -641,7 +644,7 @@ block content
 			});
 
 	+section("On paper")
-		p On paper there is nothing only for screen readers: text that is hidden on the page does not reach a PDF. So in print, a chart that has to omit numbers needs its table or its summary.
+		p On paper, nothing is only for screen readers. Text that is hidden on the page is not in a PDF. So in print, a chart that has to omit numbers needs its table or its summary.
 		p With #[code table] set to #[code "auto"], the table is printed if it has no more than 15 values, rows times value columns. A listener who hears more numbers than that loses track, so a longer table is not printed, and the summary is printed instead.
 
 		+setting('init({ table: "auto" });', '<figure data-chart-table="auto">')
@@ -658,7 +661,7 @@ block content
 		p The sentence with its placeholders is the template. It is kept in the page, hidden, with its translation key, so a translation script can translate it. Tablechart writes the filled sentence right after it, without the key, so the script does not overwrite the numbers.
 		p When a template changes, or the #[code lang] attribute of the page, the sentence is filled again. A name in a sentence keeps its own translation key, so it is translated too. See #[a(href=url('/features/translation.html')) Translation].
 		p The buttons do what a translation script does: they replace the text of each element with a key, and then set the #[code lang] attribute of the page.
-		p This page has no real translation engine. The buttons use a small script that only knows the words of this example, as a demo. On your site, use your own translation solution. 
+		p This page has no real translation engine. The buttons use a small script that only has the words of this example. On your own site, you need your own translation script. 
 		//-p In a Reveal.js presentation, you can use #[a(href='https://github.com/martinomagnifico/reveal.js-internation') reveal.js-internation] by yours truly.
 
 		.card

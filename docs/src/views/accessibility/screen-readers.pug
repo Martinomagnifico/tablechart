@@ -12,7 +12,7 @@ block content
 				p.lead Every chart is also a real table, for screen readers.
 
 	+section("What a screen reader gets")
-		p The table is not removed, just hidden. Screen readers read it like any other table: the names of the rows and columns, and every value. The chart is hidden from screen readers, with #[code aria-hidden="true"], so they do not read everything twice.
+		p Tablechart makes a chart from an HTML table, and places it before the table, which is then hidden from sight. The table is not removed: screen readers cannot read a chart, so they read the table, with every name and value. The chart is hidden from them with #[code aria-hidden="true"]. If you want the table under the chart visible again, set #[code data-chart-table="always"].
 		p If you turn on this switch, the example shows the table that a screen reader reads out loud:
 
 		+chart(null, '1', { switch: 'Show the table', class: 'show-table' })
@@ -36,13 +36,16 @@ block content
 				this.setAttribute('aria-checked', String(shown));
 			});
 
+		h3#the-name-of-the-chart The name of the chart
 		p If the chart has a title in a #[code figcaption], Tablechart makes it the name of the figure and of the table, with #[code aria-labelledby]. So a screen reader that jumps to the table also reads the title and the unit. If the figure or the table already has a name, with #[code aria-label], #[code aria-labelledby] or a #[code caption], it keeps that name.
-		p A screen reader does not read a line break. So Tablechart puts a full stop before each #[code br] in the title, hidden from sight, and a screen reader pauses between the title and the subtitle. If the line already ends with a full stop, a question mark, a colon or a comma, nothing is added.
-		p If the chart has no #[code figcaption], add #[code aria-label] to the figure, such as #[code aria-label="Apples picked, in thousands"].
+		p If the chart has no #[code figcaption], it needs #[code aria-label] on the figure, such as #[code aria-label="Apples picked, in thousands"].
+
+		h3#title-and-subtitle Title and subtitle
+		p A title often has a subtitle on the next line, after a #[code br], such as "Apples picked", then "Thousands". A screen reader does not read a line break, and reads both lines as one: "Apples picked thousands". To avoid confusion, Tablechart puts a full stop before each #[code br] in the title, hidden from sight, and a screen reader pauses between the title and the subtitle. If the line already ends with a full stop, a question mark, a colon or a comma, nothing is added.
 
 	+section("A summary for a long table")
-		p A table is a good alternative to a chart, up to a point. Someone who sees a chart of 60 months sees the highest month and the trend at a glance. Someone who listens to its table hears 60 names and 60 numbers, one after the other, and cannot remember a number from four rows back. To find the highest month, they have to go through every row.
-		p A summary gives a listener what the chart gives at a glance: a few sentences with, for example, the highest and the lowest value, the change from the first value to the last, the trend, and the values far from it. You write the sentences, and Tablechart fills in the numbers from the table, formatted as on the chart.
+		p A long table is hard to listen to. Someone who sees a chart of 60 months sees the highest month and the trend at a glance. Someone who listens to its table hears 60 names and 60 numbers, one after the other. To find the highest month, they have to go through every row.
+		p A summary is a few sentences with, for example, the highest and the lowest value, the change from the first value to the last, the trend, and the values far from it. You write the sentences, and Tablechart fills in the numbers from the table, formatted like on the chart.
 
 		+codeblock('HTML').
 			<div class="chart-summary">
@@ -50,8 +53,8 @@ block content
 				<p data-summary="trend">Without the outliers, the trend is {trend}: from {trend.from} to {trend.to}.</p>
 			</div>
 
-		p A screen reader reads the summary right after the title of the chart. The table is kept, for a listener who wants every number. The summary is real text in the page, so it can be shown to everyone too, and translated like any other text.
-		p On paper, the summary is often the only alternative a long table has: text that is hidden on the page does not reach a PDF, and a table of 60 rows can take up a whole page. See #[a(href=url('/accessibility/keyboard-and-print.html#in-print-and-pdf')) In print and PDF].
+		p A screen reader reads the summary right after the title of the chart. The table stays, so every number can still be read. The summary is normal text in the page. It can be shown to everyone, and translated like any other text.
+		p On paper, the summary is often the only alternative to a long table. Text that is hidden on the page is not in a PDF, and a table of 60 rows can fill a whole page. See #[a(href=url('/accessibility/keyboard-and-print.html#in-print-and-pdf')) In print and PDF].
 		p A chart with more than about 15 values needs a summary. See #[a(href=url('/features/summary.html')) Summary].
 
 	+section("Numbers that do not fit")
@@ -77,7 +80,7 @@ block content
 								td= row[3]
 
 	+section("The total of a donut")
-		p If a donut has no total row, the central value is the sum of the slices. Tablechart adds it to the table, in a hidden row at the bottom, so screen readers read it with a name: "Total, 74.5". The #[code totallabel] option sets the name.
+		p If a donut has no total row, the number in the middle is the sum of the slices. Tablechart adds it to the table, in a hidden row at the bottom, so screen readers read it with a name: "Total, 74.5". The #[code totallabel] option sets the name.
 
 	+section("Annotations")
 		p The text of an annotation, such as #[code +24%] on a bracket, is kept in the page under the table, hidden from sight. Screen readers read it there. The badge in the drawing is hidden from them.

@@ -62,7 +62,7 @@ block content
 			<script src="tablechart.js"></script>
 			<script src="tablechart-patterns.js"></script>
 
-		p If a chart asks for patterns and the script is not there, a warning in the console shows it. With the #[code debug] option, a warning also shows series that look nearly the same and have no different patterns. See #[a(href=url('/accessibility/colour-vision.html#patterns')) Colour vision].
+		p If a chart has patterns and the script is not there, a warning in the console shows it. With the #[code debug] option, a warning also shows series that look nearly the same and have no different patterns. See #[a(href=url('/accessibility/colour-vision.html#patterns')) Colour vision].
 
 	+section("The built-in order")
 		p Each series gets the next pattern in this order: stripes, dots, backstripes, rings and cross. After the last, the order starts again.
@@ -109,7 +109,7 @@ block content
 				+fruitStack('["rings", "backstripes", "dots"]')
 
 	+section("One series")
-		p If you want a pattern for one series, add #[code data-pattern] to its column header. It comes before the order of the figure. A series with #[code data-pattern="none"] has no pattern.
+		p If you want a pattern for one series, add #[code data-pattern] to its column header. It is used instead of the order of the figure. A series with #[code data-pattern="none"] has no pattern.
 
 		+codeblock('HTML').
 			<th data-pattern="dots">Online</th>
@@ -129,7 +129,7 @@ block content
 			.demo
 				+fruitStack(`["stripes", "dots", "url(${url('/img/leaf.svg')})"]`)
 
-		p The address counts from the page. An image on another domain needs CORS on that server. An image as a data URI, such as #[code url("data:image/svg+xml,…")], always works.
+		p The address is relative to the page. An image on another domain needs CORS on that server. An image as a data URI, such as #[code url("data:image/svg+xml,…")], always works.
 
 	+section("Donut, pie and waterfall")
 		p On a donut or a pie, each slice gets the next pattern. On a waterfall, the list is for rising columns, falling columns and totals, in that order.
@@ -147,7 +147,7 @@ block content
 									td= row[1]
 
 	+section("Strength and size")
-		p A pattern is light by default, so the colours still lead. These variables change it:
+		p A pattern is light by default. These variables change it:
 
 		table
 			thead

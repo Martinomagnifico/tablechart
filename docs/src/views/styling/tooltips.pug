@@ -12,7 +12,7 @@ block content
 				p.lead The look of the tooltip and the crosshair.
 
 	+section("Where to set the variables")
-		p The tooltip is not inside the chart in the page: there is one tooltip for the whole page, at the end of the page. So it reads the variables of the chart when it opens. They can be set on the chart, on a class or on #[code :root], as other variables. The font, the text size and the colour scheme come from the chart too.
+		p The tooltip is not inside the chart in the page: there is one tooltip for the whole page, at the end of the page. When it opens, it gets the variables of the chart. They can be set on the chart, on a class or on #[code :root], like other variables. The font, the text size and the colour scheme come from the chart too.
 		p The charts on this page show all their numbers, so they have #[code data-chart-tooltip="true"] to have a tooltip anyway. If you hover over them (or tap them on a touch device), the tooltip shows. See #[a(href=url('/features/tooltips.html')) Tooltips] for what a tooltip shows.
 
 	+section("The variables")
@@ -42,7 +42,7 @@ block content
 					td The shadow under the tooltip, so it stands out from what is behind it
 
 	+section("A dark tooltip")
-		p A dark tooltip stands out on a light page. The dots before the names keep the colours of the lines or columns, so check that they show on the dark background.
+		p A dark tooltip stands out on a light page. The dots before the names keep the colours of the lines or columns, so they need to show on the dark background too.
 
 		+style.
 			.dark-tooltip {
@@ -95,7 +95,7 @@ block content
 								td= row[2]
 
 	+section("Crosshair")
-		p A line or area chart with #[code data-chart-tooltip="crosshair"] has a crosshair instead of a tooltip. See #[a(href=url('/features/tooltips.html#crosshair')) Crosshair]. Its lines and its labels have variables. Unlike the tooltip, the crosshair is inside the chart, so the variables work as all other variables of the chart.
+		p A line or area chart with #[code data-chart-tooltip="crosshair"] has a crosshair instead of a tooltip. See #[a(href=url('/features/tooltips.html#crosshair')) Crosshair]. Its lines and its labels have variables. Unlike the tooltip, the crosshair is inside the chart, so the variables work like all other variables of the chart.
 
 		table
 			thead
@@ -128,7 +128,7 @@ block content
 					td: code --tablechart-crosshair-name-color
 					td The text of the name of the row: the background colour by default
 
-		p Each value has the colour of its line, so #[code --tablechart-color-1] and the other colours of the lines set those. Its text gets to be black or white, whichever has more contrast.
+		p Each value has the same colour as its line, so #[code --tablechart-color-1] and the other colours of the lines set those. Its text gets to be black or white, whichever has more contrast.
 
 		+style.
 			.bold-crosshair {
@@ -156,7 +156,7 @@ block content
 								td= row[2]
 
 	+section("Light and dark")
-		p The tooltip follows the colour scheme of the chart. If you want to set a colour for each scheme, use #[code light-dark()] in a variable, as for the chart itself. See #[a(href=url('/styling/light-dark.html')) Light and dark].
+		p The tooltip uses the colour scheme of the chart. If you want to set a colour for each scheme, use #[code light-dark()] in a variable, like for the chart itself. See #[a(href=url('/styling/light-dark.html')) Light and dark].
 
 		+codeblock('CSS').
 			:root {

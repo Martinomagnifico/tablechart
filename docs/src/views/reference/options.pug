@@ -2,14 +2,14 @@ extends /views/templates/layouts/_base
 
 append variables
 	- pagetitle = "Reference | Options"
-	- pagedescription = "Every option that Tablechart's init() takes, with its default."
+	- pagedescription = "Every option of Tablechart's init(), with its default."
 
 block content
 	.lane
 		.container
 			.page-header
 				h1 Options
-				p.lead Everything init() takes.
+				p.lead All options of init().
 
 	+section("Set options")
 		p The options go to #[code init()]. Options that you leave out keep their default. Most options also have an attribute for one figure, such as #[code data-chart-legend] for #[code legend]. If a figure has the attribute, the attribute wins over the option.
@@ -131,7 +131,7 @@ block content
 				tr
 					td: code croptext
 					td: code "Showing the last {shown} of {rows} rows. The table still contains all rows."
-					td The line under a chart whose first rows are cropped, with #[code {shown}] and #[code {rows}]: a text for all charts, or an object with a text per chart type and #[code default] for the others, such as #[code { candlestick: "…", default: "…" }]. #[code data-chart-croptext] on a figure sets it for one chart. See #[a(href=url('/types/candlestick.html#the-chart-will-be-cropped')) The chart will be cropped].
+					td The line under a chart whose first rows are cropped, with #[code {shown}] and #[code {rows}]: a text for all charts, or an object with a text per chart type and #[code default] for the others, such as #[code { candlestick: "…", default: "…" }]. #[code data-chart-croptext] on a figure sets it for one chart. See #[a(href=url('/types/candlestick.html#the-chart-will-be-cropped')) Cropping].
 				tr
 					td: code controls
 					td: code true

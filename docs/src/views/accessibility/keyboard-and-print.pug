@@ -12,7 +12,7 @@ block content
 				p.lead Keyboard, less motion, paper, no JavaScript.
 
 	+section("Keyboard")
-		p The table is the way to the numbers for screen readers, and they move through it with their own keys. The tooltip only works with a pointer or a tap. If people who use a keyboard, without a screen reader, must be able to read every number, show the table with #[code data-chart-table="always"].
+		p A screen reader reads the numbers from the table. Its users move through the table with the keys of their screen reader. The tooltip only works with a pointer or a tap. If people who use a keyboard without a screen reader must be able to read every number, set #[code data-chart-table="always"]. Then the table is shown under the chart.
 
 	+section("Motion")
 		p If the visitor has asked for reduced motion in their system settings, charts are shown without animation.
@@ -23,36 +23,39 @@ block content
 		table
 			thead
 				tr
-					th Value
+					th Setting
 					th On screen
 					th In print and PDF
 			tbody
 				tr
-					td: code never
+					td: code table: "never"
 					td Hidden
 					td Hidden. The default.
 				tr
-					td: code auto
+					td: code table: "auto"
 					td Hidden
 					td Shown, if the chart does not show all its numbers, and the table has no more than 15 values
 				tr
-					td: code print
+					td: code table: "print"
 					td Hidden
 					td Always shown
 				tr
-					td: code always
+					td: code table: "always"
 					td Shown
 					td Shown
 
-		p If your pages become PDFs, use #[code auto]. Then a table only takes room on the page when the chart needs it.
-		p With #[code auto], a table with more than 15 values is not printed, and the summary is printed instead. A chart that has neither on paper has no alternative in the PDF. See #[a(href=url('/accessibility/screen-readers.html#a-summary-for-a-long-table')) A summary for a long table].
+		p If your pages are made into PDFs, set #[code table] to #[code auto]. Then a table is only printed if the chart needs it.
 
 		+setting('init({ table: "auto" });', '<figure data-chart-table="auto">')
 
-		p Whether a chart has to omit numbers depends on its width. #[code auto] uses the width the chart has on the page.
+		p Whether a chart has to omit numbers depends on its width on the page.
+
+		h3#a-long-table A long table
+		p With #[code auto], a table with more than 15 values is not printed, and the summary is printed instead. A chart that has neither on paper has no alternative in the PDF. See #[a(href=url('/accessibility/screen-readers.html#a-summary-for-a-long-table')) A summary for a long table].
+
 
 	+section("Zoom and text size")
-		p All text is HTML, sized in #[code em]. It follows the text size and the zoom of the browser, and stays sharp. Long names beside the bars of a bar chart wrap onto more lines.
+		p All text is HTML, sized in #[code em]. It gets larger with the text size and the zoom of the browser, and stays sharp. Long names beside the bars of a bar chart wrap onto more lines.
 
 	+section("Without JavaScript")
 		p If JavaScript does not run, there is no chart. The table is then shown instead, with its title.
