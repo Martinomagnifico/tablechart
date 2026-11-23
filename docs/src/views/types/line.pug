@@ -12,7 +12,7 @@ block content
 				p.lead A line through the values, or several lines.
 
 	+section("Line chart")
-		p Each row of the table is a point. The number is shown above each marker.
+		p Each row of the table is a point. The value is shown above each marker.
 
 		+chart
 			figure(data-chart="line")
@@ -48,7 +48,7 @@ block content
 		p If every chart is smooth, #[code data-chart-shape="straight"] makes one chart straight again.
 
 	+section("Grow")
-		p If the figure has #[code data-chart-animate="grow"], the line grows from zero instead of from left to right. The markers move with it, and the numbers appear when it is done.
+		p If the figure has #[code data-chart-animate="grow"], the line grows from zero instead of from left to right. The markers move with it, and the values appear when it is done.
 
 		+chart(null, '1')
 			figure(data-chart="line" data-chart-shape="smooth" data-chart-animate="grow")
@@ -68,7 +68,7 @@ block content
 		p A chart with triggered steps (like from Reveal.js fragments) still builds from left to right. See #[a(href=url('/styling/animation.html')) Animation].
 
 	+section("Below zero")
-		p A line can cross zero. A number below zero is shown under its marker, and a grey line marks zero.
+		p A line can cross zero. A value below zero is shown under its marker, and a grey line marks zero.
 
 		+chart(null, '7-8,10')
 			figure(data-chart="line" data-chart-shape="smooth" data-chart-animate="grow")
@@ -104,9 +104,9 @@ block content
 
 		p The numbers depend on the number of lines:
 		ul
-			li One line: the number is above each marker.
+			li One line: the value is above each marker.
 			li Two lines: the number of the higher marker is above it, the number of the lower marker below it.
-			li Three lines or more: if there is room, the number is above its marker. If not, it is below it. If there is no room there either, the chart has to omit it. If you hover over the chart above a name (or tap it on a touch device), a tooltip shows all numbers at that place. If one line is highlighted, only that line shows its numbers.
+			li Three lines or more: if there is room, the value is above its marker. If not, it is below it. If there is no room there either, the chart has to omit it. If you hover over the chart above a name (or tap it on a touch device), a tooltip shows all values at that place. If one line is highlighted, only that line shows its values.
 
 	+section("Markers")
 		p With several lines, each line gets a different marker. There are six markers, always in the same order. After six lines, the markers start again with the next line style. So there are 24 different lines, and the 25th line looks like the first. The legend shows the same markers.
@@ -242,7 +242,7 @@ block content
 		p Your list replaces the 24 looks. If it has three items, the fourth line looks like the first, and only its colour tells them apart. So if your charts can have many lines, the list needs as many items as there are lines.
 
 	+section("Highlight a line")
-		p If the header of a line has #[code data-kind="focus"], that line keeps its colour and shows its numbers. The other lines are shown fainter.
+		p If the header of a line has #[code data-kind="focus"], that line keeps its colour and shows its values. The other lines are shown fainter.
 
 		+chart(null, '4')
 			figure(data-chart="line")
@@ -262,7 +262,7 @@ block content
 								td= row[3]
 
 	+section("Steps")
-		p If the figure has #[code data-chart-shape="step"], each value is a flat line across the width of its row, and the line goes straight up or down to the next row. A step line has no markers. A number is shown only where the value changes, in the middle of the rows that have that value.
+		p If the figure has #[code data-chart-shape="step"], each value is a flat line across the width of its row, and the line goes straight up or down to the next row. A step line has no markers. A value is shown only where it changes, in the middle of the rows that have that value.
 
 		+chart(null, '1')
 			figure(data-chart="line" data-chart-shape="step")
@@ -281,7 +281,7 @@ block content
 		p If the figure has #[code data-chart-stack], each line starts on top of the one before it. For stacked lines, an #[a(href=url('/types/area.html')) area chart] is usually easier to read.
 
 	+section("Missing values")
-		p If a cell has no number, such as #[code n/a], the line has a gap there.
+		p If a cell has no number (such as #[code n/a]), the line has a gap there.
 
 		+chart(null, '6')
 			figure(data-chart="line")
@@ -293,7 +293,7 @@ block content
 								td= row[1]
 
 	+section("Many rows")
-		p With many rows, a line shows fewer numbers, and the names under the chart get smaller or fewer. A row can have a short name for under the chart in #[code data-short]. See #[a(href=url('/features/many-rows.html')) Many rows].
+		p With many rows, a line shows fewer values, and the names under the chart get smaller or fewer. A row can have a short name for under the chart in #[code data-short]. See #[a(href=url('/features/many-rows.html')) Many rows].
 
 	+section("Years and quarters")
 		-
@@ -304,7 +304,7 @@ block content
 				`Q${Math.floor((i % 12) / 3) + 1} ’${23 + Math.floor(i / 12)}`,
 				(20 + i * 0.35 + 4 * Math.cos(((i % 12) / 6) * Math.PI) + ((i * 7) % 5) * 0.4).toFixed(1),
 			]);
-		p If rows next to each other have the same short name, such as the year of each month, the chart shows that name once, from the first of those rows on, with its tick there. So a chart of months can show its years, or its quarters, under the chart. The tooltip, the crosshair and a screen reader still read the full name of each row.
+		p If rows next to each other have the same short name (such as the year of each month), the chart shows that name once, from the first of those rows on, with its tick there. So a chart of months can show its years, or its quarters, under the chart. The tooltip, the crosshair and a screen reader still read the full name of each row.
 
 		.card
 			.demo

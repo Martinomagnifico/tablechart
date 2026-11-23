@@ -29,7 +29,7 @@ block content
 		p If you want another colour for the whole chart, set #[code --tablechart-color] on the figure.
 
 		h3#inherited-text Text
-		p The names, the numbers above or next to the bars, and the numbers and titles along the axes get the inherited colour. If you want another colour for one of them, set #[code --tablechart-name-color], #[code --tablechart-value-color] or #[code --tablechart-axis-text-color]. A number inside a bar gets a colour with enough contrast with the bar instead. See #[a(href=url('/styling/text.html#text-colours')) Text colours] and #[a(href=url('/styling/text.html#numbers-inside-bars-or-columns')) Numbers inside bars or columns].
+		p The names, the values above or next to the bars, and the numbers and titles along the axes get the inherited colour. If you want another colour for one of them, set #[code --tablechart-name-color], #[code --tablechart-value-color] or #[code --tablechart-axis-text-color]. A value inside a bar gets a colour with enough contrast with the bar instead. See #[a(href=url('/styling/text.html#text-colours')) Text colours] and #[a(href=url('/styling/text.html#values-inside-bars-or-columns')) Values inside bars or columns].
 
 		h3#inherited-shapes-and-lines Shapes and lines
 		p The bars, lines and slices get the inherited colour too. Without a palette, each next line or slice gets a lighter shade of it. If you want the bars in another colour, see #[a(href="#one-colour") One colour]. The lines of the axes get the inherited colour at 55%, and the gridlines get it at an opacity of 9%. See #[a(href=url('/styling/axes.html#the-variables')) Axes].
@@ -75,7 +75,7 @@ block content
 					td An edge around a number of a line where it touches a column
 				tr
 					td: code textcolor
-					td The colour of numbers inside bars and slices, of names next to lines, and of the numbers of the crosshair
+					td The colour of values inside bars and slices, of names next to lines, and of the values of the crosshair
 
 		p In these two charts, the colours of the stack have too little contrast with the background. With autocontrast, on the left, the parts get a border. Without it, on the right, they get none.
 
@@ -101,7 +101,7 @@ block content
 
 		+setting('init({ autocontrast: { textcolor: false } });', `<figure data-chart-autocontrast='{"textcolor": false}'>`)
 
-		p Without #[code textcolor], a number inside a dark bar is white, and a number inside a light bar is black. The warnings in the console still run, and show each colour with too little contrast. A border of your own colour is always there, also with #[code autocontrast: false].
+		p Without #[code textcolor], a value inside a dark bar is white, and a value inside a light bar is black. The warnings in the console still run, and show each colour with too little contrast. A border of your own colour is always there, also with #[code autocontrast: false].
 
 		h3#borders Borders
 		p If a column or bar has a colour with less than 3:1 contrast with the background, it gets a border that has enough (WCAG 1.4.11). The border is in the colour of the bar, moved towards the text colour as far as needed. It is inside the bar, so the bar keeps its size. Where the bar is on the baseline, the baseline is its border. Then the baseline gets a contrast of 4.5:1, so it is darker than the borders. #[code --tablechart-bar-border-width] sets the width of the border (1px by default). If you want no border, set #[code --tablechart-bar-border: none].
@@ -226,7 +226,7 @@ block content
 								td= row[1]
 
 	+section("Waterfall colours")
-		p These set the colours of rising steps, falling steps and totals. The number inside a bar gets a colour with enough contrast with the bar. See #[a(href=url('/styling/text.html#numbers-inside-bars-or-columns')) Numbers inside bars or columns].
+		p These set the colours of rising steps, falling steps and totals. The value inside a bar gets a colour with enough contrast with the bar. See #[a(href=url('/styling/text.html#values-inside-bars-or-columns')) Values inside bars or columns].
 
 		+style.
 			.warm {
@@ -319,7 +319,7 @@ block content
 
 	+section("A range of colours")
 		p If you set an end colour, the lines, the parts of a stack or the slices go from the first colour to the end colour, in even steps, instead of getting lighter. With two lines they are the first and the end colour. With three there is also the colour exactly in between, and so on.
-		p If both colours have a contrast of at least 3:1 with the background, and both are darker than the background, or both lighter, every colour in between has that too. If both have at least 4.5:1, the numbers inside the parts can be in the background colour.
+		p If both colours have a contrast of at least 3:1 with the background, and both are darker than the background, or both lighter, every colour in between has that too. If both have at least 4.5:1, the values inside the parts can be in the background colour.
 
 		+style.
 			.dark-range {

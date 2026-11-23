@@ -2,7 +2,7 @@
 import { TICK_CLASS, VALUES_CLASS } from "../../config";
 import type { ChartState } from "../../types";
 import { drift, fadeIn, fadeOut, slide } from "./animate";
-import { type Drift, isColumnNumber } from "./drift";
+import { type Drift, isColumnValue } from "./drift";
 import { type Frame, markKey, marksOf, type Snapshot, textKey, textsOf } from "./snapshot";
 
 /** Moves the numbers of the new layout from where they were in `before`. */
@@ -38,7 +38,7 @@ export const morphTexts = (before: Snapshot, state: ChartState, frame: Frame, ba
 			fadeIn(element, duration);
 
 			// A number of a new column comes up with it, from where the baseline was.
-			if (moves && isColumnNumber(newKeys, element)) {
+			if (moves && isColumnValue(newKeys, element)) {
 				const transform = getComputedStyle(element).transform;
 				const own = transform === "none" ? "" : transform;
 				drift(element, `translate(${-shiftX}px, ${-shiftY}px) ${own}`.trim(), own || "none", duration, false);
@@ -68,7 +68,7 @@ export const morphTexts = (before: Snapshot, state: ChartState, frame: Frame, ba
 		});
 
 		// A number of a column that is gone moves with the baseline, as its column does.
-		if (moves && into === values && isColumnNumber(before.marks.keys(), old.element)) {
+		if (moves && into === values && isColumnValue(before.marks.keys(), old.element)) {
 			const shift = `translate(${shiftX}px, ${shiftY}px)`;
 
 			// Its own transform, such as the centring on its place, read from the copy, which is on the page.

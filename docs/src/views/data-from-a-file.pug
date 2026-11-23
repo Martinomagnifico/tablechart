@@ -51,7 +51,7 @@ block content
 				]
 			}
 
-		p If you want a value to keep its decimals, write it as a string, such as #[code "1.0"]. A row in a list with #[code "kind": "total"] is a total. A row with #[code "short"] has a short name under the chart, and a row with #[code "note"] a note, such as #[code { "label": "March 2024", "value": "34.1", "note": "Share issue" }]. The table then gets a column of notes, named by #[code "note"] in the object with #[code rows], or else #[code Note]. See #[a(href=url('/features/annotations.html#notes')) Notes]. In names with values, names that are whole numbers, such as #[code "2022"], come first and from low to high, whatever their order in the file. Other names keep their order.
+		p If you want a value to keep its decimals, write it as a string, such as #[code "1.0"]. A row in a list with #[code "kind": "total"] is a total. A row with #[code "short"] has a short name under the chart, and a row with #[code "note"] a note, such as #[code { "label": "March 2024", "value": "34.1", "note": "Share issue" }]. The table then gets a column of notes, named by #[code "note"] in the object with #[code rows], or else #[code Note]. See #[a(href=url('/features/annotations.html#notes')) Notes]. In names with values, names that are whole numbers (such as #[code "2022"]) come first and from low to high, whatever their order in the file. Other names keep their order.
 
 		h3#missing-names Missing names
 
@@ -163,7 +163,7 @@ block content
 
 			init({ transforms: { rainPerMonth } });
 
-		p A day without data is #[code null] in the response, and counts as no rain. #[code toFixed(1)] keeps one decimal, as a string, so the numbers in the chart have one decimal too.
+		p A day without data is #[code null] in the response, and counts as no rain. #[code toFixed(1)] keeps one decimal, as a string, so the values in the chart have one decimal too.
 
 		h3#the-chart The chart
 		p The response has no column names either. So that a screen reader can say what each value is, the header row is written in the figure, as in the example above:
@@ -217,7 +217,7 @@ block content
 			li at least one row
 			li a name in every row
 			li the same number of values in every row, as many as there are columns
-			li a number, a text or #[code null] in every value. As in a table, a value without a number, such as #[code "n/a"], is missing.
+			li a number, a text or #[code null] in every value. As in a table, a value without a number (such as #[code "n/a"]) is missing.
 		p The message in the console shows the row that failed. The same checks apply to a file that is read without a transform.
 
 		h3#no-fallback No fallback

@@ -65,11 +65,11 @@ block content
 		p A value is the number on a bar, column or marker.
 
 		+vars([
-			['--tablechart-value-align', '<code>end</code>, <code>center</code> on a waterfall', 'Where a number inside its bar goes: <code>start</code>, <code>center</code> or <code>end</code>'],
-			['--tablechart-value-color', 'The text colour', 'The numbers on the bars, outside the bars'],
-			['--tablechart-value-inside-weight', '<code>inherit</code>', 'The weight of the numbers inside the bars'],
-			['--tablechart-value-group-size', '<code>--tablechart-value-size</code>', 'The numbers of columns or bars side by side'],
-			['--tablechart-value-size', '1.3 times the name size', 'The numbers on the bars'],
+			['--tablechart-value-align', '<code>end</code>, <code>center</code> on a waterfall', 'Where a value inside its bar goes: <code>start</code>, <code>center</code> or <code>end</code>'],
+			['--tablechart-value-color', 'The text colour', 'The values on the bars, outside the bars'],
+			['--tablechart-value-inside-weight', '<code>inherit</code>', 'The weight of the values inside the bars'],
+			['--tablechart-value-group-size', '<code>--tablechart-value-size</code>', 'The values of columns or bars side by side'],
+			['--tablechart-value-size', '1.3 times the name size', 'The values on the bars'],
 		])
 
 	+section("Bars and columns")
@@ -81,9 +81,9 @@ block content
 			['--tablechart-bar-max', '<code>60px</code>', 'The widest a bar may be'],
 			['--tablechart-bar-radius', '<code>--tablechart-corner-radius</code>', 'How round the end of a column or bar is, in <code>px</code> or <code>em</code>'],
 			['--tablechart-corner-radius', '<code>0</code>', 'How round the corners of columns, bars and slices are, in <code>px</code> or <code>em</code>'],
-			['--tablechart-value-contrast', '<code>5</code>, or <code>60</code> with APCA', 'The contrast a number inside a bar needs, as in 5:1 or Lc 60. If its colour has less, the number gets to be black or white, to achieve better contrast'],
-			['--tablechart-value-on-dark', 'The measured background; the text colour on a dark background', 'The colour of a number on a dark bar'],
-			['--tablechart-value-on-light', 'The text colour; the measured background on a dark background', 'The colour of a number on a light bar'],
+			['--tablechart-value-contrast', '<code>5</code>, or <code>60</code> with APCA', 'The contrast a value inside a bar needs, as in 5:1 or Lc 60. If its colour has less, the value gets to be black or white, to achieve better contrast'],
+			['--tablechart-value-on-dark', 'The measured background; the text colour on a dark background', 'The colour of a value on a dark bar'],
+			['--tablechart-value-on-light', 'The text colour; the measured background on a dark background', 'The colour of a value on a light bar'],
 		])
 
 	+section("Patterns")
@@ -121,14 +121,14 @@ block content
 			['--tablechart-series-muted-share', '<code>45%</code>', 'How much of its colour a line keeps next to a highlighted line'],
 			['--tablechart-series-own-color', 'From the palette or the series colour', 'The colour of one line, set on <code>[data-series="2"]</code> and so on'],
 			['--tablechart-series-width', '<code>2px</code>', 'The width of a line'],
-			['--tablechart-halo-width', '<code>2.5px</code>', 'The edge in the background colour around a number of a line that touches a column, so they stand out from a column of a similar colour, and around a number that crosses a line. The line and its markers get 60% of it'],
+			['--tablechart-halo-width', '<code>2.5px</code>', 'The edge in the background colour around a value of a line that touches a column, so they stand out from a column of a similar colour, and around a number that crosses a line. The line and its markers get 60% of it'],
 		])
 
 	+section("Donut")
 		+vars([
 			['--tablechart-centre-color', 'The text colour', 'The central value of a donut'],
-			['--tablechart-centre-size', '<code>1.6em</code>', 'The size of that number'],
-			['--tablechart-leader-color', 'The text colour', 'The line from a slice to its number'],
+			['--tablechart-centre-size', '<code>1.6em</code>', 'The size of that value'],
+			['--tablechart-leader-color', 'The text colour', 'The line from a slice to its value'],
 			['--tablechart-leader-opacity', '<code>0.45</code>', 'The opacity of that line'],
 			['--tablechart-leader-width', '<code>1px</code>', 'The width of that line'],
 			['--tablechart-slice-color', 'The text colour', 'Slices without a palette. Each next slice is lighter'],

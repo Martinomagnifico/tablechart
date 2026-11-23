@@ -46,7 +46,7 @@ block content
 					td All names, under the bars and beside the lines: 0.95em by default.
 				tr
 					td: code --tablechart-value-size
-					td The numbers on the bars: 1.3 times the names by default.
+					td The values on the bars: 1.3 times the names by default.
 				tr
 					td: code --tablechart-centre-size
 					td The central value of a donut: 1.6em by default.
@@ -71,21 +71,21 @@ block content
 					td The names of the rows, under the columns or beside the bars
 				tr
 					td: code --tablechart-value-color
-					td The numbers on and after the bars, not inside them
+					td The values on and after the bars, not inside them
 				tr
 					td: code --tablechart-axis-text-color
 					td The numbers and titles along the axes. See #[a(href=url('/styling/axes.html')) Axes and gridlines].
 
-	+section("Numbers inside bars or columns")
-		p A number #[em inside] a bar or column needs a contrast of at least 4.5:1 with it, like other text does. Tablechart aims for 5:1, so the number is easier to read.
-		p By default, a number has the background colour of the chart, so it looks cut out of the bar, or the text colour of the chart:
+	+section("Values inside bars or columns")
+		p A value #[em inside] a bar or column needs a contrast of at least 4.5:1 with it, like other text does. Tablechart aims for 5:1, so that the value is even easier to read.
+		p By default, a value has the background colour of the chart, so it looks cut out of the bar, or the text colour of the chart:
 
 		table
 			thead
 				tr
 					th
-					th Number on a dark bar
-					th Number on a light bar
+					th Value on a dark bar
+					th Value on a light bar
 			tbody
 				tr
 					td Light background
@@ -101,14 +101,14 @@ block content
 					td: code --tablechart-value-on-light
 
 		p Tablechart measures the background colour. See #[a(href=url('/styling/background.html')) Background].
-		p For each number, Tablechart takes the one of these two colours that has more contrast with its bar, its part of a stack or its step of a waterfall. If that has less than 5:1, the number gets to be black or white instead, whichever reaches 5:1. On a middle colour, where neither does but both reach 4.5:1, it gets to be white, because white is easier to read there. If the colours of the page change, such as from light to dark mode, the numbers get their colour again.
-		p If you want other colours, such as those of your brand, set #[code --tablechart-value-on-dark] for the numbers on dark bars, and #[code --tablechart-value-on-light] for the numbers on light bars. They replace the two default colours. The contrast is checked in the same way: if your colour has less than 5:1 with a bar, the number on that bar gets to be black or white, to achieve better contrast. If you want another goal than 5:1, set #[code --tablechart-value-contrast], such as #[code 7] for 7:1. With APCA, the goal is Lc 60, and the setting is an Lc value, such as #[code 75]. See #[a(href=url('/accessibility/contrast.html')) Contrast].
+		p For each value, Tablechart takes the one of these two colours that has more contrast with its bar, its part of a stack or its step of a waterfall. If that has less than 5:1, the value gets to be black or white instead, whichever reaches 5:1. On a middle colour (such as a teal or a brown), black and white can both reach 4.5:1, while neither reaches 5:1. In that case, the value gets to be white, because white is easier to read there. If the colours of the page change (such as from light to dark mode), the values get their colour again.
+		p If you want other colours (such as those of your brand), set #[code --tablechart-value-on-dark] for the values on dark bars, and #[code --tablechart-value-on-light] for the values on light bars. They replace the two default colours. The contrast is checked in the same way: if your colour has less than 5:1 with a bar, the value on that bar gets to be black or white, to achieve better contrast. If you want another goal than 5:1, set #[code --tablechart-value-contrast], such as #[code 7] for 7:1. With APCA, the goal is Lc 60, and the setting is an Lc value, such as #[code 75]. See #[a(href=url('/accessibility/contrast.html')) Contrast].
 
 		p The contrast can be measured in two ways: as WCAG 2 does, with a ratio, or with APCA, with an Lc value. WCAG 2 is the default. If you want APCA, set #[code --tablechart-contrast-wcag] to #[code 3]. The dropdown in this example switches between the two. See #[a(href=url('/accessibility/contrast.html')) Contrast].
 
 		+wcagDemo('wcag-text')
 
-		p #[code --tablechart-value-align] sets where a number inside its bar goes: #[code start], where the bar starts, #[code center], or #[code end], where it ends. On a waterfall, a step down ends at the bottom. The number is as far from the start or end as the widest number is from the sides. Columns and bars use #[code end] by default, a waterfall #[code center].
+		p #[code --tablechart-value-align] sets where a value inside its bar goes: #[code start], where the bar starts, #[code center], or #[code end], where it ends. On a waterfall, a step down ends at the bottom. The value is as far from the start or end as the widest value is from the sides. Columns and bars use #[code end] by default, a waterfall #[code center].
 
 		+style.
 			.inside-start {
@@ -125,7 +125,7 @@ block content
 								td= row[1]
 
 	+section("Smaller text on narrow charts")
-		p With many columns on a narrow screen, smaller text lets more numbers fit. Short names under the chart help too: see #[a(href=url('/features/many-rows.html')) Many rows]. If the element around the chart is a container, #[code --tablechart-name-size] can use #[code clamp()] and #[code cqi], a share of the width of the container. The numbers are 1.3 times the name size, so they change with it. In this example, the names and numbers are full size from 500px wide, and get smaller below that, down to 75%. The title keeps its size.
+		p With many columns on a narrow screen, smaller text lets more values fit. Short names under the chart help too: see #[a(href=url('/features/many-rows.html')) Many rows]. If the element around the chart is a container, #[code --tablechart-name-size] can use #[code clamp()] and #[code cqi], a share of the width of the container. The numbers are 1.3 times the name size, so they change with it. In this example, the names and values are full size from 500px wide, and get smaller below that, down to 75%. The title keeps its size.
 
 		+style.
 			.text-box {
@@ -149,5 +149,5 @@ block content
 									td= row[1]
 
 
-		p Much smaller than that, text gets hard to read. If a number still does not fit, the chart has to omit it. If you hover over its column, bar or marker (or tap it on a touch device), the tooltip shows it.
+		p Much smaller than that, text gets hard to read. If a value still does not fit, the chart has to omit it. If you hover over its column, bar or marker (or tap it on a touch device), the tooltip shows it.
 

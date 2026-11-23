@@ -12,13 +12,13 @@ block content
 				p.lead Keyboard, less motion, paper, no JavaScript.
 
 	+section("Keyboard")
-		p A screen reader reads the numbers from the table. Its users move through the table with the keys of their screen reader. The tooltip only works with a pointer or a tap. If people who use a keyboard without a screen reader must be able to read every number, set #[code data-chart-table="always"]. Then the table is shown under the chart.
+		p A screen reader reads the values from the table. Its users move through the table with the keys of their screen reader. The tooltip only works with a pointer or a tap. If people who use a keyboard without a screen reader must be able to read every value, set #[code data-chart-table="always"]. Then the table is shown under the chart.
 
 	+section("Motion")
 		p If the visitor has asked for reduced motion in their system settings, charts are shown without animation.
 
 	+section("In print and PDF")
-		p If a chart has to omit numbers, the tooltip shows them on screen. On paper there is no tooltip, so such a chart also needs its table. #[code table] sets when the table is shown under the chart:
+		p If a chart has to omit values, the tooltip shows them on screen. On paper there is no tooltip, so such a chart also needs its table. #[code table] sets when the table is shown under the chart:
 
 		table
 			thead
@@ -34,7 +34,7 @@ block content
 				tr
 					td: code table: "auto"
 					td Hidden
-					td Shown, if the chart does not show all its numbers, and the table has no more than 15 values
+					td Shown, if the chart does not show all its values, and the table has no more than 15 values
 				tr
 					td: code table: "print"
 					td Hidden
@@ -48,7 +48,7 @@ block content
 
 		+setting('init({ table: "auto" });', '<figure data-chart-table="auto">')
 
-		p Whether a chart has to omit numbers depends on its width on the page.
+		p Whether a chart has to omit values depends on its width on the page.
 
 		h3#a-long-table A long table
 		p With #[code auto], a table with more than 15 values is not printed, and the summary is printed instead. A chart that has neither on paper has no alternative in the PDF. See #[a(href=url('/accessibility/screen-readers.html#a-summary-for-a-long-table')) A summary for a long table].

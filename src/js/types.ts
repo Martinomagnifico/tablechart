@@ -163,8 +163,8 @@ export interface Geometry {
 	/** Which values a line or an area shows. */
 	pick: ValuePick;
 
-	/** The last number of each line goes next to its name. */
-	numbersAtEnd: boolean;
+	/** The last value of each line goes next to its name. */
+	valuesAtEnd: boolean;
 
 	/** Empty when the chart is not stacked or its kind shows no totals. */
 	totals: HTMLElement[];

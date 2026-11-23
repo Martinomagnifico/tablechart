@@ -19,19 +19,19 @@ block content
 		h3#autocontrast Autocontrast
 		p With #[code autocontrast], which is on by default:
 		ul
-			li A number inside a bar or column gets 5:1 with it where possible, a little more than the 4.5:1 that is needed. It is in one of two colours that you can set, or else black or white. #[code --tablechart-value-contrast] sets the 5:1. See #[a(href=url('/styling/text.html#numbers-inside-bars-or-columns')) Numbers inside bars or columns].
+			li A value inside a bar or column gets 5:1 with it where possible, a little more than the 4.5:1 that is needed. It is in one of two colours that you can set, or else black or white. #[code --tablechart-value-contrast] sets the 5:1. See #[a(href=url('/styling/text.html#values-inside-bars-or-columns')) Values inside bars or columns].
 			li A column, bar or slice with less than 3:1 gets a border that has enough. A line gets no border, so its colour still needs 3:1. See #[a(href=url('/styling/colours.html#colours-with-low-contrast')) Colours with low contrast].
 			li A name next to a line also gets 5:1. It has the same colour as its line, only as much darker or lighter as needed. If you want the names in the text colour, set #[code --tablechart-series-name-color: currentColor].
 		p With APCA, the 5:1 is Lc 60, see below. If you want to choose these colours yourself, set #[code autocontrast] to #[code false], or turn off only some of its parts, such as #[code textcolor]. See #[a(href=url('/styling/colours.html#autocontrast')) Autocontrast].
 		h3#warnings-in-the-console Warnings in the console
-		p For each line, bar, slice or text with too little contrast, a warning in the console shows its name and the contrast it has. This includes text on the background, such as the names next to the lines and the numbers along an axis. The check runs for every chart once it is rendered, also without the #[code debug] option, because a printed page or a PDF has the same colours.
+		p For each line, bar, slice or text with too little contrast, a warning in the console shows its name and the contrast it has. This includes text on the background, such as the names next to the lines and the numbers along an axis. The check runs for every chart once it is rendered (also without the #[code debug] option), because a printed page or a PDF has the same colours.
 		p If you want no warnings in the console, set #[code checks] to #[code false]. #[code { contrast: false }] turns off only these contrast warnings.
 
 		+setting('init({ checks: false });', '<figure data-chart-checks="false">')
 
 	+section("WCAG 2 or APCA")
 		p By default, Tablechart measures contrast as WCAG 2 does, with a ratio such as 4.5:1. That is the standard that most accessibility rules ask for now. APCA is closer to what people see. APCA™ is the candidate contrast method for WCAG 3, and is currently in public beta. On a middle colour, such as a teal or a brown, WCAG 2 often gives black text the better score, where white is easier to read.
-		p If you want APCA, set #[code --tablechart-contrast-wcag] to #[code 3]. Tablechart then uses APCA for everything: to choose the colour of a number inside a bar, and for the warnings in the console. Contrast is then a value such as Lc 60.
+		p If you want APCA, set #[code --tablechart-contrast-wcag] to #[code 3]. Tablechart then uses APCA for everything: to choose the colour of a value inside a bar, and for the warnings in the console. Contrast is then a value such as Lc 60.
 		table
 			thead
 				tr
@@ -44,11 +44,11 @@ block content
 					td 3:1
 					td Lc 30
 				tr
-					td A number inside a bar needs
+					td A value inside a bar needs
 					td 4.5:1, or 3:1 if it is large
 					td Lc 60, or Lc 45 if it is large
 				tr
-					td A number inside a bar aims for
+					td A value inside a bar aims for
 					td 5:1
 					td Lc 60
 				tr

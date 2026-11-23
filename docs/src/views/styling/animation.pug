@@ -37,7 +37,7 @@ block content
 			tbody
 				tr
 					td: code --tablechart-animation-speed
-					td Faster or slower than the defaults of each chart type, as a factor: #[code 1.25] is a quarter faster, #[code 0.8] is slower. Every time is divided by it, also an element time or a maximum you set, so the chart types keep their own differences. The default is #[code 1].
+					td Faster or slower than the defaults of each chart type, as a factor: #[code 1.25] is a quarter faster, #[code 0.8] is slower. Every time is divided by it (also an element time or a maximum you set), so the chart types keep their own differences. The default is #[code 1].
 				tr
 					td: code --tablechart-animation-element-duration
 					td The time that one element (a bar, column, marker or slice) transitions: 0.4s by default.
@@ -49,7 +49,7 @@ block content
 					td The shortest a whole chart takes: 0.5s by default. If a chart would end sooner, its elements and their starts slow down together until it takes this long, so the stagger keeps its share. If the minimum is longer than the maximum, the maximum is used.
 				tr
 					td: code --tablechart-animation-max
-					td The longest a whole chart may take to build: 2s by default. It is a ceiling, never a target: a small chart is not slowed down. Above it, the starts move closer together; each element keeps its own time. A waterfall shortens its columns instead, so they keep their order. Numbers fade in for at most a quarter of the maximum, and at most 0.6s.
+					td The longest a whole chart may take to build: 2s by default. It is a ceiling, never a target: a small chart is not slowed down. Above it, the starts move closer together; each element keeps its own time. A waterfall shortens its columns instead, so they keep their order. Values fade in for at most a quarter of the maximum, and at most 0.6s.
 				tr
 					td: code --tablechart-animation-ease
 					td The easing of bars, donuts, and lines and areas that grow: #[code ease-in-out] by default, slow at the start and the end. A line that sweeps does so at an even speed.
@@ -61,7 +61,7 @@ block content
 		p If you want to try these settings with sliders on several chart types, and copy the CSS, see the #[a(href=url('/styling/playground.html')) Animation playground].
 
 		h3 Few or many columns
-		p A chart builds in 0.5s to 2s, however many columns or other elements it has. Each column takes 0.4s and the next one starts 0.1s later, so 2 columns take 0.5s and 10 take 1.3s. From about 18 columns, the starts move closer together, so the chart stays within the maximum, 2s. If a chart would end before the minimum, its columns and their starts slow down together. With a stagger of 0, all columns then grow together in 0.5s. A number comes in when its column is nearly grown.
+		p A chart builds in 0.5s to 2s, however many columns or other elements it has. Each column takes 0.4s and the next one starts 0.1s later, so 2 columns take 0.5s and 10 take 1.3s. From about 18 columns, the starts move closer together, so the chart stays within the maximum, 2s. If a chart would end before the minimum, its columns and their starts slow down together. With a stagger of 0, all columns then grow together in 0.5s. A value comes in when its column is nearly grown.
 
 		.demo-actions
 			button.btn.solid.build-both(type="button") Build again
@@ -171,7 +171,7 @@ block content
 					td The chart is revealed in one movement. The default for lines and areas. A donut ring is shown in one sweep, and a waterfall builds at one speed. Columns and bars always grow.
 
 		h3 Lines
-		p A line sweeps from left to right by default. With #[code grow], it grows from zero as a whole, also below zero. The markers move with the line, and the numbers appear when it is done.
+		p A line sweeps from left to right by default. With #[code grow], it grows from zero as a whole, also below zero. The markers move with the line, and the values appear when it is done.
 
 		.grid-2
 			div

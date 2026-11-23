@@ -12,7 +12,7 @@ block content
 				p.lead A bracket, an arrow or a line, placed by the data.
 
 	+section("How to add an annotation")
-		p Annotations go in a #[code div] with the class #[code chart-annotations] inside the chart. Each annotation in it is a #[code span] with #[code data-annotation]. An annotation is placed by the data, so if you change a number, the annotation moves with it.
+		p Annotations go in a #[code div] with the class #[code chart-annotations] inside the chart. Each annotation in it is a #[code span] with #[code data-annotation]. An annotation is placed by the data, so if you change a value, the annotation moves with it.
 
 		+codeblock('HTML')
 			figure(data-chart="column")
@@ -124,7 +124,7 @@ block content
 				.chart-annotations
 					span(data-annotation="reference" data-value="1.5" data-axis="y") €1.50
 
-		p The line is dashed. If you add #[code data-line="dotted"], it is dotted. Where the line crosses a number or a name on the chart, it stops a little before it and goes on after it.
+		p The line is dashed. If you add #[code data-line="dotted"], it is dotted. Where the line crosses a value or a name on the chart, it stops a little before it and goes on after it.
 
 		h3#the-label The label
 		p The text of the annotation is the label, on the line. If the annotation has no text, there is only the line. If two labels would cover each other, the second one moves beside its line, or one line lower.

@@ -31,7 +31,7 @@ block content
 				p.lead Sometimes a table is just too long.
 
 	+section("Why?")
-		p Tablechart keeps the table in the #[code figure], next to the chart, also a table made from JSON. Screen readers can read it. But sometimes a short summary of the data is easier to follow.
+		p Tablechart keeps the table in the #[code figure], next to the chart, also a table made from JSON. Screen readers can read it. But sometimes a short summary of the data is just easier to follow.
 
 		.card.no-padding
 			div(role="tablist").tabs
@@ -41,15 +41,15 @@ block content
 			.card-content(data-panelset)
 				.panel-wrapper
 					div(role="tabpanel" id="too-much-online" class="active")
-						p Imagine a line chart with 60 values, one for each month. If values would overlap, the chart has to omit them, and the tooltip shows them. But screen readers cannot use the tooltip, and they cannot read the chart. They read the table in the figure.
-						p So a screen reader still has every value. But 60 rows, one after the other, are a lot to listen to. A summary gives the main facts first.
+						p Imagine a line chart with 60 values, one for each month. If any values overlap, the chart omits the less important ones, but the tooltip still shows all values. However, screen readers cannot use the tooltip, and they cannot read the chart. They read the table in the figure.
+						p So a screen reader still has every value. However, 60 rows, one after the other, are a lot to listen to. A summary gives the main facts first.
 
 					div(role="tabpanel" id="too-much-print")
 						p A chart can be used in a PDF, but only sighted readers can see it. If the PDF is on a computer, screen readers can read the text, but not the chart.
-						p So Tablechart can show the table under the chart. But a table can take up a lot of space. A summary gives the main facts in a few sentences.
+						p So Tablechart can show the table under the chart. However, a table can take up a lot of space. A summary gives the main facts in a few sentences.
 
 
-		p A summary says in a few sentences what matters, such as the highest and the lowest value. You write the sentences. Tablechart fills in the numbers from the table, formatted like on the chart.
+		p A summary says in a few sentences what matters, such as the highest and the lowest value. You write the sentences. Tablechart fills in the values from the table, formatted like on the chart.
 
 	+section("What a summary needs")
 		p A chart only gets a summary if two things are there:
@@ -59,7 +59,7 @@ block content
 		p So a chart without sentences is not changed, also on a page that loads the summary script.
 
 	+section("Shown or hidden")
-		p By default, a summary is not on the page for everyone to see. Screen readers read it, right after the title of the chart. In print and in a PDF, it is printed if the chart has to omit numbers and its table is not printed.
+		p By default, a summary is not on the page for everyone to see. Screen readers read it, right after the title of the chart. In print and in a PDF, it is printed if the chart has to omit values and its table is not printed.
 		p If you want everyone to see the summary on screen too, add #[code data-chart-summary="always"] to the figure. The examples on this page have it, so you can see them. For all values, see #[a(href='#who-sees-what') Who sees what].
 
 	+section("Example")
@@ -132,7 +132,7 @@ block content
 							p Most apples were sold on {highest.name}: {highest.value} kilos. The fewest on {lowest.name}: {lowest.value} kilos.
 							p In total, {total} kilos were sold in October.
 				.side-text
-					p This column chart has a value for every day of October. The columns are narrower than their numbers, so the chart only shows the numbers that are clear of the other columns, mostly those of the highest days. The summary says what matters. By default it is only for screen readers, which read it right after the title. The switch shows it on screen too.
+					p This column chart has a value for every day of October. The columns are narrower than their values, so the chart only shows the values that are clear of the other columns, mostly those of the highest days. The summary says what matters. By default it is only for screen readers, which read it right after the title. The switch shows it on screen too.
 
 		script.
 			document.querySelector('.october-switch').addEventListener('click', function () {
@@ -243,7 +243,7 @@ block content
 					td: code {series}
 					td The name of the value column
 
-		p A number is written as on the chart: in the language of the page, with the decimals of its column, and with the text around it in the table, such as #[code %]. A row with #[code data-kind="total"] does not count.
+		p A value is written as on the chart: in the language of the page, with the decimals of its column, and with the text around it in the table, such as #[code %]. A row with #[code data-kind="total"] does not count.
 		p If a sentence has a placeholder that does not exist, the placeholder is not replaced, and a message in the console shows this.
 		p If your template engine uses single braces itself, use other characters:
 
@@ -297,7 +297,7 @@ block content
 
 		p Whether a slope is chance is the slope over its standard error, against the threshold of the t-test at 95%. That is 4.3 with 4 rows, about 2.2 with 12, and 2.0 from 30 rows on.
 		h3#outliers Outliers
-		p A value more than 25% away from the line is an outlier. An outlier pulls the line towards itself, so the line is calculated again without the outliers, and the trend is that second line. If more than a fifth of the values are that far from the line, they are not outliers: the values are spread wide, and they all count. The #[code flat] and #[code outliers] options set the two percentages. If the values go below and above zero, such as profit and loss, the percentages are of the range of the values.
+		p A value more than 25% away from the line is an outlier. An outlier pulls the line towards itself, so the line is calculated again without the outliers, and the trend is that second line. If more than a fifth of the values are that far from the line, they are not outliers: the values are spread wide, and they all count. The #[code flat] and #[code outliers] options set the two percentages. If the values go below and above zero (such as profit and loss), the percentages are of the range of the values.
 
 		.card
 			.demo
@@ -601,7 +601,7 @@ block content
 				tr
 					td: code summary: "auto"
 					td For screen readers only
-					td Printed, if the chart has to omit numbers and its table is not printed. The default.
+					td Printed, if the chart has to omit values and its table is not printed. The default.
 				tr
 					td: code summary: "print"
 					td For screen readers only
@@ -644,8 +644,8 @@ block content
 			});
 
 	+section("On paper")
-		p On paper, nothing is only for screen readers. Text that is hidden on the page is not in a PDF. So in print, a chart that has to omit numbers needs its table or its summary.
-		p With #[code table] set to #[code "auto"], the table is printed if it has no more than 15 values, rows times value columns. A listener who hears more numbers than that loses track, so a longer table is not printed, and the summary is printed instead.
+		p On paper, nothing is only for screen readers. Text that is hidden on the page is not in a PDF. So in print, a chart that has to omit values needs its table or its summary.
+		p With #[code table] set to #[code "auto"], the table is printed if it has no more than 15 values, rows times value columns. A listener who hears more values than that loses track, so a longer table is not printed, and the summary is printed instead.
 
 		+setting('init({ table: "auto" });', '<figure data-chart-table="auto">')
 
@@ -654,11 +654,11 @@ block content
 		+codeblock('JS').
 			init({ tablelimit: 24 });
 
-		p If a chart has to omit numbers, and it prints neither its table nor a summary, those numbers are not on paper at all.
+		p If a chart has to omit values, and it prints neither its table nor a summary, those values are not on paper at all.
 		p In the print preview of this page, the charts above print their summaries, because they have #[code data-chart-summary="always"].
 
 	+section("Translation")
-		p The sentence with its placeholders is the template. It is kept in the page, hidden, with its translation key, so a translation script can translate it. Tablechart writes the filled sentence right after it, without the key, so the script does not overwrite the numbers.
+		p The sentence with its placeholders is the template. It is kept in the page, hidden, with its translation key, so a translation script can translate it. Tablechart writes the filled sentence right after it, without the key, so the script does not overwrite the values.
 		p When a template changes, or the #[code lang] attribute of the page, the sentence is filled again. A name in a sentence keeps its own translation key, so it is translated too. See #[a(href=url('/features/translation.html')) Translation].
 		p The buttons do what a translation script does: they replace the text of each element with a key, and then set the #[code lang] attribute of the page.
 		p This page has no real translation engine. The buttons use a small script that only has the words of this example. On your own site, you need your own translation script. 
@@ -735,7 +735,7 @@ block content
 			})();
 
 	+section("PDFs made on a server")
-		p A report is often a PDF that a server makes: a template is filled with the data of one client, and a headless browser, such as Puppeteer or Playwright, prints the page. JavaScript runs, so the charts and the summaries are there.
+		p A report is often a PDF that a server makes: a template is filled with the data of one client, and a headless browser (such as Puppeteer or Playwright) prints the page. JavaScript runs, so the charts and the summaries are there.
 		p If the window is much wider than the paper, each chart is redrawn for a width of about 700px just before it prints. If you want it exact, the page needs the layout it has on paper before it loads: with the print styles, at the width of the paper less its margins. For A4 with margins of 12.7 mm, that is 698 pixels.
 
 		+codeblock('JS').

@@ -12,7 +12,7 @@ block content
 				p.lead Steps between totals.
 
 	+section("Steps and totals")
-		p A row with #[code data-kind="total"] is a total. A total starts at the baseline. The other rows are steps up or down from the running total. A negative number is a step down.
+		p A row with #[code data-kind="total"] is a total. A total starts at the baseline. The other rows are steps up or down from the running total. A negative value is a step down.
 
 		+chart(null, '1,5,9')
 			figure(data-chart="waterfall")
@@ -58,8 +58,8 @@ block content
 								th= row[0]
 								td= row[1]
 
-	+section("Numbers")
-		p If a step is tall enough, its number is shown inside it. If not, the number is shown next to it.
+	+section("Values")
+		p If a step is tall enough, its value is shown inside it. If not, the value is shown next to it.
 
 	+section("Scale break")
 		p If the totals are much taller than the steps, a break in the scale below the steps shows part of the scale smaller, so the steps have room. See #[a(href=url('/features/scale-break.html')) Scale break].

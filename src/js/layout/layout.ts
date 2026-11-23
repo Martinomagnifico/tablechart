@@ -349,13 +349,13 @@ const layoutOne = withCrop((state: ChartState, config: Config): boolean => {
 	const widest = largest(seriesValues.flat().map((label) => sizeOf(label).width));
 	const crowded = rows.length * (widest + 4) > widthPx;
 
-	const numbersAtEnd =
+	const valuesAtEnd =
 		!!type.running && names.length > 0 && !state.stacked && shape !== "step" && pick.keys.includes("last") && (pick.mode === "set" || (pick.mode === "auto" && crowded));
 
-	const endNumbers = numbersAtEnd ? widest * unit : 0;
+	const endValues = valuesAtEnd ? widest * unit : 0;
 
 	const gutter = names.length
-		? largest(names.map((name) => sizeOf(name).width)) * unit + 12 * unit + endNumbers + (along?.numbers && along.right && !sideways ? 6 * unit : 0)
+		? largest(names.map((name) => sizeOf(name).width)) * unit + 12 * unit + endValues + (along?.numbers && along.right && !sideways ? 6 * unit : 0)
 		: 0;
 
 	const under = state.categories[0]?.parentElement;
@@ -419,7 +419,7 @@ const layoutOne = withCrop((state: ChartState, config: Config): boolean => {
 		stacked: state.stacked,
 		shape,
 		pick,
-		numbersAtEnd,
+		valuesAtEnd,
 		totals: state.totals,
 		svg,
 		plot,

@@ -12,9 +12,9 @@ block content
 				p.lead The values of a row, on hover or tap.
 
 	+section("When a chart has a tooltip")
-		p If a chart does not show all its numbers, because it gets too crowded, it gets a tooltip. If you hover over a row, or tap it, the tooltip shows the name of the row and its values. With several value columns, each value has the name of its column and a sample in its colour, as in the legend. A stack also shows its total.
-		p A chart that shows all its numbers has no tooltip: it would only repeat the number you hover over, and cover it. If the chart gets narrower and has to omit numbers, its tooltip comes on.
-		p This chart has three lines close together, so it has to omit numbers. If you hover over it (or tap it on a touch device), the tooltip shows.
+		p If a chart does not show all its values, because it gets too crowded, it gets a tooltip. If you hover over a row, or tap it, the tooltip shows the name of the row and its values. With several value columns, each value has the name of its column and a sample in its colour, as in the legend. A stack also shows its total.
+		p A chart that shows all its values has no tooltip: it would only repeat the value you hover over, and cover it. If the chart gets narrower and has to omit values, its tooltip comes on.
+		p This chart has three lines close together, so it has to omit values. If you hover over it (or tap it on a touch device), the tooltip shows.
 
 		+chart(null, '1')
 			figure(data-chart="line" data-chart-legend)
@@ -36,7 +36,7 @@ block content
 
 	+section("How it works")
 		ul
-			li The tooltip uses the names and numbers of the chart, so it has the same number format and the same translations.
+			li The tooltip uses the names and values of the chart, so it has the same number format and the same translations.
 			li It goes above the row, or below it if there is no room above. It stays inside the window.
 			li Pressing any key, tapping somewhere else, or moving the pointer away closes the tooltip. On a touch device, a second tap on the same place closes it too.
 			li If the page scrolls, the tooltip moves along with its row and fades out.
@@ -46,7 +46,7 @@ block content
 			li Screen readers do not read the tooltip. They read the table, which has the same values.
 
 	+section("Always or never")
-		p If you want a tooltip all the time, also when a chart shows all its numbers, add #[code data-chart-tooltip="true"] to the figure. This chart shows all its numbers, and has a tooltip anyway.
+		p If you want a tooltip all the time (also when a chart shows all its values), add #[code data-chart-tooltip="true"] to the figure. This chart shows all its values, and has a tooltip anyway.
 
 		+chart(null, '1')
 			figure(data-chart="column" data-chart-tooltip="true")
@@ -104,7 +104,7 @@ block content
 		p The line of the crosshair is #[code --tablechart-crosshair-color] and #[code --tablechart-crosshair-width], and the size of its text is #[code --tablechart-crosshair-size].
 
 	+section("On a touch screen")
-		p If a finger starts to move sideways over a chart with a tooltip or crosshair, the chart gets the drag. The tooltip or crosshair follows the finger, also if it then moves up or down, and the page does not scroll. If the finger starts to move up or down, the page scrolls. Two fingers always zoom the page.
+		p If a finger starts to move sideways over a chart with a tooltip or crosshair, the chart gets the drag. The tooltip or crosshair follows the finger (also if it then moves up or down), and the page does not scroll. If the finger starts to move up or down, the page scrolls. Two fingers always zoom the page.
 		p The direction of the first 4 pixels counts. A start closer than 60° to horizontal goes to the chart. If you want another angle or distance, set #[code touchdrag]. If you want the page to scroll in every direction, set it to #[code false].
 
 		+setting('init({ touchdrag: { angle: 45, distance: 8 } });', `<figure data-chart-touchdrag='{"angle": 45, "distance": 8}'>`)

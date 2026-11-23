@@ -72,7 +72,7 @@ block content
 	+section("The table")
 		p The first four value columns are the open, the high, the low and the close, in that order. Their headers are the names in the tooltip, so they can be in any language.
 		p If a row has no number in one of the four columns, it has no candle. The row is still in the table.
-		p If rows next to each other have the same short name in #[code data-short], such as the month, the name is shown once under the chart. See #[a(href=url('/features/many-rows.html')) Many rows].
+		p If rows next to each other have the same short name in #[code data-short] (such as the month), the name is shown once under the chart. See #[a(href=url('/features/many-rows.html')) Many rows].
 
 	+section("The axis")
 		p A candlestick chart has the numbers along its value axis by default, as a candle has no numbers on it. If you want them on the right, as in many trading charts, set #[code data-chart-axis="right"]. #[code data-chart-axis="false"] turns them off.
@@ -212,7 +212,7 @@ block content
 			</script>
 
 	+section("What it does not do")
-		p A candlestick chart has no numbers on its candles, no stacks, no break in the scale and no steps per row. It does not show the volume, so the table has only the four value columns: another column of numbers would change the scale.
+		p A candlestick chart has no values on its candles, no stacks, no break in the scale and no steps per row. It does not show the volume, so the table has only the four value columns: another column of values would change the scale.
 
 	+section("Next")
 		p If you want to style the axis and the gridlines, see #[a(href=url('/styling/axes.html')) Axes and gridlines]. For all the attributes, see #[a(href=url('/reference/attributes.html')) Attributes].

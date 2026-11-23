@@ -91,7 +91,7 @@ block content
 								td= row[1]
 
 	+section("Badges")
-		p The badge of an annotation, such as a bracket, a trend arrow or a note, is a box with rounded corners by default. These variables set its corners, padding and background. If you want an ellipse, set the corners to #[code 50%], with more padding at the sides, so the text stays clear of the curve:
+		p The badge of an annotation (such as a bracket, a trend arrow or a note) is a box with rounded corners by default. These variables set its corners, padding and background. If you want an ellipse, set the corners to #[code 50%], with more padding at the sides, so the text stays clear of the curve:
 
 		+style.
 			.ellipse {
@@ -123,7 +123,7 @@ block content
 								td= row[1]
 
 	+section("Height")
-		p A chart gets higher with its width. If you want it to stop at a certain height, set #[code --tablechart-max-height]. Above that height, the chart only gets wider. If you want one height at every width, such as in a dashboard tile, set #[code --tablechart-height]. Both can be in #[code px], #[code em] or #[code rem].
+		p A chart gets higher with its width. If you want it to stop at a certain height, set #[code --tablechart-max-height]. Above that height, the chart only gets wider. If you want one height at every width (such as in a dashboard tile), set #[code --tablechart-height]. Both can be in #[code px], #[code em] or #[code rem].
 
 		p If the rows of a bar chart need more room than the maximum, the chart gets that room.
 
@@ -170,7 +170,7 @@ block content
 										th= row[0]
 										td= row[1]
 
-		p If the numbers of the charts can be compared, also add #[code data-chart-group-scale]. All charts of the group then use one scale, from the lowest to the highest value of them all. Charts on one line of the page also get the same plot height, so the same value is the same height. If the units of the charts differ, such as euros and percentages, leave it out. A waterfall chart and a chart with a break in its scale keep their own scale.
+		p If the values of the charts can be compared, also add #[code data-chart-group-scale]. All charts of the group then use one scale, from the lowest to the highest value of them all. Charts on one line of the page also get the same plot height, so the same value is the same height. If the units of the charts differ (such as euros and percentages), leave it out. A waterfall chart and a chart with a break in its scale keep their own scale.
 
 		.card
 			.demo
@@ -233,7 +233,7 @@ block content
 					td The connectors between waterfall steps
 				tr
 					td #[code --tablechart-leader-color] / #[code -width] / #[code -opacity]
-					td The line from a donut slice to its number
+					td The line from a donut slice to its value
 				tr
 					td #[code --tablechart-annotation-color] / #[code -width]
 					td The lines and arrowheads of annotations

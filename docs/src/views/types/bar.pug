@@ -12,7 +12,7 @@ block content
 				p.lead Sideways bars, for long names.
 
 	+section("Bar chart")
-		p Each row of the table is a bar. The number is shown after it. The names are shown to the left of the bars, where a long name has more room than under a column. If a name is still too long, it wraps onto a second line. See #[a(href='#long-names') Long names].
+		p Each row of the table is a bar. The value is shown after it. The names are shown to the left of the bars, where a long name has more room than under a column. If a name is still too long, it wraps onto a second line. See #[a(href='#long-names') Long names].
 
 		+chart
 			figure(data-chart="bar")
@@ -27,8 +27,8 @@ block content
 								th= row[0]
 								td= row[1]
 
-	+section("Numbers inside the bars")
-		p If you want each number inside its bar, at the end, add #[code data-chart-labels="inside"]. If you want it at the start of the bar or in the middle, see #[a(href=url('/styling/text.html')) Text]. If a bar is too short for its number, the number is shown after it.
+	+section("Values inside the bars")
+		p If you want each value inside its bar, at the end, add #[code data-chart-labels="inside"]. If you want it at the start of the bar or in the middle, see #[a(href=url('/styling/text.html')) Text]. If a bar is too short for its value, the value is shown after it.
 
 		.card
 			.demo
@@ -49,7 +49,7 @@ block content
 		p If you want a shorter name in the chart, set #[code data-short] on the row header, such as #[code &lt;th data-short="Cox"&gt;Cox’s Orange Pippin&lt;/th&gt;]. The table, and so a screen reader, has the full name. See #[a(href=url('/features/many-rows.html')) Many rows].
 
 	+section("Below zero")
-		p A bar with a value below zero goes to the left of the zero line, with its number before it.
+		p A bar with a value below zero goes to the left of the zero line, with its value before it.
 
 		+chart(null, '7-8,10')
 			figure(data-chart="bar")
@@ -129,7 +129,7 @@ block content
 								td= row[1]
 								td= row[2]
 
-		p A number is shown inside its part of the bar if it fits. If it does not fit, the chart has to omit it. If you hover over the bar (or tap it on a touch device), a tooltip shows all its numbers.
+		p A value is shown inside its part of the bar if it fits. If it does not fit, the chart has to omit it. If you hover over the bar (or tap it on a touch device), a tooltip shows all its values.
 		p Below zero, the parts of a stack go left from the zero line. The total is the sum of all parts, after the bar, or before it if the whole stack is below zero.
 
 		+chart

@@ -77,13 +77,13 @@ block content
 					td The look of each next line, as a JSON list, also on an element around the figure. See #[a(href=url('/types/line.html#your-own-order')) Your own order]
 				tr
 					td: code data-chart-labels
-					td Puts the numbers of a column or bar chart #[code inside] or #[code outside] the columns or bars. On a pie, the numbers are inside where they fit; #[code outside] puts them all next to their slices.
+					td Puts the values of a column or bar chart #[code inside] or #[code outside] the columns or bars. On a pie, the values are inside where they fit; #[code outside] puts them all next to their slices.
 				tr
 					td: code data-chart-aspect
 					td Sets the height of the chart as a share of its width, such as #[code 0.5]
 				tr
 					td: code data-chart-tooltip="auto"
-					td The tooltip of the chart: #[code auto] only when the chart does not show all its numbers, #[code false] never, #[code true] always, #[code crosshair] a line through the place you hover over, with its values at the side, on a line, area or candlestick chart.
+					td The tooltip of the chart: #[code auto] only when the chart does not show all its values, #[code false] never, #[code true] always, #[code crosshair] a line through the place you hover over, with its values at the side, on a line, area or candlestick chart.
 				tr
 					td: code data-chart-touchdrag
 					td Sets the #[code touchdrag] option for this chart: #[code false], or JSON such as #[code {"angle": 45}]. See #[a(href=url('/features/tooltips.html#on-a-touch-screen')) On a touch screen].
@@ -92,13 +92,13 @@ block content
 					td The line under a candlestick chart whose first rows are cropped, with #[code {shown}] and #[code {rows}]. It overrides the #[code croptext] option. See #[a(href=url('/types/candlestick.html#the-chart-will-be-cropped')) Cropping].
 				tr
 					td: code data-chart-table="auto"
-					td When the table is shown under the chart: #[code always], #[code print], #[code auto] (in print, when the chart does not show all its numbers and the table is not too long) or #[code never]
+					td When the table is shown under the chart: #[code always], #[code print], #[code auto] (in print, when the chart does not show all its values and the table is not too long) or #[code never]
 				tr
 					td: code data-chart-ordered
-					td Says that the rows are in order, such as months, so a summary can have a change, a trend and outliers. Line, area and candlestick charts are always in order.
+					td Says that the rows are in order (such as months), so a summary can have a change, a trend and outliers. Line, area and candlestick charts are always in order.
 				tr
 					td: code data-chart-summary="auto"
-					td When the summary is shown: #[code always], #[code print], #[code auto] (in print, when the chart does not show all its numbers and its table is not printed) or #[code never]. See #[a(href=url('/features/summary.html')) Summary].
+					td When the summary is shown: #[code always], #[code print], #[code auto] (in print, when the chart does not show all its values and its table is not printed) or #[code never]. See #[a(href=url('/features/summary.html')) Summary].
 				tr
 					td: code data-chart-axis
 					td Adds numbers along the value axis of a column, bar, line, area or waterfall chart; a candlestick chart has them by default. #[code data-chart-axis="right"] puts them on the right of an upright chart, and #[code "left"] on the left. #[code data-chart-axis="false"] turns them off when the #[code axis] option is #[code true].
@@ -130,7 +130,7 @@ block content
 					td Makes the row a total, in a waterfall or a donut
 				tr
 					td: code class
-					td Is copied to the bar, the number and the name of the row
+					td Is copied to the bar, the value and the name of the row
 				tr
 					td: code data-value="show"
 					td On the #[code tr] of a row: on a line or area chart, its value is always shown
@@ -270,11 +270,11 @@ block content
 			tbody
 				tr
 					td: code data-row
-					td Bars, numbers
+					td Bars, values
 					td The row, counted from 1
 				tr
 					td: code data-series
-					td Lines, markers, bars, numbers, names
+					td Lines, markers, bars, values, names
 					td The value column, counted from 1
 				tr
 					td: code data-slice
@@ -286,8 +286,8 @@ block content
 					td The shape of the marker, and if it is open
 				tr
 					td: code data-left-out
-					td Numbers
-					td The chart has to omit the number, for lack of room
+					td Values
+					td The chart has to omit the value, for lack of room
 
 	+section("Next")
 		p For the options of #[code init()], see #[a(href=url('/reference/options.html')) Options].

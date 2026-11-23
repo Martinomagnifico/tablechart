@@ -44,8 +44,8 @@ block content
 		p A title often has a subtitle on the next line, after a #[code br], such as "Apples picked", then "Thousands". A screen reader does not read a line break, and reads both lines as one: "Apples picked thousands". To avoid confusion, Tablechart puts a full stop before each #[code br] in the title, hidden from sight, and a screen reader pauses between the title and the subtitle. If the line already ends with a full stop, a question mark, a colon or a comma, nothing is added.
 
 	+section("A summary for a long table")
-		p A long table is hard to listen to. Someone who sees a chart of 60 months sees the highest month and the trend at a glance. Someone who listens to its table hears 60 names and 60 numbers, one after the other. To find the highest month, they have to go through every row.
-		p A summary is a few sentences with, for example, the highest and the lowest value, the change from the first value to the last, the trend, and the values far from it. You write the sentences, and Tablechart fills in the numbers from the table, formatted like on the chart.
+		p A long table is hard to listen to. Someone who sees a chart of 60 months sees the highest month and the trend at a glance. Someone who listens to its table hears 60 names and 60 values, one after the other. To find the highest month, they have to go through every row.
+		p A summary is a few sentences with, for example, the highest and the lowest value, the change from the first value to the last, the trend, and the values far from it. You write the sentences, and Tablechart fills in the values from the table, formatted like on the chart.
 
 		+codeblock('HTML').
 			<div class="chart-summary">
@@ -53,13 +53,13 @@ block content
 				<p data-summary="trend">Without the outliers, the trend is {trend}: from {trend.from} to {trend.to}.</p>
 			</div>
 
-		p A screen reader reads the summary right after the title of the chart. The table stays, so every number can still be read. The summary is normal text in the page. It can be shown to everyone, and translated like any other text.
+		p A screen reader reads the summary right after the title of the chart. The table stays, so every value can still be read. The summary is normal text in the page. It can be shown to everyone, and translated like any other text.
 		p On paper, the summary is often the only alternative to a long table. Text that is hidden on the page is not in a PDF, and a table of 60 rows can fill a whole page. See #[a(href=url('/accessibility/keyboard-and-print.html#in-print-and-pdf')) In print and PDF].
 		p A chart with more than about 15 values needs a summary. See #[a(href=url('/features/summary.html')) Summary].
 
-	+section("Numbers that do not fit")
-		p Some charts do not show all their numbers: a stack with small parts, a narrow chart, a chart with many rows, or a line chart with lines close together. The numbers are still in the table, so screen readers read them. If you hover over a column, bar or marker (or tap it on a touch device), a tooltip shows them.
-		p If you want to show the table under the chart as well, add #[code data-chart-table="always"] to the figure. This chart has three lines close together, so it has to omit numbers. The table under it has them all.
+	+section("Values that do not fit")
+		p Some charts do not show all their values: a stack with small parts, a narrow chart, a chart with many rows, or a line chart with lines close together. The values are still in the table, so screen readers read them. If you hover over a column, bar or marker (or tap it on a touch device), a tooltip shows them.
+		p If you want to show the table under the chart as well, add #[code data-chart-table="always"] to the figure. This chart has three lines close together, so it has to omit values. The table under it has them all.
 
 		+chart(null, '1')
 			figure(data-chart="line" data-chart-table="always")
@@ -80,13 +80,13 @@ block content
 								td= row[3]
 
 	+section("The total of a donut")
-		p If a donut has no total row, the number in the middle is the sum of the slices. Tablechart adds it to the table, in a hidden row at the bottom, so screen readers read it with a name: "Total, 74.5". The #[code totallabel] option sets the name.
+		p If a donut has no total row, the value in the middle is the sum of the slices. Tablechart adds it to the table, in a hidden row at the bottom, so screen readers read it with a name: "Total, 74.5". The #[code totallabel] option sets the name.
 
 	+section("Annotations")
-		p The text of an annotation, such as #[code +24%] on a bracket, is kept in the page under the table, hidden from sight. Screen readers read it there. The badge in the drawing is hidden from them.
+		p The text of an annotation (such as #[code +24%] on a bracket) is kept in the page under the table, hidden from sight. Screen readers read it there. The badge in the drawing is hidden from them.
 
 	+section("Language")
-		p If the #[code html] element has a #[code lang] attribute, such as #[code lang="en"], screen readers use it to read the text in the right language, and Tablechart uses it to format the numbers. See #[a(href=url('/features/numbers.html')) Numbers].
+		p If the #[code html] element has a #[code lang] attribute (such as #[code lang="en"]), screen readers use it to read the text in the right language, and Tablechart uses it to format the numbers. See #[a(href=url('/features/numbers.html')) Numbers].
 
 	+section("Next")
 		p For keyboard use, motion and print, see #[a(href=url('/accessibility/keyboard-and-print.html')) Keyboard, motion and print].

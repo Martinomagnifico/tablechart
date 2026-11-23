@@ -99,19 +99,19 @@ block content
 				tr
 					td: code tooltip
 					td: code "auto"
-					td A tooltip with the values of a row, if you hover over its place in the chart or tap it. #[code "auto"]: only on a chart that does not show all its numbers. #[code true]: always. #[code false]: never. #[code "crosshair"]: on a line or area chart, a line through the place you hover over, with its values at the side; on other charts, a tooltip. #[code data-chart-tooltip] on a figure sets it for one chart.
+					td A tooltip with the values of a row, if you hover over its place in the chart or tap it. #[code "auto"]: only on a chart that does not show all its values. #[code true]: always. #[code false]: never. #[code "crosshair"]: on a line or area chart, a line through the place you hover over, with its values at the side; on other charts, a tooltip. #[code data-chart-tooltip] on a figure sets it for one chart.
 				tr
 					td: code touchdrag
 					td: code true
-					td With a tooltip or crosshair, a finger that starts to move sideways over the chart drags along the chart, also up and down, and the page does not scroll. #[code false] turns it off. An object changes the angle and the distance, such as #[code { angle: 45, distance: 8 }]. #[code data-chart-touchdrag] on a figure sets it for one chart. See #[a(href=url('/features/tooltips.html#on-a-touch-screen')) On a touch screen].
+					td With a tooltip or crosshair, a finger that starts to move sideways over the chart drags along the chart (also up and down), and the page does not scroll. #[code false] turns it off. An object changes the angle and the distance, such as #[code { angle: 45, distance: 8 }]. #[code data-chart-touchdrag] on a figure sets it for one chart. See #[a(href=url('/features/tooltips.html#on-a-touch-screen')) On a touch screen].
 				tr
 					td: code tooltipparent
 					td: code null
-					td Where the tooltip goes in the page: an element or a selector. By default it is the end of #[code body]. In an element that is scaled, such as the slides of a presentation, the tooltip has the same scale.
+					td Where the tooltip goes in the page: an element or a selector. By default it is the end of #[code body]. In an element that is scaled (such as the slides of a presentation), the tooltip has the same scale.
 				tr
 					td: code table
 					td: code "never"
-					td When the table is shown under the chart: #[code "always"], only in #[code "print"], in print when the chart does not show all its numbers (#[code "auto"]), or #[code "never"]. #[code data-chart-table] on a figure sets it for one chart. See #[a(href=url('/accessibility/keyboard-and-print.html#in-print-and-pdf')) In print and PDF].
+					td When the table is shown under the chart: #[code "always"], only in #[code "print"], in print when the chart does not show all its values (#[code "auto"]), or #[code "never"]. #[code data-chart-table] on a figure sets it for one chart. See #[a(href=url('/accessibility/keyboard-and-print.html#in-print-and-pdf')) In print and PDF].
 				tr
 					td: code lines
 					td: code null
@@ -123,7 +123,7 @@ block content
 				tr
 					td: code summary
 					td: code "auto"
-					td When the summary is shown: #[code "always"], only in #[code "print"], in print when the chart does not show all its numbers and its table is not printed (#[code "auto"]), or #[code "never"], for screen readers only. #[code data-chart-summary] on a figure sets it for one chart. See #[a(href=url('/features/summary.html')) Summary].
+					td When the summary is shown: #[code "always"], only in #[code "print"], in print when the chart does not show all its values and its table is not printed (#[code "auto"]), or #[code "never"], for screen readers only. #[code data-chart-summary] on a figure sets it for one chart. See #[a(href=url('/features/summary.html')) Summary].
 				tr
 					td: code totallabel
 					td: code "Total"

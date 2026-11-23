@@ -469,7 +469,7 @@ const trend = (area: boolean): ChartType => ({
 		// Between the end of a line and its name, a column of numbers, right aligned.
 		const endWidth = (seriesIndex: number) => sizeOf(seriesValues[seriesIndex][lastOf(seriesIndex)]).width * unit;
 
-		const endGap = geo.numbersAtEnd ? Math.max(...own.map(endWidth)) + 11 * unit : nameGap;
+		const endGap = geo.valuesAtEnd ? Math.max(...own.map(endWidth)) + 11 * unit : nameGap;
 
 		// The names at the ends of the lines, pushed apart as they will be.
 		const nameBoxes = (): Box[] => {
@@ -483,7 +483,7 @@ const trend = (area: boolean): ChartType => ({
 				return [{ name, x: px + endGap, y: py }];
 			});
 
-			const before = geo.numbersAtEnd ? endGap - 7 * unit : 0;
+			const before = geo.valuesAtEnd ? endGap - 7 * unit : 0;
 			return spread(ends, tall).map((end): Box => [end.x - room - before, end.y - tall / 2 - room, sizeOf(end.name).width * unit + 2 * room + before, tall + 2 * room]);
 		};
 
@@ -610,7 +610,7 @@ const trend = (area: boolean): ChartType => ({
 			const kept: number[] = [];
 
 			// A last value that goes next to the name is not near its point, so it takes no room from the values before it.
-			const beside = (rowIndex: number) => geo.numbersAtEnd && rowIndex === lastOf(seriesIndex);
+			const beside = (rowIndex: number) => geo.valuesAtEnd && rowIndex === lastOf(seriesIndex);
 
 			for (const rowIndex of order) {
 				const label = seriesValues[seriesIndex][rowIndex];
@@ -666,7 +666,7 @@ const trend = (area: boolean): ChartType => ({
 				[...(showing.get(seriesIndex) ?? [])].map((rowIndex) => ({ seriesIndex, rowIndex }))
 			);
 
-			const atEnd = ({ seriesIndex, rowIndex }: ValueAt) => geo.numbersAtEnd && rowIndex === lastOf(seriesIndex);
+			const atEnd = ({ seriesIndex, rowIndex }: ValueAt) => geo.valuesAtEnd && rowIndex === lastOf(seriesIndex);
 
 			const items = everyValue.filter((item) => !atEnd(item));
 
@@ -797,7 +797,7 @@ const trend = (area: boolean): ChartType => ({
 
 		for (const end of spread(ends, nameHeight)) {
 			placeAt(end.name, end.x, end.y, VIEWBOX_WIDTH, height);
-			if (!geo.numbersAtEnd) continue;
+			if (!geo.valuesAtEnd) continue;
 			const label = seriesValues[end.seriesIndex][lastOf(end.seriesIndex)];
 			label.dataset.place = "before";
 			label.removeAttribute("data-left-out");

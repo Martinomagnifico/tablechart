@@ -115,7 +115,7 @@ block content
 			<th data-pattern="dots">Online</th>
 
 	+section("Your own image")
-		p If you want another shape, such as a leaf, use #[code url()] with the address of an image: an SVG, or a PNG or WebP with a transparent background. Only its shape is used: it gets the colour of the pattern, black or white on each series. An SVG stays sharp at any size and in print. A JPG has no transparent background, so it shows as a filled square.
+		p If you want another shape (such as a leaf), use #[code url()] with the address of an image: an SVG, or a PNG or WebP with a transparent background. Only its shape is used: it gets the colour of the pattern, black or white on each series. An SVG stays sharp at any size and in print. A JPG has no transparent background, so it shows as a filled square.
 		p An image goes in the list like any other pattern:
 
 		+setting('init({ patterns: ["stripes", "dots", "url(img/leaf.svg)"] });', `<figure data-chart-patterns='["stripes", "dots", "url(img/leaf.svg)"]'>`)
@@ -177,7 +177,7 @@ block content
 					td: code 1em
 					td The size of the squares in the legend, on a chart with patterns. Without patterns, 0.7em.
 
-		p If the pattern is the only difference between two series, it needs a contrast of 3:1 with its colour (WCAG 1.4.11). That is a strength of about 0.5. A number on a pattern gets an edge in the colour of its bar, so the pattern stops around its digits. #[code { texthalos: false }] in the #[code autocontrast] option turns that edge off. See #[a(href=url('/styling/colours.html#autocontrast')) Autocontrast].
+		p If the pattern is the only difference between two series, it needs a contrast of 3:1 with its colour (WCAG 1.4.11). That is a strength of about 0.5. A value on a pattern gets an edge in the colour of its bar, so the pattern stops around its digits. #[code { texthalos: false }] in the #[code autocontrast] option turns that edge off. See #[a(href=url('/styling/colours.html#autocontrast')) Autocontrast].
 
 		+chart(null, '1')
 			+fruitStack("", "--tablechart-pattern-opacity: 0.5")
