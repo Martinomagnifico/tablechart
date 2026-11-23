@@ -1,6 +1,6 @@
 // A legend with toggles: a click, Enter or Space on a name turns its series off or on again.
 import { build, unbuild } from "../build/build";
-import { type Config, NAME_CLASS, SHOWN_CLASS } from "../config";
+import { type Config, NAME_CLASS, SHOWN_CLASS, VIEWBOX_WIDTH } from "../config";
 import { animated } from "../shared/settings";
 import type { ChartState } from "../types";
 import { morph, snapshot } from "./morph";
@@ -71,13 +71,13 @@ export const toggleSeries = (
 	if (!wanted) return null;
 	const shown = state.figure.classList.contains(SHOWN_CLASS);
 	const before = shown && animated(state.figure, config) && !matchMedia("(prefers-reduced-motion: reduce)").matches ? snapshot(state) : null;
-	// In viewBox units, not pixels: a page can scale the chart, as a slide deck does.
-	const units = state.svg.viewBox.baseVal?.height ?? 0;
+	// In layout pixels, from the width of the plot: a slide deck can scale the chart, and when an axis goes the plot gets wider.
+	const pixels = ((state.svg.viewBox.baseVal?.height ?? 0) * state.plot.clientWidth) / VIEWBOX_WIDTH;
 	const figureWidth = state.figure.clientWidth;
 	const next = build(state.figure, config, kind, wanted);
 	if (!next) return null;
 
-	if (units) next.keptHeight = { units, figureWidth };
+	if (pixels) next.keptHeight = { pixels, figureWidth };
 	unbuild(state);
 	stepTo(next, state.step, true);
 	place(next, shown);

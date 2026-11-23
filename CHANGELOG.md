@@ -3,7 +3,7 @@
 ## [1.6.0] - [Unreleased]
 
 ### Added
-- Patterns, to tell series apart without colour.
+- Patterns, to tell series apart without colour alone.
 
 ### Some more additions:
 - A warning for series that look nearly the same (with debug only).

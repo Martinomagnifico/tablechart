@@ -129,7 +129,7 @@ const keepPattern = (ghost: Element, element: Element, into: Element): (() => vo
 };
 
 // A copy of what is gone, in the new drawing, that fades out where it was and is then removed.
-export const fadeOut = (element: Element, into: Element, duration: number, first = false, place?: (ghost: Element) => void, from = 1): Element => {
+export const fadeOut = (element: Element, into: Element, duration: number, first = false, place?: (ghost: Element) => void, from?: number): Element => {
 	const ghost = element.cloneNode(true) as Element;
 	place?.(ghost);
 	ghost.removeAttribute("mask");
@@ -144,7 +144,8 @@ export const fadeOut = (element: Element, into: Element, duration: number, first
 	// The copy has no clip of its own, so its border goes inside its edge.
 	for (const mark of [ghost, ...ghost.querySelectorAll("[data-edge]")]) innerBorder(mark);
 
-	const fade = ghost.animate([faded(from), faded()], { duration: duration * 0.6, easing: EASE });
+	// From its own opacity, such as that of a gridline, unless it was still fading.
+	const fade = ghost.animate([from === undefined ? {} : faded(from), faded()], { duration: duration * 0.6, easing: EASE });
 	fadeEdge(ghost, fade);
 
 	fade.onfinish = () => {

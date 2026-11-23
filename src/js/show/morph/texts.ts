@@ -72,7 +72,7 @@ export const morphTexts = (before: Snapshot, state: ChartState, frame: Frame, ba
 		}
 
 		// A number that was still moving goes on from where it was on the screen, and fades on if it was fading.
-		if (old.opacity < 1) fadeIn(element, duration, old.opacity);
+		if (old.opacity !== null && old.opacity < 1) fadeIn(element, duration, old.opacity);
 
 		if (old.centre) {
 			const own = ownOf(element);
@@ -105,7 +105,7 @@ export const morphTexts = (before: Snapshot, state: ChartState, frame: Frame, ba
 				(copy as HTMLElement).style.left = left(old.left);
 				(copy as HTMLElement).style.top = top(old.top);
 			},
-			old.opacity
+			old.opacity ?? undefined
 		);
 
 		// A number of a column that is gone moves with the baseline, as its column does; one that was still moving goes on from there.
