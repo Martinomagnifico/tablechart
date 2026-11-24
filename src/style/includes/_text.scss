@@ -133,6 +133,12 @@
 		&:hover {
 			text-decoration-color: currentColor;
 		}
+
+		// The last series that is on cannot be turned off, so its name does not look like it can be clicked.
+		&[aria-disabled="true"] {
+			cursor: default;
+			text-decoration-line: none;
+		}
 	}
 
 	// Off, a line through the name instead of the underline.

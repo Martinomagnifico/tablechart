@@ -44,7 +44,7 @@ block content
 		p A donut chart always has a legend under the ring. See #[a(href=url('/types/donut.html')) Donut].
 
 	+section("Turn series off and on")
-		p With #[code data-chart-legend="toggle"], each name in the legend is a button, underlined as a link is. If you click a name, or press Enter or Space on it, its series is turned off, and the name gets a line through it. If you click it again, the series is turned on again. The last series that is on cannot be turned off.
+		p With #[code data-chart-legend="toggle"], each name in the legend is a button, underlined as a link is. If you click a name, or press Enter or Space on it, its series is turned off, and the name gets a line through it. If you click it again, the series is turned on again. The last series that is on cannot be turned off, so its name then has no underline, and Tab skips it.
 
 		+chart(null, '1')
 			figure(data-chart="column" data-chart-legend="toggle")

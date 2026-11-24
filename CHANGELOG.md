@@ -26,6 +26,8 @@
 - On a touch screen, the tooltip and crosshair open and close when the finger lifts, so a scroll does not open them.
 - The value boxes of the crosshair get enough contrast.
 - Names next to a line get 5:1 contrast, like numbers inside bars.
+- The room a chart keeps before it is rendered includes a line for its legend, so the page moves less when the chart appears.
+- With legend toggles, the name of the last series that is on cannot be clicked or focused, because it cannot be turned off.
 
 ### Fixed
 - The contrast warning no longer mentions text that is hidden with CSS. Nobody sees that text, so its contrast does not matter.

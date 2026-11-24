@@ -399,6 +399,8 @@ export const build = (
 	}
 
 	const lineSeries = series.filter((one) => one.chart);
+	const on = series.filter((one) => !one.off);
+	const lastOn = on.length === 1 ? on[0] : null;
 
 	const names = several && !type.columns
 		? series.map((one, seriesIndex) => {
@@ -423,9 +425,12 @@ export const build = (
 				if (toggles) {
 					node.inert = false;
 					node.setAttribute("role", "button");
-					node.tabIndex = 0;
 					node.setAttribute("aria-pressed", String(!one.off));
 					node.toggleAttribute("data-off", !!one.off);
+
+					// The last series that is on stays on, so its name cannot be pressed or reached with Tab.
+					if (lastOn === one) node.setAttribute("aria-disabled", "true");
+					else node.tabIndex = 0;
 				}
 
 				node.style.setProperty("--n", String(seriesIndex));

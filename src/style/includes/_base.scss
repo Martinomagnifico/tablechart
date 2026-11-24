@@ -86,6 +86,15 @@
 			padding-bottom: 1.5em;
 		}
 
+		// And one line of a legend, where the HTML shows there will be one. The `legend` option of `init()` is not visible here.
+		&:where(:has(thead tr > :nth-child(3)):not([data-chart="scatter"], [data-chart="candlestick"])):where(
+				[data-chart-legend]:not([data-chart-legend="false"]),
+				:not([data-chart-legend]):is([data-chart="column"], [data-chart="bar"], [data-chart="diverging"], :has(thead [data-axis="right"]))
+			):where(:not([data-chart-empty]):not(:has(> .tablechart-plot)))::after {
+			$name: "var(--tablechart-name-size, 0.95em)";
+			padding-bottom: calc(1.5em + var(--tablechart-legend-gap, calc(#{$name} * 0.6)) + #{$name} * var(--tablechart-line-height, 1.25));
+		}
+
 		:where(.tablechart-plot:not(.is-placed)) {
 			height: 0;
 			padding-top: $room;
@@ -98,7 +107,7 @@
 	--_room: 0.66;
 }
 
-:where([data-chart="bar"]) {
+:where([data-chart="bar"], [data-chart="diverging"]) {
 	--_room: 0.5;
 }
 

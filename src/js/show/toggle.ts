@@ -21,7 +21,7 @@ export const toggled = (off: ReadonlySet<number>, series: number, count: number)
 
 const nameOf = (event: Event): HTMLElement | null => {
 	const target = event.target as Element | null;
-	return target?.closest?.<HTMLElement>(`.${NAME_CLASS}[role="button"]`) ?? null;
+	return target?.closest?.<HTMLElement>(`.${NAME_CLASS}[role="button"]:not([aria-disabled="true"])`) ?? null;
 };
 
 const seriesOf = (name: HTMLElement): number => Number(name.dataset.series) - 1;
@@ -44,7 +44,8 @@ export const listenToLegend = (figure: HTMLElement, press: (series: number) => v
 
 	// Safari shows a selection on a quick second press, also with user-select: none.
 	const quickPress = (event: MouseEvent) => {
-		if (event.detail > 1 && nameOf(event)) event.preventDefault();
+		const target = event.target as Element | null;
+		if (event.detail > 1 && target?.closest?.(`.${NAME_CLASS}[role="button"]`)) event.preventDefault();
 	};
 
 	figure.addEventListener("click", click);
