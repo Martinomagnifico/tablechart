@@ -1,6 +1,9 @@
 import {
 	avoidCollisions,
 	type Box,
+	groupColumn,
+	groupOf,
+	groupsOf,
 	htmlEl,
 	largest,
 	LEGEND_CLASS,
@@ -25,15 +28,22 @@ const SIDES = ["right", "left", "above", "below", "right", "left", "right", "lef
 /** The value columns are x, y and the size of a bubble; a header with `data-group` names the groups. */
 const fieldsOf = (series: Series[]) => {
 	const values = series.flatMap((one, seriesIndex) => (one.group ? [] : [seriesIndex]));
-	return { x: values[0], y: values[1], size: values[2] as number | undefined, group: series.findIndex((one) => one.group) };
+	return { x: values[0], y: values[1], size: values[2] as number | undefined, group: groupColumn(series) };
 };
 
-const groupsOf = (rows: Row[], group: number): string[] =>
-	group < 0 ? [] : [...new Set(rows.map((row) => row.cells[group]?.raw ?? ""))];
-
-/** Where a row's marker is, as text, so rows at the same place match; null without both numbers. */
+/** Where a row's marker is, as text, so rows at the same place match; null without both numbers, or if its group is off. */
 const placeOf = (row: Row, x: number, y: number): string | null =>
-	row.cells[x]?.missing || row.cells[y]?.missing ? null : `${row.cells[x]?.value} ${row.cells[y]?.value}`;
+	row.off || row.cells[x]?.missing || row.cells[y]?.missing ? null : `${row.cells[x]?.value} ${row.cells[y]?.value}`;
+
+// A group in a legend with toggles: a button that turns its points off and on. The last group that is on cannot be pressed.
+const groupButton = (node: HTMLElement, off: boolean, lastOn: boolean): void => {
+	node.inert = false;
+	node.setAttribute("role", "button");
+	node.setAttribute("aria-pressed", String(!off));
+	node.toggleAttribute("data-off", off);
+	if (lastOn && !off) node.setAttribute("aria-disabled", "true");
+	else node.tabIndex = 0;
+};
 
 /** One marker per row, across by its first value and up by its second; a third value makes it a bubble. */
 export const scatter: ChartType = {
@@ -44,8 +54,8 @@ export const scatter: ChartType = {
 	numbers: false,
 	annotations: { quadrant },
 
-	// A legend for the groups, and for the size of a bubble.
-	text({ figure, plot, rows, series, config }) {
+	// A legend for the groups, and for the size of a bubble. With toggles, each group is a button; the size is not.
+	text({ figure, plot, rows, series, config, groupsOff }) {
 		const { x, y, size, group } = fieldsOf(series);
 
 		// Rows at the same place share one name, with the number of the others: the name of the largest, or else the first.
@@ -75,8 +85,14 @@ export const scatter: ChartType = {
 		if (groups.length < 2 && size === undefined) return;
 		const legend = document.createElement("div");
 		legend.className = LEGEND_CLASS;
-		legend.setAttribute("aria-hidden", "true");
-		legend.inert = true;
+		const toggles = groupsOff && groups.length > 1;
+
+		// Without toggles, screen readers read the groups in the table.
+		if (!toggles) {
+			legend.setAttribute("aria-hidden", "true");
+			legend.inert = true;
+		}
+
 		const cells = Array.from(tableOf(figure)?.querySelectorAll(`tbody tr > td:nth-of-type(${group + 1})`) ?? []);
 
 		const entry = (text: string, key: string | null | undefined) => {
@@ -93,8 +109,10 @@ export const scatter: ChartType = {
 				const key = config.langattribute ? cells.find((td) => td.textContent?.trim() === name)?.getAttribute(config.langattribute) : null;
 				const node = entry(name, key);
 				node.dataset.marker = SHAPES[groupIndex % SHAPES.length];
+				node.dataset.group = name;
 				node.style.setProperty("--n", String(groupIndex));
 				node.style.setProperty("--palette", `var(--tablechart-color-${groupIndex + 1})`);
+				if (toggles) groupButton(node, groupsOff.has(name), groups.length - groupsOff.size === 1);
 			});
 
 		if (size !== undefined) entry(series[size].name, series[size].key).dataset.marker = "size";
@@ -120,10 +138,10 @@ export const scatter: ChartType = {
 		const marks = rows.flatMap((row, rowIndex) => {
 			const across = row.cells[fields.x];
 			const up = row.cells[fields.y];
-			if (!across || !up || across.missing || up.missing) return [];
+			if (row.off || !across || !up || across.missing || up.missing) return [];
 			const cell = sizeCell(row);
 			const radius = cell && !cell.missing && top > 0 ? Math.max(least, Math.sqrt(Math.abs(cell.value) / top) * most) : base;
-			const groupIndex = several ? groups.indexOf(row.cells[fields.group]?.raw ?? "") : -1;
+			const groupIndex = several ? groups.indexOf(groupOf(row, fields.group)) : -1;
 			return [{ rowIndex, px: x(across.value), py: y(up.value), radius, groupIndex }];
 		});
 

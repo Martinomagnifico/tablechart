@@ -1,6 +1,7 @@
 // The marks of the drawing: a shape moves, a path changes its shape, a new mark fades in, and a mark that is gone fades out.
+import { POINT_CLASS } from "../../config";
 import type { ChartState } from "../../types";
-import { drift, fadeIn, fadeOut, move, type Reshape, reshape, resize } from "./animate";
+import { drift, fadeIn, fadeOut, grow, move, type Reshape, reshape, resize } from "./animate";
 import { type Drift, onBaseline } from "./drift";
 import { type Mapping, mapBox, mapPath, pathsBetween } from "./paths";
 import { boxOf, type Mark, markKey, marksOf, type Snapshot } from "./snapshot";
@@ -41,6 +42,12 @@ export const morphMarks = (before: Snapshot, state: ChartState, mapping: Mapping
 			return;
 		}
 
+		// A point, such as of a group that is turned off, shrinks away into its middle.
+		if (element.classList.contains(POINT_CLASS) && !look?.transform) {
+			grow(fadeOut(element, state.svg, duration, { place: inOldPlace, from: look?.opacity, stay: true }), 1, 0, duration);
+			return;
+		}
+
 		const ghost = fadeOut(element, state.svg, duration, { first: true, place: inOldPlace, from: look?.opacity });
 		const start = placed(look?.transform);
 
@@ -63,6 +70,12 @@ export const morphMarks = (before: Snapshot, state: ChartState, mapping: Mapping
 
 			if (stack && box && element.tagName === "rect") {
 				resize(element, flatBox(stack, -stack.shift, box), box, duration);
+				continue;
+			}
+
+			// A point grows from its middle.
+			if (element.classList.contains(POINT_CLASS)) {
+				grow(element, 0, 1, duration);
 				continue;
 			}
 

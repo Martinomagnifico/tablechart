@@ -177,6 +177,23 @@ export const drift = (element: Element, from: string, to: string, duration: numb
 	};
 };
 
+// A mark grows or shrinks around its middle, such as a point that comes or goes.
+export const grow = (element: Element, from: number, to: number, duration: number): void => {
+	const style = (element as SVGElement).style;
+	style.transformBox = "fill-box";
+	style.transformOrigin = "center";
+	const growing = element.animate([{ scale: from }, { scale: to }], { duration, easing: EASE, fill: "forwards" });
+
+	// A copy keeps its last size until it is gone.
+	if (element.hasAttribute("data-ghost")) return;
+
+	growing.onfinish = () => {
+		growing.cancel();
+		style.removeProperty("transform-box");
+		style.removeProperty("transform-origin");
+	};
+};
+
 // Moves a text from its old place, as `left` and `top`.
 export const slide = (element: HTMLElement, start: { left: string; top: string }, duration: number): void => {
 	element.animate([start, {}], { duration, easing: EASE });

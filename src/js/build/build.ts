@@ -23,6 +23,7 @@ import { markerOf } from "../draw/markers";
 import { stackTotal } from "../shared/stacks";
 import { readSeries, readTable } from "./read-table";
 import { stackValuesOf } from "./stack-values";
+import { groupColumn, groupOf, groupsOf } from "../shared/groups";
 import { htmlEl, svgEl } from "../draw/svg";
 import { debug } from "../shared/debug";
 import { makeControls, planSteps, stepTo } from "../show/steps";
@@ -195,7 +196,8 @@ export const build = (
 	figure: HTMLElement,
 	config: Config,
 	asKind: string | null = null,
-	off: ReadonlySet<number> = new Set()
+	off: ReadonlySet<number> = new Set(),
+	groupsOff: ReadonlySet<string> = new Set()
 ): ChartState | null => {
 	// `asKind` builds the chart as another kind, such as a column chart as a bar chart on a narrow screen.
 	const kind = asKind ?? (figure.getAttribute("data-chart") || "column");
@@ -290,6 +292,12 @@ export const build = (
 	const bothSides = twoAxes && onSide("left") && onSide("right");
 	const lined = series.some((one) => one.chart);
 	const several = series.length > 1;
+
+	// A group turned off in the legend: its rows stay in the table, and the chart leaves them out. The last group that is on stays on.
+	const groups = groupsOf(rows, groupColumn(series));
+	const groupToggles = groups.length > 1 && legendOf(figure, config) === "toggle";
+	const groupsAreOff = groupToggles && groups.some((group) => !groupsOff.has(group)) ? groupsOff : new Set<string>();
+	if (groupToggles) for (const row of rows) row.off = groupsAreOff.has(groupOf(row, groupColumn(series)));
 
 	// How many lines or bars share the colour steps, so the last is not too light.
 	if (several) figure.style.setProperty("--_series-count", String(series.length));
@@ -539,7 +547,7 @@ export const build = (
 			: null;
 
 	const rightAxis = bothSides ? makeRightAxis(plot, series, config) : null;
-	type.text?.({ figure, plot, rows, series, config });
+	type.text?.({ figure, plot, rows, series, config, groupsOff: groupToggles ? groupsAreOff : null });
 
 	// A chart that steps (`data-fragment`) builds a step at a time, from left to right. Without animation it is shown whole.
 	// A scatter chart has one step: the whole chart arrives together, after its axes and a quadrant, with `data-fragment` on the figure.
@@ -632,6 +640,7 @@ export const build = (
 		rightAxis,
 		stacked,
 		stack,
+		groupsOff: groupToggles ? groupsAreOff : null,
 		partsShown: shows?.parts,
 		totals,
 		totalCell,

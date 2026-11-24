@@ -2,6 +2,7 @@
 import { build, unbuild } from "../build/build";
 import { type Config, NAME_CLASS, SHOWN_CLASS, VIEWBOX_WIDTH } from "../config";
 import { animated } from "../shared/settings";
+import { groupColumn, groupsOf } from "../shared/groups";
 import type { ChartState } from "../types";
 import { morph, snapshot } from "./morph";
 import { stepTo } from "./steps";
@@ -26,11 +27,19 @@ const nameOf = (event: Event): HTMLElement | null => {
 
 const seriesOf = (name: HTMLElement): number => Number(name.dataset.series) - 1;
 
-/** Listens for presses on the names; the function it returns stops listening. */
-export const listenToLegend = (figure: HTMLElement, press: (series: number) => void): (() => void) => {
+/**
+ * Listens for presses on the names; the function it returns stops listening. A name of a group, such as in the legend of a scatter
+ * chart, goes to `pressGroup`.
+ */
+export const listenToLegend = (figure: HTMLElement, press: (series: number) => void, pressGroup?: (group: string) => void): (() => void) => {
+	const pressed = (name: HTMLElement) => {
+		if (name.dataset.group !== undefined) pressGroup?.(name.dataset.group);
+		else press(seriesOf(name));
+	};
+
 	const click = (event: MouseEvent) => {
 		const name = nameOf(event);
-		if (name && figure.contains(name)) press(seriesOf(name));
+		if (name && figure.contains(name)) pressed(name);
 	};
 
 	const key = (event: KeyboardEvent) => {
@@ -39,7 +48,7 @@ export const listenToLegend = (figure: HTMLElement, press: (series: number) => v
 		// The key is for the name, not for the page's own keys, such as Space for the next slide in a deck.
 		event.preventDefault();
 		event.stopPropagation();
-		press(seriesOf(name));
+		pressed(name);
 	};
 
 	// Safari shows a selection on a quick second press, also with user-select: none.
@@ -59,9 +68,38 @@ export const listenToLegend = (figure: HTMLElement, press: (series: number) => v
 	};
 };
 
-/** The legend is made again, so the focus goes to the new name of the series that was pressed. */
-export const focusName = (figure: HTMLElement, series: number): void => {
-	figure.querySelector<HTMLElement>(`.${NAME_CLASS}[role="button"][data-series="${series + 1}"]`)?.focus();
+/** The legend is made again, so the focus goes to the new name of the series or group that was pressed. */
+export const focusName = (figure: HTMLElement, series: number | string): void => {
+	const names = figure.querySelectorAll<HTMLElement>(`.${NAME_CLASS}[role="button"]`);
+	const named = [...names].find((name) => (typeof series === "string" ? name.dataset.group === series : name.dataset.series === String(series + 1)));
+	named?.focus();
+};
+
+// The chart built again with `off` and `groupsOff`; the marks that stay move from where they were. See `toggleSeries`.
+const rebuild = (
+	state: ChartState,
+	config: Config,
+	off: ReadonlySet<number>,
+	groupsOff: ReadonlySet<string>,
+	pressed: number | string,
+	place: (next: ChartState, shown: boolean) => void,
+	kind: string | null
+): ChartState | null => {
+	const shown = state.figure.classList.contains(SHOWN_CLASS);
+	const before = shown && animated(state.figure, config) && !matchMedia("(prefers-reduced-motion: reduce)").matches ? snapshot(state) : null;
+	// In layout pixels, from the width of the plot: a slide deck can scale the chart, and when an axis goes the plot gets wider.
+	const pixels = ((state.svg.viewBox.baseVal?.height ?? 0) * state.plot.clientWidth) / VIEWBOX_WIDTH;
+	const figureWidth = state.figure.clientWidth;
+	const next = build(state.figure, config, kind, off, groupsOff);
+	if (!next) return null;
+
+	if (pixels) next.keptHeight = { pixels, figureWidth };
+	unbuild(state);
+	stepTo(next, state.step, true);
+	place(next, shown);
+	if (before) morph(before, next);
+	focusName(next.figure, pressed);
+	return next;
 };
 
 /**
@@ -76,20 +114,22 @@ export const toggleSeries = (
 	kind: string | null = null
 ): ChartState | null => {
 	const wanted = toggled(seriesOff(state), series, state.series.length);
-	if (!wanted) return null;
-	const shown = state.figure.classList.contains(SHOWN_CLASS);
-	const before = shown && animated(state.figure, config) && !matchMedia("(prefers-reduced-motion: reduce)").matches ? snapshot(state) : null;
-	// In layout pixels, from the width of the plot: a slide deck can scale the chart, and when an axis goes the plot gets wider.
-	const pixels = ((state.svg.viewBox.baseVal?.height ?? 0) * state.plot.clientWidth) / VIEWBOX_WIDTH;
-	const figureWidth = state.figure.clientWidth;
-	const next = build(state.figure, config, kind, wanted);
-	if (!next) return null;
+	return wanted && rebuild(state, config, wanted, state.groupsOff ?? new Set(), series, place, kind);
+};
 
-	if (pixels) next.keptHeight = { pixels, figureWidth };
-	unbuild(state);
-	stepTo(next, state.step, true);
-	place(next, shown);
-	if (before) morph(before, next);
-	focusName(next.figure, series);
-	return next;
+/** The same for group `group`, such as in the legend of a scatter chart. Null if nothing changes, as for the last group that is on. */
+export const toggleGroup = (
+	state: ChartState,
+	config: Config,
+	group: string,
+	place: (next: ChartState, shown: boolean) => void,
+	kind: string | null = null
+): ChartState | null => {
+	if (!state.groupsOff) return null;
+	const wanted = new Set(state.groupsOff);
+	if (wanted.has(group)) wanted.delete(group);
+	else wanted.add(group);
+
+	if (groupsOf(state.rows, groupColumn(state.series)).every((one) => wanted.has(one))) return null;
+	return rebuild(state, config, seriesOff(state), wanted, group, place, kind);
 };

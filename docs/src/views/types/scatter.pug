@@ -89,6 +89,30 @@ block content
 
 		p The group names are cells of the table, so screen readers read them. If the figure has #[code data-chart-keys], each group name gets a translation key, such as #[code apples-group1]. See #[a(href=url('/features/translation.html')) Translation].
 
+	+section("Turn groups off and on")
+		p With #[code data-chart-legend="toggle"], each group in the legend is a button. If you click a group, or press Enter or Space on it, its points shrink away with their names, and the group gets a line through it. If you click it again, the points grow back. The last group that is on cannot be turned off.
+		p The scale stays the same, so the points that are left keep their place. Their names get more room, so a name that was omitted may now be shown. The entry for the size of a bubble is not a button. The table, and so a screen reader, still has all rows.
+
+		+chart(null, '1')
+			figure.scatter-colours(data-chart="scatter" data-chart-legend="toggle")
+				figcaption: b Eating and cooking apples
+				table
+					thead
+						tr
+							th Variety
+							th Harvest per tree (kg)
+							th Price per kg (€)
+							th Trees
+							th(data-group) Use
+					tbody
+						each row in varieties
+							tr
+								th= row[0]
+								td= row[1]
+								td= row[2]
+								td= row[3]
+								td= row[4]
+
 	+section("Names")
 		p If there is room, a name is shown to the right of its marker. If not, it goes to the left, above, below, or to one of the corners. A name does not cover a marker or another name, and stays inside the axes. Larger markers get their place first.
 		p If a name has no room at all, the chart has to omit it. The chart then has a tooltip: if you hover over a marker (or tap it on a touch device), its name is shown. See #[a(href=url('/features/tooltips.html')) Tooltips].

@@ -4,6 +4,8 @@ import {
 	SHOWN_CLASS,
 } from "../config";
 import { inkInside, inkNames, measureSurface } from "../colour/colour";
+import { edgeBars, refreshEdges } from "../colour/edges";
+import { applyPatterns } from "../patterns/hook";
 import type { ChartState } from "../types";
 
 /**
@@ -11,9 +13,14 @@ import type { ChartState } from "../types";
  * without transitions, such as a chart in view when the page opens, or one hidden where nobody sees it.
  */
 export const setShown = (state: ChartState, shown: boolean, atOnce = false): void => {
-	// Colours can change between layout and showing, such as when a slide elsewhere recolours the page, so text inside marks is picked again.
+	// Colours can change between layout and showing, such as when a slide elsewhere recolours the page, so text inside marks is picked
+	// again. On another background, the borders and the ink of the patterns follow too; at another scale, the borders.
 	if (shown) {
-		measureSurface(state.figure);
+		if (measureSurface(state.figure)) {
+			applyPatterns(state.figure);
+			edgeBars(state.figure, state.svg);
+		} else refreshEdges(state.figure, state.svg);
+
 		inkInside(state.figure);
 		inkNames(state.figure);
 	}

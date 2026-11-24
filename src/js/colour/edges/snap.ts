@@ -13,10 +13,11 @@ export const snapToPixels = (mark: SVGGeometryElement, svg: SVGSVGElement): void
 
 	const snapY = (value: number) => (Math.round((matrix.d * value + matrix.f) * ratio) / ratio - matrix.f) / matrix.d;
 
-	const x = Number(mark.getAttribute("x"));
-	const y = Number(mark.getAttribute("y"));
-	const right = snapX(x + Number(mark.getAttribute("width")));
-	const bottom = snapY(y + Number(mark.getAttribute("height")));
+	// From its own place, kept the first time, so snapping again at another scale, such as in fullscreen, does not drift.
+	mark.dataset.unsnapped ??= ["x", "y", "width", "height"].map((name) => mark.getAttribute(name) ?? "0").join(" ");
+	const [x, y, width, height] = mark.dataset.unsnapped.split(" ").map(Number);
+	const right = snapX(x + width);
+	const bottom = snapY(y + height);
 	const left = snapX(x);
 	const top = snapY(y);
 

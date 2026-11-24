@@ -46,6 +46,9 @@ export interface Row extends Cell {
 
 	/** The stagger counts from here. */
 	slot: number;
+
+	/** Its group is turned off in a legend with toggles: the chart leaves it out, the table keeps it. */
+	off?: boolean;
 }
 
 export interface Series {
@@ -270,7 +273,15 @@ export interface ChartType {
 	minBand?: number;
 
 	/** Text of its own, made with the rest of the text so a translation script finds it, such as a legend. */
-	text?: (input: { figure: HTMLElement; plot: HTMLElement; rows: Row[]; series: Series[]; config: Config }) => void;
+	text?: (input: {
+		figure: HTMLElement;
+		plot: HTMLElement;
+		rows: Row[];
+		series: Series[];
+		config: Config;
+		/** With `data-chart-legend="toggle"`, the groups that are turned off; null without toggles for groups. */
+		groupsOff: ReadonlySet<string> | null;
+	}) => void;
 
 	/** With several series, always a legend, with a sample of this shape. */
 	legend?: "box";
@@ -387,6 +398,9 @@ export interface ChartState {
 
 	/** What its group with `data-chart-group-scale` agreed on. */
 	agreed?: { height: number; room: number; floor: number; ceiling: number; bottom: number };
+
+	/** The groups turned off in a legend with toggles, by name; null without toggles for groups. */
+	groupsOff?: ReadonlySet<string> | null;
 
 	/** The height of the drawing in layout pixels before a legend toggle, kept while the figure has the same width, so the legend stays in place. */
 	keptHeight?: { pixels: number; figureWidth: number };

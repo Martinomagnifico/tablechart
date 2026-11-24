@@ -42,6 +42,9 @@ export interface Snapshot {
 
 	// Where each name under or beside the chart was on the screen, by its row.
 	names: DOMRect[];
+
+	/** The names themselves, so one that is no longer shown can fade out. */
+	nameElements: HTMLElement[];
 	frame: Frame;
 }
 
@@ -174,5 +177,5 @@ export const snapshot = (state: ChartState): Snapshot => {
 
 	const names = state.categories.map((name) => name.getBoundingClientRect());
 
-	return { marks, texts, names, frame };
+	return { marks, texts, names, nameElements: [...state.categories], frame };
 };

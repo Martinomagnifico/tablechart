@@ -48,6 +48,17 @@ const clipOf = (mark: SVGGeometryElement, id: string): SVGClipPathElement => {
 
 // ---------------------------------------------------------------------------------------------------------------------------------
 
+// The scale of a drawing on the screen when its edges were placed, to see if it changed since.
+const scales = new WeakMap<SVGSVGElement, number>();
+const scaleOf = (svg: SVGSVGElement): number => svg.getScreenCTM()?.a ?? 0;
+
+/** Places the edges again if the drawing is scaled since they were placed, such as a slide deck going fullscreen, so they are on whole pixels again. */
+export const refreshEdges = (figure: HTMLElement, svg: SVGSVGElement | null = figure.querySelector("svg")): void => {
+	const was = svg && scales.get(svg);
+	if (!svg || !was || !svg.querySelector("[data-edge]")) return;
+	if (Math.abs(scaleOf(svg) / was - 1) > 0.002) edgeBars(figure, svg);
+};
+
 /** Gives an edge to each column or bar with too little contrast, but not along the baseline or a gap in a stack; `--tablechart-bar-border: none` leaves it out. */
 export const edgeBars = (figure: HTMLElement, svg: SVGSVGElement | null = figure.querySelector("svg")): void => {
 	if (!svg) return;
@@ -58,6 +69,7 @@ export const edgeBars = (figure: HTMLElement, svg: SVGSVGElement | null = figure
 
 	const style = getComputedStyle(figure);
 	const pixels = svg.getBoundingClientRect().width;
+	scales.set(svg, scaleOf(svg));
 	// `--tablechart-bar-edge` and `-edge-width` are the names from 1.5.0.
 	const setting = (name: string) =>
 		style.getPropertyValue(`--tablechart-bar-border${name}`).trim() || style.getPropertyValue(`--tablechart-bar-edge${name}`).trim();
@@ -65,8 +77,9 @@ export const edgeBars = (figure: HTMLElement, svg: SVGSVGElement | null = figure
 	const turnedOff = setting("") === "none";
 	if (turnedOff || (!marks.length && !slices) || !pixels) return;
 
-	// The edge is inside the bar, so the bar keeps its size: a stroke twice as wide, clipped to the bar.
-	const unit = svg.viewBox.baseVal.width / pixels;
+	// The edge is inside the bar, so the bar keeps its size: a stroke twice as wide, clipped to the bar. Its width is in pixels of
+	// the page, so it grows with a chart that is scaled up, such as in a slide deck; but never thinner than a pixel of the screen.
+	const unit = svg.viewBox.baseVal.width / Math.min(pixels, svg.clientWidth || pixels);
 	const pixelWidth = Number.parseFloat(setting("-width")) || 1;
 	const width = pixelWidth * unit * 2;
 	const method = methodOf(figure);

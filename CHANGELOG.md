@@ -13,6 +13,8 @@
 - `checks` and `data-chart-checks`, to turn off the console warnings, all or by part.
 - `touchdrag` and `data-chart-touchdrag`: a sideways drag on a touch screen stays with the chart.
 - `--tablechart-series-name-color`, for the names next to the lines.
+- Legend toggles on scatter charts, to turn a group off and on.
+- `--tablechart-legend-size-gap`, the space before the size of a bubble in a scatter legend.
 - `data-chart-values` on stacked charts, to show only the values in the parts or only the totals. By default, a value is no longer shown twice.
 - `toggleSeries` and `listenToLegend` are moved to `@martinomagnifico/tablechart/core`, so code that uses the building blocks also has a legend with toggles.
 - Documentation changes: a more logical structure.
@@ -27,10 +29,13 @@
 - On a touch screen, the tooltip and crosshair open and close when the finger lifts, so a scroll does not open them.
 - The value boxes of the crosshair get enough contrast.
 - Names next to a line get 5:1 contrast, like numbers inside bars.
+- A border grows with a chart that is scaled up, such as on a slide, also when the chart is rendered at that scale.
 - The room a chart keeps before it is rendered includes a line for its legend, so the page moves less when the chart appears.
 - With legend toggles, the name of the last series that is on cannot be clicked or focused, because it cannot be turned off.
 
 ### Fixed
+- Borders follow the colours a chart is shown with, such as on a slide after a dark one that changed them.
+- Parts with a border line up again when a chart is scaled after it is rendered, such as a slide in fullscreen.
 - The contrast warning no longer mentions text that is hidden with CSS. Nobody sees that text, so its contrast does not matter.
 - Enter or Space on a legend toggle now works.
 - A chart keeps its height when a legend toggle turns a series off or on.

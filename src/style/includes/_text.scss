@@ -266,6 +266,20 @@
 .tablechart-name[data-place="legend"][data-line="none"] {
 	--_line: none;
 	--_band: 100%;
+
+	// A marker without a line: only the middle of the sample, as wide as the marker, so the name is as close as next to a square.
+	&::before {
+		width: 9px;
+		mask-size: 24px 12px;
+	}
+	&[data-marker="size"]::before {
+		width: 19px;
+	}
+
+	// The size of a bubble is not a group, so it is set apart from them; added to the space between the names.
+	&[data-marker="size"]:not(:first-child) {
+		margin-left: var(--tablechart-legend-size-gap, 1em);
+	}
 	&[data-marker="triangle"] {
 		--_mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 12'%3E%3Cpolygon points='12,1.6 16.4,9.6 7.6,9.6' fill='white'/%3E%3C/svg%3E");
 	}

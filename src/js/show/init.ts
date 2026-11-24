@@ -5,9 +5,9 @@ import { build, relabel, unbuild } from "../build/build";
 import { layout } from "../layout/layout";
 import { animated } from "../shared/settings";
 import { putMasksOn, setShown } from "./shown";
-import { inkInside, inkNames, measureSurface } from "../colour/colour";
+import { inkInside, inkNames, measureSurface, paintOf } from "../colour/colour";
 import { applyPatterns } from "../patterns/hook";
-import { edgeBars } from "../colour/edges";
+import { edgeBars, refreshEdges } from "../colour/edges";
 import { checkAlike } from "../colour/alike";
 import { checkContrast, checkTextContrast } from "../colour/contrast";
 import { debug } from "../shared/debug";
@@ -16,7 +16,7 @@ import { adoptTables, readMarkdownRows } from "../build/sources";
 import { loadSources } from "../build/source";
 import { stepTo } from "./steps";
 import { releaseTooltip } from "./tooltip";
-import { listenToLegend, seriesOff, toggleSeries } from "./toggle";
+import { listenToLegend, seriesOff, toggleGroup, toggleSeries } from "./toggle";
 import type { ChartState } from "../types";
 
 // ---------------------------------------------------------------------------------------------------------------------------------
@@ -203,6 +203,7 @@ const watch = (first: ChartState, config: Config): TablechartChart => {
 
 	// The series turned off in a legend with toggles, by their place in the table; a chart built again keeps them off.
 	let off = new Set<number>();
+	let groupsOff: ReadonlySet<string> = new Set();
 
 	// A chart built again for a toggle is shown at once, without its build.
 	let keepShown = false;
@@ -237,7 +238,7 @@ const watch = (first: ChartState, config: Config): TablechartChart => {
 	const switchKind = (): void => {
 		const wanted = kindFor(state.figure);
 		if (!wanted || wanted === kind) return;
-		const next = debug.timed("Building", state.figure, () => build(state.figure, config, wanted, off));
+		const next = debug.timed("Building", state.figure, () => build(state.figure, config, wanted, off, groupsOff));
 		if (!next) return;
 		unbuild(state);
 		stepTo(next, state.step, true);
@@ -334,30 +335,27 @@ const watch = (first: ChartState, config: Config): TablechartChart => {
 
 	const speaker = { relabel: () => relabel(state, config), refresh };
 
-	// The marks that stay move to their new place, unless the chart has no animation.
-	const press = (series: number): void => {
-		toggleSeries(
-			state,
-			config,
-			series,
-			(next, shown) => {
-				state = next;
-				off = seriesOff(next);
-				placed = null;
-				keepShown = shown;
-				place();
+	// The chart after a toggle; the marks that stay then move to their new place, unless the chart has no animation.
+	const rebuilt = (next: ChartState, shown: boolean): void => {
+		state = next;
+		off = seriesOff(next);
+		groupsOff = next.groupsOff ?? new Set();
+		placed = null;
+		keepShown = shown;
+		place();
 
-				// A layout can change the width of the plot, such as for the numbers of an axis: rendered again before anything moves.
-				for (let tries = 0; tries < 2 && state.plot.clientWidth !== placed; tries++) {
-					placed = null;
-					place();
-				}
-			},
-			kind
-		);
+		// A layout can change the width of the plot, such as for the numbers of an axis: rendered again before anything moves.
+		for (let tries = 0; tries < 2 && state.plot.clientWidth !== placed; tries++) {
+			placed = null;
+			place();
+		}
 	};
 
-	const stopPresses = listenToLegend(state.figure, press);
+	const stopPresses = listenToLegend(
+		state.figure,
+		(series) => toggleSeries(state, config, series, rebuilt, kind),
+		(group) => toggleGroup(state, config, group, rebuilt, kind)
+	);
 
 	// Before the first layout, so a chart that starts narrow is the right kind straight away.
 	switchKind();
@@ -480,19 +478,27 @@ const make = (figure: HTMLElement, config: Config): TablechartChart | null => {
 // ---------------------------------------------------------------------------------------------------------------------------------
 
 // A switch between light and dark changes the colours, not the sizes: the background is measured again, and the numbers inside bars follow.
-// A site can also switch with a class or an attribute on `html` or `body`, so those are followed too, also when the colours fade to the new ones.
+// A site can also switch with a class or an attribute on `html` or `body`, or with a class on an element around the charts, such as a
+// slide deck that gives its charts other colours on a dark slide. Those are followed too, also when the colours fade to the new ones.
 let following = false;
-const textColours = new WeakMap<HTMLElement, string>();
+const looks = new WeakMap<HTMLElement, string>();
+
+// The colours a chart depends on: its text and the paint of its first marks. The background is measured on its own.
+const lookOf = (figure: HTMLElement): string =>
+	[getComputedStyle(figure).color, ...[...figure.querySelectorAll(".tablechart-bar, .tablechart-piece, .tablechart-slice")].slice(0, 8).map(paintOf)].join();
 
 const followScheme = (): void => {
 	if (following || typeof matchMedia !== "function") return;
 	following = true;
+	let waiting = false;
 
 	const recolour = () => {
+		waiting = false;
+
 		for (const figure of document.querySelectorAll<HTMLElement>(`[${MADE}]`)) {
-			const text = getComputedStyle(figure).color;
-			const changed = measureSurface(figure) || textColours.get(figure) !== text;
-			textColours.set(figure, text);
+			const look = lookOf(figure);
+			const changed = measureSurface(figure) || looks.get(figure) !== look;
+			looks.set(figure, look);
 
 			if (changed) {
 				applyPatterns(figure);
@@ -503,12 +509,41 @@ const followScheme = (): void => {
 		}
 	};
 
-	matchMedia("(prefers-color-scheme: dark)").addEventListener("change", recolour);
-	const watch = new MutationObserver(recolour);
+	// Once per frame, after the change.
+	const later = () => {
+		if (waiting) return;
+		waiting = true;
+		requestAnimationFrame(recolour);
+	};
+
+	// An element around a chart, but not a chart itself, which changes its own classes all the time.
+	const around = (node: Node): boolean =>
+		node === document.documentElement || node === document.body || (node instanceof Element && !node.closest(`[${MADE}]`) && !!node.querySelector(`[${MADE}]`));
+
+	matchMedia("(prefers-color-scheme: dark)").addEventListener("change", later);
+
+	const watch = new MutationObserver((records) => {
+		if (records.some((record) => around(record.target))) later();
+	});
+
 	for (const root of [document.documentElement, document.body]) watch.observe(root, { attributes: true });
+	watch.observe(document.documentElement, { attributes: true, attributeFilter: ["class"], subtree: true });
 
 	document.addEventListener("transitionend", (event) => {
-		if (event.target === document.documentElement || event.target === document.body) recolour();
+		if (event.target instanceof Node && around(event.target)) later();
+	});
+
+	// A page that scales its charts on a resize, such as a slide deck going fullscreen: their edges go on whole pixels again.
+	let resizing = false;
+
+	window.addEventListener("resize", () => {
+		if (resizing) return;
+		resizing = true;
+
+		requestAnimationFrame(() => {
+			resizing = false;
+			for (const figure of document.querySelectorAll<HTMLElement>(`[${MADE}]`)) refreshEdges(figure);
+		});
 	});
 };
 
