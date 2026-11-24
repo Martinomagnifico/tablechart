@@ -2,7 +2,7 @@ extends /views/templates/layouts/_base
 
 append variables
 	- pagetitle = "Chart types | All types"
-	- pagedescription = "All Tablechart chart types on one page: area, bar, column, donut, line, pie, waterfall, combo, and the additional types scatter and candlestick."
+	- pagedescription = "All Tablechart chart types on one page: area, bar, column, donut, line, pie, waterfall, combo, and the additional types scatter, candlestick and diverging."
 
 mixin type(name, href)
 	.card
@@ -135,3 +135,24 @@ block content
 									td= row[2]
 									td= row[3]
 									td= row[4]
+
+			+type("Diverging", "/types/diverging.html")
+				figure(data-chart="diverging" aria-label="How important taste, price and packaging are when people buy apples")
+					table
+						thead
+							tr
+								th Choice
+								th(data-side="left") Not at all important
+								th(data-side="left") Not very important
+								th(data-side="middle") Somewhat important
+								th Important
+								th Very important
+						tbody
+							each row in [['Taste', '1', '2', '7', '22', '68'], ['Price', '4', '8', '18', '35', '35'], ['Packaging', '30', '28', '22', '12', '8']]
+								tr
+									th= row[0]
+									td #{row[1]}%
+									td #{row[2]}%
+									td #{row[3]}%
+									td #{row[4]}%
+									td #{row[5]}%

@@ -32,7 +32,7 @@ block scripts
 		script(type="module").
 			import { Panel, PanelSet, PanelControl } from 'panelset';
 			import { addType, create, init, usePatterns } from '@martinomagnifico/tablechart';
-			import { candlestick, scatter } from '@martinomagnifico/tablechart/additional-types';
+			import { candlestick, diverging, scatter } from '@martinomagnifico/tablechart/additional-types';
 			import { Summary } from '@martinomagnifico/tablechart/summary';
 			import { patterns } from '@martinomagnifico/tablechart/patterns';
 			Panel.init('.docs-sidebar [data-panel]', { returnFocus: false });
@@ -40,6 +40,7 @@ block scripts
 			PanelControl.init();
 			addType('scatter', scatter);
 			addType('candlestick', candlestick);
+			addType('diverging', diverging);
 			usePatterns(patterns);
 			Summary.init();
 			init({ debug: true, transforms: window.docsTransforms });

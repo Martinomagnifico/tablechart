@@ -172,13 +172,13 @@ block content
 			tbody
 				tr
 					td: code {highest.name}
-					td The name of the row with the highest value. If two rows have it, the first.
+					td The name of the category with the highest value. If two categories have it, the first.
 				tr
 					td: code {highest.value}
 					td The highest value
 				tr
 					td: code {lowest.name}
-					td The name of the row with the lowest value
+					td The name of the category with the lowest value
 				tr
 					td: code {lowest.value}
 					td The lowest value
@@ -217,7 +217,7 @@ block content
 					td #[code up], #[code down], #[code flat] or #[code unclear]: the direction of a straight line through all values
 				tr
 					td: code {trend.percent}
-					td How much that line rises or falls over all rows, as a percentage of where it starts
+					td How much that line rises or falls over all categories, as a percentage of where it starts
 				tr
 					td: code {trend.from}, #[code {trend.to}]
 					td Where that line starts and ends
@@ -235,15 +235,15 @@ block content
 					td The title of the chart: the bold text of the #[code figcaption], or all of it
 				tr
 					td: code {rows}
-					td The number of rows
+					td The number of categories
 				tr
 					td: code {values}
-					td The number of values in the value column
+					td The number of values in the series
 				tr
 					td: code {series}
-					td The name of the value column
+					td The name of the series
 
-		p A value is written as on the chart: in the language of the page, with the decimals of its column, and with the text around it in the table, such as #[code %]. A row with #[code data-kind="total"] does not count.
+		p A value is written as on the chart: in the language of the page, with the decimals of its series, and with the text around it in the table, such as #[code %]. A row with #[code data-kind="total"] does not count.
 		p If a sentence has a placeholder that does not exist, the placeholder is not replaced, and a message in the console shows this.
 		p If your template engine uses single braces itself, use other characters:
 
@@ -251,7 +251,7 @@ block content
 			Summary.init({ delimiters: ["[[", "]]"] });
 
 	+section("Which sentences are shown")
-		p A sentence is about the first value column. With #[code data-series="2"], it is about the second. On a #[a(href=url('/types/candlestick.html#summary')) candlestick chart], it is about the close, the fourth column.
+		p A sentence is about the first series. With #[code data-series="2"], it is about the second. On a #[a(href=url('/types/candlestick.html#summary')) candlestick chart], it is about the close, the fourth series.
 		p A sentence with #[code data-summary] is shown only if that part of the summary has a result. #[code extremes] has the highest and the lowest value, and #[code range] has the range. With #[code data-none], a sentence is shown only if there is no result, such as when no row has a number yet.
 
 		+codeblock('HTML').
@@ -272,7 +272,7 @@ block content
 		p #[code {trend}] and #[code {change}] are words too, for a single sentence. The #[code words] option sets them, such as #[code Summary.init({ words: { up: "rising", down: "falling", flat: "stable" } })].
 
 	+section("Totals and shares")
-		p With #[code data-series="total"], a sentence is about the total of each row: all its values added up, as at the top of a stack. In a stacked chart, the highest stack is then the highest value, not the highest part of one column.
+		p With #[code data-series="total"], a sentence is about the total of each category: all its values added up, as at the top of a stack. In a stacked chart, the highest stack is then the highest value, not the highest part of one column.
 		p #[code {highest.share}] and #[code {lowest.share}] say how much of the whole a value is, as on a donut chart.
 
 		+chart(null, '6')
@@ -288,14 +288,14 @@ block content
 					p Of the {total} tonnes picked, {highest.share} was juiced: {highest.value} tonnes. {lowest.name} was the smallest part, with {lowest.share}.
 
 	+section("Trend and outliers")
-		p The trend is a straight line through all values. With fewer than 4 rows, there is no trend. The trend is:
+		p The trend is a straight line through all values. With fewer than 4 categories, there is no trend. The trend is:
 
 		ul
 			li #[code up] or #[code down], if the line rises or falls by 5% of the average value or more, and that is not chance: the slope of the line is large compared to how far the values are from it. With few rows that takes a steeper rise than with many.
 			li #[code flat], if the line rises or falls by less than 5%, and the values stay close to it: on average within 5% of the average value.
 			li #[code unclear] otherwise: the values go up and down more than the line does, so a straight line does not say much about them.
 
-		p Whether a slope is chance is the slope over its standard error, against the threshold of the t-test at 95%. That is 4.3 with 4 rows, about 2.2 with 12, and 2.0 from 30 rows on.
+		p Whether a slope is chance is the slope over its standard error, against the threshold of the t-test at 95%. That is 4.3 with 4 categories, about 2.2 with 12, and 2.0 from 30 categories on.
 		h3#outliers Outliers
 		p A value more than 25% away from the line is an outlier. An outlier pulls the line towards itself, so the line is calculated again without the outliers, and the trend is that second line. If more than a fifth of the values are that far from the line, they are not outliers: the values are spread wide, and they all count. The #[code flat] and #[code outliers] options set the two percentages. If the values go below and above zero (such as profit and loss), the percentages are of the range of the values.
 
@@ -482,7 +482,7 @@ block content
 			})();
 
 	+section("Notes")
-		p If the table has a column of notes, with #[code data-note] on its header, #[code data-each="notes"] lists them. In it, #[code {name}] is the name of the row and #[code {note}] its note. #[code {notes.count}] is how many there are. See #[a(href=url('/features/annotations.html#notes')) Notes].
+		p If the table has a column of notes, with #[code data-note] on its header, #[code data-each="notes"] lists them. In it, #[code {name}] is the name of the category and #[code {note}] its note. #[code {notes.count}] is how many there are. See #[a(href=url('/features/annotations.html#notes')) Notes].
 
 		+codeblock('HTML').
 			<p data-summary="notes">{notes.count|one:One month has|other:# months have} a note:
@@ -499,7 +499,7 @@ block content
 		p The forms after a rank follow the rules of the language of the page for an order. English has #[code one] (1st, 21st), #[code two] (2nd, 22nd), #[code few] (3rd, 23rd) and #[code other] (4th, 11th). If a language has one form, such as Dutch, #[code {rank|other:#e}] is enough.
 
 	+section("Groups")
-		p Between a few sentences and a table of hundreds of rows, #[code groups] gives a short table: the rows in groups, each with its lowest, average and highest value. The groups are made by number of rows, in order, so the rows need to be in order, as in #[a(href="#rows-in-order") Rows in order]. 60 months in 5 groups are 5 years.
+		p Between a few sentences and a table of hundreds of rows, #[code groups] gives a short table: the categories in groups, each with its lowest, average and highest value. The groups are made by number of categories, in order, so the categories need to be in order, as in #[a(href="#categories-in-order") Categories in order]. 60 months in 5 groups are 5 years.
 
 		.card
 			.demo
@@ -550,12 +550,12 @@ block content
 					</div>
 				</figure>
 
-		p A row with #[code data-each="groups"] is repeated for each group. In it, #[code {from}] and #[code {to}] are the names of the first and the last row of the group, and #[code {lowest}], #[code {average}] and #[code {highest}] are its values. Rows of a table and items of a list (#[code li]) are repeated as they are. In a sentence, the items are joined as a list.
+		p A row with #[code data-each="groups"] is repeated for each group. In it, #[code {from}] and #[code {to}] are the names of the first and the last category of the group, and #[code {lowest}], #[code {average}] and #[code {highest}] are its values. Rows of a table and items of a list (#[code li]) are repeated as they are. In a sentence, the items are joined as a list.
 		p The headers are in the template, so they are translated like the sentences. A screen reader can go down a column and compare the groups.
-		p The #[code groups] setting is the number of groups: 10 by default. If there are fewer rows than groups, each row is a separate group.
+		p The #[code groups] setting is the number of groups: 10 by default. If there are fewer categories than groups, each category is a separate group.
 
-	+section("Rows in order")
-		p A change and a trend only make sense if the rows are in order, such as months or years. The rows of a line, area or #[a(href=url('/types/candlestick.html#summary')) candlestick] chart are. On another chart, add #[code data-chart-ordered] to the figure. Without it, the sentences of #[code change], #[code trend] and #[code outliers] are not shown, also not the ones with #[code data-none].
+	+section("Categories in order")
+		p A change and a trend only make sense if the categories are in order, such as months or years. The categories of a line, area or #[a(href=url('/types/candlestick.html#summary')) candlestick] chart are. On another chart, add #[code data-chart-ordered] to the figure. Without it, the sentences of #[code change], #[code trend] and #[code outliers] are not shown, also not the ones with #[code data-none].
 
 		+codeblock('HTML').
 			<figure data-chart="column" data-chart-ordered>
@@ -566,7 +566,7 @@ block content
 		+codeblock('HTML').
 			<tr><th data-short="Nov ’21">November 2021</th><td>83.4</td></tr>
 
-		p The summary always uses the full name, so a listener hears "November 2021". For how names fit under a chart with many rows, see #[a(href=url('/features/many-rows.html')) Many rows].
+		p The summary always uses the full name, so a listener hears "November 2021". For how names fit under a chart with many categories, see #[a(href=url('/features/many-rows.html')) Many rows].
 
 	+section("Settings per chart")
 		p The settings of #[code Summary.init()] are for all charts. One chart can have its own, as an attribute with #[code data-summary-] and the name of the setting:

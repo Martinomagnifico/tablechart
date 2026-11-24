@@ -64,7 +64,7 @@ block content
 								th= row[0]
 								td= row[1]
 
-		p With several value columns, each bar of a group goes left or right on its own.
+		p With several series, each bar of a group goes left or right on its own.
 
 		+chart
 			figure(data-chart="bar")
@@ -108,7 +108,7 @@ block content
 								td= row[2]
 
 	+section("Stacked bars")
-		p If the figure has #[code data-chart-stack], the values of a row are shown one after the other in one bar, the first value column on the left. Values below zero are stacked to the left of the zero line. The total of the row is after the bar.
+		p If the figure has #[code data-chart-stack], the values of a category are shown one after the other in one bar, the first series on the left. Values below zero are stacked to the left of the zero line. The total of the category is after the bar.
 
 		+chart(null, '1')
 			figure(data-chart="bar" data-chart-stack)

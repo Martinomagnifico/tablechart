@@ -29,7 +29,7 @@ import { attachTooltip, releaseTooltip } from "../show/tooltip";
 import { attachCrosshair } from "../show/crosshair/attach";
 import { attachTouchDrag } from "../show/touch-drag";
 import { writeNumber } from "../shared/numbers";
-import type { ChartState, Motion, Series } from "../types";
+import type { ChartState, Motion, Row, Series } from "../types";
 import { ANNOTATIONS, CHARTS } from "../charts/registry";
 import { animated, axisRight, shapeOf, turnedOn } from "../shared/settings";
 import { settleMasks } from "../show/shown";
@@ -293,7 +293,8 @@ export const build = (
 	// How many lines or bars share the colour steps, so the last is not too light.
 	if (several) figure.style.setProperty("--_series-count", String(series.length));
 
-	const stackAsked = figure.hasAttribute("data-chart-stack");
+	// A type that stacks itself, such as a diverging chart, is always stacked.
+	const stackAsked = figure.hasAttribute("data-chart-stack") || !!type.stack;
 
 	if (stackAsked && !type.stackable)
 		console.warn(`[${LIBRARY_NAME}] A ${kind} chart cannot be stacked.`);
@@ -301,6 +302,8 @@ export const build = (
 	if (stackAsked && lined) console.warn(`[${LIBRARY_NAME}] A chart with a line cannot be stacked.`);
 	if (stackAsked && twoAxes) console.warn(`[${LIBRARY_NAME}] A chart with two value axes cannot be stacked.`);
 	const stacked = stackAsked && !!type.stackable && several && !lined && !twoAxes;
+	const ownStack = type.stack;
+	const stack = stacked && ownStack ? (row: Row) => ownStack(row, series) : undefined;
 
 	// Hidden from screen readers: they read the table, which has the same numbers and names.
 	const plot = document.createElement("div");
@@ -366,7 +369,7 @@ export const build = (
 					node.classList.add(...row.classes);
 					node.dataset.kind = "total";
 					node.dataset.row = String(rowIndex + 1);
-					node.dataset.value = String(stackTotal(row, series.length));
+					node.dataset.value = String(stackTotal(row, series.length, stack));
 					const first = row.cells[0];
 					if (first.prefix) node.dataset.prefix = first.prefix;
 					if (first.suffix) node.dataset.suffix = first.suffix;
@@ -620,6 +623,7 @@ export const build = (
 		axes,
 		rightAxis,
 		stacked,
+		stack,
 		totals,
 		totalCell,
 		rowAt: null,

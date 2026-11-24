@@ -39,7 +39,7 @@ block content
 					span(data-annotation="bracket") +11%
 
 	+section("Choose the bars")
-		p If the chart has more bars, set #[code data-from] and #[code data-to] to the row numbers. The first row is #[code 1].
+		p If the chart has more bars, set #[code data-from] and #[code data-to] to the numbers of the categories. The first category is #[code 1].
 
 		+chart(null, '11')
 			figure(data-chart="column")
@@ -89,7 +89,7 @@ block content
 				.chart-annotations
 					span(data-annotation="reference" data-value="60") Target
 
-		p If the names of the rows are numbers, add #[code data-name] to put the line among them, as if the names were a scale. Here each row is a number of apples on a branch, and its value is how many branches have that many. If you use #[code mean] or #[code median], each name counts as often as its value: the mean is the mean number of apples on a branch.
+		p If the names of the categories are numbers, add #[code data-name] to put the line among them, as if the names were a scale. Here each category is a number of apples on a branch, and its value is how many branches have that many. If you use #[code mean] or #[code median], each name counts as often as its value: the mean is the mean number of apples on a branch.
 
 		+chart(null, '13')
 			figure(data-chart="column")
@@ -160,7 +160,7 @@ block content
 		p The lines are dashed by default. If you want to change them, set the #[code --tablechart-quadrant-] variables: see #[a(href=url('/reference/variables.html#annotations')) CSS variables].
 
 	+section("Notes")
-		p A note says what happened at a row, such as a “Share issue” or a “New apple press”. A note is not an annotation you write under the table, but a column in the table: a column whose header has #[code data-note]. Each cell with text is a note at its row. The chart has a line at that row, with the note at the top.
+		p A note says what happened at a category, such as a “Share issue” or a “New apple press”. A note is not an annotation you write under the table, but a column in the table: a column whose header has #[code data-note]. Each cell with text is a note at its category. The chart has a line at that category, with the note at the top.
 
 		+chart(null, '5,10')
 			figure(data-chart="column")
@@ -182,7 +182,7 @@ block content
 								td= row[2]
 
 		p The note is in the table, so a screen reader reads it with its row, a printed table has it, and a translation script translates it like any other cell. If you hover over the line of the note (or tap it on a touch device), the tooltip shows the note too. A row without a note has an empty cell.
-		p A note works on a chart with its rows across: a column, line, area or waterfall chart. In a summary, #[code data-each="notes"] lists them: see #[a(href=url('/features/summary.html#notes')) Summary]. From a JSON file, a row has its note in #[code note]: see #[a(href=url('/data-from-a-file.html#json-structure')) Data from a file or API].
+		p A note works on a chart with its categories across: a column, line, area or waterfall chart. In a summary, #[code data-each="notes"] lists them: see #[a(href=url('/features/summary.html#notes')) Summary]. From a JSON file, a row has its note in #[code note]: see #[a(href=url('/data-from-a-file.html#json-structure')) Data from a file or API].
 
 	+section("Break the scale")
 		p A break in the scale is not an annotation, but it is added the same way. See #[a(href=url('/features/scale-break.html')) Scale break].

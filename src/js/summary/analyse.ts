@@ -14,7 +14,7 @@ export const analyse = (figure: HTMLElement, seriesIndex: number, config: Summar
 
 	const rows = table
 		.filter((row) => !row.isTotal)
-		.map((row) => (totals ? { ...row, cells: [sumOf(row.cells.slice(0, series.length))].filter((cell): cell is Cell => !!cell) } : row));
+		.map((row) => (totals ? { ...row, cells: [sumOf(row.cells.slice(0, series.length), series)].filter((cell): cell is Cell => !!cell) } : row));
 
 	const col = totals ? 0 : seriesIndex;
 	const one = totals ? undefined : series[seriesIndex];

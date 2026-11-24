@@ -30,7 +30,7 @@ export const valueAxisOf = (state: ChartState, config: Config, along: ChartAxes,
 	const segs = type.segments?.(rows) ?? [];
 
 	const all = state.stacked
-		? rows.flatMap((row) => Object.values(stackReach(row, series.length, type.running)))
+		? rows.flatMap((row) => Object.values(stackReach(row, series.length, type.running, state.stack)))
 		: segs.some((segment) => segment.kind === "up" || segment.kind === "down")
 			? segs.flatMap((segment) => [segment.from, segment.to])
 			: valuesOf(rows, leftSeries(state));
@@ -47,7 +47,9 @@ export const valueAxisOf = (state: ChartState, config: Config, along: ChartAxes,
 
 	// How many steps the room for the axis asks for.
 	const wanted = Math.max((sideways ? guess / 9 : Math.min(guess * aspect, heightRange(state.figure, 1)[1]) / 3) / font, 2);
-	const [from, to] = own ?? [Math.min(min, state.agreed?.bottom ?? min), Math.max(max, state.agreed?.ceiling ?? max)];
+	// A symmetric scale, as on a diverging chart, reaches as far on both sides of zero.
+	const far = Math.max(-min, max);
+	const [from, to] = own ?? (type.symmetric ? [-far, far] : [Math.min(min, state.agreed?.bottom ?? min), Math.max(max, state.agreed?.ceiling ?? max)]);
 
 	// A scale with about `count` steps from `from` to `to`.
 	const scaleOver = (count: number): Scale => {
@@ -83,7 +85,7 @@ export const valueAxisOf = (state: ChartState, config: Config, along: ChartAxes,
 
 	// A scale that floats, as for prices, writes its numbers as the table does, so a value at the pointer fits beside it.
 	const written = type.floats ? rows.flatMap((row) => row.cells.slice(0, series.length).map((cell) => decimalsIn(cell.number))) : [];
-	writeTicks(along.ticks, valueScale, firstCell(state, leftSeries(state)), written, config);
+	writeTicks(along.ticks, valueScale, firstCell(state, leftSeries(state)), written, config, type.unsigned);
 	if (right?.scale) writeTicks(right.ticks, right.scale, firstCell(state, right.series), [], config);
 
 	if (along.numbers) {
@@ -131,7 +133,7 @@ const firstCell = (state: ChartState, series: number[]) => {
 };
 
 /** The numbers along a value axis, left out until they are measured. */
-const writeTicks = (box: HTMLElement, scale: Scale, first: { prefix: string; suffix: string } | undefined, written: number[], config: Config): void => {
+const writeTicks = (box: HTMLElement, scale: Scale, first: { prefix: string; suffix: string } | undefined, written: number[], config: Config, unsigned = false): void => {
 	box.textContent = "";
 	const places = largest([...scale.ticks.map((value) => decimalsIn(String(value))), ...written]);
 
@@ -141,7 +143,7 @@ const writeTicks = (box: HTMLElement, scale: Scale, first: { prefix: string; suf
 		tick.dataset.place = "none";
 		if (first?.prefix) tick.dataset.prefix = first.prefix;
 		if (first?.suffix) tick.dataset.suffix = first.suffix;
-		writeNumber(tick, places, config.locale);
+		writeNumber(tick, places, config.locale, unsigned);
 	}
 };
 

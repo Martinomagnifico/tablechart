@@ -4,6 +4,7 @@
 
 ### Added
 - Patterns, to tell series apart without colour alone.
+- Diverging chart, an additional type.
 
 ### Some more additions:
 - A warning for series that look nearly the same (with debug only).
@@ -37,7 +38,7 @@
 
 ### Changed
 - APCA comes from apca-w3, the reference code.
-- With APCA, the console shows Lc with its sign, negative for light text on dark, as APCA asks.
+- With APCA, the console shows Lc as a negative number for light text on dark, as APCA asks.
 - With APCA, large text is 36px, or 24px bold, as in its Bronze simple mode.
 
 ### Fixed

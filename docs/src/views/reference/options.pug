@@ -99,7 +99,7 @@ block content
 				tr
 					td: code tooltip
 					td: code "auto"
-					td A tooltip with the values of a row, if you hover over its place in the chart or tap it. #[code "auto"]: only on a chart that does not show all its values. #[code true]: always. #[code false]: never. #[code "crosshair"]: on a line or area chart, a line through the place you hover over, with its values at the side; on other charts, a tooltip. #[code data-chart-tooltip] on a figure sets it for one chart.
+					td A tooltip with the values of a category, if you hover over its place in the chart or tap it. #[code "auto"]: only on a chart that does not show all its values. #[code true]: always. #[code false]: never. #[code "crosshair"]: on a line or area chart, a line through the place you hover over, with its values at the side; on other charts, a tooltip. #[code data-chart-tooltip] on a figure sets it for one chart.
 				tr
 					td: code touchdrag
 					td: code true
@@ -131,7 +131,7 @@ block content
 				tr
 					td: code croptext
 					td: code "Showing the last {shown} of {rows} rows. The table still contains all rows."
-					td The line under a chart whose first rows are cropped, with #[code {shown}] and #[code {rows}]: a text for all charts, or an object with a text per chart type and #[code default] for the others, such as #[code { candlestick: "…", default: "…" }]. #[code data-chart-croptext] on a figure sets it for one chart. See #[a(href=url('/types/candlestick.html#the-chart-will-be-cropped')) Cropping].
+					td The line under a chart whose first candles are cropped, with #[code {shown}] and #[code {rows}]: a text for all charts, or an object with a text per chart type and #[code default] for the others, such as #[code { candlestick: "…", default: "…" }]. #[code data-chart-croptext] on a figure sets it for one chart. See #[a(href=url('/types/candlestick.html#the-chart-will-be-cropped')) Cropping].
 				tr
 					td: code controls
 					td: code true

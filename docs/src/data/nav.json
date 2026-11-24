@@ -125,6 +125,11 @@
                     "text": "Chart types | Candlestick",
                     "label": "Candlestick",
                     "href": "/types/candlestick.html"
+                },
+                {
+                    "text": "Chart types | Diverging",
+                    "label": "Diverging",
+                    "href": "/types/diverging.html"
                 }
             ]
         },

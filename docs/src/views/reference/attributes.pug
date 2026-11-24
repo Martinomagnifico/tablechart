@@ -29,7 +29,7 @@ block content
 					td The transform for the JSON of #[code data-chart-src], by its name in the #[code transforms] option. #[code none] reads the JSON as it is. See #[a(href=url('/data-from-a-file.html#what-if-my-api-gives-other-json')) What if my API gives other JSON?]
 				tr
 					td: code data-chart-stack
-					td Puts the values of a row on top of each other, in a column, bar, line or area chart
+					td Puts the values of a category on top of each other, in a column, bar, line or area chart
 				tr
 					td: code data-chart-shape="step"
 					td Makes each value flat across its row, in a line or area chart
@@ -65,7 +65,7 @@ block content
 					td On the figure, every row is a step; on a row, a column header or an annotation, that one is. See #[a(href=url('/features/steps.html')) Step by step].
 				tr
 					td: code data-fragment-index
-					td Rows with the same index arrive on the same step
+					td Categories with the same index arrive on the same step
 				tr
 					td: code data-chart-entrance="0.25"
 					td How far an element around the chart that animates in is in before the chart builds, from #[code 0] to #[code 1]. See #[a(href=url('/features/animated-parents.html')) Animated parents].
@@ -89,13 +89,13 @@ block content
 					td Sets the #[code touchdrag] option for this chart: #[code false], or JSON such as #[code {"angle": 45}]. See #[a(href=url('/features/tooltips.html#on-a-touch-screen')) On a touch screen].
 				tr
 					td: code data-chart-croptext
-					td The line under a candlestick chart whose first rows are cropped, with #[code {shown}] and #[code {rows}]. It overrides the #[code croptext] option. See #[a(href=url('/types/candlestick.html#the-chart-will-be-cropped')) Cropping].
+					td The line under a candlestick chart whose first candles are cropped, with #[code {shown}] and #[code {rows}]. It overrides the #[code croptext] option. See #[a(href=url('/types/candlestick.html#the-chart-will-be-cropped')) Cropping].
 				tr
 					td: code data-chart-table="auto"
 					td When the table is shown under the chart: #[code always], #[code print], #[code auto] (in print, when the chart does not show all its values and the table is not too long) or #[code never]
 				tr
 					td: code data-chart-ordered
-					td Says that the rows are in order (such as months), so a summary can have a change, a trend and outliers. Line, area and candlestick charts are always in order.
+					td Says that the categories are in order (such as months), so a summary can have a change, a trend and outliers. Line, area and candlestick charts are always in order.
 				tr
 					td: code data-chart-summary="auto"
 					td When the summary is shown: #[code always], #[code print], #[code auto] (in print, when the chart does not show all its values and its table is not printed) or #[code never]. See #[a(href=url('/features/summary.html')) Summary].
@@ -164,6 +164,9 @@ block content
 					td: code data-axis="right"
 					td On a column, line or area chart: this column gets a separate value axis, on the right, with a separate scale. See #[a(href=url('/types/combo.html#two-value-axes')) Two value axes].
 				tr
+					td: code data-side
+					td On a diverging chart: #[code left] puts this column to the left of zero, #[code middle] makes it the neutral answer, split across zero. Without it, the column goes to the right. See #[a(href=url('/types/diverging.html#the-sides')) The sides].
+				tr
 					td: code data-note
 					td The cells of this column are notes, not values: each one is a note at its row on the chart. See #[a(href=url('/features/annotations.html#notes')) Notes].
 				tr
@@ -181,7 +184,7 @@ block content
 			tbody
 				tr
 					td: code data-series="2"
-					td Makes the sentence about the second value column. Without it, it is about the first.
+					td Makes the sentence about the second series. Without it, it is about the first.
 				tr
 					td: code data-summary="range"
 					td Shows the sentence only if that part of the summary has a result: #[code extremes], #[code range], #[code change], #[code trend], #[code outliers] or #[code notes]
@@ -208,7 +211,7 @@ block content
 				tr
 					td: code bracket
 					td: code data-from, data-to
-					td The rows the bracket runs between. The first row is #[code 1].
+					td The categories the bracket runs between. The first category is #[code 1].
 				tr
 					td: code trend
 					td: code data-at
@@ -271,11 +274,11 @@ block content
 				tr
 					td: code data-row
 					td Bars, values
-					td The row, counted from 1
+					td The category, counted from 1
 				tr
 					td: code data-series
 					td Lines, markers, bars, values, names
-					td The value column, counted from 1
+					td The series, counted from 1
 				tr
 					td: code data-slice
 					td Donut slices

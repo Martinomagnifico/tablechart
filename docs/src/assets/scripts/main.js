@@ -66,7 +66,14 @@ document.querySelectorAll('.clamp-demo').forEach((card) => {
 // The dropdown of the apples demo: how contrast is measured, for this chart and for the text under it.
 document.querySelectorAll('.wcag-demo').forEach((card) => {
 	const figure = card.querySelector('figure');
-	card.querySelector('select').addEventListener('change', (event) => {
+	const select = card.querySelector('select');
+
+	// The dropdown starts at the method the page already has, such as from a :root setting in its CSS.
+	const current = getComputedStyle(figure).getPropertyValue('--tablechart-contrast-wcag').trim() === '3' ? '3' : '2';
+	select.value = current;
+	card.dataset.wcag = current;
+
+	select.addEventListener('change', (event) => {
 		card.dataset.wcag = event.target.value;
 		figure.style.setProperty('--tablechart-contrast-wcag', event.target.value);
 		figure.tablechart?.refresh();

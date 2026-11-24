@@ -460,17 +460,27 @@ hr {
 }
 
 .callout {
-	border: 1px solid var(--color-error);
+
+	--callout-color: var(--color-error);
+
+	&.info {
+		--callout-color: var(--color-info);
+	}
+	&.error {
+		--callout-color: var(--color-error);
+	}
+	
+	border: 1.5px solid var(--callout-color);
 
 	padding: 0.5rem;
 	padding-left: 2.5rem;
-	background: oklch(from var(--color-error) l c h / 0.05);
+	background: oklch(from var(--callout-color) l c h / 0.05);
 	position: relative;
 	border-radius: 0.25rem;
 
 	svg {
-		stroke-width: 1.44px;
-		color: oklch(from var(--color-error) l c h / 0.8);
+		stroke-width: 1.5px;
+		color: var(--callout-color);
 		width: 24px;
 		height: 24px;
 		position: absolute;
@@ -484,6 +494,10 @@ hr {
 	}
 
 }
+
+
+
+
 // Tables of options and variables in the text. Not the tables inside a chart,
 // which are hidden, and not the line numbers of a code block, which are a table too.
 .docs-content :where(table):not([data-chart] table, pre table) {

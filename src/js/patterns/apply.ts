@@ -1,5 +1,5 @@
 // Puts the patterns on the columns, bars and slices, on the squares of the legend, and an edge around the numbers on them.
-import { adjusts, BLACK, contrastOf, css, cssLength, markOf, resolve, rgbOf, WCAG, WHITE } from "../kit";
+import { adjusts, BLACK, contrastOf, css, cssLength, markOf, type Method, methodOf, resolve, rgbOf, WHITE } from "../kit";
 import { shapeOf, type TileStyle, tileOf } from "./tile";
 
 const NS = "http://www.w3.org/2000/svg";
@@ -11,10 +11,10 @@ const KINDS: Record<string, number> = { up: 0, down: 1, total: 2 };
 const prefixes = new WeakMap<HTMLElement, string>();
 let figures = 0;
 
-// Black or white, whichever has more contrast with the fill.
-const inkOn = (fill: string): string => {
+// Black or white, whichever has more contrast with the fill, by the contrast method of the chart.
+const inkOn = (fill: string, method: Method): string => {
 	const colour = rgbOf(fill);
-	return contrastOf(WCAG, WHITE, colour) >= contrastOf(WCAG, BLACK, colour) ? "#fff" : "#000";
+	return contrastOf(method, WHITE, colour) >= contrastOf(method, BLACK, colour) ? "#fff" : "#000";
 };
 
 // ---------------------------------------------------------------------------------------------------------------------------------
@@ -79,6 +79,7 @@ export const applyPatterns = (figure: HTMLElement, svg: SVGSVGElement | null = f
 
 	const unit = svg.viewBox.baseVal.width / pixels;
 	const styles = stylesOf(figure);
+	const method = methodOf(figure);
 	const again = () => applyPatterns(figure);
 
 	if (!prefixes.has(figure)) prefixes.set(figure, `tablechart-pattern-${++figures}`);
@@ -108,7 +109,7 @@ export const applyPatterns = (figure: HTMLElement, svg: SVGSVGElement | null = f
 			const count = madeOfPlace.get(place) ?? 0;
 			madeOfPlace.set(place, count + 1);
 			id = `${prefix}-${place}${count ? `-${count}` : ""}`;
-			const tile = tileOf(pattern, plain, { ...styles.marks, ink: inkOn(plain) }, id, again);
+			const tile = tileOf(pattern, plain, { ...styles.marks, ink: inkOn(plain, method) }, id, again);
 			if (!tile) continue;
 
 			defs ??= svg.insertBefore(document.createElementNS(NS, "defs"), svg.firstChild);
@@ -143,7 +144,7 @@ export const applyPatterns = (figure: HTMLElement, svg: SVGSVGElement | null = f
 		const pattern = patterns[place];
 		const fill = plainOfPlace.get(place) ?? sample;
 		if (!pattern || pattern === "none" || !fill) continue;
-		const image = shapeOf(pattern, fill, { ...styles.marks, opacity: styles.squares, ink: inkOn(fill) }, `${prefix}-square-${place}`, again);
+		const image = shapeOf(pattern, fill, { ...styles.marks, opacity: styles.squares, ink: inkOn(fill, method) }, `${prefix}-square-${place}`, again);
 		if (!image) continue;
 		square.setAttribute("data-pattern", "");
 		square.style.setProperty("--_pattern", image);

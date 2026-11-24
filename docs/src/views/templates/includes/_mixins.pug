@@ -214,6 +214,15 @@ mixin warning()
 		path(d="M12 9v4")
 		path(d="M12 17h.01")
 
+mixin info()
+	svg(xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="inherit" stroke-linecap="round" stroke-linejoin="round")
+		path(d="M11.998 7h.01")
+		circle(cx="11.998" cy="7" r="0.25" fill="currentColor")
+		path(d="M12 16v-5h-1.5")
+		path(d="M13.5 16h-3")
+		circle(cx="12" cy="12" r="10")
+
+
 mixin chevron(size, dir)
 	- size = size || 24
 	- var pts = { right: '9 6 15 12 9 18', left: '15 6 9 12 15 18', down: '6 9 12 15 18 9', up: '6 15 12 9 18 15' }

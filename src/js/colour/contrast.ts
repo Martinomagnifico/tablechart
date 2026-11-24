@@ -16,7 +16,7 @@ const WORDS_WCAG = {
 };
 
 const WORDS_APCA = {
-	// With its sign, as APCA asks: negative for light on dark. Cut towards zero, so -59.6 does not read as -60.
+	// Negative for light on dark, as APCA asks. Cut towards zero, so -59.6 does not read as -60.
 	show: (contrast: number) => `Lc ${Math.trunc(contrast)}`,
 	need: (needed: number, measured: number) => `Lc ${measured < 0 ? -needed : needed}`,
 	partRule: "APCA",

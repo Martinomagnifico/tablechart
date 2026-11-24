@@ -38,13 +38,21 @@ export interface StackPiece {
 	from: number;
 	to: number;
 	cell: Cell;
+	series: number;
+
+	/** For a series in two pieces, such as the middle answer of a diverging chart: which piece this is. */
+	side?: "left" | "right";
 }
+
+/** How a chart type stacks a row itself, such as a diverging chart, which puts series to the left of zero, also if their values are positive. */
+export type Stacker = (row: Row, count: number) => StackPiece[];
 
 /**
  * Values above zero stack up from zero, values below zero stack down from it. A missing value takes no room.
  * A running stack adds each value to the one before it instead, so a line never jumps to the other side.
  */
-export const stackOf = (row: Row, count: number, running = false): StackPiece[] => {
+export const stackOf = (row: Row, count: number, running = false, own?: Stacker): StackPiece[] => {
+	if (own) return own(row, count);
 	let up = 0;
 	let down = 0;
 
@@ -55,24 +63,24 @@ export const stackOf = (row: Row, count: number, running = false): StackPiece[] 
 		if (running) {
 			const from = up;
 			up += value;
-			return { from, to: up, cell };
+			return { from, to: up, cell, series: seriesIndex };
 		}
 
 		if (value < 0) {
 			const from = down;
 			down += value;
-			return { from, to: down, cell };
+			return { from, to: down, cell, series: seriesIndex };
 		}
 
 		const from = up;
 		up += value;
-		return { from, to: up, cell };
+		return { from, to: up, cell, series: seriesIndex };
 	});
 };
 
 /** How far a stack reaches above and below zero. */
-export const stackReach = (row: Row, count: number, running = false): { top: number; bottom: number } => {
-	const pieces = stackOf(row, count, running);
+export const stackReach = (row: Row, count: number, running = false, own?: Stacker): { top: number; bottom: number } => {
+	const pieces = stackOf(row, count, running, own);
 
 	return {
 		top: Math.max(0, ...pieces.map((piece) => piece.to)),
@@ -81,8 +89,8 @@ export const stackReach = (row: Row, count: number, running = false): { top: num
 };
 
 /** The sum of a stack: its parts above zero less its parts below. */
-export const stackTotal = (row: Row, count: number): number => {
-	const { top, bottom } = stackReach(row, count);
+export const stackTotal = (row: Row, count: number, own?: Stacker): number => {
+	const { top, bottom } = stackReach(row, count, false, own);
 	return top + bottom;
 };
 

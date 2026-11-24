@@ -66,6 +66,8 @@ const seriesHeads = (figure: HTMLElement): Element[] =>
 const lineOf = (value: string | null | undefined): "dashed" | "dotted" | "dash-dot" | null =>
 	value === "dashed" || value === "dotted" || value === "dash-dot" ? value : null;
 
+const sideOf = (value: string | null | undefined): "left" | "middle" | "right" => (value === "left" || value === "middle" ? value : "right");
+
 export const readSeries = (figure: HTMLElement, rows: Row[], langattribute: string | false = "data-i18n"): Series[] => {
 	const heads = seriesHeads(figure);
 	const count = Math.max(1, largest(rows.map((row) => row.cells.length)));
@@ -83,6 +85,7 @@ export const readSeries = (figure: HTMLElement, rows: Row[], langattribute: stri
 			group: !!head?.hasAttribute("data-group"),
 			chart: head?.getAttribute("data-chart") === "line" ? "line" : null,
 			axis: head?.getAttribute("data-axis") === "right" ? "right" : "left",
+			side: sideOf(head?.getAttribute("data-side")),
 		};
 	});
 };

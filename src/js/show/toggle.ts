@@ -42,12 +42,19 @@ export const listenToLegend = (figure: HTMLElement, press: (series: number) => v
 		press(seriesOf(name));
 	};
 
+	// Safari shows a selection on a quick second press, also with user-select: none.
+	const quickPress = (event: MouseEvent) => {
+		if (event.detail > 1 && nameOf(event)) event.preventDefault();
+	};
+
 	figure.addEventListener("click", click);
 	figure.addEventListener("keydown", key);
+	figure.addEventListener("mousedown", quickPress);
 
 	return () => {
 		figure.removeEventListener("click", click);
 		figure.removeEventListener("keydown", key);
+		figure.removeEventListener("mousedown", quickPress);
 	};
 };
 

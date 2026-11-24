@@ -108,7 +108,7 @@ block content
 								th= row[0]
 								td= row[1]
 
-		p With several value columns, each column of a group hangs down or stands up on its own.
+		p With several series, each column of a group hangs down or stands up on its own.
 
 		+chart
 			figure(data-chart="column")
@@ -161,7 +161,7 @@ block content
 		p If the values are wider than their columns, they all get smaller together, down to half their size. If they still do not fit, the chart has to omit all of them. If you hover over a group of columns (or tap it on a touch device), a tooltip shows all its values.
 
 	+section("Stacked columns")
-		p If the figure has #[code data-chart-stack], the values of a row are shown on top of each other, the first value column at the bottom. Values below zero are stacked down from the baseline. The total of the row is above the column.
+		p If the figure has #[code data-chart-stack], the values of a category are shown on top of each other, the first series at the bottom. Values below zero are stacked down from the baseline. The total of the category is above the column.
 
 		+chart(null, '1')
 			figure(data-chart="column" data-chart-stack)
@@ -205,7 +205,7 @@ block content
 								td= row[2]
 
 	+section("Columns and a line")
-		p If you want a value column as a line over the columns, add #[code data-chart="line"] to its header. If a column has #[code data-axis="right"], it gets a separate value axis, on the right. See #[a(href=url('/types/combo.html')) Combo].
+		p If you want a series as a line over the columns, add #[code data-chart="line"] to its header. If a series has #[code data-axis="right"], it gets a separate value axis, on the right. See #[a(href=url('/types/combo.html')) Combo].
 
 	+section("Many columns")
 		p With many columns, only the largest values are shown, and the names under the chart get smaller or fewer. On a narrow screen, a column chart can be shown as a bar chart. See #[a(href=url('/features/many-rows.html')) Many rows].

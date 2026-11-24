@@ -9,10 +9,10 @@ block content
 		.container
 			.page-header
 				h1 Tooltips
-				p.lead The values of a row, on hover or tap.
+				p.lead The values of a category, on hover or tap.
 
 	+section("When a chart has a tooltip")
-		p If a chart does not show all its values, because it gets too crowded, it gets a tooltip. If you hover over a row, or tap it, the tooltip shows the name of the row and its values. With several value columns, each value has the name of its column and a sample in its colour, as in the legend. A stack also shows its total.
+		p If a chart does not show all its values, because it gets too crowded, it gets a tooltip. If you hover over a category, or tap it, the tooltip shows the name of the category and its values. With several series, each value has the name of its series and a sample in its colour, as in the legend. A stack also shows its total.
 		p A chart that shows all its values has no tooltip: it would only repeat the value you hover over, and cover it. If the chart gets narrower and has to omit values, its tooltip comes on.
 		p This chart has three lines close together, so it has to omit values. If you hover over it (or tap it on a touch device), the tooltip shows.
 
@@ -37,12 +37,12 @@ block content
 	+section("How it works")
 		ul
 			li The tooltip uses the names and values of the chart, so it has the same number format and the same translations.
-			li It goes above the row, or below it if there is no room above. It stays inside the window.
+			li It goes above the category, or below it if there is no room above. It stays inside the window.
 			li Pressing any key, tapping somewhere else, or moving the pointer away closes the tooltip. On a touch device, a second tap on the same place closes it too.
 			li If the page scrolls, the tooltip moves along with its row and fades out.
 			li Only a mouse that moves opens a tooltip. If the page changes under a mouse that rests, for example when a key shows the next slide of a presentation or the page scrolls, no tooltip opens.
 			li The text has the size of the chart's text on the screen, also when the chart is scaled.
-			li On a chart with steps, a row that has not arrived yet has no tooltip.
+			li On a chart with steps, a category that has not arrived yet has no tooltip.
 			li Screen readers do not read the tooltip. They read the table, which has the same values.
 
 	+section("Always or never")

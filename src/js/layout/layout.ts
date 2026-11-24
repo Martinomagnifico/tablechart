@@ -231,7 +231,7 @@ const layoutOne = withCrop((state: ChartState, config: Config): boolean => {
 	// In a stacked chart a row's value is its total, so an annotation reads the top of its stack.
 	const stackedRows = state.stacked
 		? rows.map((row) => {
-				const value = stackTotal(row, series.length);
+				const value = stackTotal(row, series.length, state.stack);
 				return { ...row, value, cells: row.cells.map((cell, column) => (column === 0 ? { ...cell, value } : cell)) };
 			})
 		: rows;
@@ -260,7 +260,7 @@ const layoutOne = withCrop((state: ChartState, config: Config): boolean => {
 	const { extent, depth, steps } = reachOf(
 		state.rightAxis ? [] : segments,
 		rows.flatMap((row) => onLeft.flatMap((seriesIndex) => (row.cells[seriesIndex] ? [row.cells[seriesIndex].value] : []))),
-		state.stacked ? rows.map((row) => stackReach(row, series.length, type.running)) : null
+		state.stacked ? rows.map((row) => stackReach(row, series.length, type.running, state.stack)) : null
 	);
 
 	const lineSeries = series.flatMap((one, seriesIndex) => (one.chart ? [seriesIndex] : []));
@@ -417,6 +417,8 @@ const layoutOne = withCrop((state: ChartState, config: Config): boolean => {
 		breakGap,
 		domain: state.agreed ? [bottom, ceiling] : valueScale ? [valueScale.min, valueScale.max] : null,
 		stacked: state.stacked,
+		stack: state.stack,
+		symmetric: type.symmetric,
 		shape,
 		pick,
 		valuesAtEnd,

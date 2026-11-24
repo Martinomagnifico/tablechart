@@ -14,7 +14,7 @@ const formatter = (decimals: number, locale?: string) =>
 		maximumFractionDigits: decimals,
 	});
 
-/** The minus sign in front of a number, if the locale puts it there, and the rest of the number. */
+/** The minus in front of a number, if the locale puts it there, and the rest of the number. */
 export const splitSign = (value: number, decimals: number, locale?: string): [string, string] => {
 	const parts = formatter(decimals, locale).formatToParts(value);
 	const sign = parts[0]?.type === "minusSign" ? parts[0].value : "";

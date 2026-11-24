@@ -3,7 +3,7 @@ import { APCAcontrast, sRGBtoY } from "apca-w3";
 import type { Colour } from "./rgb";
 
 export interface Method {
-	/** The contrast of text on a background: a ratio for WCAG 2, Lc with its sign for APCA. */
+	/** The contrast of text on a background: a ratio for WCAG 2, Lc for APCA, which can be negative. */
 	measure: (text: Colour, background: Colour) => number;
 
 	/** The least for a line, bar or slice, for text, and for large text. */
@@ -51,7 +51,7 @@ export const APCA: Method = {
 	isLarge: (size, weight) => size >= 36 || (size >= 24 && weight >= 700),
 };
 
-/** How strong a contrast is, to compare with a minimum: the ratio, or the size of Lc whatever its sign. */
+/** How strong a contrast is, to compare with a minimum: the ratio, or the size of Lc, also if it is negative. */
 export const contrastOf = (method: Method, text: Colour, background: Colour): number => Math.abs(method.measure(text, background));
 
 /** The method from `--tablechart-contrast-wcag`: 3 for APCA, else WCAG 2. */

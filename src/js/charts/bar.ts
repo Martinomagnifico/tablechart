@@ -52,7 +52,7 @@ export const bar: ChartType = {
 		const right = VIEWBOX_WIDTH - 4 * unit;
 
 		const extent = geo.stacked
-			? Math.max(largest(geo.rows.map((row) => stackReach(row, geo.series.length).top)), 0) || 1
+			? Math.max(largest(geo.rows.map((row) => stackReach(row, geo.series.length, false, geo.stack).top)), 0) || 1
 			: Math.max(
 				largest(geo.rows.flatMap((row) =>
 					row.cells.slice(0, geo.series.length).map((cell) => Math.abs(cell.value))
@@ -62,12 +62,14 @@ export const bar: ChartType = {
 
 		// Bars below zero go left from the zero line, which moves right to make room for them.
 		const depth = geo.stacked
-			? Math.max(largest(geo.rows.map((row) => -stackReach(row, geo.series.length).bottom)), 0)
+			? Math.max(largest(geo.rows.map((row) => -stackReach(row, geo.series.length, false, geo.stack).bottom)), 0)
 			: Math.max(largest(geo.rows.flatMap((row) => row.cells.slice(0, geo.series.length).map((cell) => -cell.value))), 0);
 
 		// With an axis or gridlines, the scale reaches the ends of the axis. A break squeezes part of it, as on a column chart, and leaves its cut empty.
-		const reach = Math.max(extent, geo.domain?.[1] ?? 0);
-		const below = Math.max(depth, -(geo.domain?.[0] ?? 0));
+		// A symmetric scale reaches as far on both sides of zero.
+		const far = geo.symmetric ? Math.max(extent, depth) : 0;
+		const reach = Math.max(extent, far, geo.domain?.[1] ?? 0);
+		const below = Math.max(depth, far, -(geo.domain?.[0] ?? 0));
 		const ceiling = Math.max(reach, geo.squeeze?.hi ?? 0) + below;
 
 		const lengthOf = (value: number, span: number) => along(Math.abs(value), ceiling, span, geo.squeeze, geo.breakGap);
@@ -98,7 +100,7 @@ export const bar: ChartType = {
 
 		// A stack wholly below zero has its total before it.
 		const backwards = (index: number) => {
-			const reach = stackReach(geo.rows[index], geo.series.length);
+			const reach = stackReach(geo.rows[index], geo.series.length, false, geo.stack);
 			return reach.top === 0 && reach.bottom < 0;
 		};
 
@@ -153,25 +155,34 @@ export const bar: ChartType = {
 			const stackGap = geo.length("--tablechart-stack-gap", "1px") ?? unit;
 
 			geo.rows.forEach((row, rowIndex) => {
-				const reach = stackReach(row, geo.series.length);
+				const reach = stackReach(row, geo.series.length, false, geo.stack);
 				const across = reach.bottom < 0;
 				const fromLeft = zero - x(reach.bottom);
 				const share = across ? fromLeft / Math.max(x(reach.top) - x(reach.bottom), 1e-9) : undefined;
 				const piece = stackMarks(geo, row, rowIndex, { "data-grow": "right" }, across ? `${fromLeft}px center` : "", share);
 				const top = cy(rowIndex) - thickness / 2;
-				const pieces = stackOf(row, geo.series.length);
+				const pieces = stackOf(row, geo.series.length, false, geo.stack);
 
-				pieces.forEach(({ from, to, cell }, seriesIndex) => {
-					const label = geo.seriesValues[seriesIndex][rowIndex];
-					label.dataset.place = "none";
+				// The span of each series, also of one in two pieces, such as the middle answer of a diverging chart: its number goes across both.
+				const spans = new Map<number, [number, number]>();
+
+				pieces.forEach(({ from, to, cell, series: seriesIndex, side }, pieceIndex) => {
+					geo.seriesValues[seriesIndex][rowIndex].dataset.place = "none";
 					if (cell.missing || to === from) return;
 					const start = Math.min(x(from), x(to));
 					const end = Math.max(x(from), x(to));
 
 					// A gap in the background colour before the next piece, at the far end; the end at zero stays on the baseline.
-					const gap = gapAfter(pieces, seriesIndex) ? Math.min(stackGap, (end - start) / 2) : 0;
+					const gap = gapAfter(pieces, pieceIndex) ? Math.min(stackGap, (end - start) / 2) : 0;
 					const [shownStart, shownEnd] = x(to) > x(from) ? [start, end - gap] : [start + gap, end];
-					piece(seriesIndex, { x: shownStart, y: top, width: Math.max(shownEnd - shownStart, 1), height: thickness, ...(to < from && { "data-grow": "left" }), ...(!gapAfter(pieces, seriesIndex) && endOf(geo, to < from ? "left" : "right")) });
+					piece(seriesIndex, { x: shownStart, y: top, width: Math.max(shownEnd - shownStart, 1), height: thickness, ...(side && { "data-side": side }), ...(to < from && { "data-grow": "left" }), ...(!gapAfter(pieces, pieceIndex) && endOf(geo, to < from ? "left" : "right")) });
+
+					const known = spans.get(seriesIndex);
+					spans.set(seriesIndex, known ? [Math.min(known[0], start), Math.max(known[1], end)] : [start, end]);
+				});
+
+				for (const [seriesIndex, [start, end]] of spans) {
+					const label = geo.seriesValues[seriesIndex][rowIndex];
 
 					// A number too big for its piece is left out until its row is pointed at.
 					label.dataset.place = "inside";
@@ -183,7 +194,7 @@ export const bar: ChartType = {
 
 					inkOf(label, geo, seriesIndex);
 					placeAt(label, (start + end) / 2, cy(rowIndex), VIEWBOX_WIDTH, height);
-				});
+				}
 
 				const total = geo.totals[rowIndex];
 

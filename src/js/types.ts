@@ -2,6 +2,7 @@ import type { Config } from "./config";
 import type { Squeeze } from "./scale/scale";
 import type { Scale } from "./scale/axis";
 import type { StepPlan } from "./show/steps";
+import type { Stacker, StackPiece } from "./shared/stacks";
 
 /** How a line or an area runs from one point to the next. */
 export type Shape = "straight" | "step" | "smooth";
@@ -69,6 +70,9 @@ export interface Series {
 
 	/** `data-axis="right"` on the header: the series has the value axis on the right, with a scale of its own. */
 	axis: "left" | "right";
+
+	/** `data-side` on the header, for a type that places series by side, such as a diverging chart. */
+	side: "left" | "middle" | "right";
 
 	/** Turned off in a legend with toggles: its cells count as missing, and it has no marks or numbers. */
 	off?: boolean;
@@ -158,6 +162,10 @@ export interface Geometry {
 	/** Where a number inside its bar goes, from `--tablechart-value-align`; null for the chart's own default. */
 	insideAlign: "start" | "center" | "end" | null;
 	stacked: boolean;
+
+	/** How the type stacks a row itself, and whether its scale is as wide on both sides of zero. */
+	stack?: Stacker;
+	symmetric?: boolean;
 	shape: Shape;
 
 	/** Which values a line or an area shows. */
@@ -282,6 +290,15 @@ export interface ChartType {
 	/** The lines of the tooltip of a row. Default: each value with the name of its series, and the total of a stack. */
 	tooltip?: (state: ChartState, index: number, config: Config) => TooltipLine[];
 
+	/** Stacks a row itself, such as a diverging chart, which puts series to the left of zero, also if their values are positive. */
+	stack?: (row: Row, series: Series[]) => StackPiece[];
+
+	/** The scale is as wide on both sides of zero, so a bar to the left is as long as one of the same value to the right. */
+	symmetric?: boolean;
+
+	/** The numbers along the value axis are not negative: the side shows the direction. */
+	unsigned?: boolean;
+
 	/** Annotations that come with this type, such as `quadrant` with `scatter`; `addType` adds them. */
 	annotations?: Record<string, AnnotationType>;
 }
@@ -387,6 +404,9 @@ export interface ChartState {
 	/** The second value axis, for the series with `data-axis="right"`; null on a chart with one value axis. */
 	rightAxis: RightAxis | null;
 	stacked: boolean;
+
+	/** The stacking of the type, with the series of this chart. */
+	stack?: Stacker;
 	totals: HTMLElement[];
 	totalCell: HTMLElement | null;
 

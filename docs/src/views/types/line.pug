@@ -262,7 +262,7 @@ block content
 								td= row[3]
 
 	+section("Steps")
-		p If the figure has #[code data-chart-shape="step"], each value is a flat line across the width of its row, and the line goes straight up or down to the next row. A step line has no markers. A value is shown only where it changes, in the middle of the rows that have that value.
+		p If the figure has #[code data-chart-shape="step"], each value is a flat line across the width of its category, and the line goes straight up or down to the next category. A step line has no markers. A value is shown only where it changes, in the middle of the categories that have that value.
 
 		+chart(null, '1')
 			figure(data-chart="line" data-chart-shape="step")
@@ -293,7 +293,7 @@ block content
 								td= row[1]
 
 	+section("Many rows")
-		p With many rows, a line shows fewer values, and the names under the chart get smaller or fewer. A row can have a short name for under the chart in #[code data-short]. See #[a(href=url('/features/many-rows.html')) Many rows].
+		p With many categories, a line shows fewer values, and the names under the chart get smaller or fewer. A row can have a short name for under the chart in #[code data-short]. See #[a(href=url('/features/many-rows.html')) Many rows].
 
 	+section("Years and quarters")
 		-
@@ -304,7 +304,7 @@ block content
 				`Q${Math.floor((i % 12) / 3) + 1} ’${23 + Math.floor(i / 12)}`,
 				(20 + i * 0.35 + 4 * Math.cos(((i % 12) / 6) * Math.PI) + ((i * 7) % 5) * 0.4).toFixed(1),
 			]);
-		p If rows next to each other have the same short name (such as the year of each month), the chart shows that name once, from the first of those rows on, with its tick there. So a chart of months can show its years, or its quarters, under the chart. The tooltip, the crosshair and a screen reader still read the full name of each row.
+		p If categories next to each other have the same short name (such as the year of each month), the chart shows that name once, from the first of those categories on, with its tick there. So a chart of months can show its years, or its quarters, under the chart. The tooltip, the crosshair and a screen reader still read the full name of each category.
 
 		.card
 			.demo
@@ -345,7 +345,7 @@ block content
 				(20 + i * 0.35 + 4 * Math.cos(((i % 12) / 6) * Math.PI) + ((i * 7) % 5) * 0.4).toFixed(1),
 				i === 14,
 			]);
-		p On a line with many rows, a value for every row does not fit. #[code values] sets which values a line or an area chart shows:
+		p On a line with many categories, a value for every category does not fit. #[code values] sets which values a line or an area chart shows:
 
 		+setting('init({ values: "first last" });', '<figure data-chart-values="first last">')
 
