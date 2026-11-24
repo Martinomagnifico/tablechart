@@ -91,7 +91,7 @@ export const reference: AnnotationType = {
 		// Inside the axes on a chart that has them; else from the left edge to the last band, or from the top to the baseline.
 		const [left, top, right, foot] = geo.frame
 			? [geo.frame[0], geo.frame[1], geo.frame[0] + geo.frame[2], geo.frame[1] + geo.frame[3]]
-			: [0, 0, rows.length > 0 ? cx(rows.length - 1) + cx(0) : VIEWBOX_WIDTH, x ? height : y(0)];
+			: [0, geo.lead, rows.length > 0 ? cx(rows.length - 1) + cx(0) : VIEWBOX_WIDTH, x ? height : y(0)];
 
 		// Under the points and markers, so a small marker on the line stays visible; over bars and lines.
 		svg.insertBefore(
@@ -111,9 +111,11 @@ export const reference: AnnotationType = {
 			const badgeHeight = sizeOf(badge).height * unit;
 			const gap = 4 * unit;
 
+			// On a bar chart, first above the line, in the room the layout keeps above the first bar.
+			const overBars: Box[] = !across && geo.lead ? [[at - badgeWidth / 2, geo.lead - badgeHeight - gap, badgeWidth, badgeHeight]] : [];
 			const candidates: Box[] = across
 				? [[right - badgeWidth, at - badgeHeight / 2, badgeWidth, badgeHeight], [right - badgeWidth, at - badgeHeight - gap, badgeWidth, badgeHeight], [right - badgeWidth, at + gap, badgeWidth, badgeHeight]]
-				: [top, top + badgeHeight, top + 2 * badgeHeight].flatMap((y0): Box[] => [[at - badgeWidth / 2, y0, badgeWidth, badgeHeight], [at + gap, y0, badgeWidth, badgeHeight], [at - gap - badgeWidth, y0, badgeWidth, badgeHeight]]);
+				: [...overBars, ...[top, top + badgeHeight, top + 2 * badgeHeight].flatMap((y0): Box[] => [[at - badgeWidth / 2, y0, badgeWidth, badgeHeight], [at + gap, y0, badgeWidth, badgeHeight], [at - gap - badgeWidth, y0, badgeWidth, badgeHeight]])];
 
 			const [pick] = avoidCollisions([candidates], geo.taken, [0, 0, VIEWBOX_WIDTH, height]);
 			const box = candidates[pick ?? 0];

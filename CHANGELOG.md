@@ -34,6 +34,7 @@
 - The contrast warning no longer mentions text that is hidden with CSS. Nobody sees that text, so its contrast does not matter.
 - Enter or Space on a legend toggle now works.
 - A chart keeps its height when a legend toggle turns a series off or on.
+- On a bar chart, the label of a reference line goes above the first bar. On the bars, a label taller than a bar cut that bar in two.
 - Numbers inside bars get their colour again when the chart is shown. If the bar colours changed after the chart was built, the numbers could get the same colour as their bars.
 
 

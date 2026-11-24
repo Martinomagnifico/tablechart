@@ -74,9 +74,9 @@ export const bar: ChartType = {
 
 		const lengthOf = (value: number, span: number) => along(Math.abs(value), ceiling, span, geo.squeeze, geo.breakGap);
 
-		const band = height / segs.length;
+		const band = (height - geo.lead) / segs.length;
 
-		const cy = (rowIndex: number) => (rowIndex + 0.5) * band;
+		const cy = (rowIndex: number) => geo.lead + (rowIndex + 0.5) * band;
 
 		const thickness = Math.min(band * config.barfill, barMax);
 		const layout = groupLayout(band, geo.own.length, barMax);

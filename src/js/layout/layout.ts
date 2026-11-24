@@ -212,12 +212,16 @@ const layoutOne = withCrop((state: ChartState, config: Config): boolean => {
 	if (type.numbers === false && values[0]) values[0].dataset.place = "none";
 	const badgeHeight = annotations[0]?.badge ? sizeOf(annotations[0].badge).height * unit : 0;
 
+	// A bar chart keeps room above its first bar for the label of a reference line, which would otherwise cover that bar.
+	const referenceBadge = type.categories === "beside" && !type.axes ? annotations.find((one) => one.badge && one.spec.getAttribute("data-annotation") === "reference")?.badge : null;
+	const lead = referenceBadge ? sizeOf(referenceBadge).height * unit + 6 * unit : 0;
+
 	// Never less than `--tablechart-min-height` (200px), or what the kind needs: rows that need more than the maximum get it.
 	const height = Math.max(
 		shaped,
 		least,
 		state.agreed?.height ?? 0,
-		type.minHeight?.({
+		(type.minHeight?.({
 			labelHeight,
 			nameHeight: Math.max(0, largest(state.categories.map((name) => sizeOf(name).height))) * unit,
 			unit,
@@ -225,7 +229,7 @@ const layoutOne = withCrop((state: ChartState, config: Config): boolean => {
 			series: series.length,
 			stacked: state.stacked,
 			labels: labelsOf(state.figure, config, series.some((one) => one.chart)),
-		}) ?? 0
+		}) ?? 0) + lead
 	);
 
 	// In a stacked chart a row's value is its total, so an annotation reads the top of its stack.
@@ -371,15 +375,16 @@ const layoutOne = withCrop((state: ChartState, config: Config): boolean => {
 	state.rowAt = type.centre
 		? null
 		: type.categories === "beside"
-			? (_x, py) => inRange(Math.floor((py * unit) / (height / rows.length)))
+			? (_x, py) => inRange(Math.floor((py * unit - lead) / ((height - lead) / rows.length)))
 			: (px) => inRange(Math.floor((px * unit) / band));
 
 	const across = (band / VIEWBOX_WIDTH) * 100;
-	const down = 100 / rows.length;
+	const above = (lead / height) * 100;
+	const down = (100 - above) / rows.length;
 
 	state.rowBox =
 		type.categories === "beside"
-			? (rowIndex) => [0, rowIndex * down, 100, down]
+			? (rowIndex) => [0, above + rowIndex * down, 100, down]
 			: (rowIndex) => [rowIndex * across, 0, across, 100];
 
 	svg.setAttribute("viewBox", `0 0 ${VIEWBOX_WIDTH} ${short(height)}`);
@@ -405,6 +410,7 @@ const layoutOne = withCrop((state: ChartState, config: Config): boolean => {
 		barRadius: cornerOf(state.figure, unit, "--tablechart-bar-radius"),
 		sliceRadius: cornerOf(state.figure, unit, "--tablechart-slice-radius"),
 		height,
+		lead,
 		unit,
 		labelHeight,
 		badgeHeight,

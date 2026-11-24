@@ -132,6 +132,9 @@ export interface Geometry {
 	sliceRadius: number;
 	height: number;
 
+	/** On a bar chart, the room above the first bar, such as for the label of a reference line; 0 without it. */
+	lead: number;
+
 	/** viewBox units per screen pixel. */
 	unit: number;
 	labelHeight: number;
