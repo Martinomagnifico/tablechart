@@ -165,6 +165,8 @@ export interface Geometry {
 
 	/** How the type stacks a row itself, and whether its scale is as wide on both sides of zero. */
 	stack?: Stacker;
+	/** Per row of a stack: false if its numbers inside the parts are not shown, from `data-chart-values`. */
+	partsShown?: boolean[];
 	symmetric?: boolean;
 	shape: Shape;
 
@@ -407,6 +409,8 @@ export interface ChartState {
 
 	/** The stacking of the type, with the series of this chart. */
 	stack?: Stacker;
+	/** Per row of a stack: false if its numbers inside the parts are not shown, from `data-chart-values`. */
+	partsShown?: boolean[];
 	totals: HTMLElement[];
 	totalCell: HTMLElement | null;
 

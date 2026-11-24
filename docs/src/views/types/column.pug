@@ -204,6 +204,41 @@ block content
 								td= row[1]
 								td= row[2]
 
+	+section("Values in a stack")
+		p By default, a stacked chart shows the value of each part and the total of each stack. It omits values that would say the same thing twice:
+		ul
+			li A stack with one part has no value inside it, because its total is the same.
+			li If every stack adds up to the same total (such as 100%), the chart has no totals.
+		p If you want other values, set #[code data-chart-values]:
+		ul
+			li #[code parts]: only the values inside the parts
+			li #[code total]: only the totals
+			li #[code all]: both, also where they say the same
+			li #[code none]: no values (the tooltip still shows them)
+
+		+setting('init({ values: "total" });', '<figure data-chart-values="total">')
+
+		p A value that is not shown is not made, so the chart keeps no room for it. A line or area chart has values of its own for this setting: see #[a(href=url('/types/line.html#which-values-are-shown')) Which values are shown].
+
+		+chart(null, '1')
+			figure(data-chart="column" data-chart-stack data-chart-values="total")
+				figcaption
+					b Apples sold
+					br
+					span thousands
+				table
+					thead
+						tr
+							th Year
+							th Farm shop
+							th Market
+					tbody
+						each row in [['2023', '64', '38'], ['2024', '71', '45'], ['2025', '69', '57'], ['2026', '80', '62']]
+							tr
+								th= row[0]
+								td= row[1]
+								td= row[2]
+
 	+section("Columns and a line")
 		p If you want a series as a line over the columns, add #[code data-chart="line"] to its header. If a series has #[code data-axis="right"], it gets a separate value axis, on the right. See #[a(href=url('/types/combo.html')) Combo].
 

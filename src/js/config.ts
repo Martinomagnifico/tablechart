@@ -103,7 +103,8 @@ export interface Config {
 
 	/**
 	 * Which values a line or area chart shows: `"auto"`, all if they fit and else the first, last, highest and lowest; `"all"`;
-	 * `"none"`; or a set, such as `"first last"`. `"auto last"` shows all if they fit, and else the last. A figure overrides it with `data-chart-values`.
+	 * `"none"`; or a set, such as `"first last"`. `"auto last"` shows all if they fit, and else the last. On a stacked column, bar or diverging
+	 * chart: `"auto"`, `"parts"`, `"total"`, `"all"` or `"none"`. A figure overrides it with `data-chart-values`.
 	 */
 	values: string;
 

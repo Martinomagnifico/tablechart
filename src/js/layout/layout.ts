@@ -101,7 +101,7 @@ const pickOf = (figure: HTMLElement, config: Config): ValuePick => {
 	const words = (figure.getAttribute("data-chart-values") ?? config.values).trim().toLowerCase().split(/\s+/).filter(Boolean);
 
 	for (const word of words)
-		if (!["auto", "all", "none", ...VALUE_KEYS].includes(word))
+		if (!["auto", "all", "none", "parts", "total", ...VALUE_KEYS].includes(word))
 			console.warn(`[${LIBRARY_NAME}] data-chart-values knows no "${word}". It takes auto, all, none, ${VALUE_KEYS.join(", ")}.`);
 
 	const keys = words.filter((word) => VALUE_KEYS.includes(word));
@@ -418,6 +418,7 @@ const layoutOne = withCrop((state: ChartState, config: Config): boolean => {
 		domain: state.agreed ? [bottom, ceiling] : valueScale ? [valueScale.min, valueScale.max] : null,
 		stacked: state.stacked,
 		stack: state.stack,
+		partsShown: state.partsShown,
 		symmetric: type.symmetric,
 		shape,
 		pick,

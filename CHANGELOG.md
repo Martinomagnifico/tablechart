@@ -13,6 +13,7 @@
 - `checks` and `data-chart-checks`, to turn off the console warnings, all or by part.
 - `touchdrag` and `data-chart-touchdrag`: a sideways drag on a touch screen stays with the chart.
 - `--tablechart-series-name-color`, for the names next to the lines.
+- `data-chart-values` on stacked charts, to show only the values in the parts or only the totals. By default, a value is no longer shown twice.
 - `toggleSeries` and `listenToLegend` are moved to `@martinomagnifico/tablechart/core`, so code that uses the building blocks also has a legend with toggles.
 - Documentation changes: a more logical structure.
 

@@ -3,6 +3,8 @@ import type { Config } from "../config";
 import { place } from "../layout/place";
 import { noteCell } from "../build/read-table";
 import type { ChartState, TooltipLine } from "../types";
+import { writeNumber } from "../shared/numbers";
+import { stackTotal } from "../shared/stacks";
 import { tableOf } from "../shared/table";
 import { tapOf } from "./tap";
 
@@ -198,9 +200,26 @@ const rowLines = (state: ChartState, index: number, config: Config): TooltipLine
 		});
 	}
 
-	const total = state.totals[index];
+	const total = totalOf(state, index, config);
 	if (lines.length > 1 && arrived(state, total)) lines.push({ name: config.totallabel, value: total.textContent ?? "" });
 	return lines;
+};
+
+// The total of a stack; one the chart does not show, with `data-chart-values`, is written for the tooltip only.
+const totalOf = (state: ChartState, index: number, config: Config): HTMLElement | undefined => {
+	const row = state.rows[index];
+	if (state.totals[index] || !state.stacked || !state.type.totals || !row) return state.totals[index];
+
+	const node = document.createElement("span");
+	node.dataset.value = String(stackTotal(row, state.series.length, state.stack));
+	if (row.cells[0]?.prefix) node.dataset.prefix = row.cells[0].prefix;
+	if (row.cells[0]?.suffix) node.dataset.suffix = row.cells[0].suffix;
+	writeNumber(node, state.decimals, config.locale);
+
+	// It arrives with the first number of its row.
+	const step = state.seriesValues[0]?.[index]?.style.getPropertyValue("--step");
+	if (step) node.style.setProperty("--step", step);
+	return node;
 };
 
 // Above the marks of the row; a donut's slice is a whole ring, so there the number beside it.

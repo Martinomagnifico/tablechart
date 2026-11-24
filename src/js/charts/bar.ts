@@ -181,7 +181,7 @@ export const bar: ChartType = {
 					spans.set(seriesIndex, known ? [Math.min(known[0], start), Math.max(known[1], end)] : [start, end]);
 				});
 
-				for (const [seriesIndex, [start, end]] of spans) {
+				for (const [seriesIndex, [start, end]] of geo.partsShown?.[rowIndex] === false ? [] : spans) {
 					const label = geo.seriesValues[seriesIndex][rowIndex];
 
 					// A number too big for its piece is left out until its row is pointed at.

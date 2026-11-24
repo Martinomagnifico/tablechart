@@ -22,6 +22,7 @@ import { decimalsIn, largest } from "../shared/format";
 import { markerOf } from "../draw/markers";
 import { stackTotal } from "../shared/stacks";
 import { readSeries, readTable } from "./read-table";
+import { stackValuesOf } from "./stack-values";
 import { htmlEl, svgEl } from "../draw/svg";
 import { debug } from "../shared/debug";
 import { makeControls, planSteps, stepTo } from "../show/steps";
@@ -362,8 +363,10 @@ export const build = (
 
 	const values = seriesValues[0];
 
+	const shows = stacked && type.totals ? stackValuesOf(figure, config, rows, series, stack) : null;
+
 	const totals =
-		stacked && type.totals
+		shows?.totals
 			? rows.map((row, rowIndex) => {
 					const node = htmlEl(VALUE_CLASS, numbers);
 					node.classList.add(...row.classes);
@@ -629,6 +632,7 @@ export const build = (
 		rightAxis,
 		stacked,
 		stack,
+		partsShown: shows?.parts,
 		totals,
 		totalCell,
 		rowAt: null,

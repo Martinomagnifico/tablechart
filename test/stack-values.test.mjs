@@ -1,0 +1,74 @@
+// Which numbers a stacked chart shows with `data-chart-values`: by default no number inside a stack of one part, and no totals
+// if every stack adds up to the same; and `parts`, `total`, `all` and `none`.
+//
+//   npm run test:stack-values                test the current build (run npm run build first)
+import { page, run } from "./browser.mjs";
+
+const table = (rows) => `<table><thead><tr><th>Team</th><th>A</th><th>B</th><th>C</th></tr></thead><tbody>${rows
+	.map(([name, ...cells]) => `<tr><th>${name}</th>${cells.map((cell) => `<td>${cell}</td>`).join("")}</tr>`)
+	.join("")}</tbody></table>`;
+
+const mixed = table([["North", 20, 30, 10], ["South", 15, "", ""], ["East", 5, 10, 25]]);
+const shares = table([["North", 20, 30, 50], ["South", 40, 40, 20]]);
+
+const charts = {
+	auto: `<figure data-chart="column" data-chart-stack>${mixed}</figure>`,
+	alike: `<figure data-chart="bar" data-chart-stack>${shares}</figure>`,
+	parts: `<figure data-chart="column" data-chart-stack data-chart-values="parts">${mixed}</figure>`,
+	total: `<figure data-chart="bar" data-chart-stack data-chart-values="total">${mixed}</figure>`,
+	all: `<figure data-chart="column" data-chart-stack data-chart-values="all">${shares}</figure>`,
+	none: `<figure data-chart="column" data-chart-stack data-chart-values="none">${mixed}</figure>`,
+};
+
+const body = Object.entries(charts)
+	.map(([name, html]) => html.replace("<figure", `<figure id="${name}"`))
+	.join("\n");
+
+const script = `
+import { init } from "/tablechart.mjs";
+await init({ threshold: 0, animate: false });
+const frames = (n) => new Promise((ok) => { const step = () => (n-- ? requestAnimationFrame(step) : ok()); step(); });
+await frames(10);
+
+// Per chart: the totals that are made, and per row the numbers inside the parts that are placed.
+const read = (figure) => ({
+	totals: figure.querySelectorAll('.tablechart-value[data-kind="total"]').length,
+	parts: [...figure.querySelectorAll(".tablechart-value[data-series]")].reduce((rows, value) => {
+		const row = Number(value.dataset.row) - 1;
+		rows[row] = (rows[row] ?? 0) + (value.dataset.place && value.dataset.place !== "none" ? 1 : 0);
+		return rows;
+	}, []),
+});
+
+const done = Object.fromEntries([...document.querySelectorAll("figure")].map((figure) => [figure.id, read(figure)]));
+
+// A total the chart does not show is still in the tooltip.
+const plot = document.querySelector("#parts .tablechart-plot");
+const part = document.querySelector('#parts .tablechart-piece[data-row="1"]').getBoundingClientRect();
+plot.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, pointerType: "mouse", clientX: part.left + part.width / 2, clientY: part.top + part.height / 2 }));
+await frames(5);
+done.tip = document.querySelector(".tablechart-tooltip:not([hidden])")?.textContent ?? "";
+window.done = done;
+`;
+
+const result = await run(page(body, script), { port: 4618, cdpPort: 9618 });
+
+const failures = [];
+const check = (ok, text) => ok || failures.push(text);
+const same = (first, second) => JSON.stringify(first) === JSON.stringify(second);
+
+check(result.auto.totals === 3, `By default a chart with different totals shows them, not ${result.auto.totals}.`);
+check(same(result.auto.parts, [3, 0, 3]), `By default a stack of one part has no number inside: ${JSON.stringify(result.auto.parts)}.`);
+check(result.alike.totals === 0, `Stacks that all add up to 100 still have ${result.alike.totals} totals.`);
+check(same(result.alike.parts, [3, 3]), "Without totals, the numbers inside the parts are missing.");
+check(result.parts.totals === 0 && same(result.parts.parts, [3, 1, 3]), `"parts" does not show only the parts: ${JSON.stringify(result.parts)}.`);
+check(result.total.totals === 3 && same(result.total.parts, [0, 0, 0]), `"total" does not show only the totals: ${JSON.stringify(result.total)}.`);
+check(result.all.totals === 2 && same(result.all.parts, [3, 3]), `"all" does not show both: ${JSON.stringify(result.all)}.`);
+check(/60/.test(result.tip), `The tooltip has no total when the chart shows none: "${result.tip}".`);
+check(result.none.totals === 0 && same(result.none.parts, [0, 0, 0]), `"none" still shows numbers: ${JSON.stringify(result.none)}.`);
+
+if (failures.length) {
+	for (const failure of failures) console.error(`✗ ${failure}`);
+	process.exit(1);
+}
+console.log("✓ A stacked chart shows the numbers that data-chart-values asks for, and by default no number twice and no totals that are all alike.");

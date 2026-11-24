@@ -53,6 +53,7 @@ export const column: ChartType = {
 					piece(seriesIndex, { x, y: shownTop, width: barWidth, height: Math.max(shownBottom - shownTop, 1), ...(to < from && { "data-grow": "down" }), ...(!gapAfter(pieces, seriesIndex) && endOf(geo, to < from ? "bottom" : "top")) });
 
 					// A number too big for its piece is left out until its row is pointed at.
+					if (geo.partsShown?.[rowIndex] === false) return;
 					label.dataset.place = "inside";
 
 					label.toggleAttribute(
