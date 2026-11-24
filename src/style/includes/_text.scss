@@ -101,7 +101,7 @@
 
 .tablechart-legend {
 	@include legend-box;
-	margin-top: var(--tablechart-legend-gap, 0.6em);
+	margin-top: var(--tablechart-legend-gap, 1em);
 	font-size: #{$namesize};
 
 	// With toggles, a quick second click on a name or a drag over the legend selects no text.

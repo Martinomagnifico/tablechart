@@ -84,7 +84,9 @@ export const boxOf = (element: Element): Box | null => {
 };
 
 // Whether a mark or number is still moving or fading, or is a copy that fades out.
-const moving = (element: Element): boolean => !!element.closest("[data-ghost]") || element.getAnimations().length > 0;
+// A number that follows a part frame by frame has a `translate` of its own.
+const moving = (element: Element): boolean =>
+	!!element.closest("[data-ghost]") || element.getAnimations().length > 0 || !!(element as HTMLElement).style?.translate;
 
 // The four sides of `inset(…)`, in units of the drawing: a percentage is of the box, a pixel is turned into units.
 const insetOf = (clip: string, box: Box, frame: Frame): number[] => {

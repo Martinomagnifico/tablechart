@@ -7,15 +7,11 @@ import { type Box, boxOf, marksOf, markKey, type Snapshot } from "./snapshot";
 // In units of the drawing: parts closer than this touch, across the gap between them.
 const TOUCH = 3;
 
-// Not quite flat: a matrix with a scale of 0 does not animate.
-const FLAT = 0.001;
-
-/** How a part that comes or goes moves: the shift of the part under it, the edge it stands on, and from its middle to that edge. */
+/** How a part that comes or goes moves: the shift of the part under it, and the edge it stands on. */
 export interface StackMove {
 	axis: number;
 	shift: number;
 	edge: number;
-	half: number;
 }
 
 // The row and series of a mark or a number, so a part and its number find the same move.
@@ -40,10 +36,14 @@ const standsOn = (key: string, box: Box, others: Map<string, Box>, axis: number)
 	return best;
 };
 
+/** 0 if the bars of a chart go across, such as on a bar or diverging chart, or a column chart shown as bars; else 1. */
+export const axisOf = (state: ChartState): number =>
+	state.svg.querySelector(`.${PIECE_CLASS}:is([data-grow="right"], [data-grow="left"]), .tablechart-bar:is([data-grow="right"], [data-grow="left"])`) ? 0 : 1;
+
 /** For each part that comes or goes, by its row and series: how it moves. */
 export const stackMoves = (before: Snapshot, state: ChartState, mapping: Mapping): Map<string, StackMove> => {
 	const moves = new Map<string, StackMove>();
-	const axis = state.figure.dataset.chart === "bar" ? 0 : 1;
+	const axis = axisOf(state);
 
 	const oldBoxes = new Map<string, Box>();
 
@@ -64,21 +64,28 @@ export const stackMoves = (before: Snapshot, state: ChartState, mapping: Mapping
 
 	const both = new Map([...newBoxes].filter(([key]) => oldBoxes.has(key)));
 
+	// The part under a part that goes, in the old drawing. A part that also goes, such as one still shrinking from an earlier click,
+	// is passed through to the part under that one.
+	const goneUnder = (key: string, box: Box, seen = new Set([key])): { key: string; atEnd: boolean } | null => {
+		const under = standsOn(key, box, new Map([...oldBoxes].filter(([other]) => !seen.has(other))), axis);
+		if (!under || both.has(under.key)) return under;
+		seen.add(under.key);
+		return goneUnder(under.key, oldBoxes.get(under.key) as Box, seen);
+	};
+
 	// A part that goes is read in the old drawing, a part that comes in the new one; the part under it is in both.
 	const add = (key: string, box: Box, element: Element | undefined, gone: boolean) => {
-		const under = standsOn(key, box, gone ? new Map([...oldBoxes].filter(([other]) => both.has(other))) : both, axis);
+		const under = gone ? goneUnder(key, box) : standsOn(key, box, both, axis);
 		if (!under || !element) return;
 
 		const was = oldBoxes.get(under.key) as Box;
 		const now = newBoxes.get(under.key) as Box;
 		const edgeOf = (part: Box) => part[axis] + (under.atEnd ? 0 : part[axis + 2]);
-		const size = box[axis + 2];
 
 		moves.set(stackKey(element), {
 			axis,
 			shift: edgeOf(now) - edgeOf(was),
-			edge: box[axis] + (under.atEnd ? size : 0),
-			half: under.atEnd ? size / 2 : -size / 2,
+			edge: gone ? edgeOf(was) : edgeOf(now),
 		});
 	};
 
@@ -93,18 +100,8 @@ export const stackMoves = (before: Snapshot, state: ChartState, mapping: Mapping
 	return moves;
 };
 
-/** The clip of a part that is hidden down to the edge it stands on. */
-export const hiddenClip = (move: StackMove): string => {
-	const toEnd = move.half > 0;
-	if (move.axis) return toEnd ? "inset(100% 0 0 0)" : "inset(0 0 100% 0)";
-	return toEnd ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)";
-};
-
-/** A part flat on the edge it stands on, moved by `shift`: as a matrix in units of the drawing, after `before` (a and d, e and f). */
-export const flatOn = (move: StackMove, shift: number, before = [1, 1, 0, 0]): string => {
-	const [scaleX, scaleY, shiftX, shiftY] = before;
+/** A box flat on the edge that a part stands on, moved by `shift`, across as wide as `box`. */
+export const flatBox = (move: StackMove, shift: number, box: Box): Box => {
 	const edge = move.edge + shift;
-
-	if (move.axis) return `matrix(${scaleX},0,0,${scaleY * FLAT},${shiftX},${shiftY * FLAT + edge * (1 - FLAT)})`;
-	return `matrix(${scaleX * FLAT},0,0,${scaleY},${shiftX * FLAT + edge * (1 - FLAT)},${shiftY})`;
+	return move.axis ? [box[0], edge, box[2], 0] : [edge, box[1], 0, box[3]];
 };

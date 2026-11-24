@@ -1,16 +1,17 @@
 // The marks of the drawing: a shape moves, a path changes its shape, a new mark fades in, and a mark that is gone fades out.
 import type { ChartState } from "../../types";
-import { clip, drift, fadeIn, fadeOut, move, type Reshape, reshape } from "./animate";
+import { drift, fadeIn, fadeOut, move, type Reshape, reshape, resize } from "./animate";
 import { type Drift, onBaseline } from "./drift";
 import { type Mapping, mapBox, mapPath, pathsBetween } from "./paths";
 import { boxOf, type Mark, markKey, marksOf, type Snapshot } from "./snapshot";
-import { flatOn, hiddenClip, type StackMove, stackKey } from "./stacks";
+import { flatBox, type StackMove, stackKey } from "./stacks";
 
 /** Moves the marks of the new drawing from where they were in `before`. */
 export const morphMarks = (before: Snapshot, state: ChartState, mapping: Mapping, baseline: Drift, stacks: Map<string, StackMove>, duration: number): void => {
 	// How many marks with a key were found again, so the second mark with a key matches the second one before.
 	const used = new Map<string, number>();
 	const changes: Reshape[] = [];
+
 
 	// A copy of a mark that is gone stays where it was in the old drawing.
 	const matrix = (shiftX: number, shiftY: number) =>
@@ -30,26 +31,22 @@ export const morphMarks = (before: Snapshot, state: ChartState, mapping: Mapping
 	// part under it. A mark that was still moving goes on from how it looked.
 	const goAway = (old: Mark) => {
 		const { element, look } = old;
-		const ghost = fadeOut(element, state.svg, duration, true, inOldPlace, look?.opacity);
 		const stack = stacks.get(stackKey(element));
+
+		// Frame by frame, with its own box, so its pattern is not squeezed and its number can be cropped in step with it.
+		if (stack && old.box && element.tagName === "rect") {
+			const ghost = fadeOut(element, state.svg, duration, { first: true, from: look?.opacity, stay: true });
+			const from = mapBox(old.box, mapping);
+			resize(ghost, from, flatBox(stack, stack.shift, from), duration);
+			return;
+		}
+
+		const ghost = fadeOut(element, state.svg, duration, { first: true, place: inOldPlace, from: look?.opacity });
 		const start = placed(look?.transform);
-		const shown = look?.clip ?? "inset(0)";
-
-		// With a pattern, it moves and is clipped instead, so its pattern is not squeezed.
-		if (stack && ghost.hasAttribute("data-plain")) {
-			drift(ghost, start, placed(look?.transform, stack.axis ? 0 : stack.shift, stack.axis ? stack.shift : 0), duration);
-			clip(ghost, shown, hiddenClip(stack), duration);
-			return;
-		}
-
-		if (stack) {
-			drift(ghost, start, flatOn(stack, stack.shift, [mapping.scaleX, mapping.scaleY, mapping.shiftX, mapping.shiftY]), duration);
-			return;
-		}
 
 		const along = !!(baseline.x || baseline.y) && onBaseline(element) && !element.hasAttribute("transform");
 		if (along || look?.transform) drift(ghost, start, placed(look?.transform, along ? baseline.x : 0, along ? baseline.y : 0), duration);
-		if (look?.clip) clip(ghost, look.clip, look.clip, duration);
+		if (look?.clip) (ghost as SVGElement).style.clipPath = look.clip;
 	};
 
 	for (const element of marksOf(state)) {
@@ -60,17 +57,18 @@ export const morphMarks = (before: Snapshot, state: ChartState, mapping: Mapping
 		const path = element.getAttribute("d");
 
 		if (!old) {
-			fadeIn(element, duration);
-
 			// A new column comes up with the baseline, from where the baseline was; a part of a stack grows from the part under it.
 			const stack = stacks.get(stackKey(element));
-			const moves = baseline.x || baseline.y;
+			const box = boxOf(element);
 
-			if (stack && element.hasAttribute("data-plain")) {
-				drift(element, stack.axis ? `translate(0, ${-stack.shift}px)` : `translate(${-stack.shift}px, 0)`, "none", duration, false);
-				clip(element, hiddenClip(stack), "inset(0)", duration);
-			} else if (stack) drift(element, flatOn(stack, -stack.shift), "none", duration, false);
-			else if (moves && onBaseline(element) && !element.hasAttribute("transform")) {
+			if (stack && box && element.tagName === "rect") {
+				resize(element, flatBox(stack, -stack.shift, box), box, duration);
+				continue;
+			}
+
+			fadeIn(element, duration);
+
+			if ((baseline.x || baseline.y) && onBaseline(element) && !element.hasAttribute("transform")) {
 				drift(element, `translate(${-baseline.x}px, ${-baseline.y}px)`, "none", duration, false);
 			}
 
