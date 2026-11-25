@@ -32,8 +32,7 @@
 - The value boxes of the crosshair get enough contrast.
 - Names next to a line get 5:1 contrast, like numbers inside bars.
 - A border grows with a chart that is scaled up, such as on a slide, also when the chart is rendered at that scale.
-- On a column chart, the line of a note stops at the top of its column, so it does not run over it.
-- Over a bar or column on which it has too little contrast, a reference line is in the background colour.
+- Over a bar or column on which it has too little contrast, the line of a reference or a note is in the background colour.
 - The label of a reference line looks like the other annotation labels, and `--tablechart-reference-label-*` changes only those labels.
 - `--tablechart-badge-*` is now `--tablechart-label-*`, and the docs call the text box of an annotation the label. The old names still work until Tablechart 2.
 - The text of an annotation label with a background gets the colour with enough contrast, and `--tablechart-label-color` sets it.

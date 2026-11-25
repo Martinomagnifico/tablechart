@@ -2,7 +2,7 @@
 // or a border in `--tablechart-bar-border-color` if that is set, whatever its contrast.
 import { BAR_CLASS, PIECE_CLASS, RULE_CLASS } from "../../config";
 import { short, svgEl } from "../../draw/svg";
-import { adjusts, paintOf, surfaceOf } from "../colour";
+import { adjusts, lookOf, paintOf, surfaceOf } from "../colour";
 import { contrastOf, methodOf } from "../core/methods";
 import { css, over, rgbOf } from "../core/rgb";
 import { clearBaseline, edgeColour } from "./colours";
@@ -52,6 +52,12 @@ const clipOf = (mark: SVGGeometryElement, id: string): SVGClipPathElement => {
 const scales = new WeakMap<SVGSVGElement, number>();
 const scaleOf = (svg: SVGSVGElement): number => svg.getScreenCTM()?.a ?? 0;
 
+// The colours each drawing had when its edges were made.
+const madeWith = new WeakMap<SVGSVGElement, string>();
+
+/** Whether the colours of the marks or the text changed since the edges were made, such as on a slide that recolours the deck. */
+export const edgesOutdated = (figure: HTMLElement, svg: SVGSVGElement): boolean => madeWith.has(svg) && madeWith.get(svg) !== lookOf(figure);
+
 /** Places the edges again if the drawing is scaled since they were placed, such as a slide deck going fullscreen, so they are on whole pixels again. */
 export const refreshEdges = (figure: HTMLElement, svg: SVGSVGElement | null = figure.querySelector("svg")): void => {
 	const was = svg && scales.get(svg);
@@ -66,6 +72,7 @@ export const edgeBars = (figure: HTMLElement, svg: SVGSVGElement | null = figure
 	const rules = Array.from(svg.querySelectorAll<SVGLineElement>(`line.${RULE_CLASS}`));
 	const slices = svg.querySelector(".tablechart-slice");
 	clearEdges(figure, svg, marks, rules);
+	madeWith.set(svg, lookOf(figure));
 
 	const style = getComputedStyle(figure);
 	const pixels = svg.getBoundingClientRect().width;

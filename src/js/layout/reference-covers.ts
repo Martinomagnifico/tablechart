@@ -99,7 +99,7 @@ export const coverBars = (figure: HTMLElement, svg: SVGSVGElement | null = figur
 	const clips = svg && clipsOf(svg);
 	if (!svg || !clips) return;
 
-	const line = svg.querySelector(`.${REFERENCE_CLASS}:not([data-kind])`);
+	const line = svg.querySelector(`.${REFERENCE_CLASS}:not([data-kind="cover"])`);
 	const ink = line ? rgbOf(getComputedStyle(line).stroke) : [];
 	const bars = Array.from(svg.querySelectorAll<SVGElement>(`.${BAR_CLASS}, .${PIECE_CLASS}`));
 	const covered = bars.filter((bar) => line && !bar.closest("defs, mask, clipPath, [data-ghost]") && needsCover(bar, figure, ink));

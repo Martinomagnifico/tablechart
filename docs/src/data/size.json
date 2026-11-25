@@ -1,14 +1,14 @@
 {
 	"size": {
-		"js": 63.99,
+		"js": 63.97,
 		"css": 8.95,
-		"total": 72.94,
+		"total": 72.92,
 		"entries": {
-			"init": 63.87,
-			"create": 63.77,
-			"tablechart": 63.99,
+			"init": 63.84,
+			"create": 63.74,
+			"tablechart": 63.97,
 			"tablechart/core": 60.71,
-			"Both entries": 64.2,
+			"Both entries": 64.21,
 			"Script tag (IIFE)": 64.39,
 			"tablechart/additional-types": 7.84,
 			"Additional types script tag": 4.5,

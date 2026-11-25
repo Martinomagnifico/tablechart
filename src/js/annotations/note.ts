@@ -1,4 +1,4 @@
-import { BAR_CLASS, LIBRARY_NAME, PIECE_CLASS, POINT_CLASS, REFERENCE_CLASS, VIEWBOX_WIDTH } from "../config";
+import { LIBRARY_NAME, POINT_CLASS, REFERENCE_CLASS, VIEWBOX_WIDTH } from "../config";
 import { avoidCollisions, overlaps, type Box } from "../layout/collision";
 import { boxOf } from "../layout/labels";
 import { sizeOf } from "../layout/measure";
@@ -37,15 +37,11 @@ export const note: AnnotationType = {
 
 		const at = cx(rowIndex);
 
-		// On a column chart, the column itself shows where its category is: the line stops at its top, rather than run down over it.
-		const tops = Array.from(svg.querySelectorAll(`:is(.${BAR_CLASS}, .${PIECE_CLASS})[data-row="${rowIndex + 1}"]`), (mark) => Number(mark.getAttribute("y")));
-		const foot = tops.length ? Math.min(...tops) : y(0);
-
-		// Under the points and markers, as a reference line is; it stops at the text it would cross.
-		svg.insertBefore(
-			svgEl("line", { class: REFERENCE_CLASS, "data-kind": "note", "data-note": geo.note, x1: at, x2: at, y1: 0, y2: foot, style: timing("--after", after) }),
-			svg.querySelector(`:scope > .${POINT_CLASS}`)
-		);
+		// Under the points and markers, as a reference line is, with the same copy over dark columns; it stops at the text it would cross.
+		const points = svg.querySelector(`:scope > .${POINT_CLASS}`);
+		for (const kind of ["note", "cover"]) {
+			svg.insertBefore(svgEl("line", { class: REFERENCE_CLASS, "data-kind": kind, "data-note": geo.note, x1: at, x2: at, y1: 0, y2: y(0), style: timing("--after", after) }), points);
+		}
 
 		if (!badge) return;
 

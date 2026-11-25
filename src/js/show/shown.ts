@@ -4,7 +4,7 @@ import {
 	SHOWN_CLASS,
 } from "../config";
 import { inkInside, inkLabels, inkNames, measureSurface } from "../colour/colour";
-import { edgeBars, refreshEdges } from "../colour/edges";
+import { edgeBars, edgesOutdated, refreshEdges } from "../colour/edges";
 import { coverBars } from "../layout/reference-covers";
 import { applyPatterns } from "../patterns/hook";
 import type { ChartState } from "../types";
@@ -15,9 +15,10 @@ import type { ChartState } from "../types";
  */
 export const setShown = (state: ChartState, shown: boolean, atOnce = false): void => {
 	// Colours can change between layout and showing, such as when a slide elsewhere recolours the page, so text inside marks is picked
-	// again. On another background, the borders and the ink of the patterns follow too; at another scale, the borders.
+	// again. On another background, or with other colours of the marks, the borders and the ink of the patterns follow too; at
+	// another scale, the borders.
 	if (shown) {
-		if (measureSurface(state.figure)) {
+		if (measureSurface(state.figure) || edgesOutdated(state.figure, state.svg)) {
 			applyPatterns(state.figure);
 			edgeBars(state.figure, state.svg);
 			coverBars(state.figure, state.svg);

@@ -50,6 +50,10 @@ export const markOf = (figure: HTMLElement, value: HTMLElement): Element | null 
 	);
 };
 
+/** The colours a chart depends on: its text and the paint of its first marks. The background is measured on its own. */
+export const lookOf = (figure: HTMLElement): string =>
+	[getComputedStyle(figure).color, ...[...figure.querySelectorAll(".tablechart-bar, .tablechart-piece, .tablechart-slice")].slice(0, 8).map(paintOf)].join();
+
 /** The colour of a mark: a slice is a stroke, a bar a fill. With a pattern, the colour under it. */
 export const paintOf = (mark: Element): string => {
 	const plain = mark.getAttribute("data-plain");

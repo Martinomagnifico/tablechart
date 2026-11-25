@@ -5,7 +5,7 @@ import { build, relabel, unbuild } from "../build/build";
 import { layout } from "../layout/layout";
 import { animated } from "../shared/settings";
 import { putMasksOn, setShown } from "./shown";
-import { inkInside, inkLabels, inkNames, measureSurface, paintOf } from "../colour/colour";
+import { inkInside, inkLabels, inkNames, lookOf, measureSurface } from "../colour/colour";
 import { applyPatterns } from "../patterns/hook";
 import { edgeBars, refreshEdges } from "../colour/edges";
 import { coverBars } from "../layout/reference-covers";
@@ -483,10 +483,6 @@ const make = (figure: HTMLElement, config: Config): TablechartChart | null => {
 // slide deck that gives its charts other colours on a dark slide. Those are followed too, also when the colours fade to the new ones.
 let following = false;
 const looks = new WeakMap<HTMLElement, string>();
-
-// The colours a chart depends on: its text and the paint of its first marks. The background is measured on its own.
-const lookOf = (figure: HTMLElement): string =>
-	[getComputedStyle(figure).color, ...[...figure.querySelectorAll(".tablechart-bar, .tablechart-piece, .tablechart-slice")].slice(0, 8).map(paintOf)].join();
 
 const followScheme = (): void => {
 	if (following || typeof matchMedia !== "function") return;
