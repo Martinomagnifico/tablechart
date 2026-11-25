@@ -44,6 +44,8 @@ const fitsIn = (at: number[], width: number, tall: number, cx: number, cy: numbe
 		})
 	);
 
+const RING_REFERENCE = 250;
+
 /** Each slice is a circle with one dash, so the ring draws itself round. A total row is the central value. */
 const slices = (rows: Row[]): Row[] => rows.filter((row) => !row.isTotal);
 
@@ -180,7 +182,9 @@ const ring = (fill?: number): ChartType => ({
 		// A gap is a line across the ring, cut with a mask: a shorter dash would leave a gap wider outside than inside.
 		// `grow` makes every cut wider, for the slices inside an edge: the gaps, the rounded corners, and the inside and outside.
 		const pie = radius - thickness / 2 <= unit;
-		const gap = Number.parseFloat(getComputedStyle(svg).getPropertyValue("--tablechart-slice-gap").trim() || "4");
+		// The gap grows with the ring, not with the chart: 4 fits an outer radius of 250 (a donut 512px wide).
+		const ringScale = outer / RING_REFERENCE;
+		const gap = Number.parseFloat(getComputedStyle(svg).getPropertyValue("--tablechart-slice-gap").trim() || "4") * ringScale;
 
 		const gapMask = (id: string, grow: number): SVGMaskElement => {
 			const mask = svgEl("mask", { id, maskUnits: "userSpaceOnUse" });
@@ -197,7 +201,7 @@ const ring = (fill?: number): ChartType => ({
 					y2: middleY + Math.sin(angle) * outerEnd,
 				});
 
-				if (grow) line.style.strokeWidth = `calc(var(--tablechart-slice-gap, 4) + ${short(2 * grow)})`;
+				line.style.strokeWidth = `calc(var(--tablechart-slice-gap, 4) * ${short(ringScale)} + ${short(2 * grow)})`;
 				mask.appendChild(line);
 			}
 

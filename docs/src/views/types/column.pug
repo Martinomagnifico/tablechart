@@ -81,7 +81,7 @@ block content
 
 		p The height of a chart is a share of its width, set with #[code data-chart-aspect]. The default is #[code 0.38].
 
-		p On a narrow screen, a chart is never less high than #[code --tablechart-min-height]: #[code 200px] by default. Below that width, the height does not change. It can be in #[code px], #[code em] or #[code rem], or #[code none] for no minimum. On a wide screen, #[code --tablechart-max-height] does the same at the top. See #[a(href=url('/styling/parts.html#height')) Height].
+		p On a narrow screen, a chart is never less high than #[code --tablechart-min-height]: #[code 200px] by default. Below that width, the height does not change. It can be in #[code px], #[code em] or #[code rem], or #[code none] for no minimum. On a wide screen, #[code --tablechart-max-height] does the same at the top. See #[a(href=url('/styling/size.html')) Size and layout].
 
 		+chart(null, '1')
 			figure(data-chart="column" data-chart-aspect="0.6")
@@ -114,6 +114,8 @@ block content
 								th= row[0]
 								td= row[1]
 
+		h3#below-zero-several-series Several series
+
 		p With several series, each column of a group hangs down or stands up on its own.
 
 		+chart
@@ -139,6 +141,11 @@ block content
 
 		p If the table has more than one value column, each row is a group, with one column for each value column. The column headers are the names in the legend under the chart.
 
+		+chartStyle.
+			.granny {
+				--tablechart-bar-color: light-dark(#3a6413, #7fb03f);
+			}
+
 		+chart(null, '5')
 			figure(data-chart="column")
 				figcaption
@@ -159,11 +166,6 @@ block content
 								td= row[2]
 
 		p Each column of a group is a bit lighter than the one before it. If you want to set a colour for each, use a #[a(href=url('/styling/colours.html')) palette]. A class on a row styles its whole group, like the Granny Smith here:
-
-		+style.
-			.granny {
-				--tablechart-bar-color: light-dark(#3a6413, #7fb03f);
-			}
 
 		p If the values are wider than their columns, they all get smaller together, down to half their size. If they still do not fit, the chart has to omit all of them. If you hover over a group of columns (or tap it on a touch device), a tooltip shows all its values.
 
@@ -191,6 +193,8 @@ block content
 								td= row[2]
 
 		p A value is shown inside its part of the column if it fits. If it does not fit, the chart has to omit it. If you hover over the column (or tap it on a touch device), a tooltip shows all its values.
+
+		h3#stacked-columns-below-zero Below zero
 
 		p Below zero, the parts of a stack go down from the baseline. The total is the sum of all parts, above the column, or under it if the whole stack is below zero.
 

@@ -67,6 +67,12 @@ block content
 
 		p If you want to show groups, add #[code data-group] to the header of a column with names, such as "Eating" and "Cooking". Each group then has its own colour, its own shape (a circle, a triangle, a square or a diamond) and an entry in the legend. The colours are #[code --tablechart-color-1], #[code --tablechart-color-2] and so on. See #[a(href=url('/styling/colours.html')) Colours].
 
+		+chartStyle.
+			.scatter-colours {
+				--tablechart-color-1: #3f7fbf;
+				--tablechart-color-2: #d9844f;
+			}
+
 		+chart(null, '5')
 			figure.scatter-colours(data-chart="scatter")
 				figcaption: b Eating and cooking apples
@@ -86,12 +92,6 @@ block content
 								td= row[2]
 								td= row[3]
 								td= row[4]
-
-		+style.
-			.scatter-colours {
-				--tablechart-color-1: #3f7fbf;
-				--tablechart-color-2: #d9844f;
-			}
 
 		p The group names are cells of the table, so screen readers read them. If the figure has #[code data-chart-keys], each group name gets a translation key, such as #[code apples-group1]. See #[a(href=url('/features/translation.html')) Translation].
 
@@ -189,7 +189,7 @@ block content
 
 		p A marker grows from its middle as the chart builds, with the easing of the chart. #[code --tablechart-animation-marker-ease] sets the easing of the markers only. If it goes above 1, a marker grows a bit too large and settles, and with a #[code linear()] curve it bounces a few times. A bounce is easier to see with a longer element time, such as #[code 1.2s]. The element time can be as long as the maximum, #[code 2s] by default.
 
-		+style.
+		+chartStyle.
 			.elastic {
 				--tablechart-animation-marker-ease: linear(0, 0.64 10%, 1.11 20%, 1.21 28%, 1.11 40%, 0.98 52%, 0.95 62%, 0.98 75%, 1.01 88%, 1);
 				--tablechart-animation-element-duration: 1.2s;

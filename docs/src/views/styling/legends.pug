@@ -63,7 +63,7 @@ block content
 
 		p A legend is as wide as its names. In this example, it has a border, padding and rounded corners.
 
-		+style.
+		+chartStyle.
 			.boxed-legend {
 				--tablechart-legend-border: 1px solid currentColor;
 				--tablechart-legend-padding: 0.3em 0.8em;
@@ -89,7 +89,7 @@ block content
 
 		p Inside the chart, the legend has some padding by default (#[code 0.4em 0.6em]), so a border of your own does not touch the names. It keeps #[code --tablechart-legend-inset] from the edges of the chart, and the gridlines leave that space around the legend free too.
 
-		+style.
+		+chartStyle.
 			.boxed-inside {
 				--tablechart-legend-border: 1px solid currentColor;
 				--tablechart-legend-radius: 0.4em;
@@ -121,7 +121,7 @@ block content
 
 		p In this example, the legend is inside the chart, without a border. Its background is lighter than the page in light mode, and darker in dark mode, so the legend stands out a little in both.
 
-		+style.
+		+chartStyle.
 			.soft-legend {
 				--tablechart-legend-surface: light-dark(rgb(255 255 255 / 0.6), rgb(0 0 0 / 0.3));
 				--tablechart-legend-radius: 0.5em;

@@ -147,7 +147,7 @@ block content
 					td: code --tablechart-area-color
 					td The colour of the fill. By default, the colour of the line.
 
-		+style.
+		+chartStyle.
 			.strong-area {
 				--tablechart-area-opacity: 0.5;
 			}
@@ -185,6 +185,8 @@ block content
 								td= row[2]
 
 		p Stacked areas do not overlap, so their default opacity is #[code 0.5].
+
+		h3#stacked-areas-below-zero Below zero
 
 		p In a stack, each area adds its value to the one before it, also below zero. The top line is the total. A number of a part below zero is in the tooltip of its row, so it does not cover the number of the area under it.
 

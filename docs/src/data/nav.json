@@ -246,6 +246,11 @@
                     "href": "/styling/parts.html"
                 },
                 {
+                    "text": "Styling | Size and layout",
+                    "label": "Size and layout",
+                    "href": "/styling/size.html"
+                },
+                {
                     "text": "Styling | Text",
                     "label": "Text",
                     "href": "/styling/text.html"

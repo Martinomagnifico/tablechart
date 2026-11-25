@@ -16,7 +16,7 @@ block content
 
 		p Each element takes #[code --tablechart-animation-element-duration], the next one starts after #[code --tablechart-animation-stagger] of that time, and if the whole chart would take longer than #[code --tablechart-animation-max], the starts move closer together.
 
-		+style.
+		+chartStyle.
 			.slow {
 				--tablechart-animation-element-duration: 0.9s;
 				--tablechart-animation-stagger: 0.5;
@@ -113,9 +113,11 @@ block content
 								th= row[0]
 								td= row[1]
 
+		h3#waterfall-lower-stagger A lower stagger
+
 		p With a lower stagger, the columns overlap more. At 1, each column starts when the one before it is finished.
 
-		+style.
+		+chartStyle.
 			.overlap {
 				--tablechart-animation-stagger: 0.25;
 			}
@@ -144,8 +146,10 @@ block content
 								th= row[0]
 								td= row[1]
 
+		h3#donut-stagger-of-1 A stagger of 1
+
 		p With a stagger of 1, each slice starts when the one before it is finished.
-		+style.
+		+chartStyle.
 			.together {
 				--tablechart-animation-stagger: 1;
 			}

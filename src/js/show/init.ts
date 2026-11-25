@@ -17,6 +17,7 @@ import { adoptTables, readMarkdownRows } from "../build/sources";
 import { loadSources } from "../build/source";
 import { stepTo } from "./steps";
 import { releaseTooltip } from "./tooltip";
+import { fills } from "../shared/fill";
 import { listenToLegend, seriesOff, toggleGroup, toggleSeries } from "./toggle";
 import type { ChartState } from "../types";
 
@@ -193,8 +194,9 @@ const watch = (first: ChartState, config: Config): TablechartChart => {
 	let state = first;
 	let kind = kindFor(state.figure);
 
-	// The width it was last rendered at; null until it is rendered.
+	// The width it was last rendered at; null until it is rendered. With `fill`, the height of the figure too.
 	let placed: number | null = null;
+	let placedHeight = 0;
 
 	// The contrast is checked once per chart, also when it is rendered again from scratch.
 	let checked = false;
@@ -251,7 +253,8 @@ const watch = (first: ChartState, config: Config): TablechartChart => {
 	const place = (): void => {
 		switchKind();
 		const width = state.plot.clientWidth;
-		if (!width || width === placed) return;
+		const height = fills(state.figure) ? state.figure.clientHeight : 0;
+		if (!width || (width === placed && height === placedHeight)) return;
 
 		// New marks of a chart that steps start at their step, without moving there from fully shown.
 		const settling = !!state.plan && state.figure.classList.contains(SHOWN_CLASS);
@@ -280,6 +283,7 @@ const watch = (first: ChartState, config: Config): TablechartChart => {
 		}
 
 		placed = width;
+		placedHeight = fills(state.figure) ? state.figure.clientHeight : 0;
 		if (keepShown) setShown(state, true, true);
 		keepShown = false;
 		void show();

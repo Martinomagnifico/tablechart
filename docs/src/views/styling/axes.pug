@@ -121,7 +121,7 @@ block content
 
 		p In this example the axes are lighter and the gridlines are stronger.
 
-		+style.
+		+chartStyle.
 			.soft-axes {
 				--tablechart-axis-color: color-mix(in oklab, currentColor 25%, transparent);
 				--tablechart-grid-opacity: 0.25;
@@ -135,7 +135,7 @@ block content
 
 		p The gridlines are one #[code path] with the class #[code tablechart-grid]. If you want to set more than the variables (such as dashes), use CSS on that class. A dash is in pixels, at any size of the chart.
 
-		+style.
+		+chartStyle.
 			.dashed-grid .tablechart-grid {
 				stroke-dasharray: 1 3;
 				opacity: 0.4;
@@ -149,7 +149,7 @@ block content
 
 		p #[code --tablechart-axis-size] sets the size of the numbers and the titles along the axes. If you want to style them separately, use the class #[code tablechart-tick] for the numbers and #[code tablechart-axis-title] for the titles.
 
-		+style.
+		+chartStyle.
 			.small-axes {
 				--tablechart-axis-size: 0.8em;
 			}
@@ -163,9 +163,11 @@ block content
 
 		p If the numbers are smaller, there is room for more of them, so the axis may show more numbers.
 
+		h3#lighter-numbers Lighter or darker numbers
+
 		p If you want to make the numbers lighter or darker than the names, set #[code --tablechart-axis-text-color]. The names have their own colour, #[code --tablechart-name-color].
 
-		+style.
+		+chartStyle.
 			.light-axes {
 				--tablechart-axis-text-color: color-mix(in oklab, currentColor 65%, transparent);
 			}

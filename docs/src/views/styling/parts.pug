@@ -16,7 +16,7 @@ block content
 
 		p These variables set the lines of a line chart or an area chart, and their markers. The colours of the lines are on #[a(href=url('/styling/colours.html')) Colours]. Which line gets which marker and pattern is on #[a(href=url('/types/line.html#markers')) Line].
 
-		+style.
+		+chartStyle.
 			.bold-lines {
 				--tablechart-series-width: 3px;
 				--tablechart-series-dash: 10 6;
@@ -71,7 +71,7 @@ block content
 
 		p The baseline and the connectors between waterfall steps each have a colour, width and opacity. #[code --tablechart-connector-dash] sets the dashes.
 
-		+style.
+		+chartStyle.
 			.dotty {
 				--tablechart-connector-width: 2.5px;
 				--tablechart-connector-dash: 0 6;
@@ -97,7 +97,7 @@ block content
 
 		p The label of an annotation (such as a bracket, a trend arrow, a note or a reference line) is a box with rounded corners by default. These variables set its corners, padding, border and background for every label. If you want an ellipse, set the corners to #[code 50%], with more padding at the sides, so the text stays clear of the curve:
 
-		+style.
+		+chartStyle.
 			.ellipse {
 				--tablechart-label-radius: 50%;
 				--tablechart-label-padding: 0.5em 1.25em;
@@ -114,11 +114,13 @@ block content
 				.chart-annotations
 					span(data-annotation="bracket") +11%
 
+		h3#reference-line-labels Labels of reference lines
+
 		p If you want the labels of reference lines to look different from the other labels, the same variables with #[code reference] in the name set only those, such as #[code --tablechart-reference-label-radius: 0] for square corners. If one is not set, the label of a reference line uses the variable for every label.
 
 		p In this chart, the label of the reference line is a small dark box with rounded corners, and the label of the bracket keeps the look of every label. If a label has a background, its text gets the colour with enough contrast, like a number inside a bar. If you want another colour, set #[code --tablechart-label-color], or #[code --tablechart-reference-label-color] for only the labels of reference lines.
 
-		+style.
+		+chartStyle.
 			.dark-labels {
 				--tablechart-reference-label-surface: #1f2d33;
 				--tablechart-reference-label-border-width: 0;
@@ -143,7 +145,7 @@ block content
 
 		p A bar is never wider than #[code --tablechart-bar-max]: #[code 60px] by default. It can be in #[code px], #[code %] of the chart width, #[code em] or #[code rem], or #[code none] for no maximum.
 
-		+style.
+		+chartStyle.
 			.narrow-bars {
 				--tablechart-bar-max: 24px;
 			}
@@ -157,96 +159,13 @@ block content
 								th= row[0]
 								td= row[1]
 
-	+section("Height")
-
-		p A chart gets higher with its width. If you want it to stop at a certain height, set #[code --tablechart-max-height]. Above that height, the chart only gets wider. If you want one height at every width (such as in a dashboard tile), set #[code --tablechart-height]. Both can be in #[code px], #[code em] or #[code rem].
-
-		p If the bars of a bar chart need more room than the maximum, the chart gets that room.
-
-		p The height is the width times #[code data-chart-aspect], between the minimum and the maximum. So these three values set the shape of a chart at every width. In this example, a chart narrower than 320px is taller than it is wide. Between 320px and 480px it is square. Wider than 480px, it is wider than it is high, and it does not get higher.
-
-		+style.
-			.tall-chart {
-				--tablechart-min-height: 320px;
-				--tablechart-max-height: 480px;
-			}
-
-		+chart(null, '1')
-			figure.tall-chart(data-chart="column" data-chart-aspect="1")
-				table
-					tbody
-						each row in [['Spring', '58'], ['Summer', '72'], ['Autumn', '70'], ['Winter', '91']]
-							tr
-								th= row[0]
-								td= row[1]
-
-		+style.
-			.low-chart {
-				--tablechart-max-height: 240px;
-			}
-
-		+chart(null, '1')
-			figure.low-chart(data-chart="column")
-				table
-					tbody
-						each row in [['Spring', '58'], ['Summer', '72'], ['Autumn', '70'], ['Winter', '91']]
-							tr
-								th= row[0]
-								td= row[1]
-
-	+section("Charts side by side")
-
-		p If the names under one chart take two lines and those under the chart next to it take one, the baselines of the charts do not line up. If you want them to line up, add #[code data-chart-group] to an element around the charts. Charts on one line of the page then get a row of names of the same height. Charts on another line have their own height, so this also works in a grid that wraps.
-
-		p If the charts are in different places, add #[code data-chart-group="sales"] to each, with the same name.
-
-		.card
-			.demo
-				div.chart-row(data-chart-group)
-					figure(data-chart="column")
-						table
-							tbody
-								each row in [['Elstar from the orchard', '58'], ['Jonagold from the hill', '72'], ['Cox from the old trees', '70']]
-									tr
-										th= row[0]
-										td= row[1]
-					figure(data-chart="column")
-						table
-							tbody
-								each row in [['2024', '41'], ['2025', '52']]
-									tr
-										th= row[0]
-										td= row[1]
-
-		p If the values of the charts can be compared, also add #[code data-chart-group-scale]. All charts of the group then use one scale, from the lowest to the highest value of them all. Charts on one line of the page also get the same plot height, so the same value is the same height. If the units of the charts differ (such as euros and percentages), leave it out. A waterfall chart and a chart with a break in its scale keep their own scale.
-
-		.card
-			.demo
-				div.chart-row(data-chart-group data-chart-group-scale)
-					figure(data-chart="column")
-						figcaption: b Elstar
-						table
-							tbody
-								each row in [['2023', '58'], ['2024', '72'], ['2025', '70']]
-									tr
-										th= row[0]
-										td= row[1]
-					figure(data-chart="column")
-						figcaption: b Cox
-						table
-							tbody
-								each row in [['2024', '41'], ['2025', '52']]
-									tr
-										th= row[0]
-										td= row[1]
-
 	+section("Rounded ends")
 
 		p #[code --tablechart-corner-radius] rounds the corners of columns, bars and donut slices, in #[code px] or #[code em]. If one of them needs another value, #[code --tablechart-bar-radius] sets it for columns and bars, and #[code --tablechart-slice-radius] for slices.
 
 		p On a column or bar, the end that shows the value gets rounded. The end at the baseline is square. In a stack, only the outer end of the stack is rounded. A column shorter than the radius gets a smaller radius. The columns of a waterfall are always square.
 
-		+style.
+		+chartStyle.
 			.rounded-corners {
 				--tablechart-corner-radius: 6px;
 			}

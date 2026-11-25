@@ -59,6 +59,9 @@ export const agree = (figure: HTMLElement, layoutOne: (state: ChartState, config
 	agreeing = false;
 };
 
+/** The state of a chart that was rendered, to render it again. */
+export const rememberedOf = (figure: HTMLElement) => laidOut.get(figure);
+
 /** Keeps a chart that was rendered, so its group can render it again. */
 export const remember = (state: ChartState, config: Config): void => {
 	laidOut.set(state.figure, { state, config });

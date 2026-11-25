@@ -71,6 +71,8 @@ block content
 								th= row[0]
 								td= row[1]
 
+		h3#below-zero-several-series Several series
+
 		p With several series, each bar of a group goes left or right on its own.
 
 		+chart
@@ -140,9 +142,11 @@ block content
 
 		p A value is shown inside its part of the bar if it fits. If it does not fit, the chart has to omit it. If you hover over the bar (or tap it on a touch device), a tooltip shows all its values.
 
-		p Below zero, the parts of a stack go left from the zero line. The total is the sum of all parts, after the bar, or before it if the whole stack is below zero.
-
 		p If you want only the values inside the parts, or only the totals, set #[code data-chart-values]. See #[a(href=url('/types/column.html#values-in-a-stack')) Values in a stack].
+
+		h3#stacked-bars-below-zero Below zero
+
+		p Below zero, the parts of a stack go left from the zero line. The total is the sum of all parts, after the bar, or before it if the whole stack is below zero.
 
 		+chart
 			figure(data-chart="bar" data-chart-stack)
@@ -169,6 +173,12 @@ block content
 
 		p The group column is not a series: it has no bars and no values. The tooltip shows the value and the name of the group. A bar whose group cell is empty keeps the colour of the series, and has no entry in the legend.
 
+		+chartStyle.
+			.group-colours {
+				--tablechart-color-1: #3f7fbf;
+				--tablechart-color-2: #d9844f;
+			}
+
 		+chart(null, '5')
 			figure.group-colours(data-chart="bar")
 				figcaption
@@ -188,13 +198,9 @@ block content
 								td= row[1]
 								td= row[2]
 
-		+style.
-			.group-colours {
-				--tablechart-color-1: #3f7fbf;
-				--tablechart-color-2: #d9844f;
-			}
-
 		p A chart with groups has one series. On a chart with several series, or a stacked chart, every series already has its own colour, so #[code data-group] does nothing there, and the console says so.
+
+		h3#turn-groups-off-and-on Turn groups off and on
 
 		p With #[code data-chart-legend="toggle"], each group in the legend is a button. If you click a group, its bars go, the other bars close up, and the scale fits what is left. The table, and so a screen reader, still has all rows. See #[a(href=url('/features/legends.html#turn-series-off-and-on')) Turn series off and on].
 

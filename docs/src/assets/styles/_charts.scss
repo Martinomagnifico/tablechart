@@ -129,8 +129,8 @@
 	--tablechart-value-contrast: 7;
 }
 
-// A donut or pie is as tall as it is wide, so on its own it gets a narrower box.
-.demo :is([data-chart="donut"], [data-chart="pie"]) {
+// A donut or pie is as tall as it is wide, so on its own it gets a narrower box, unless the example needs the room.
+.demo:not(.wide-demo) :is([data-chart="donut"], [data-chart="pie"]) {
 	max-width: 32rem;
 	margin-inline: auto;
 }
@@ -211,7 +211,7 @@
 	}
 }
 
-// The chart that the Wide and Narrow buttons of How it works resize.
+// The chart that the slider on Styling > Size resizes.
 .size-demo {
 	--tablechart-min-height: 200px;
 	--tablechart-max-height: 250px;

@@ -388,14 +388,24 @@ mixin chartControls(c)
 			each one, i in c.buttons
 				button(type="button" aria-pressed=i === 0 ? "true" : "false")&attributes(one.attrs)= one.text
 
+//- The CSS of a +chartStyle right before it is shown between the chart and its HTML.
 mixin chart(label, lines, controls)
 	.card
 		if controls
 			+chartControls(controls)
 		.demo&attributes(attributes)
 			block
+		+chartCss()
 		+codeblock('HTML', label, lines)
 			block
+
+//- The CSS of the +chartStyle before it, for a card written out by hand.
+mixin chartCss()
+	- const css = pug_mixins.pendingCss
+	- pug_mixins.pendingCss = null
+	if css
+		+codeblock('CSS')
+			!= css
 
 
 //- CSS that is applied on the page and shown as code, from the same text. Write
@@ -405,6 +415,15 @@ mixin style(label)
 		block
 	+codeblock('CSS', label)
 		block
+
+//- CSS for the +chart right after it: applied on the page, and shown in the card of that chart. Write it like +style.
+mixin chartStyle()
+	- var outerBuffer = pug_html
+	- pug_html = ''
+	block
+	- pug_mixins.pendingCss = pug_html
+	- pug_html = outerBuffer
+	style!= pug_mixins.pendingCss
 
 
 //- The apples demo of values inside bars, with a dropdown for how contrast is measured. Its styles are in _charts.scss, its script in main.js.

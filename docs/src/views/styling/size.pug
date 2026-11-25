@@ -1,0 +1,266 @@
+extends /views/templates/layouts/_base
+
+append variables
+	- pagetitle = "Styling | Size and layout"
+	- pagedescription = "The width and the height of a chart in Tablechart: the aspect, a minimum and a maximum, a fixed height, a chart that fills a box, and charts side by side."
+
+block content
+	.lane
+		.container
+			.page-header
+				h1 Size and layout
+
+				p.lead The width and the height of a chart, and charts side by side.
+
+	+section("What does what")
+
+		p A chart is as wide as its parent. The height follows from these settings. The heights are for the chart itself: the title, a legend at the top or under the chart, and the names under the chart come on top of them. Only #[code fill] counts the whole figure.
+
+		table
+			thead
+				tr
+					th Setting
+					th Sets
+					th Default
+			tbody
+				tr
+					td: code data-chart-aspect
+					td The height as a share of the width: #[code 0.5] is half as high as wide
+					td #[code 0.38], #[code 0.5] for a bar chart, #[code 0.66] for a donut and a pie, #[code 0.62] for a scatter chart
+				tr
+					td: code --tablechart-min-height
+					td The least height, for a narrow chart, or #[code none] for no minimum
+					td: code 200px
+				tr
+					td: code --tablechart-max-height
+					td The most height, for a wide chart. Above it, the chart only gets wider
+					td: code none
+				tr
+					td #[code --tablechart-height]: a length
+					td One height at every width. The aspect, the minimum and the maximum do not count
+					td: code none
+				tr
+					td #[code --tablechart-height]: #[code fill]
+					td The height of the figure, if the figure has a height from CSS
+					td
+
+		p The lengths can be in #[code px], #[code em] or #[code rem]. If the bars of a bar chart need more room than the height gives, the chart gets that room. If the width or the height changes, the chart is rendered again.
+
+	+section("Height from the width")
+
+		p The height of a chart is its width times #[code data-chart-aspect]. #[code --tablechart-min-height] and #[code --tablechart-max-height] limit that height: the chart is never lower than the minimum height, and never higher than the maximum height.
+
+		p In this example, #[code data-chart-aspect] is #[code 1], the minimum height is #[code(data-clamp="min") 200px] and the maximum height is #[code(data-clamp="max") 250px]. If you move the slider, the width of the chart changes, and the text under it shows what happens to the height.
+
+		.card.clamp-demo
+			.playground-row
+				label(for="clamp-width") Width
+				input#clamp-width(type="range" min="130" max="640" step="5" value="640")
+				output#clamp-value(for="clamp-width")
+			.demo
+				.clamp-zones(aria-hidden="true")
+					svg(data-zone="min" viewBox="0 0 24 24")
+						path(d="m10 7 2-2 2 2")
+						path(d="M12 19V5")
+						path(d="m14 17-2 2-2-2")
+						rect(x="6" y="2" width="12" height="20" rx="2")
+					svg(data-zone="aspect" viewBox="0 0 24 24")
+						path(d="M10.5 7H7v3.5")
+						path(d="M13.5 17H17v-3.5")
+						path(d="m7 7 10 10")
+						rect(x="4" y="4" width="16" height="16" rx="2")
+					svg(data-zone="max" viewBox="0 0 24 24")
+						path(d="m17 10 2 2-2 2")
+						path(d="M19 12H5")
+						path(d="m7 14-2-2 2-2")
+						rect(x="2" y="6" width="20" height="12" rx="2")
+				.size-box
+					figure.size-demo(data-chart="column" data-chart-aspect="1")
+						table
+							tbody
+								each row in [['Jan', '41'], ['Feb', '52'], ['Mar', '74'], ['Apr', '88']]
+									tr
+										th= row[0]
+										td= row[1]
+
+			p.clamp-note(aria-live="polite")
+
+		h3#only-a-maximum-height Only a maximum height
+
+		p If only #[code --tablechart-max-height] is set, the chart follows the aspect until it reaches that height. In this example, the chart is never higher than 240px.
+
+		+chartStyle.
+			.low-chart {
+				--tablechart-max-height: 240px;
+			}
+
+		+chart(null, '1')
+			figure.low-chart(data-chart="column")
+				table
+					tbody
+						each row in [['Spring', '58'], ['Summer', '72'], ['Autumn', '70'], ['Winter', '91']]
+							tr
+								th= row[0]
+								td= row[1]
+
+	+section("One height at every width")
+
+		p If #[code --tablechart-height] is a length, the chart has that height at every width. In this example, the bar chart is 200px high. If the page gets wider, the bars only get longer.
+
+		+chartStyle.
+			.fixed-chart {
+				--tablechart-height: 200px;
+			}
+
+		+chart(null, '1')
+			figure.fixed-chart(data-chart="bar")
+				table
+					tbody
+						each row in [['Spring', '58'], ['Summer', '72'], ['Autumn', '70'], ['Winter', '91']]
+							tr
+								th= row[0]
+								td= row[1]
+
+	+section("Fill the height of a box")
+
+		p If #[code --tablechart-height] is #[code fill], the chart fills the height of its figure. The figure needs a height from CSS (such as #[code height: 100%] in a box with a height, a grid cell or a dashboard tile). The chart gets that height, less the title, the legend and the names under it.
+
+		p In this example, the box is 360px high. If you pick another height for the box, the chart fills it again.
+
+		+chartStyle.
+			.chart-box {
+				height: 360px;
+			}
+
+			.chart-box figure {
+				height: 100%;
+				--tablechart-height: fill;
+			}
+
+		+chart(null, '1-2', { class: 'height-toggle', label: 'Height of the box', buttons: [{ text: '360px', attrs: { 'data-height': '' } }, { text: '240px', attrs: { 'data-height': '240px' } }, { text: '480px', attrs: { 'data-height': '480px' } }] })
+			.chart-box
+				figure(data-chart="column" data-chart-legend)
+					figcaption: b Apples per season
+					table
+						thead
+							tr
+								th Season
+								th North
+								th South
+						tbody
+							each row in [['Spring', '58', '30'], ['Summer', '72', '44'], ['Autumn', '70', '41'], ['Winter', '91', '60']]
+								tr
+									th= row[0]
+									td= row[1]
+									td= row[2]
+
+		p If the figure has no height from CSS, #[code fill] has no effect, and the chart keeps its aspect.
+
+	+section("Inside a grid or a flex container")
+
+		p In a grid, a chart is as wide as its cell. If the rows of the grid have a height (such as the tiles of a dashboard), a chart with #[code fill] is as high as its row. In this example, the rows are 280px high. The chart with a title and a legend gets less room for the columns. 
+		
+		p With #[code data-chart-group] on the grid, the baselines of both charts can line up too, see below:#[a(href=url('/styling/size.html#charts-side-by-side')) Charts side by side].
+
+		+chartStyle.
+			.tiles {
+				display: grid;
+				grid-template-columns: repeat(auto-fit, minmax(16em, 1fr));
+				grid-auto-rows: 280px;
+				gap: 1.5rem;
+			}
+
+			.tiles figure {
+				--tablechart-height: fill;
+			}
+
+		+chart(null, '1')
+			.tiles
+				figure(data-chart="column" data-chart-legend)
+					figcaption: b Apples per season
+					table
+						thead
+							tr
+								th Season
+								th North
+								th South
+						tbody
+							each row in [['Spring', '58', '30'], ['Summer', '72', '44'], ['Autumn', '70', '41'], ['Winter', '91', '60']]
+								tr
+									th= row[0]
+									td= row[1]
+									td= row[2]
+				figure(data-chart="line")
+					table
+						tbody
+							each row in [['Spring', '41'], ['Summer', '52'], ['Autumn', '74'], ['Winter', '88']]
+								tr
+									th= row[0]
+									td= row[1]
+
+		p In a flex row, a figure is only as wide as its content, so the chart gets very narrow. If a chart is in a flex row, the figure needs #[code flex: 1].
+
+		p In a flex column with a height, a figure with #[code fill] needs #[code flex: 1] and #[code min-height: 0] to get the rest of that height.
+
+		+codeblock('CSS').
+			.row figure {
+			  flex: 1;
+			}
+
+			.column figure {
+			  flex: 1;
+			  min-height: 0;
+			  --tablechart-height: fill;
+			}
+
+	+section("Charts side by side")
+
+		p If the names under one chart take two lines and those under the chart next to it take one, the baselines of the charts do not line up. The same goes for a legend under one chart and not under the other. If you want them to line up, add #[code data-chart-group] to an element around the charts. Charts on one line of the page then get the same room under the chart, for the names and the legend. Charts on another line can get another height, so this also works in a grid that wraps.
+
+		p If the charts are in different places, add #[code data-chart-group="sales"] to each, with the same name.
+
+		.card
+			.demo
+				div.chart-row(data-chart-group)
+					figure(data-chart="column")
+						table
+							tbody
+								each row in [['Elstar from the orchard', '58'], ['Jonagold from the hill', '72'], ['Cox from the old trees', '70']]
+									tr
+										th= row[0]
+										td= row[1]
+					figure(data-chart="column")
+						table
+							tbody
+								each row in [['2024', '41'], ['2025', '52']]
+									tr
+										th= row[0]
+										td= row[1]
+
+		h3#one-scale One scale
+
+		p If the values of the charts can be compared, also add #[code data-chart-group-scale]. All charts of the group then use one scale, from the lowest to the highest value of them all. Charts on one line of the page also get the same plot height, so the same value is the same height. If the units of the charts differ (such as euros and percentages), leave it out. A waterfall chart and a chart with a break in its scale do not use the shared scale.
+
+		.card
+			.demo
+				div.chart-row(data-chart-group data-chart-group-scale)
+					figure(data-chart="column")
+						figcaption: b Elstar
+						table
+							tbody
+								each row in [['2023', '58'], ['2024', '72'], ['2025', '70']]
+									tr
+										th= row[0]
+										td= row[1]
+					figure(data-chart="column")
+						figcaption: b Cox
+						table
+							tbody
+								each row in [['2024', '41'], ['2025', '52']]
+									tr
+										th= row[0]
+										td= row[1]
+
+	+section("Next")
+
+		p See #[a(href=url('/styling/text.html')) Text] for the sizes of the text in a chart.

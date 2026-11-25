@@ -4,6 +4,8 @@
 
 ### Added
 - `legendPlace` and `data-chart-legend-place` put the legend at the top, or inside the chart in a free corner.
+- `--tablechart-height: fill`, for a chart that fills the height of its box.
+- `data-chart-group` also lines up the baselines of charts with a legend under one of them.
 - Patterns, to tell series apart without colour alone.
 - Diverging chart, an additional type.
 - Colours by group on bar and column charts, with `data-group`.
@@ -42,6 +44,9 @@
 - With legend toggles, the name of the last series that is on cannot be clicked or focused, because it cannot be turned off.
 
 ### Fixed
+- A chart with `--tablechart-height: fill` in a scaled parent, such as a slide, fits its box. Its padding and borders were measured unscaled, so it went past the bottom.
+- The gaps between the slices of a donut or pie grow with the ring, not with the width of the chart.
+- The last slice of a donut that sweeps slows down evenly, without a jump at the end.
 - A point that goes on a toggle shrinks where it was, also when the chart gets another scale or width.
 - A number that goes on a toggle keeps its size while it fades, also when the numbers that stay get larger.
 - Borders follow the colours a chart is shown with, such as on a slide after a dark one that changed them.

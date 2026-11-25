@@ -36,7 +36,7 @@ import { edgeBars } from "../colour/edges";
 import { applySteps } from "../show/steps";
 import { drawFrame, frameScalesOf, leftSeries, placeFrame, placeValueAxis, valueAxisOf } from "./chart-axes";
 import { placeBothAxes, rightScaleOf } from "./right-axis";
-import { agree, remember } from "./chart-group";
+import { agree, remember, rememberedOf } from "./chart-group";
 import { partsIn } from "../build/stack-values";
 import { colourGroups } from "./group-colours";
 import { fitNames, lineUpNames } from "./names";
@@ -166,6 +166,8 @@ export const layout = (state: ChartState, config: Config): boolean => {
 	return done;
 };
 
+let liningUp = false;
+
 const layoutOne = withCrop((state: ChartState, config: Config): boolean => {
 	const { plot, svg, rows, type, values, series, seriesValues, names, annotations } = state;
 	state.crosshair?.hide();
@@ -197,7 +199,7 @@ const layoutOne = withCrop((state: ChartState, config: Config): boolean => {
 	const unit = VIEWBOX_WIDTH / widthPx;
 	const [least, most] = heightRange(state.figure, unit);
 	const kept = state.keptHeight?.figureWidth === state.figure.clientWidth ? state.keptHeight.pixels * unit : null;
-	const shaped = kept ?? Math.min(VIEWBOX_WIDTH * aspect, most);
+	const shaped = least === most ? most : (kept ?? Math.min(VIEWBOX_WIDTH * aspect, most));
 
 	plot.classList.add(PLACED_CLASS);
 
@@ -726,6 +728,17 @@ const layoutOne = withCrop((state: ChartState, config: Config): boolean => {
 	inkNames(state.figure);
 	edgeBars(state.figure, svg);
 	coverBars(state.figure, svg);
-	lineUpNames(state.figure);
+
+	// A chart with `fill` gets less room for its plot when its group adds room under it; once, so it cannot go on.
+	const again = lineUpNames(state.figure);
+	if (!liningUp) {
+		liningUp = true;
+		for (const other of again) {
+			const one = rememberedOf(other);
+			if (one) layoutOne(one.state, one.config);
+		}
+		liningUp = false;
+	}
+
 	return true;
 });

@@ -66,6 +66,14 @@ const patternContrast = (colour: Colour, opacity: number): { contrast: number; n
 
 // ---------------------------------------------------------------------------------------------------------------------------------
 
+// More pairs than this only make the warning long; the first ones show what is the matter.
+const LISTED = 5;
+
+const listed = (pairs: string[]): string =>
+	pairs.length > LISTED ? `${pairs.slice(0, LISTED).join("; ")}, and ${pairs.length - LISTED} more pairs` : pairs.join("; ");
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+
 /**
  * Warns, in one message per chart, about series whose colours look nearly the same, to everyone or with a colour vision
  * deficiency, unless different patterns with enough contrast tell them apart. Lines have markers and dashes, and the columns of a
@@ -110,11 +118,11 @@ export const checkAlike = (figure: HTMLElement): void => {
 	if (!plain.length && !faint.length) return;
 
 	const lines = [`[${LIBRARY_NAME}] Some series look nearly the same.`];
-	if (plain.length) lines.push(`${plain.join("; ")}. Different patterns tell them apart: data-chart-patterns, with the patterns script.`);
+	if (plain.length) lines.push(`${listed(plain)}. Different patterns tell them apart: data-chart-patterns, with the patterns script.`);
 
 	if (faint.length)
 		lines.push(
-			`${faint.join("; ")}. Their patterns have a contrast of ${weakest.toFixed(2)}:1 with their colour. Telling them apart by pattern needs 3:1 (WCAG 1.4.11): --tablechart-pattern-opacity of at least ${needed}.`
+			`${listed(faint)}. Their patterns have a contrast of ${weakest.toFixed(2)}:1 with their colour. Telling them apart by pattern needs 3:1 (WCAG 1.4.11): --tablechart-pattern-opacity of at least ${needed}.`
 		);
 
 	console.warn(lines.join("\n"), figure);

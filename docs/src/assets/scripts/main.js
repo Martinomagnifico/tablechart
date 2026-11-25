@@ -21,6 +21,17 @@ document.querySelectorAll('.width-toggle').forEach((group) => {
 	});
 });
 
+document.querySelectorAll('.height-toggle').forEach((group) => {
+	const box = group.closest('.card')?.querySelector('.chart-box');
+	if (!box) return;
+	group.querySelectorAll('button').forEach((button) => {
+		button.addEventListener('click', () => {
+			group.querySelectorAll('button').forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
+			box.style.height = button.dataset.height;
+		});
+	});
+});
+
 // The slider of the example of the height: the width of the chart, and which of the three limits the height follows.
 document.querySelectorAll('.clamp-demo').forEach((card) => {
 	const slider = card.querySelector('input');
@@ -37,9 +48,9 @@ document.querySelectorAll('.clamp-demo').forEach((card) => {
 		const zone = width < min ? 'min' : width > max ? 'max' : 'aspect';
 		zones.forEach((one) => one.toggleAttribute('data-current', one.dataset.zone === zone));
 		note.textContent = {
-			min: `The width times the aspect is ${width}px, less than the minimum. So the height gets to be ${min}px.`,
-			aspect: `The width times the aspect is ${width}px, between the minimum and the maximum. So the height is ${width}px.`,
-			max: `The width times the aspect is ${width}px, more than the maximum. So the height gets to be ${max}px.`,
+			min: `The width times the aspect is ${width}px, less than the minimum height. So the height gets to be ${min}px.`,
+			aspect: `The width times the aspect is ${width}px, between the minimum height and the maximum height. So the height is ${width}px.`,
+			max: `The width times the aspect is ${width}px, more than the maximum height. So the height gets to be ${max}px.`,
 		}[zone];
 	};
 	// Not wider than the room there is. With more room, the three ranges are wider too.

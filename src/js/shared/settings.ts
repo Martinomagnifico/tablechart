@@ -1,6 +1,7 @@
 // Settings read from a figure: its CSS lengths and its on or off attributes.
 import { VIEWBOX_WIDTH } from "../config";
 import type { Config } from "../config";
+import { fillHeight } from "./fill";
 import type { Shape } from "../types";
 
 export const cssLength = (figure: HTMLElement, unit: number, name: string, fallback: string) => {
@@ -21,9 +22,10 @@ export const cssLength = (figure: HTMLElement, unit: number, name: string, fallb
 	return amount * size * unit;
 };
 
-/** The least and the most a chart may be high; `--tablechart-height` is both. */
+/** The least and the most a chart may be high; `--tablechart-height` is both, also with `fill`. */
 export const heightRange = (figure: HTMLElement, unit: number): [number, number] => {
-	const fixed = cssLength(figure, unit, "--tablechart-height", "none");
+	const filled = fillHeight(figure);
+	const fixed = filled === null ? cssLength(figure, unit, "--tablechart-height", "none") : filled * unit;
 	const least = fixed ?? cssLength(figure, unit, "--tablechart-min-height", "200px") ?? 0;
 	const most = fixed ?? cssLength(figure, unit, "--tablechart-max-height", "none") ?? Number.POSITIVE_INFINITY;
 	return [least, most];

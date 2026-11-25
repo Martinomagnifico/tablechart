@@ -94,6 +94,8 @@ block content
 								td(data-fragment)= row[1]
 								td(data-fragment)= row[2]
 
+		h3#steps-with-several-series Several series
+
 		p This works on any chart with several series. Grouped columns and bars arrive one at a time, and a stack is built piece by piece: first the bottom layer, then the next layer on top. The total above a stack arrives with its last piece. If you want another order, set #[code data-fragment-index] on the cells.
 
 		+chart(null, '7-9')
@@ -146,7 +148,7 @@ block content
 
 		p If you want only icons, at the sides of the chart and in the middle of it (like on a carousel), you can place the buttons over the chart and hide the text from sight. Screen readers still read it.
 
-		+style.
+		+chartStyle.
 			.carousel {
 				padding-inline: 2.5em;
 			}

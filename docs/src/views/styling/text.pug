@@ -20,7 +20,7 @@ block content
 
 		p #[code --tablechart-font-size] sets the size of all text in a chart: #[code 1em] by default. The other sizes are relative to it.
 
-		+style.
+		+chartStyle.
 			.sizes {
 				--tablechart-value-size: 2em;
 				--tablechart-name-size: 0.75em;
@@ -116,9 +116,11 @@ block content
 
 		+wcagDemo('wcag-text')
 
+		h3#value-align Where the value goes
+
 		p #[code --tablechart-value-align] sets where a value inside its bar goes: #[code start], where the bar starts, #[code center], or #[code end], where it ends. On a waterfall, a step down ends at the bottom. The value is as far from the start or end as the widest value is from the sides. Columns and bars use #[code end] by default, a waterfall #[code center].
 
-		+style.
+		+chartStyle.
 			.inside-start {
 				--tablechart-value-align: start;
 			}
@@ -136,15 +138,15 @@ block content
 
 		p With many columns on a narrow screen, smaller text lets more values fit. Short names under the chart help too: see #[a(href=url('/features/many-rows.html')) Many rows]. If the element around the chart is a container, #[code --tablechart-name-size] can use #[code clamp()] and #[code cqi], a share of the width of the container. The numbers are 1.3 times the name size, so they change with it. In this example, the names and values are full size from 500px wide, and get smaller below that, down to 75%. The title keeps its size.
 
-		+style.
+		p The buttons change the width of the example.
+
+		+chartStyle.
 			.text-box {
 				container-type: inline-size;
 			}
 			.text-box > [data-chart] {
 				--tablechart-name-size: clamp(0.7em, 3cqi, 0.95em);
 			}
-
-		p The buttons change the width of the example.
 
 		+chart(null, '1', { class: 'width-toggle', label: 'Width of the example', buttons: [{ text: 'Wide', attrs: { 'data-width': '' } }, { text: 'Narrow', attrs: { 'data-width': 'min(360px, 60%)' } }] })
 			.text-box

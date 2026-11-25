@@ -42,7 +42,7 @@ block content
 
 		p #[code --tablechart-bar-color] sets the colour of all bars, and of a single line.
 
-		+style.
+		+chartStyle.
 			.orange {
 				--tablechart-bar-color: #e4572e;
 			}
@@ -113,7 +113,7 @@ block content
 
 		p If a column or bar has a colour with less than 3:1 contrast with the background, it gets a border that has enough (WCAG 1.4.11). The border gets the colour of the bar, moved towards the text colour as far as needed. It is inside the bar, so the bar keeps its size. Where the bar is on the baseline, the baseline is its border. Then the baseline gets a contrast of 4.5:1, so it is darker than the borders. #[code --tablechart-bar-border-width] sets the width of the border (1px by default). If you want no border, set #[code --tablechart-bar-border: none].
 
-		+style.
+		+chartStyle.
 			.pale {
 				--tablechart-bar-color: light-dark(#f3d77a, #4a4a8a);
 			}
@@ -127,7 +127,11 @@ block content
 								th= row[0]
 								td= row[1]
 
-		+style.
+		h3#borders-on-rounded-bars Rounded corners
+
+		p If the bars have rounded corners, the border follows them.
+
+		+chartStyle.
 			.rounded-bars {
 				--tablechart-bar-radius: 6px;
 			}
@@ -141,9 +145,11 @@ block content
 								th= row[0]
 								td= row[1]
 
+		h3#borders-with-a-palette With a palette
+
 		p A palette works the same way: each series gets a border only if the colour of that series has too little contrast. In the chart below, the first two colours get a border and the third does not. Between the parts of a stack is a gap in the background colour. The parts have no border along it, and the borders at the sides go on across it. The squares in the legend and in the tooltip get the same border.
 
-		+style.
+		+chartStyle.
 			.pastel {
 				--tablechart-color-1: light-dark(#a8d8ea, #2e4a6b);
 				--tablechart-color-2: light-dark(#f6c6a8, #6b3a2e);
@@ -167,6 +173,8 @@ block content
 								td= row[2]
 								td= row[3]
 
+		h3#borders-on-donuts-and-pies Donuts and pies
+
 		p A slice of a donut or pie gets the same border, all round its shape: along the outside and the inside of the ring, along the gaps, and round the corners if the slices are rounded. A pie has no inside, so it has no border there. The squares in the legend get the border too.
 
 		+chart(null, '1')
@@ -182,7 +190,7 @@ block content
 								th= row[0]
 								td= row[1]
 
-		+style.
+		+chartStyle.
 			.rounded-slices {
 				--tablechart-slice-radius: 8px;
 			}
@@ -200,9 +208,11 @@ block content
 								th= row[0]
 								td= row[1]
 
+		h3#borders-on-combo-charts Combo charts
+
 		p In a combo chart, the columns get the border. A line gets no border, so in the chart below the line is set to a dark colour.
 
-		+style.
+		+chartStyle.
 			.pale-combo {
 				--tablechart-color-1: light-dark(#f3d77a, #4a4a8a);
 				--tablechart-color-2: light-dark(#7a4f00, #e8d48a);
@@ -227,7 +237,7 @@ block content
 
 		p If you want a border on every column, bar and slice, whatever its contrast, set #[code --tablechart-bar-border-color]. It is used instead of the border that Tablechart adds, and #[code --tablechart-bar-border-width] sets its width. On the class of a row, it gives one bar a different border. If your border has less than 3:1 contrast with the background, a warning in the console shows it.
 
-		+style.
+		+chartStyle.
 			.outlined {
 				--tablechart-bar-color: light-dark(#f3d77a, #4a4a8a);
 				--tablechart-bar-border-color: light-dark(#7a5c00, #c9c9ff);
@@ -247,7 +257,7 @@ block content
 
 		p These set the colours of rising steps, falling steps and totals. The value inside a bar gets a colour with enough contrast with the bar. See #[a(href=url('/styling/text.html#values-inside-bars-or-columns')) Values inside bars or columns].
 
-		+style.
+		+chartStyle.
 			.warm {
 				--tablechart-up-color: light-dark(#3f7a3f, #44803f);
 				--tablechart-down-color: #8a5a1c;
@@ -267,7 +277,7 @@ block content
 
 		p Donut slices use #[code --tablechart-color-1], #[code --tablechart-color-2] and on, in order. If a colour is not set, that slice uses the default.
 
-		+style.
+		+chartStyle.
 			.fruity {
 				--tablechart-color-1: #b4552d;
 				--tablechart-color-2: #b47a2f;
@@ -283,6 +293,8 @@ block content
 							tr(data-kind=row[2])
 								th= row[0]
 								td= row[1]
+
+		h3#palette-on-lines Lines
 
 		p If a line chart has several lines, the lines use the palette too.
 
@@ -344,7 +356,7 @@ block content
 
 		p If both colours have a contrast of at least 3:1 with the background, and both are darker than the background, or both lighter, every colour in between has that too. If both have at least 4.5:1, the values inside the parts can be in the background colour.
 
-		+style.
+		+chartStyle.
 			.dark-range {
 				--tablechart-bar-color: light-dark(#0b5d66, #236d76);
 				--tablechart-series-color-end: light-dark(#1f3a8a, #4060b4);

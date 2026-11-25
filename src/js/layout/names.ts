@@ -6,18 +6,37 @@ import { largest } from "../shared/format";
 import { fitTogether } from "./labels";
 import { turnedOn } from "../shared/settings";
 import { short } from "../draw/svg";
+import { bottomOf, fills, inFlow } from "../shared/fill";
 
-/** In a `data-chart-group`, charts on one line of the page get rows of names of one height, so their baselines line up. */
-export const lineUpNames = (figure: HTMLElement): void => {
+/** The room under the plot of a figure, in layout pixels: the names, and a legend under the chart. */
+const scaleOf = (figure: HTMLElement): number => (figure.offsetHeight ? figure.getBoundingClientRect().height / figure.offsetHeight : 1);
+
+const roomUnder = (figure: HTMLElement): number => {
+	const plot = figure.querySelector(":scope > .tablechart-plot");
+	if (!plot) return 0;
+	const scale = scaleOf(figure);
+	const bottom = Math.max(...[...figure.children].filter(inFlow).map((child) => bottomOf(child, scale)));
+	return (bottom - plot.getBoundingClientRect().bottom) / scale;
+};
+
+/**
+ * In a `data-chart-group`, charts on one line of the page get the same room under the plot, so their baselines line up.
+ * Gives the charts with `fill` whose room changed: they need to be rendered again.
+ */
+export const lineUpNames = (figure: HTMLElement): HTMLElement[] => {
 	const holder = figure.closest<HTMLElement>("[data-chart-group]");
-	if (!holder) return;
+	if (!holder) return [];
 	const name = holder.getAttribute("data-chart-group");
 	const holders = name ? Array.from(document.querySelectorAll<HTMLElement>(`[data-chart-group="${CSS.escape(name)}"]`)) : [holder];
 	const rows = holders.flatMap((one) => Array.from(one.querySelectorAll<HTMLElement>(`.${CATEGORIES_CLASS}:not([data-place])`)));
+	const before = rows.map((row) => row.style.minHeight);
 	for (const row of rows) row.style.minHeight = "";
 
 	const found = rows
-		.map((row) => ({ row, tall: row.offsetHeight, top: row.closest("figure")?.getBoundingClientRect().top ?? 0 }))
+		.map((row) => {
+			const owner = row.closest("figure") as HTMLElement;
+			return { row, tall: row.getBoundingClientRect().height / scaleOf(owner), under: roomUnder(owner), top: owner.getBoundingClientRect().top };
+		})
 		.filter(({ tall }) => tall > 0)
 		.sort((first, second) => first.top - second.top);
 
@@ -26,10 +45,18 @@ export const lineUpNames = (figure: HTMLElement): void => {
 		let end = index;
 		while (end + 1 < found.length && found[end + 1].top - found[index].top < 4) end++;
 		const line = found.slice(index, end + 1);
-		const tallest = largest(line.map(({ tall }) => tall));
-		if (line.length > 1) for (const { row, tall } of line) if (tall < tallest) row.style.minHeight = `${tallest}px`;
+		// The row with the most room gets whole pixels, and the others the same room under the plot.
+		const most = line.reduce((best, one) => (one.under > best.under ? one : best));
+		const target = most.under + Math.ceil(most.tall) - most.tall;
+		if (line.length > 1) for (const { row, tall, under } of line) row.style.minHeight = `${tall + target - under}px`;
 		index = end + 1;
 	}
+
+	return rows.flatMap((row, index) => {
+		const owner = row.closest("figure") as HTMLElement;
+		const moved = Math.abs((Number.parseFloat(row.style.minHeight) || 0) - (Number.parseFloat(before[index]) || 0)) > 0.01;
+		return moved && fills(owner) ? [owner] : [];
+	});
 };
 
 /**

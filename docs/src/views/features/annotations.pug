@@ -97,6 +97,8 @@ block content
 				.chart-annotations
 					span(data-annotation="reference" data-value="60") Target
 
+		h3#categories-that-are-numbers Categories that are numbers
+
 		p If the names of the categories are numbers, add #[code data-name] to put the reference line among them, as if the names were a scale. Here each category is a number of apples on a branch, and its value is how many branches have that many. If you use #[code mean] or #[code median], each name counts as often as its value: the mean is the mean number of apples on a branch.
 
 		+chart(null, '13')
@@ -111,6 +113,8 @@ block content
 				.chart-annotations
 					span(data-annotation="reference" data-name="mean") Mean 4.3
 					span(data-annotation="reference" data-name="median" data-line="dotted") Median 4
+
+		h3#reference-line-on-a-scatter-chart On a scatter chart
 
 		p On a scatter chart, #[code data-value] is a value on the horizontal axis, so the reference line is vertical. If you want a horizontal line, at a value on the vertical axis, add #[code data-axis="y"]. The mean and the median are then of the column of that axis.
 
@@ -152,6 +156,12 @@ block content
 
 		p If two reference lines are at the same place, the chart shows only the first line and its label. That label leaves out its text in square brackets: “Mean[ of all]: 54” becomes “Mean: 54”. If the lines are apart, each label shows the text in the brackets, without the brackets themselves. In the label of a reference line, square brackets always work like this. If a toggle moves them apart, the second line and its label fade in as they move out from the shared place. If they meet again, they fade out as they move back.
 
+		+chartStyle.
+			.group-colours {
+				--tablechart-color-1: #2e69a4;
+				--tablechart-color-2: #d9844f;
+			}
+
 		+chart(null, '1,15-17')
 			figure.group-colours(data-chart="bar" data-chart-legend="toggle")
 				figcaption
@@ -173,12 +183,6 @@ block content
 				.chart-annotations
 					span(data-annotation="reference" data-value="54" data-line="dotted") Mean[ of all]: 54
 					span(data-annotation="reference" data-value="mean") Mean[ of current]: {value}
-
-		+style.
-			.group-colours {
-				--tablechart-color-1: #2e69a4;
-				--tablechart-color-2: #d9844f;
-			}
 
 	+section("Quadrant")
 

@@ -46,7 +46,9 @@ export const valueAxisOf = (state: ChartState, config: Config, along: ChartAxes,
 	const own = readScale(chartScaleY ?? chartScale);
 
 	// How many steps the room for the axis asks for.
-	const wanted = Math.max((sideways ? guess / 9 : Math.min(guess * aspect, heightRange(state.figure, 1)[1]) / 3) / font, 2);
+	const [least, most] = heightRange(state.figure, 1);
+	const tall = least === most ? most : Math.min(guess * aspect, most);
+	const wanted = Math.max((sideways ? guess / 9 : tall / 3) / font, 2);
 	// A symmetric scale, as on a diverging chart, reaches as far on both sides of zero.
 	const far = Math.max(-min, max);
 	const [from, to] = own ?? (type.symmetric ? [-far, far] : [Math.min(min, state.agreed?.bottom ?? min), Math.max(max, state.agreed?.ceiling ?? max)]);
