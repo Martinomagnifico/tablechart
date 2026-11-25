@@ -47,7 +47,7 @@ export const followGaps = (state: ChartState, line: SVGGraphicsElement, duration
 		const { e: shiftX, f: shiftY } = line.transform.baseVal.consolidate()?.matrix ?? { e: 0, f: 0 };
 		const boxes = [...textBoxes(state, unit), ...badgeBoxes(state)].map(([x, y, width, height]): Box => [x - shiftX, y - shiftY, width, height]);
 
-		line.setAttribute("d", piecesOf(x1, y1, x2, y2, boxes));
+		line.setAttribute("d", piecesOf(x1, y1, x2, y2, boxes, Number(line.dataset.period) || 0));
 		requestAnimationFrame(frame);
 	};
 

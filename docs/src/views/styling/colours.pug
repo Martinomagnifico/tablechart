@@ -9,9 +9,11 @@ block content
 		.container
 			.page-header
 				h1 Colours
+
 				p.lead From the inherited colour to a full palette.
 
 	+section("Inherited colour")
+
 		p If no colour is set, a chart gets the colour of the element it is in, like text does. If the page gets another colour in dark mode, the chart gets it too. See #[a(href=url('/styling/light-dark.html')) Light and dark].
 
 		p In this example, no colour is set, so the bars get the same colour as the text on this page:
@@ -29,12 +31,15 @@ block content
 		p If you want another colour for the whole chart, set #[code --tablechart-color] on the figure.
 
 		h3#inherited-text Text
+
 		p The names, the values above or next to the bars, and the numbers and titles along the axes get the inherited colour. If you want another colour for one of them, set #[code --tablechart-name-color], #[code --tablechart-value-color] or #[code --tablechart-axis-text-color]. A value inside a bar gets a colour with enough contrast with the bar instead. See #[a(href=url('/styling/text.html#text-colours')) Text colours] and #[a(href=url('/styling/text.html#values-inside-bars-or-columns')) Values inside bars or columns].
 
 		h3#inherited-shapes-and-lines Shapes and lines
+
 		p The bars, lines and slices get the inherited colour too. Without a palette, each next line or slice gets a lighter shade of it. If you want the bars in another colour, see #[a(href="#one-colour") One colour]. The lines of the axes get the inherited colour at 55%, and the gridlines get it at an opacity of 9%. See #[a(href=url('/styling/axes.html#the-variables')) Axes].
 
 	+section("One colour")
+
 		p #[code --tablechart-bar-color] sets the colour of all bars, and of a single line.
 
 		+style.
@@ -53,6 +58,7 @@ block content
 
 	+section("Colours with low contrast")
 		h3#autocontrast Autocontrast
+
 		p Tablechart adjusts some colours for contrast. If a part of a chart has too little contrast, it gets a border, an edge in the background colour, or another colour. This is autocontrast, and it is on by default. It has five parts:
 
 		table
@@ -104,6 +110,7 @@ block content
 		p Without #[code textcolor], a value inside a dark bar is white, and a value inside a light bar is black. The warnings in the console still run, and show each colour with too little contrast. A border of your own colour is always there, also with #[code autocontrast: false].
 
 		h3#borders Borders
+
 		p If a column or bar has a colour with less than 3:1 contrast with the background, it gets a border that has enough (WCAG 1.4.11). The border is in the colour of the bar, moved towards the text colour as far as needed. It is inside the bar, so the bar keeps its size. Where the bar is on the baseline, the baseline is its border. Then the baseline gets a contrast of 4.5:1, so it is darker than the borders. #[code --tablechart-bar-border-width] sets the width of the border (1px by default). If you want no border, set #[code --tablechart-bar-border: none].
 
 		+style.
@@ -207,6 +214,7 @@ block content
 								td= row[2]
 
 		h3#your-own-border Your own border
+
 		p If you want a border on every column, bar and slice, whatever its contrast, set #[code --tablechart-bar-border-color]. It is used instead of the border that Tablechart adds, and #[code --tablechart-bar-border-width] sets its width. On the class of a row, it gives one bar a different border. If your border has less than 3:1 contrast with the background, a warning in the console shows it.
 
 		+style.
@@ -226,6 +234,7 @@ block content
 								td= row[1]
 
 	+section("Waterfall colours")
+
 		p These set the colours of rising steps, falling steps and totals. The value inside a bar gets a colour with enough contrast with the bar. See #[a(href=url('/styling/text.html#values-inside-bars-or-columns')) Values inside bars or columns].
 
 		+style.
@@ -245,6 +254,7 @@ block content
 								td= row[1]
 
 	+section("A palette")
+
 		p Donut slices use #[code --tablechart-color-1], #[code --tablechart-color-2] and on, in order. If a colour is not set, that slice uses the default.
 
 		+style.
@@ -284,6 +294,7 @@ block content
 								td= row[3]
 
 	+section("Without a palette")
+
 		p Without a palette, each slice or line is a bit lighter than the one before it. These variables set how much.
 
 		table
@@ -318,7 +329,9 @@ block content
 					td The colour of one line, set on [data-series="2"] and so on.
 
 	+section("A range of colours")
+
 		p If you set an end colour, the lines, the parts of a stack or the slices go from the first colour to the end colour, in even steps, instead of getting lighter. With two lines they are the first and the end colour. With three there is also the colour exactly in between, and so on.
+
 		p If both colours have a contrast of at least 3:1 with the background, and both are darker than the background, or both lighter, every colour in between has that too. If both have at least 4.5:1, the values inside the parts can be in the background colour.
 
 		+style.

@@ -5,7 +5,7 @@ import { build, relabel, unbuild } from "../build/build";
 import { layout } from "../layout/layout";
 import { animated } from "../shared/settings";
 import { putMasksOn, setShown } from "./shown";
-import { inkInside, inkNames, measureSurface, paintOf } from "../colour/colour";
+import { inkInside, inkLabels, inkNames, measureSurface, paintOf } from "../colour/colour";
 import { applyPatterns } from "../patterns/hook";
 import { edgeBars, refreshEdges } from "../colour/edges";
 import { coverBars } from "../layout/reference-covers";
@@ -504,6 +504,7 @@ const followScheme = (): void => {
 			if (changed) {
 				applyPatterns(figure);
 				inkInside(figure);
+				inkLabels(figure);
 				inkNames(figure);
 				edgeBars(figure);
 				coverBars(figure);

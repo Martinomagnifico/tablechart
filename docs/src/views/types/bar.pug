@@ -9,9 +9,11 @@ block content
 		.container
 			.page-header
 				h1 Bar
+
 				p.lead Sideways bars, for long names.
 
 	+section("Bar chart")
+
 		p Each row of the table is a bar. The value is shown after it. The names are shown to the left of the bars, where a long name has more room than under a column. If a name is still too long, it wraps onto a second line. See #[a(href='#long-names') Long names].
 
 		+chart
@@ -28,6 +30,7 @@ block content
 								td= row[1]
 
 	+section("Values inside the bars")
+
 		p If you want each value inside its bar, at the end, add #[code data-chart-labels="inside"]. If you want it at the start of the bar or in the middle, see #[a(href=url('/styling/text.html')) Text]. If a bar is too short for its value, the value is shown after it.
 
 		.card
@@ -44,11 +47,15 @@ block content
 				figure(data-chart="bar" data-chart-labels="inside")
 
 	+section("Long names")
+
 		p A name beside a bar is at most 40% of the width of the chart. A longer name wraps onto more lines, and the chart gets taller if it needs to. If you want to change the width, set #[code --tablechart-name-max], such as #[code 30%].
+
 		p A long word is hyphenated if the page has a #[code lang] attribute, such as #[code lang="en"].
+
 		p If you want a shorter name in the chart, set #[code data-short] on the row header, such as #[code &lt;th data-short="Cox"&gt;Cox’s Orange Pippin&lt;/th&gt;]. The table, and so a screen reader, has the full name. See #[a(href=url('/features/many-rows.html')) Many rows].
 
 	+section("Below zero")
+
 		p A bar with a value below zero goes to the left of the zero line, with its value before it.
 
 		+chart(null, '7-8,10')
@@ -86,6 +93,7 @@ block content
 								td= row[2]
 
 	+section("Grouped bars")
+
 		p If the table has more than one value column, each row is a group, with one bar for each value column. The column headers are the names in the legend under the chart.
 
 		+chart(null, '5')
@@ -108,6 +116,7 @@ block content
 								td= row[2]
 
 	+section("Stacked bars")
+
 		p If the figure has #[code data-chart-stack], the values of a category are shown one after the other in one bar, the first series on the left. Values below zero are stacked to the left of the zero line. The total of the category is after the bar.
 
 		+chart(null, '1')
@@ -130,7 +139,9 @@ block content
 								td= row[2]
 
 		p A value is shown inside its part of the bar if it fits. If it does not fit, the chart has to omit it. If you hover over the bar (or tap it on a touch device), a tooltip shows all its values.
+
 		p Below zero, the parts of a stack go left from the zero line. The total is the sum of all parts, after the bar, or before it if the whole stack is below zero.
+
 		p If you want only the values inside the parts, or only the totals, set #[code data-chart-values]. See #[a(href=url('/types/column.html#values-in-a-stack')) Values in a stack].
 
 		+chart
@@ -153,7 +164,9 @@ block content
 								td= row[2]
 
 	+section("Colours by group")
+
 		p If each bar belongs to a group (such as a team to its department), add #[code data-group] to the header of a column with the names of the groups. Each bar then has the colour of its group, and the legend shows the groups. The colours are #[code --tablechart-color-1], #[code --tablechart-color-2] and so on, in the order the groups first appear in the table. With patterns, each group gets its own pattern.
+
 		p The group column is not a series: it has no bars and no values. The tooltip shows the value and the name of the group. A bar whose group cell is empty keeps the colour of the series, and has no entry in the legend.
 
 		+chart(null, '5')
@@ -182,6 +195,7 @@ block content
 			}
 
 		p A chart with groups has one series. On a chart with several series, or a stacked chart, every series already has its own colour, so #[code data-group] does nothing there, and the console says so.
+
 		p With #[code data-chart-legend="toggle"], each group in the legend is a button. If you click a group, its bars go, the other bars close up, and the scale fits what is left. The table, and so a screen reader, still has all rows. See #[a(href=url('/features/legends.html#turn-series-off-and-on')) Turn series off and on].
 
 		+chart(null, '1')
@@ -204,6 +218,7 @@ block content
 								td= row[2]
 
 	+section("Scale break")
+
 		p If one bar is much longer than the others, a break in the scale shows part of the scale smaller, so the other bars have room. See #[a(href=url('/features/scale-break.html')) Scale break].
 
 		+chart(null, '10')
@@ -218,6 +233,7 @@ block content
 					span(data-annotation="axis-break" data-from="20")
 
 	+section("Axis and gridlines")
+
 		p By default there is no value axis: the numbers on the bars show the values. If you want numbers along the axis, under the bars, set #[code axis] to #[code true]. If you want a light line at each of those numbers, set #[code grid] to #[code true]. You can set one of them, or both.
 
 		+setting('init({ axis: true, grid: true });', '<figure data-chart-axis data-chart-grid>')
@@ -238,4 +254,5 @@ block content
 		p If a chart has an axis or gridlines, its scale ends on a number of the axis. If you want to set the scale yourself, add #[code data-chart-scale], such as #[code data-chart-scale="0 100"]. If you want to change how the axis and gridlines look, see #[a(href=url('/styling/axes.html')) Axes and gridlines].
 
 	+section("Next")
+
 		p For short names, a #[a(href=url('/types/column.html')) column chart] uses less height.

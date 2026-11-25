@@ -3,7 +3,7 @@ import {
 	BUILT_CLASS,
 	SHOWN_CLASS,
 } from "../config";
-import { inkInside, inkNames, measureSurface } from "../colour/colour";
+import { inkInside, inkLabels, inkNames, measureSurface } from "../colour/colour";
 import { edgeBars, refreshEdges } from "../colour/edges";
 import { coverBars } from "../layout/reference-covers";
 import { applyPatterns } from "../patterns/hook";
@@ -24,6 +24,7 @@ export const setShown = (state: ChartState, shown: boolean, atOnce = false): voi
 		} else refreshEdges(state.figure, state.svg);
 
 		inkInside(state.figure);
+		inkLabels(state.figure);
 		inkNames(state.figure);
 	}
 

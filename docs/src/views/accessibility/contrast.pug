@@ -9,14 +9,17 @@ block content
 		.container
 			.page-header
 				h1 Contrast
+
 				p.lead What a chart needs to be seen well.
 
 	+section("Contrast")
+
 		p A bar, a line, a slice or a part of a stack needs a contrast of at least 3:1 with the background, so it can be seen well. A value #[em inside] a bar or column is still text, and needs 4.5:1 contrast with the bar. These are the requirements of WCAG 1.4.11 and 1.4.3.
 		ul
 			li The parts of a stack and the slices of a donut have a gap in the background colour between them. So they only need contrast with the background, not with each other.
 			li Without a palette, each next line, part or slice is lighter than the one before it. With many of them, the last ones can have less than 3:1. If you want more contrast, set a palette or a range of colours. If both ends of a range have 3:1 with the background, every step between them has too. See #[a(href=url('/styling/colours.html#a-range-of-colours')) A range of colours].
 		h3#autocontrast Autocontrast
+
 		p With #[code autocontrast], which is on by default:
 		ul
 			li A value inside a bar or column gets 5:1 with it where possible, a little more than the 4.5:1 that is needed. It is in one of two colours that you can set, or else black or white. #[code --tablechart-value-contrast] sets the 5:1. See #[a(href=url('/styling/text.html#values-inside-bars-or-columns')) Values inside bars or columns].
@@ -34,10 +37,12 @@ block content
 		+setting('init({ checks: false });', '<figure data-chart-checks="false">')
 
 	+section("WCAG 2 or APCA")
+
 		p By default, Tablechart measures contrast as WCAG 2 does, with a ratio such as 4.5:1. That is the standard that most accessibility rules ask for now. APCA is closer to what people see. APCA™ is the candidate contrast method for WCAG 3, and is currently in public beta. On a middle colour, such as a teal or a brown, WCAG 2 often gives black text the better score, where white is easier to read.
 
 		.callout.info
 			+info
+
 			p If you want APCA for everything, set it on the root like this: #[code :root { --tablechart-contrast-wcag: 3; }]. Tablechart then uses APCA for all its contrast measurements: the colour of a value inside a bar, the colour of a name next to a line, the stripes and dots of patterns, the borders of bars and slices (and the baseline), and the warnings in the console. Contrast is then a value such as Lc 60.
 
 		table
@@ -63,12 +68,17 @@ block content
 					td Large text is
 					td 24px, or 18.66px bold
 					td 36px, or 24px bold
+
 		p With APCA, Lc can be a negative number (such as Lc -60, for light text on a dark background). The minimums in this table count both ways.
+
 		p Tablechart measures APCA with #[a(href="https://github.com/Myndex/apca-w3" target="_blank" rel="noopener") apca-w3#[span.sr-only= ' (opens in a new tab)']], version 0.1.9 (APCA 0.0.98G-4g). For what APCA is, see #[a(href="https://git.apcacontrast.com/documentation/WhyAPCA" target="_blank" rel="noopener") Why APCA#[span.sr-only= ' (opens in a new tab)']]. For questions about APCA, see the #[a(href="https://github.com/Myndex/SAPC-APCA/discussions" target="_blank" rel="noopener") APCA discussions#[span.sr-only= ' (opens in a new tab)']]. APCA is a trademark of Myndex Research and Andrew Somers.
+
 		p With APCA, a page can have text that an audit tool for WCAG 2 reports, because those tools measure the WCAG 2 way.
+
 		p The dropdown in this example switches between the two.
 
 		+wcagDemo('wcag-accessibility')
 
 	+section("Next")
+
 		p For colours that look alike to some people, see #[a(href=url('/accessibility/colour-vision.html')) Colour vision].

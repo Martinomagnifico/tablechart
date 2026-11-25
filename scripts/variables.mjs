@@ -20,7 +20,7 @@ const source = files(join(ROOT, 'src'))
 	.map((file) => readFileSync(file, 'utf8'))
 	.join('\n');
 
-const OLD_NAMES = new Set(['--tablechart-bar-edge', '--tablechart-bar-edge-width', '--tablechart-point-color', '--tablechart-marker-ease', '--tablechart-annotation-duration', '--tablechart-waterfall-stagger-factor', '--tablechart-queue-duration']);
+const OLD_NAMES = new Set(['--tablechart-bar-edge', '--tablechart-bar-edge-width', '--tablechart-point-color', '--tablechart-marker-ease', '--tablechart-annotation-duration', '--tablechart-waterfall-stagger-factor', '--tablechart-queue-duration', '--tablechart-badge-surface', '--tablechart-badge-border-width', '--tablechart-badge-radius', '--tablechart-badge-padding']);
 
 const used = new Set(
 	[...source.matchAll(/--tablechart-[\w-]*\w/g)]

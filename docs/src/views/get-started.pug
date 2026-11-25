@@ -9,13 +9,16 @@ block content
 		.container
 			.page-header
 				h1 Get started
+
 				p.lead How to install Tablechart, write the markup and start it.
 
 	+section("Install")
 		+installWizard('Tablechart', 'init')
 
 	+section("Additional types")
+
 		p The column, bar, line, area, waterfall, donut and pie charts are in the main script. If you use an additional type, such as the #[a(href=url('/types/scatter.html')) scatter] or the #[a(href=url('/types/candlestick.html')) candlestick chart], load it as well, before the charts are made.
+
 		p If you use a build tool, import the type and add it with #[code addType()]:
 
 		+codeblock('JS').
@@ -39,6 +42,7 @@ block content
 		p See #[a(href=url('/types/additional-types.html')) Additional types].
 
 	+section("Markup")
+
 		p A chart is a #[code figure] with #[code data-chart] and a table in it. Its #[code figcaption] is the title. The first cell of a row is the label, the second the value.
 
 		.card
@@ -75,6 +79,7 @@ block content
 		p #[code data-chart] sets the chart type: #[code column], #[code bar], #[code line], #[code area], #[code waterfall], #[code donut] or #[code pie], or an #[a(href=url('/types/additional-types.html')) additional type] such as #[code scatter] or #[code candlestick].
 
 	+section("Start it")
+
 		p #[code init()] needs to run once the page has loaded. It makes a chart of every figure with #[code data-chart].
 
 		+codeblock('JS').

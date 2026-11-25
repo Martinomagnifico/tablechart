@@ -19,12 +19,15 @@ block content
 		.container
 			.page-header
 				h1 Animation playground
+
 				p.lead Animation settings to try, with the CSS for them.
 
 	+section("Try it")
+
 		p If you change a setting and press Set, the charts in view build again. The other charts build with the new settings when they are scrolled into view. On a wide screen, the sliders stay in view while the page scrolls. A setting that is not changed keeps its default.
 
 		p The pink part of a slider shows where the other setting limits it, for the number of columns and bars under the sliders. The stagger and the maximum depend on each other: the more columns or bars a chart has, the sooner the maximum moves the starts closer together.
+
 		p The maximum always comes first. If it limits the stagger, a hollow mark on the stagger slider shows the stagger that is used, and the value beside the slider shows both, such as 0.6 → 0.10. Your CSS keeps the stagger you set: on a chart with fewer columns, it is used as it is.
 
 
@@ -80,6 +83,7 @@ block content
 					input#pg-count(type="range" min="2" max="40" step="1" value="10")
 					output(for="pg-count") 10
 					span
+
 				p.playground-count-note Only for this preview. The more, the sooner the maximum limits the stagger.
 			.playground-actions
 				span.lang-toggle
@@ -92,6 +96,7 @@ block content
 					figure#pg-column(data-chart="column")
 						figcaption: b Columns
 						+rows(Array.from({ length: 10 }, (_, i) => [String(i + 1), String(20 + ((i * 37) % 60))]))
+
 				p.playground-result
 
 			.grid-2
@@ -135,6 +140,7 @@ block content
 										tr(data-kind="total")
 											th End
 											td 123
+
 						p.playground-card-note A waterfall multiplies the stagger by 2.4, so it builds column by column. If you want it to build like the other charts, set #[code --tablechart-animation-waterfall-factor] to #[code 1].
 
 	+section("The settings")
@@ -158,6 +164,7 @@ block content
 
 
 	+section("Your CSS")
+
 		p Only the settings you changed are in it.
 
 		.code-block

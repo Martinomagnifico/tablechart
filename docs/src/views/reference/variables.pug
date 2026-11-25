@@ -23,9 +23,11 @@ block content
 		.container
 			.page-header
 				h1 CSS variables
+
 				p.lead Every CSS variable, and what it sets.
 
 	+section("Chart")
+
 		p Every variable is optional. They can be set on #[code :root], on a class or on a chart. See #[a(href=url('/styling/index.html')) Styling]. Variables that set the same part of a chart start the same way, such as #[code --tablechart-name-] for all names.
 
 		+vars([
@@ -50,6 +52,7 @@ block content
 		])
 
 	+section("Names")
+
 		p A name is the name of a category: under a column, beside a bar or at the end of a line.
 
 		+vars([
@@ -62,6 +65,7 @@ block content
 		])
 
 	+section("Values")
+
 		p A value is the number on a bar, column or marker.
 
 		+vars([
@@ -159,12 +163,18 @@ block content
 
 	+section("Annotations")
 		+vars([
-			['--tablechart-annotation-color', 'The text colour', 'Annotation lines, arrowheads and badges'],
+			['--tablechart-annotation-color', 'The text colour', 'Annotation lines, arrowheads and labels'],
 			['--tablechart-annotation-width', '<code>1.25px</code>', 'The width of annotation lines'],
-			['--tablechart-badge-border-width', '<code>1px</code>', 'The border of the badge'],
-			['--tablechart-badge-padding', '<code>0.4em 0.8em</code>', 'The padding of the badge'],
-			['--tablechart-badge-radius', '<code>0.4em</code>', 'The corners of the badge. <code>50%</code> makes it an ellipse.'],
-			['--tablechart-badge-surface', '<code>none</code>', 'The background of the badge'],
+			['--tablechart-label-border-width', '<code>1px</code>', 'The border of the label of an annotation'],
+			['--tablechart-label-padding', '<code>0.4em 0.8em</code>', 'The padding of the label of an annotation'],
+			['--tablechart-label-radius', '<code>0.4em</code>', 'The corners of the label of an annotation. <code>50%</code> makes it an ellipse.'],
+			['--tablechart-label-surface', '<code>none</code>', 'The background of the label of an annotation'],
+			['--tablechart-label-color', 'The annotation colour, or with a background, the colour with enough contrast', 'The text of the label of an annotation'],
+			['--tablechart-reference-label-border-width', 'The border of every label', 'The border of the label of a reference line'],
+			['--tablechart-reference-label-padding', 'The padding of every label', 'The padding of the label of a reference line'],
+			['--tablechart-reference-label-radius', 'The corners of every label', 'The corners of the label of a reference line'],
+			['--tablechart-reference-label-surface', 'The background of every label', 'The background of the label of a reference line'],
+			['--tablechart-reference-label-color', 'The text colour of every label', 'The text of the label of a reference line'],
 			['--tablechart-quadrant-color', 'The annotation colour', 'The lines of a quadrant'],
 			['--tablechart-quadrant-width', '<code>1.5px</code>', 'The width of the lines of a quadrant'],
 			['--tablechart-quadrant-dash', '<code>6 4</code>', 'The dashes of the lines of a quadrant, as <code>stroke-dasharray</code>. <code>none</code> makes them solid.'],
@@ -186,6 +196,7 @@ block content
 		])
 
 	+section("Axes and gridlines")
+
 		p On a #[a(href=url('/types/scatter.html')) scatter chart], and on the other types with #[code data-chart-axis] or #[code data-chart-grid]. See #[a(href=url('/styling/axes.html')) Axes and gridlines].
 
 		+vars([
@@ -212,6 +223,7 @@ block content
 		])
 
 	+section("Candlestick")
+
 		p See #[a(href=url('/types/candlestick.html#colours')) Candlestick].
 
 		+vars([
@@ -224,6 +236,7 @@ block content
 		])
 
 	+section("Tooltip")
+
 		p See #[a(href=url('/styling/tooltips.html')) Styling tooltips]. The tooltip gets these from the chart when it opens.
 
 		+vars([
@@ -236,6 +249,7 @@ block content
 		])
 
 	+section("Crosshair")
+
 		p See #[a(href=url('/features/tooltips.html#crosshair')) Crosshair].
 
 		+vars([
@@ -250,6 +264,7 @@ block content
 		])
 
 	+section("Previous and Next buttons")
+
 		p See #[a(href=url('/features/steps.html')) Step by step].
 
 		+vars([
@@ -262,6 +277,7 @@ block content
 		])
 
 	+section("Animation")
+
 		p See #[a(href=url('/styling/animation.html')) Animation].
 
 		+vars([

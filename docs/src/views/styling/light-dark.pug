@@ -14,15 +14,19 @@ block content
 		.container
 			.page-header
 				h1 Light and dark
+
 				p.lead How charts look in light mode and in dark mode.
 
 	+section("By default")
+
 		p By default, a chart uses the text colour of the page. If the text is light in dark mode, the bars are light too. You do not need to set anything.
 
 	+section("A colour you set")
+
 		p A colour you set is used in light mode and in dark mode. That is fine if the colour can be read on both, such as a medium orange. If you do not use dark mode, you can stop here.
 
 	+section("Two colours")
+
 		p If a colour does not work on both, give it two values with #[code light-dark()]: the first for light mode, the second for dark mode. Every colour you set needs two values.
 
 		+codeblock('CSS').
@@ -55,6 +59,7 @@ block content
 		p If your site has its own dark theme, set #[code color-scheme: dark] on the class of that theme.
 
 	+section("Try it")
+
 		p The buttons in the example set #[code color-scheme] on this example only. The Granny Smith column and its value have two colours each. The other columns use one colour.
 
 		+style.
@@ -112,6 +117,7 @@ block content
 			});
 
 	+section("The long way")
+
 		p If you do not use #[code light-dark()], you can set the variable again for dark mode. That only works with the setting of the system.
 
 		+codeblock('CSS').
@@ -125,7 +131,9 @@ block content
 			}
 
 	+section("Values inside bars")
+
 		p A value inside a bar gets its colour again when the colour scheme changes, with at least 5:1 with its bar where possible. You do not need to set it for light and dark mode. See #[a(href=url('/styling/text.html#values-inside-bars-or-columns')) Values inside bars or columns].
 
 	+section("Background")
+
 		p Tablechart measures the background colour behind a chart. It measures it again if the colour scheme changes, or if a class or attribute on #[code html] or #[code body] changes. Lighter lines and slices are mixed with it. See #[a(href=url('/styling/background.html')) Background].

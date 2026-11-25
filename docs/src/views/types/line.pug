@@ -9,9 +9,11 @@ block content
 		.container
 			.page-header
 				h1 Line
+
 				p.lead A line through the values, or several lines.
 
 	+section("Line chart")
+
 		p Each row of the table is a point. The value is shown above each marker.
 
 		+chart
@@ -28,6 +30,7 @@ block content
 								td= row[1]
 
 	+section("Smooth")
+
 		p If the figure has #[code data-chart-shape="smooth"], the line is a curve through every point. It never goes higher or lower than the points on either side of it, so the curve shows no peak or dip that is not in the data, and a flat stretch is flat in the curve too.
 
 		+chart(null, '1')
@@ -48,6 +51,7 @@ block content
 		p If every chart is smooth, #[code data-chart-shape="straight"] makes one chart straight again.
 
 	+section("Grow")
+
 		p If the figure has #[code data-chart-animate="grow"], the line grows from zero instead of from left to right. The markers move with it, and the values appear when it is done.
 
 		+chart(null, '1')
@@ -68,6 +72,7 @@ block content
 		p A chart with triggered steps (like from Reveal.js fragments) still builds from left to right. See #[a(href=url('/styling/animation.html')) Animation].
 
 	+section("Below zero")
+
 		p A line can cross zero. A value below zero is shown under its marker, and a grey line marks zero.
 
 		+chart(null, '7-8,10')
@@ -84,6 +89,7 @@ block content
 								td= row[1]
 
 	+section("Several lines")
+
 		p Each value column is a line. The column header is the name of the line, shown at the end of the line. If the lines end close together, and their names and values crowd each other there, you can show the names in a legend instead. See #[a(href=url('/features/legends.html')) Legends].
 
 		+chart(null, '5')
@@ -109,6 +115,7 @@ block content
 			li Three lines or more: if there is room, the value is above its marker. If not, it is below it. If there is no room there either, the chart has to omit it. If you hover over the chart above a name (or tap it on a touch device), a tooltip shows all values at that place. If one line is highlighted, only that line shows its values.
 
 	+section("Markers")
+
 		p With several lines, each line gets a different marker. There are six markers, always in the same order. After six lines, the markers start again with the next line style. So there are 24 different lines, and the 25th line looks like the first. The legend shows the same markers.
 
 		- const looks = [['circle', 'Filled circle'], ['circle open', 'Open circle'], ['square', 'Filled square'], ['square open', 'Open square'], ['diamond', 'Filled diamond'], ['diamond open', 'Open diamond']]
@@ -169,6 +176,7 @@ block content
 		p An open marker is cut out of the line, so the background shows through it.
 
 	+section("Dashed and dotted lines")
+
 		p If the column header of a line has #[code data-line="dashed"], #[code data-line="dotted"] or #[code data-line="dash-dot"], the line is dashed, dotted or has dashes and dots. The legend shows the same line.
 
 		+chart(null, '5')
@@ -194,9 +202,11 @@ block content
 								td= row[5]
 
 		p If you want another pattern or another line width, see #[a(href=url('/styling/parts.html#lines-and-markers')) Lines and markers].
+
 		p If you want to give each line its own colour, use a #[a(href=url('/styling/colours.html')) palette].
 
 	+section("Your own order")
+
 		p If you want another look for the lines, use a list. Each next line gets the next item, and after the last item the order starts again. An item can have #[code marker], #[code open] and #[code line]. The legend and the tooltip show the same look.
 
 		+setting('init({\n\tlines: [\n\t\t{ marker: "square" },\n\t\t{ marker: "diamond", open: true, line: "dashed" },\n\t],\n});', `<figure data-chart-lines='[\n\t{"marker": "square"},\n\t{"marker": "diamond", "open": true, "line": "dashed"}\n]'>`)
@@ -242,6 +252,7 @@ block content
 		p Your list replaces the 24 looks. If it has three items, the fourth line looks like the first, and only its colour tells them apart. So if your charts can have many lines, the list needs as many items as there are lines.
 
 	+section("Highlight a line")
+
 		p If the header of a line has #[code data-kind="focus"], that line keeps its colour and shows its values. The other lines are shown fainter.
 
 		+chart(null, '4')
@@ -262,6 +273,7 @@ block content
 								td= row[3]
 
 	+section("Steps")
+
 		p If the figure has #[code data-chart-shape="step"], each value is a flat line across the width of its category, and the line goes straight up or down to the next category. A step line has no markers. A value is shown only where it changes, in the middle of the categories that have that value.
 
 		+chart(null, '1')
@@ -278,9 +290,11 @@ block content
 								td= row[1]
 
 	+section("Stacked lines")
+
 		p If the figure has #[code data-chart-stack], each line starts on top of the one before it. For stacked lines, an #[a(href=url('/types/area.html')) area chart] is usually easier to read.
 
 	+section("Missing values")
+
 		p If a cell has no number (such as #[code n/a]), the line has a gap there.
 
 		+chart(null, '6')
@@ -293,6 +307,7 @@ block content
 								td= row[1]
 
 	+section("Many rows")
+
 		p With many categories, a line shows fewer values, and the names under the chart get smaller or fewer. A row can have a short name for under the chart in #[code data-short]. See #[a(href=url('/features/many-rows.html')) Many rows].
 
 	+section("Years and quarters")
@@ -304,6 +319,7 @@ block content
 				`Q${Math.floor((i % 12) / 3) + 1} ’${23 + Math.floor(i / 12)}`,
 				(20 + i * 0.35 + 4 * Math.cos(((i % 12) / 6) * Math.PI) + ((i * 7) % 5) * 0.4).toFixed(1),
 			]);
+
 		p If categories next to each other have the same short name (such as the year of each month), the chart shows that name once, from the first of those categories on, with its tick there. So a chart of months can show its years, or its quarters, under the chart. The tooltip, the crosshair and a screen reader still read the full name of each category.
 
 		.card
@@ -345,6 +361,7 @@ block content
 				(20 + i * 0.35 + 4 * Math.cos(((i % 12) / 6) * Math.PI) + ((i * 7) % 5) * 0.4).toFixed(1),
 				i === 14,
 			]);
+
 		p On a line with many categories, a value for every category does not fit. #[code values] sets which values a line or an area chart shows:
 
 		+setting('init({ values: "first last" });', '<figure data-chart-values="first last">')
@@ -403,6 +420,7 @@ block content
 		p A value that is not shown is in the tooltip of its row, and in the table for screen readers. In print, #[code data-chart-table="auto"] prints the table, or the summary if the table is long. See #[a(href=url('/features/summary.html')) Summary].
 
 	+section("Axis and gridlines")
+
 		p By default there is no value axis: the numbers on the markers show the values. If you want numbers along the axis, on the left, set #[code axis] to #[code true]. If you want a light line at each of those numbers, set #[code grid] to #[code true]. You can set one of them, or both.
 
 		+setting('init({ axis: true, grid: true });', '<figure data-chart-axis data-chart-grid>')
@@ -423,4 +441,5 @@ block content
 		p If a chart has an axis or gridlines, its scale ends on a number of the axis. If you want to set the scale yourself, add #[code data-chart-scale], such as #[code data-chart-scale="0 100"]. If you want to change how the axis and gridlines look, see #[a(href=url('/styling/axes.html')) Axes and gridlines].
 
 	+section("Next")
+
 		p If you want to show the names in a row under the chart, see #[a(href=url('/features/legends.html')) Legends].

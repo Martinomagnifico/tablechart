@@ -11,6 +11,7 @@ block content
 				h1 Additional types
 
 	+section("The additional types")
+
 		p The main script has the column, bar, line, area, waterfall, donut and pie charts. The additional types are in a separate script. If you do not use them, you do not need to load that script. The stylesheet is the same for all.
 
 		p Right now, the scatter, candlestick and diverging charts are the additional types. More types may be added in the future.
@@ -32,6 +33,7 @@ block content
 					td: code diverging
 
 	+section("With a build tool")
+
 		p If you use a build tool, import the type from #[code @martinomagnifico/tablechart/additional-types], and add it with #[code addType()] before #[code init()] or #[code create()]. The first argument is the value of #[code data-chart].
 
 		+codeblock('JS').
@@ -46,6 +48,7 @@ block content
 		p Only the types you import are in your bundle.
 
 	+section("With a script tag")
+
 		p If you use a script tag, load #[code tablechart-additional-types.js] after #[code tablechart.js]. It adds all the additional types. It uses the code in #[code tablechart.js], so that code is not loaded twice.
 
 		+codeblock('HTML').
@@ -57,7 +60,9 @@ block content
 			</script>
 
 	+section("If a type is not added")
+
 		p If a chart has a type that is not added, the chart is not made. The console then lists the types that are there.
 
 	+section("Next")
+
 		p See #[a(href=url('/reference/api.html#addtype')) addType()] in the API.

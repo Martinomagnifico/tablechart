@@ -9,9 +9,11 @@ block content
 		.container
 			.page-header
 				h1 Annotations
+
 				p.lead A bracket, an arrow or a line, placed by the data.
 
 	+section("How to add an annotation")
+
 		p Annotations go in a #[code div] with the class #[code chart-annotations] inside the chart. Each annotation in it is a #[code span] with #[code data-annotation]. An annotation is placed by the data, so if you change a value, the annotation moves with it.
 
 		+codeblock('HTML')
@@ -21,6 +23,7 @@ block content
 					span(data-annotation="bracket") +11%
 
 	+section("Bracket")
+
 		p A bracket shows the change between two bars. If the chart has two bars, no other attributes are needed.
 
 		+chart(null, '9')
@@ -39,6 +42,7 @@ block content
 					span(data-annotation="bracket") +11%
 
 	+section("Choose the bars")
+
 		p If the chart has more bars, set #[code data-from] and #[code data-to] to the numbers of the categories. The first category is #[code 1].
 
 		+chart(null, '11')
@@ -53,9 +57,12 @@ block content
 					span(data-annotation="bracket" data-from="2" data-to="5") +45%
 
 	+section("Trend")
-		p A trend arrow runs from the first value to the last. #[code data-at] sets where the badge is along the arrow, from #[code 0] to #[code 1].
+
+		p A trend arrow runs from the first value to the last. #[code data-at] sets where the label is along the arrow, from #[code 0] to #[code 1].
+
 		p If you set #[code data-years] to the number of years, Tablechart calculates the yearly rate, and shows a warning in the console if it is different from yours. Your number is always the one shown.
-		p A #[code span] with the class #[code tablechart-caption] is shown above the badge.
+
+		p A #[code span] with the class #[code tablechart-caption] is shown above the label.
 
 		+chart(null, '12')
 			figure(data-chart="column")
@@ -75,7 +82,8 @@ block content
 						span +12%
 
 	+section("Reference line")
-		p A reference line marks a value, such as a target or the mean. If you want to put it on the value axis, add #[code data-value]. The line then goes across a column, line or area chart, and up a bar chart. #[code data-value] is a number, #[code mean] or #[code median]. The mean and the median are of the values in the table.
+
+		p A reference line marks a value, such as a target or the mean. If you want to put it on the value axis, add #[code data-value]. The line is then horizontal on a column, line or area chart, and vertical on a bar chart. #[code data-value] is a number, #[code mean] or #[code median]. The mean and the median are of the values in the table.
 
 		+chart(null, '11')
 			figure(data-chart="column")
@@ -89,7 +97,7 @@ block content
 				.chart-annotations
 					span(data-annotation="reference" data-value="60") Target
 
-		p If the names of the categories are numbers, add #[code data-name] to put the line among them, as if the names were a scale. Here each category is a number of apples on a branch, and its value is how many branches have that many. If you use #[code mean] or #[code median], each name counts as often as its value: the mean is the mean number of apples on a branch.
+		p If the names of the categories are numbers, add #[code data-name] to put the reference line among them, as if the names were a scale. Here each category is a number of apples on a branch, and its value is how many branches have that many. If you use #[code mean] or #[code median], each name counts as often as its value: the mean is the mean number of apples on a branch.
 
 		+chart(null, '13')
 			figure(data-chart="column")
@@ -104,7 +112,7 @@ block content
 					span(data-annotation="reference" data-name="mean") Mean 4.3
 					span(data-annotation="reference" data-name="median" data-line="dotted") Median 4
 
-		p On a scatter chart, #[code data-value] is a value on the axis across, so the line goes up. If you want to put the line across, at a value on the axis up, add #[code data-axis="y"]. The mean and the median are then of the column of that axis.
+		p On a scatter chart, #[code data-value] is a value on the horizontal axis, so the reference line is vertical. If you want a horizontal line, at a value on the vertical axis, add #[code data-axis="y"]. The mean and the median are then of the column of that axis.
 
 		+chart(null, '13')
 			figure(data-chart="scatter")
@@ -124,17 +132,24 @@ block content
 				.chart-annotations
 					span(data-annotation="reference" data-value="1.5" data-axis="y") €1.50
 
-		p The line is dashed. If you add #[code data-line="dotted"], it is dotted. Where the line crosses a value or a name on the chart, it stops a little before it and goes on after it.
+		p Reference lines are dashed. If you add #[code data-line="dotted"], that reference line is dotted. Where the line crosses a value or a name on the chart, it stops a little before it and goes on after it.
 
-		h3#the-label The label
-		p The text of the annotation is the label, on the line. If the annotation has no text, there is only the line. If two labels would cover each other, the second one moves beside its line, or one line lower.
-		p If the label has a number and the line uses #[code mean] or #[code median], Tablechart checks it, to the decimals you wrote, and shows a warning in the console if they differ. Your text is always the one shown.
-		p If the label has #[code {value}], Tablechart puts the value of the line there, written like the values of the chart (with their decimals and the text around them, such as #[code %]). With #[code mean] or #[code median], that value follows the toggles of a legend, so the label stays right. Tablechart then does not check the label.
+		h3#the-reference-line-label The reference line label
+
+		p The text of the annotation is the label, on the reference line. If the annotation has no text, there is only the line. If the labels of two vertical lines would cover each other, they move apart, each only as far as needed and at most until it is just beside its own line. The label of a horizontal line moves above or below its line instead, or to its left end, clear of the numbers on the chart. If there is no room anywhere, the number under the label is left out, and its tooltip still shows it.
+
+		p If the label has a number and the reference line uses #[code mean] or #[code median], Tablechart checks it, to the decimals you wrote, and shows a warning in the console if they differ. Your text is always the one shown.
+
+		p If the label has #[code {value}], Tablechart puts the value of the reference line there, written like the values of the chart (with their decimals and the text around them, such as #[code %]). With #[code mean] or #[code median], that value follows the toggles of a legend, so the label stays right. Tablechart then does not check the label.
 
 		h3#a-line-that-stays A line that stays, or one that follows
-		p With #[code data-chart-legend="toggle"], a reader can turn series or groups off. A line with #[code mean] or #[code median] follows what is left: Tablechart calculates the mean again from the values that are on the chart, and the line and its label move there.
-		p If you want a line that stays where it is (such as the mean of all varieties, to see how the ones that are left compare to it), give #[code data-value] the number itself, not #[code mean]. A number does not change with a toggle.
-		p In this chart, the dotted line is the mean of all varieties, as a number. The dashed line uses #[code mean], so it follows the groups that are on. With every group on, both lines are at 54. If you turn Eating off, the dashed line moves to the mean of the cooking apples, and the dotted line stays.
+
+		p With #[code data-chart-legend="toggle"], a reader can turn series or groups off. A reference line with #[code mean] or #[code median] follows what is left: Tablechart calculates the mean again from the values that are on the chart, and the line and its label move there.
+
+		p If you want a reference line that stays where it is (such as the mean of all varieties, to see how the ones that are left compare to it), give #[code data-value] the number itself, not #[code mean]. A number does not change with a toggle.
+
+		p In this chart, the dotted reference line is the mean of all varieties, as a number. The dashed line uses #[code mean], so it follows the groups that are on. With every group on, both lines are at 54. If you turn Eating off, the dashed line moves to the mean of the cooking apples, and the dotted line stays.
+
 		p If two reference lines are at the same place, the chart shows only the first line and its label. That label leaves out its text in brackets: "Mean[ of all]: 54" becomes "Mean: 54". If the lines are apart, each label shows its text without the brackets. If a toggle moves them apart, the second line and its label fade in as they move out from the shared place. If they meet again, they fade out as they move back.
 
 		+chart(null, '1,15-17')
@@ -161,12 +176,13 @@ block content
 
 		+style.
 			.group-colours {
-				--tablechart-color-1: #3f7fbf;
+				--tablechart-color-1: #2e69a4;
 				--tablechart-color-2: #d9844f;
 			}
 
 	+section("Quadrant")
-		p A quadrant divides a scatter chart in four, with a line up and a line across, and names each part in its outer corner. #[code data-x] and #[code data-y] set where the lines are, as a number, #[code mean] or #[code median]. Each name has #[code data-corner]: #[code top left], #[code top right], #[code bottom left] or #[code bottom right]. The quadrant is part of the scatter chart type, so it works once you add #[code scatter].
+
+		p A quadrant divides a scatter chart in four, with a vertical and a horizontal line, and names each part in its outer corner. #[code data-x] and #[code data-y] set where the lines are, as a number, #[code mean] or #[code median]. Each name has #[code data-corner]: #[code top left], #[code top right], #[code bottom left] or #[code bottom right]. The quadrant is part of the scatter chart type, so it works once you add #[code scatter].
 
 		+chart(null, '20')
 			figure(data-chart="scatter" data-chart-grid)
@@ -191,10 +207,13 @@ block content
 						span(data-corner="bottom right") Steady
 
 		p The quadrant is there from the start, before the dots. Its lines are whole until the name of a dot arrives over them. Then the line stops around the name. If the name of a dot would cover a corner name, the chart has to omit the name of the dot. The tooltip of the dot still shows it. Screen readers read the names of the corners with the annotations, under the table.
+
 		p With #[code data-fragment] on the figure, the axes and the quadrant are shown first, and all dots arrive on the next step. Then you can explain the quadrants before the data comes in. See #[a(href=url('/features/steps.html')) Step by step].
+
 		p The lines are dashed by default. If you want to change them, set the #[code --tablechart-quadrant-] variables: see #[a(href=url('/reference/variables.html#annotations')) CSS variables].
 
 	+section("Notes")
+
 		p A note says what happened at a category, such as a “Share issue” or a “New apple press”. A note is not an annotation you write under the table, but a column in the table: a column whose header has #[code data-note]. Each cell with text is a note at its category. The chart has a line at that category, with the note at the top. On a column chart, the line stops at the top of the column, which already shows where its category is.
 
 		+chart(null, '5,10')
@@ -217,12 +236,15 @@ block content
 								td= row[2]
 
 		p The note is in the table, so a screen reader reads it with its row, a printed table has it, and a translation script translates it like any other cell. If you hover over the line of the note (or tap it on a touch device), the tooltip shows the note too. A row without a note has an empty cell.
-		p A note works on a chart with its categories across: a column, line, area or waterfall chart. In a summary, #[code data-each="notes"] lists them: see #[a(href=url('/features/summary.html#notes')) Summary]. From a JSON file, a row has its note in #[code note]: see #[a(href=url('/data-from-a-file.html#json-structure')) Data from a file or API].
+
+		p A note works on a chart with its categories along the horizontal axis: a column, line, area or waterfall chart. In a summary, #[code data-each="notes"] lists them: see #[a(href=url('/features/summary.html#notes')) Summary]. From a JSON file, a row has its note in #[code note]: see #[a(href=url('/data-from-a-file.html#json-structure')) Data from a file or API].
 
 	+section("Break the scale")
+
 		p A break in the scale is not an annotation, but it is added the same way. See #[a(href=url('/features/scale-break.html')) Scale break].
 
 	+section("Annotations on several lines")
+
 		p On a chart with several lines, #[code data-series] sets which line an annotation uses. The first line is #[code 1], and is used if #[code data-series] is not set.
 
 		+codeblock('HTML')

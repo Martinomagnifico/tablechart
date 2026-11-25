@@ -9,9 +9,11 @@ block content
 		.container
 			.page-header
 				h1 How it works
+
 				p.lead How a table becomes a chart, and when the chart builds.
 
 	+section("From table to chart")
+
 		p #[span.when-beside On the left]#[span.when-stacked At the top] is a table. #[span.when-beside On the right]#[span.when-stacked Under it] is the chart that Tablechart makes from that same table. 
 
 
@@ -45,6 +47,7 @@ block content
 			li When the chart scrolls into view, it builds.
 
 	+section("All charts or one chart")
+
 		p Most settings are an option of #[code init()] for all charts, and an attribute on a figure for one chart. If a figure has the attribute, the attribute wins over the option.
 
 		+setting('init({ legend: true });', '<figure data-chart-legend="false">')
@@ -52,7 +55,9 @@ block content
 		p In this example, every chart has a legend except that one. See #[a(href=url('/reference/options.html')) Options] and #[a(href=url('/reference/attributes.html')) Attributes].
 
 	+section("Animation")
+
 		p By default, a chart builds with an animation when it scrolls into view: when half of the chart is in view. If you want to change how much must be in view, set #[code threshold], from #[code 0] to #[code 1].
+
 		p If #[code replay] is #[code true], a chart builds again each time it scrolls back into view. If not, it builds once.
 
 		+codeblock('JS').
@@ -84,14 +89,19 @@ block content
 		+setting('init({ animate: false });', '<figure data-chart-animate="false">')
 
 	+section("Inside an animated container")
+
 		p If a chart is inside an element that animates in (for example with a CSS animation), the chart builds when that animation is halfway. Then the chart builds in a container that can already be seen. See #[a(href=url('/features/animated-parents.html')) Animated parents].
 
 	+section("Text")
+
 		p All text in a chart is HTML: the title, the names and the values. It uses the font of the page. Only the bars, lines and slices are SVG.
+
 		p If you zoom in on this page, you can see it. The values and names stay sharp, and keep the size of the text around them.
 
 	+section("Size")
+
 		p A chart fills the width of its container. Its height is a share of its width, set with #[code data-chart-aspect], but never less than #[code --tablechart-min-height], 200px by default, and never more than #[code --tablechart-max-height], if that is set. If the width changes, the chart is redrawn.
+
 		p In this example the aspect is #[code 1], the minimum is #[code(data-clamp="min") 200px] and the maximum is #[code(data-clamp="max") 250px]. If you move the slider, the width of the chart changes, and the text under it shows what happens to the height.
 
 		.card.clamp-demo
@@ -124,25 +134,30 @@ block content
 									tr
 										th= row[0]
 										td= row[1]
+
 			p.clamp-note(aria-live="polite")
 
 
 	+section("Reduced motion and print")
+
 		p If the visitor prefers reduced motion, charts build without animation. When the page is printed, every chart is shown whole, also a chart that has not scrolled into view yet.
 
 		.demo-actions
 			button.btn.solid(type="button" onclick="window.print()") Print this page
 
 	+section("Accessibility")
+
 		p Screen readers read the table, not the drawing. See #[a(href=url('/accessibility/screen-readers.html')) Screen readers].
 
 	+section("Next")
+
 		p See #[a(href=url('/get-started.html')) Get started] to add Tablechart to your page.
 
 	hr
 	section.no-hr
 		.container
 			+anchor(title="Support this project")
+
 			p Tablechart is free. If it saved you time, a coffee goes a long way.
 
 			a.btn.solid.chevron(href="https://ko-fi.com/martinomagnifico" target="_blank" rel="noopener")

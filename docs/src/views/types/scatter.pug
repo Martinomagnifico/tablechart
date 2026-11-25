@@ -10,10 +10,13 @@ block content
 		.container
 			.page-header
 				h1 Scatter
+
 				p.lead Two values per row, as a marker with its name.
 
 	+section("Scatter chart")
+
 		p Each row is a marker. The first value column is the position across, the second the position up. The headers of those two columns are the titles of the axes. The name of the row is shown next to its marker.
+
 		p The scatter chart is an additional type. If you want to use it, load it before the charts are made. See #[a(href="#load-it") Load it].
 
 		+chart(null, '1,5')
@@ -33,9 +36,11 @@ block content
 								td= row[2]
 
 		p The axes start a little below the lowest value and end a little above the highest value, so they do not always start at zero. The numbers along the axes have the same format as the numbers in the table, with the same text around them, such as #[code %].
+
 		p If a row has no number in one of the two columns, it has no marker. The row is still in the table.
 
 	+section("Bubbles")
+
 		p If there is a third value column, it sets the size of each marker: the area of a marker matches its value. The largest marker is #[code --tablechart-bubble-max] wide, #[code 24px] by default. A small value never gets a marker smaller than #[code --tablechart-bubble-min], #[code 6px] by default, so it stays visible. The header of the column is shown in the legend, with a small and a large circle.
 
 		+chart(null, '5')
@@ -59,6 +64,7 @@ block content
 		p If two markers overlap, the smaller one is on top.
 
 	+section("Groups")
+
 		p If you want to show groups, add #[code data-group] to the header of a column with names, such as "Eating" and "Cooking". Each group then has its own colour, its own shape (a circle, a triangle, a square or a diamond) and an entry in the legend. The colours are #[code --tablechart-color-1], #[code --tablechart-color-2] and so on. See #[a(href=url('/styling/colours.html')) Colours].
 
 		+chart(null, '5')
@@ -90,7 +96,9 @@ block content
 		p The group names are cells of the table, so screen readers read them. If the figure has #[code data-chart-keys], each group name gets a translation key, such as #[code apples-group1]. See #[a(href=url('/features/translation.html')) Translation].
 
 	+section("Turn groups off and on")
+
 		p With #[code data-chart-legend="toggle"], each group in the legend is a button. If you click a group, or press Enter or Space on it, its points shrink away with their names, and the group gets a line through it. If you click it again, the points grow back. The last group that is on cannot be turned off.
+
 		p The scale stays the same, so the points that are left keep their place. Their names get more room, so a name that was omitted may now be shown. The entry for the size of a bubble is not a button. The table, and so a screen reader, still has all rows.
 
 		+chart(null, '1')
@@ -114,19 +122,25 @@ block content
 								td= row[4]
 
 	+section("Names")
+
 		p If there is room, a name is shown to the right of its marker. If not, it goes to the left, above, below, or to one of the corners. A name does not cover a marker or another name, and stays inside the axes. Larger markers get their place first.
+
 		p If a name has no room at all, the chart has to omit it. The chart then has a tooltip: if you hover over a marker (or tap it on a touch device), its name is shown. See #[a(href=url('/features/tooltips.html')) Tooltips].
+
 		p If a chart has more than 400 markers, the chart has to omit all names, because finding room for each of them would take too long. If you hover over a marker (or tap it on a touch device), the tooltip shows its name.
 
 		h3#markers-in-the-same-place Markers in the same place
+
 		p If markers have the same two numbers, they are in the same place. They then share one name, with the number of the other markers, such as #[strong Boskoop +1] above. The tooltip of that marker shows all their names.
 
 		h3#without-names Without names
+
 		p If you want to turn the names off, set #[code names] to #[code false]. The tooltip then shows the name of the marker you hover over or tap.
 
 		+setting('init({ names: false });', '<figure data-chart="scatter" data-chart-names="false">')
 
 	+section("Axes")
+
 		p If you want to set the axis up yourself, add #[code data-chart-scale]. If you give two numbers, they are where the axis starts and ends. If you give three or more, they are the numbers along the axis. #[code data-chart-scale-x] does the same for the axis across. #[code data-chart-scale-y] is another name for #[code data-chart-scale].
 
 		+chart(null, '1')
@@ -148,6 +162,7 @@ block content
 		p If you do not give numbers, the axis goes up in steps of 1, 2 or 5 times 10, 100 and so on. If the chart is narrow, it shows fewer numbers, so they do not touch.
 
 	+section("Gridlines")
+
 		p If you want a light line at each number along both axes, set #[code grid] to #[code true].
 
 		+setting('init({ grid: true });', '<figure data-chart="scatter" data-chart-grid>')
@@ -171,6 +186,7 @@ block content
 		p #[code --tablechart-grid-color], #[code --tablechart-grid-opacity] and #[code --tablechart-grid-width] set how the gridlines look. #[code --tablechart-axis-color], #[code --tablechart-axis-width] and #[code --tablechart-axis-size] set the axes and the text along them. See #[a(href=url('/styling/axes.html')) Axes and gridlines].
 
 	+section("Elastic markers")
+
 		p A marker grows from its middle as the chart builds, with the easing of the chart. #[code --tablechart-animation-marker-ease] sets the easing of the markers only. If it goes above 1, a marker grows a bit too large and settles, and with a #[code linear()] curve it bounces a few times. A bounce is easier to see with a longer element time, such as #[code 1.2s]. The element time can be as long as the maximum, #[code 2s] by default.
 
 		+chart(null, '1')
@@ -192,6 +208,7 @@ block content
 		p If you want one overshoot without the bounces, a #[code cubic-bezier()] with a value above 1 works too, such as #[code cubic-bezier(0.34, 1.56, 0.64, 1)]. #[code linear()] works in Safari 17.2, Chrome 113 and Firefox 112, and later. See #[a(href=url('/styling/animation.html')) Animation].
 
 	+section("Load it")
+
 		p The scatter chart is not in the main script. It is an additional type, in a separate script. See #[a(href=url('/types/additional-types.html')) Additional types].
 
 		+codeblock('JS').
@@ -211,7 +228,9 @@ block content
 			</script>
 
 	+section("What it does not do")
+
 		p A scatter chart has no steps, no stacks and no break in the scale. If a figure has one of those, the chart is shown whole. For a stack or a break, the console shows a warning. For steps, it shows a message if the #[code debug] option is on.
 
 	+section("Next")
+
 		p If you want to set the colours of the groups, see #[a(href=url('/styling/colours.html')) Colours]. For all the attributes, see #[a(href=url('/reference/attributes.html')) Attributes].

@@ -25,9 +25,11 @@ block content
 		.container
 			.page-header
 				h1 Many rows
+
 				p.lead What a chart does when the table has more rows than fit.
 
 	+section("Fewer names and values")
+
 		p A chart with many categories has little room for each value and name. Tablechart then shows fewer of them, on every chart type. The table keeps all of them, so a screen reader reads every value. If you hover over a category of the chart (or tap it on a touch device), a tooltip shows all its values.
 
 	+section("Names under the chart")
@@ -65,10 +67,13 @@ block content
 		p A row with a translation key (such as #[code juice-row11]) gets the key #[code juice-row11-short] for its short name under the chart. A translation script then needs a short name for that key too.
 
 	+section("Values on a line or an area")
+
 		p If the values of a line would touch, only a few are shown: the first, the last, the highest, the lowest and the values far from the trend. See #[a(href=url('/types/line.html#which-values-are-shown')) Which values are shown].
+
 		p A marker is shown where a value is. If all values are shown and the markers would touch each other, the line gets no markers.
 
 	+section("Values on columns and bars")
+
 		p With many columns, only the largest values are shown, each where it is clear of the other columns and values.
 
 		.card
@@ -86,6 +91,7 @@ block content
 				<tr><th data-short="#{visits[0][1]}">#{visits[0][0]}</th><td>#{visits[0][2]}</td></tr>
 
 		p On grouped columns, the values all get smaller together, down to half their size. If they still do not fit, the chart has to omit all of them.
+
 		p On stacked columns, a value inside a part of a column is shown only if it fits there. The totals above the columns follow the same rule as single columns: the largest totals that are clear of the others are shown.
 
 		+chart(null, '1')
@@ -108,9 +114,11 @@ block content
 								td= 20 + ((i * 7) % 11) * 3
 
 	+section("Bar charts")
+
 		p A bar chart gets taller with each category, so every bar keeps the same thickness, and every name and value fits. A long name wraps onto more lines. If you want short names next to the bars, use #[code data-short], as above. See #[a(href=url('/types/bar.html#long-names')) Long names].
 
 	+section("A bar chart on narrow screens")
+
 		p A column chart with many categories can be shown as a bar chart when it is narrow. If the figure has #[code --tablechart-type: bar] in a container query or a media query, the chart is built again as a bar chart when the query applies, and as a column chart when it does not.
 
 		+style.
@@ -139,7 +147,9 @@ block content
 		p #[code --tablechart-type] works for column and bar charts. It can also turn a bar chart into a column chart, with #[code --tablechart-type: column].
 
 	+section("Pies and donuts with many slices")
+
 		p Each slice is 15% lighter than the one before, down to 20% of the colour. From about the sixth slice on, the slices have the same colour. Then a warning in the console shows that those slices have too little contrast with the background. If you want a colour for each slice, set a #[a(href=url('/styling/colours.html')) palette].
+
 		p A value that does not fit in its slice is next to it, with a short line. If those values would touch, only the values of the largest slices are shown. The legend lists every slice.
 
 		+chart
@@ -158,7 +168,9 @@ block content
 		p If you want the small slices to be clear, add them up in one row, such as "Other". Or, if each value matters, a #[a(href=url('/types/bar.html')) bar chart] shows every name next to its value.
 
 	+section("Many lines")
+
 		p With several lines, the name of each line is at its end. If lines end close together, their names move apart, so each one has room. If the names and values still crowd each other, the names can go in a legend: see #[a(href=url('/features/legends.html')) Legends].
 
 	+section("Summary")
+
 		p For a long table, a summary gives the main facts in a few sentences, such as the highest value and the trend. See #[a(href=url('/features/summary.html')) Summary].

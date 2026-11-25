@@ -9,9 +9,11 @@ block content
 		.container
 			.page-header
 				h1 Waterfall
+
 				p.lead Steps between totals.
 
 	+section("Steps and totals")
+
 		p A row with #[code data-kind="total"] is a total. A total starts at the baseline. The other values are steps up or down from the running total. A negative value is a step down.
 
 		+chart(null, '1,5,9')
@@ -28,6 +30,7 @@ block content
 								td= row[1]
 
 	+section("Totals are not calculated")
+
 		p See that the last column does not line up? That is not Tablechart. That is your data. The combined totals should be 73.3, not 70.3. Tablechart just takes #[em your] values, it does #[em not] check if those add up correctly and adjust the chart. The console will show a warning if there is a mismatch, because it might be hard to see it in the chart itself.
 
 		+chart(null, '8')
@@ -40,9 +43,11 @@ block content
 								td= row[1]
 
 	+section("The closing total")
+
 		p If the last row is a total, it grows from the last connector to the baseline, so it closes the steps before it. The other totals grow from the baseline.
 
 	+section("Below zero")
+
 		p A waterfall can go below zero. The baseline moves up, and steps and totals below it hang down from it.
 
 		+chart(null, '6,8-9')
@@ -59,9 +64,11 @@ block content
 								td= row[1]
 
 	+section("Values")
+
 		p If a step is tall enough, its value is shown inside it. If not, the value is shown next to it.
 
 	+section("Scale break")
+
 		p If the totals are much taller than the steps, a break in the scale below the steps shows part of the scale smaller, so the steps have room. See #[a(href=url('/features/scale-break.html')) Scale break].
 
 		+chart(null, '11')
@@ -76,6 +83,7 @@ block content
 					span(data-annotation="axis-break" data-from="20" data-to="160")
 
 	+section("Axis and gridlines")
+
 		p By default there is no value axis: the numbers on the columns show the values. If you want numbers along the axis, on the left, set #[code axis] to #[code true]. If you want a light line at each of those numbers, set #[code grid] to #[code true]. You can set one of them, or both.
 
 		+setting('init({ axis: true, grid: true });', '<figure data-chart-axis data-chart-grid>')
@@ -96,4 +104,5 @@ block content
 		p If a chart has an axis or gridlines, its scale ends on a number of the axis. If you want to set the scale yourself, add #[code data-chart-scale], such as #[code data-chart-scale="0 100"]. If you want to change how the axis and gridlines look, see #[a(href=url('/styling/axes.html')) Axes and gridlines].
 
 	+section("Next")
+
 		p If you want to set the colours of rising steps, falling steps and totals, see #[a(href=url('/styling/colours.html')) Colours].

@@ -9,9 +9,11 @@ block content
 		.container
 			.page-header
 				h1 Area
+
 				p.lead A line chart with the space under the line filled.
 
 	+section("Area chart")
+
 		p Each row of the table is a point. The space between the line and zero is filled. The value is shown above each marker.
 
 		+chart
@@ -28,6 +30,7 @@ block content
 								td= row[1]
 
 	+section("Smooth")
+
 		p If the figure has #[code data-chart-shape="smooth"], the top of each area is a curve through every point, which never goes higher or lower than the points on either side of it. In a stack, each area follows the curve of the one below it.
 
 		+chart(null, '1')
@@ -44,6 +47,7 @@ block content
 								td= row[1]
 
 	+section("Grow")
+
 		p If the figure has #[code data-chart-animate="grow"], the area grows from zero instead of from left to right. The markers move with it, and the values appear when it is done.
 
 		+chart(null, '1')
@@ -64,6 +68,7 @@ block content
 		p A chart with triggered steps (like from Reveal.js fragments) still builds from left to right. See #[a(href=url('/styling/animation.html')) Animation].
 
 	+section("Below zero")
+
 		p Below zero, the area hangs down from the zero line, and a value is shown under its marker.
 
 		+chart(null, '7-8,10')
@@ -80,6 +85,7 @@ block content
 								td= row[1]
 
 	+section("Several areas")
+
 		p Each value column is an area. The column header is the name of the area, shown at the end of its line. The areas overlap, so each one is see-through.
 
 		+chart(null, '5')
@@ -101,6 +107,7 @@ block content
 		p The numbers work as in a #[a(href=url('/types/line.html')) line chart]. With two areas, the number of the lower marker is below it. If there is no room for it above zero, it is above the marker.
 
 	+section("Highlight an area")
+
 		p If the header of a column has #[code data-kind="focus"], that area keeps its colour and shows its values. The other areas are shown fainter.
 
 		+chart(null, '4')
@@ -121,6 +128,7 @@ block content
 								td= row[3]
 
 	+section("Change the fill")
+
 		p The fill has the colour of the line. It is 40% opaque at the top of the chart and fades to 5% at the baseline. All areas fade over the same height, so a low area is fainter than a high one. Below zero, the fill fades towards the zero line. Stacked areas have one opacity and no fade. If you want to change it, set these variables. If both opacities are the same, the fill is flat.
 
 		table
@@ -149,6 +157,7 @@ block content
 								td= row[1]
 
 	+section("Stacked areas")
+
 		p If the figure has #[code data-chart-stack], each area starts on top of the one before it, the first series at the bottom. A value below zero takes its area down from the one before it. Each value is shown in the middle of its area, if there is room for it. If you hover over the chart above a name (or tap it on a touch device), a tooltip shows all values at that place.
 
 		+chart(null, '1')
@@ -171,6 +180,7 @@ block content
 								td= row[2]
 
 		p Stacked areas do not overlap, so their default opacity is #[code 0.5].
+
 		p In a stack, each area adds its value to the one before it, also below zero. The top line is the total. A number of a part below zero is in the tooltip of its row, so it does not cover the number of the area under it.
 
 		+chart
@@ -193,6 +203,7 @@ block content
 								td= row[2]
 
 	+section("Steps")
+
 		p If the figure has #[code data-chart-shape="step"], each value is flat across the width of its category, and the line goes straight up or down to the next category. A value is shown only where it changes, in the middle of the categories that have that value. If a value is wider than those categories, the chart has to omit it. If you hover over the chart above a name (or tap it on a touch device), a tooltip shows all values at that place.
 
 		+chart(null, '1')
@@ -215,6 +226,7 @@ block content
 								td #{100 - row[1]}%
 
 	+section("Missing values")
+
 		p If a cell has no number (such as #[code n/a]), the area has a gap there.
 
 		+chart(null, '6')
@@ -227,6 +239,7 @@ block content
 								td= row[1]
 
 	+section("Axis and gridlines")
+
 		p By default there is no value axis: the numbers on the markers show the values. If you want numbers along the axis, on the left, set #[code axis] to #[code true]. If you want a light line at each of those numbers, set #[code grid] to #[code true]. You can set one of them, or both.
 
 		+setting('init({ axis: true, grid: true });', '<figure data-chart-axis data-chart-grid>')
@@ -247,4 +260,5 @@ block content
 		p If a chart has an axis or gridlines, its scale ends on a number of the axis. If you want to set the scale yourself, add #[code data-chart-scale], such as #[code data-chart-scale="0 100"]. If you want to change how the axis and gridlines look, see #[a(href=url('/styling/axes.html')) Axes and gridlines].
 
 	+section("Next")
+
 		p If you want to show the names in a row under the chart, see #[a(href=url('/features/legends.html')) Legends].

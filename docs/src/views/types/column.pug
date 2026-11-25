@@ -9,9 +9,11 @@ block content
 		.container
 			.page-header
 				h1 Column
+
 				p.lead One bar per row, standing on the baseline.
 
 	+section("Column chart")
+
 		p Each row of the table is a column. The value is shown above it.
 
 		.card
@@ -51,6 +53,7 @@ block content
 							// …one row per column
 
 	+section("Values inside the columns")
+
 		p If you want each value inside its column, at the top, add #[code data-chart-labels="inside"]. If you want it at the bottom of the column or in the middle, see #[a(href=url('/styling/text.html')) Text]. If a column is too short for its value, the value is shown above it.
 
 		.card
@@ -75,7 +78,9 @@ block content
 				figure(data-chart="column" data-chart-labels="inside")
 
 	+section("Height")
+
 		p The height of a chart is a share of its width, set with #[code data-chart-aspect]. The default is #[code 0.38].
+
 		p On a narrow screen, a chart is never less high than #[code --tablechart-min-height]: #[code 200px] by default. Below that width, the height does not change. It can be in #[code px], #[code em] or #[code rem], or #[code none] for no minimum. On a wide screen, #[code --tablechart-max-height] does the same at the top. See #[a(href=url('/styling/parts.html#height')) Height].
 
 		+chart(null, '1')
@@ -93,6 +98,7 @@ block content
 							td 70
 
 	+section("Below zero")
+
 		p A column with a value below zero hangs down from the baseline, with its value under it. The baseline moves up to make room.
 
 		+chart(null, '7-8,10')
@@ -130,6 +136,7 @@ block content
 								td= row[2]
 
 	+section("Grouped columns")
+
 		p If the table has more than one value column, each row is a group, with one column for each value column. The column headers are the names in the legend under the chart.
 
 		+chart(null, '5')
@@ -161,6 +168,7 @@ block content
 		p If the values are wider than their columns, they all get smaller together, down to half their size. If they still do not fit, the chart has to omit all of them. If you hover over a group of columns (or tap it on a touch device), a tooltip shows all its values.
 
 	+section("Stacked columns")
+
 		p If the figure has #[code data-chart-stack], the values of a category are shown on top of each other, the first series at the bottom. Values below zero are stacked down from the baseline. The total of the category is above the column.
 
 		+chart(null, '1')
@@ -183,6 +191,7 @@ block content
 								td= row[2]
 
 		p A value is shown inside its part of the column if it fits. If it does not fit, the chart has to omit it. If you hover over the column (or tap it on a touch device), a tooltip shows all its values.
+
 		p Below zero, the parts of a stack go down from the baseline. The total is the sum of all parts, above the column, or under it if the whole stack is below zero.
 
 		+chart
@@ -205,10 +214,12 @@ block content
 								td= row[2]
 
 	+section("Values in a stack")
+
 		p By default, a stacked chart shows the value of each part and the total of each stack. It omits values that would say the same thing twice:
 		ul
 			li A stack with one part has no value inside it, because its total is the same.
 			li If every stack adds up to the same total (such as 100%), the chart has no totals.
+
 		p If you want other values, set #[code data-chart-values]:
 		ul
 			li #[code parts]: only the values inside the parts
@@ -240,15 +251,19 @@ block content
 								td= row[2]
 
 	+section("Colours by group")
+
 		p If each column belongs to a group, add #[code data-group] to the header of a column with the names of the groups. Each column then has the colour of its group, and the legend shows the groups. See #[a(href=url('/types/bar.html#colours-by-group')) Colours by group].
 
 	+section("Columns and a line")
+
 		p If you want a series as a line over the columns, add #[code data-chart="line"] to its header. If a series has #[code data-axis="right"], it gets a separate value axis, on the right. See #[a(href=url('/types/combo.html')) Combo].
 
 	+section("Many columns")
+
 		p With many columns, only the largest values are shown, and the names under the chart get smaller or fewer. On a narrow screen, a column chart can be shown as a bar chart. See #[a(href=url('/features/many-rows.html')) Many rows].
 
 	+section("Scale break")
+
 		p If one column is much taller than the others, a break in the scale shows part of the scale smaller, so the other columns have room. See #[a(href=url('/features/scale-break.html')) Scale break].
 
 		+chart(null, '10')
@@ -263,6 +278,7 @@ block content
 					span(data-annotation="axis-break" data-from="20")
 
 	+section("Axis and gridlines")
+
 		p By default there is no value axis: the numbers on the columns show the values. If you want numbers along the axis, on the left, set #[code axis] to #[code true]. If you want a light line at each of those numbers, set #[code grid] to #[code true]. You can set one of them, or both.
 
 		+setting('init({ axis: true, grid: true });', '<figure data-chart-axis data-chart-grid>')
@@ -280,4 +296,5 @@ block content
 		p If a chart has an axis or gridlines, its scale ends on a number of the axis. If you want to set the scale yourself, add #[code data-chart-scale], such as #[code data-chart-scale="0 100"]. If you want to change how the axis and gridlines look, see #[a(href=url('/styling/axes.html')) Axes and gridlines].
 
 	+section("Next")
+
 		p If you want a bracket or a trend arrow on a column chart, see #[a(href=url('/features/annotations.html')) Annotations].

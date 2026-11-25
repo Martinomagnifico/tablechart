@@ -1,4 +1,4 @@
-import type { AutocontrastPart } from "../config";
+import { type AutocontrastPart, BADGE_CLASS } from "../config";
 import { contrastOf, luminance, methodOf } from "./core/methods";
 import { blackOrWhite, BLACK, pick, WHITE } from "./core/pick";
 import { css, over, resolve, rgbOf } from "./core/rgb";
@@ -82,6 +82,28 @@ export const inkInside = (figure: HTMLElement): void => {
 		// A pie gives the numbers on its slices one colour itself.
 		if (!mark || value.hasAttribute("data-left-out") || mark.classList.contains("tablechart-slice")) continue;
 		value.style.setProperty("--_ink", ink(rgbOf(paintOf(mark))));
+	}
+};
+
+/**
+ * The text of an annotation label with a background gets the colour with enough contrast, as a number inside a bar does, unless
+ * `--tablechart-label-color` sets it. Its border keeps the colour of the line, as `--_label-line`.
+ */
+export const inkLabels = (figure: HTMLElement): void => {
+	const labels = figure.querySelectorAll<HTMLElement>(`.${BADGE_CLASS}`);
+	if (!labels.length) return;
+	const ink = adjusts(figure, "textcolor") ? inkerOf(figure) : null;
+
+	for (const label of labels) {
+		const around = label.parentElement ?? figure;
+		label.style.setProperty("--_label-line", css(resolve(around, "var(--tablechart-annotation-color, currentColor)")));
+
+		// The background it is given, not the one it shows: before the chart is shown, it is still transparent.
+		const given = getComputedStyle(label).getPropertyValue("--_label-fill").trim();
+		const fill = given && given !== "none" ? resolve(around, given) : null;
+
+		if (ink && fill && fill[3] > 0.5) label.style.setProperty("--_label-ink", ink(fill));
+		else label.style.removeProperty("--_label-ink");
 	}
 };
 

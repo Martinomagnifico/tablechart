@@ -30,9 +30,11 @@ block content
 		.container
 			.page-header
 				h1 Patterns
+
 				p.lead Stripes and dots, for more than colour alone.
 
 	+section("Patterns")
+
 		p If the colours of a palette or a range differ only a little, they can look the same to someone with a colour vision deficiency, and in a printout in grey. A pattern on each series tells them apart without colour. The squares in the legend get one shape of the pattern.
 
 		+style.
@@ -47,6 +49,7 @@ block content
 		p Patterns are for columns, bars, the parts of a stack, slices, and the columns of a waterfall. A line has markers and dashes instead. See #[a(href=url('/accessibility/colour-vision.html')) Colour vision].
 
 	+section("Add the patterns")
+
 		p The patterns are a separate script, so a page without patterns does not load them. If you use a package manager, add them with #[code usePatterns()] before #[code init()]:
 
 		+codeblock('JS').
@@ -65,6 +68,7 @@ block content
 		p If a chart has patterns and the script is not there, a warning in the console shows it. With the #[code debug] option, a warning also shows series that look nearly the same and have no different patterns. See #[a(href=url('/accessibility/colour-vision.html#patterns')) Colour vision].
 
 	+section("The built-in order")
+
 		p Each series gets the next pattern in this order: stripes, dots, backstripes, rings and cross. After the last, the order starts again.
 
 		+setting('init({ patterns: true });', '<figure data-chart-patterns>')
@@ -100,6 +104,7 @@ block content
 					td No pattern
 
 	+section("Your own order")
+
 		p If you want other patterns, or another order, use a list. The first series gets the first pattern, and so on.
 
 		+setting('init({ patterns: ["rings", "backstripes", "dots"] });', `<figure data-chart-patterns='["rings", "backstripes", "dots"]'>`)
@@ -109,13 +114,16 @@ block content
 				+fruitStack('["rings", "backstripes", "dots"]')
 
 	+section("One series")
+
 		p If you want a pattern for one series, add #[code data-pattern] to its column header. It is used instead of the order of the figure. A series with #[code data-pattern="none"] has no pattern.
 
 		+codeblock('HTML').
 			<th data-pattern="dots">Online</th>
 
 	+section("Your own image")
+
 		p If you want another shape (such as a leaf), use #[code url()] with the address of an image: an SVG, or a PNG or WebP with a transparent background. Only its shape is used: it gets the colour of the pattern, black or white on each series. An SVG stays sharp at any size and in print. A JPG has no transparent background, so it shows as a filled square.
+
 		p An image goes in the list like any other pattern:
 
 		+setting('init({ patterns: ["stripes", "dots", "url(img/leaf.svg)"] });', `<figure data-chart-patterns='["stripes", "dots", "url(img/leaf.svg)"]'>`)
@@ -132,6 +140,7 @@ block content
 		p The address is relative to the page. An image on another domain needs CORS on that server. An image as a data URI, such as #[code url("data:image/svg+xml,…")], always works.
 
 	+section("Donut, pie and waterfall")
+
 		p On a donut or a pie, each slice gets the next pattern. On a waterfall, the list is for rising columns, falling columns and totals, in that order.
 
 		+setting('init({ patterns: ["stripes", "backstripes", "dots"] });', `<figure data-chart="waterfall" data-chart-patterns='["stripes", "backstripes", "dots"]'>`)
@@ -147,6 +156,7 @@ block content
 									td= row[1]
 
 	+section("Strength and size")
+
 		p A pattern is light by default. These variables change it:
 
 		table
@@ -183,4 +193,5 @@ block content
 			+fruitStack("", "--tablechart-pattern-opacity: 0.5")
 
 	+section("Next")
+
 		p For lines that are told apart without colour, see #[a(href=url('/types/line.html#markers')) Markers]. For the contrast of the colours themselves, see #[a(href=url('/accessibility/contrast.html')) Contrast].

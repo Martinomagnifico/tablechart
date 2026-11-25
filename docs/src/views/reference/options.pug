@@ -9,9 +9,11 @@ block content
 		.container
 			.page-header
 				h1 Options
+
 				p.lead All options of init().
 
 	+section("Set options")
+
 		p The options go to #[code init()]. Options that you leave out keep their default. Most options also have an attribute for one figure, such as #[code data-chart-legend] for #[code legend]. If a figure has the attribute, the attribute wins over the option.
 
 		+codeblock('JS').
@@ -182,4 +184,5 @@ block content
 					td If #[code true], Tablechart shows messages in the console, with how long each chart takes to build and to draw. A chart that takes more than 50 ms gets a warning, and series that look nearly the same get one too. The contrast check runs without it too. See #[a(href=url('/accessibility/contrast.html')) Contrast].
 
 	+section("Next")
+
 		p For the attributes on a chart, see #[a(href=url('/reference/attributes.html')) Attributes]. For what #[code init()] returns, see #[a(href=url('/reference/api.html')) API].

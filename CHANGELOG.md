@@ -34,6 +34,9 @@
 - A border grows with a chart that is scaled up, such as on a slide, also when the chart is rendered at that scale.
 - On a column chart, the line of a note stops at the top of its column, so it does not run over it.
 - Over a bar or column on which it has too little contrast, a reference line is in the background colour.
+- The label of a reference line looks like the other annotation labels, and `--tablechart-reference-label-*` changes only those labels.
+- `--tablechart-badge-*` is now `--tablechart-label-*`, and the docs call the text box of an annotation the label. The old names still work until Tablechart 2.
+- The text of an annotation label with a background gets the colour with enough contrast, and `--tablechart-label-color` sets it.
 - If two reference lines are at the same place, only the first shows, and its label leaves out its text in brackets.
 - The room a chart keeps before it is rendered includes a line for its legend, so the page moves less when the chart appears.
 - With legend toggles, the name of the last series that is on cannot be clicked or focused, because it cannot be turned off.

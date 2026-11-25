@@ -2,16 +2,18 @@ extends /views/templates/layouts/_base
 
 append variables
 	- pagetitle = "Styling | Parts of a chart"
-	- pagedescription = "Styling lines and markers, the baseline, waterfall connectors, badges, bar width and rounded ends in Tablechart."
+	- pagedescription = "Styling lines and markers, the baseline, waterfall connectors, annotation labels, bar width and rounded ends in Tablechart."
 
 block content
 	.lane
 		.container
 			.page-header
 				h1 Parts of a chart
+
 				p.lead From markers to rounded ends.
 
 	+section("Lines and markers")
+
 		p These variables set the lines of a line chart or an area chart, and their markers. The colours of the lines are on #[a(href=url('/styling/colours.html')) Colours]. Which line gets which marker and pattern is on #[a(href=url('/types/line.html#markers')) Line].
 
 		+style.
@@ -66,6 +68,7 @@ block content
 					td The fill under a line, in an area chart
 
 	+section("Baseline and connectors")
+
 		p The baseline and the connectors between waterfall steps each have a colour, width and opacity. #[code --tablechart-connector-dash] sets the dashes.
 
 		+style.
@@ -90,13 +93,14 @@ block content
 								th= row[0]
 								td= row[1]
 
-	+section("Badges")
-		p The badge of an annotation (such as a bracket, a trend arrow or a note) is a box with rounded corners by default. These variables set its corners, padding and background. If you want an ellipse, set the corners to #[code 50%], with more padding at the sides, so the text stays clear of the curve:
+	+section("Annotation labels")
+
+		p The label of an annotation (such as a bracket, a trend arrow, a note or a reference line) is a box with rounded corners by default. These variables set its corners, padding and background for every label. If you want an ellipse, set the corners to #[code 50%], with more padding at the sides, so the text stays clear of the curve:
 
 		+style.
 			.ellipse {
-				--tablechart-badge-radius: 50%;
-				--tablechart-badge-padding: 0.5em 1.25em;
+				--tablechart-label-radius: 50%;
+				--tablechart-label-padding: 0.5em 1.25em;
 			}
 
 		+chart(null, '1')
@@ -110,7 +114,33 @@ block content
 				.chart-annotations
 					span(data-annotation="bracket") +11%
 
+		p If you want the labels of reference lines to look different from the other labels, the same variables with #[code reference] in the name set only those, such as #[code --tablechart-reference-label-radius: 0] for square corners. If one is not set, the label of a reference line uses the variable for every label.
+
+		p In this chart, the label of the reference line is a small dark box with rounded corners, and the label of the bracket keeps the look of every label. If a label has a background, its text gets the colour with enough contrast, as a number inside a bar does. If you want another colour, set #[code --tablechart-label-color], or #[code --tablechart-reference-label-color] for only the labels of reference lines.
+
+		+style.
+			.dark-labels {
+				--tablechart-reference-label-surface: #1f2d33;
+				--tablechart-reference-label-border-width: 0;
+				--tablechart-reference-label-radius: 0.3em;
+				--tablechart-reference-label-padding: 0.3em 0.5em;
+			}
+
+		+chart(null, '1')
+			figure.dark-labels(data-chart="column")
+				figcaption: b Apples per tree
+				table
+					tbody
+						each row in [['Elstar', '42'], ['Bramley', '65'], ['Jonagold', '55'], ['Boskoop', '70'], ['Cox', '38']]
+							tr
+								th= row[0]
+								td= row[1]
+				.chart-annotations
+					span(data-annotation="reference" data-value="mean") Mean {value}
+					span(data-annotation="bracket" data-from="1" data-to="4") +67%
+
 	+section("Bar width")
+
 		p A bar is never wider than #[code --tablechart-bar-max]: #[code 60px] by default. It can be in #[code px], #[code %] of the chart width, #[code em] or #[code rem], or #[code none] for no maximum.
 
 		+chart(null, '1')
@@ -123,6 +153,7 @@ block content
 								td= row[1]
 
 	+section("Height")
+
 		p A chart gets higher with its width. If you want it to stop at a certain height, set #[code --tablechart-max-height]. Above that height, the chart only gets wider. If you want one height at every width (such as in a dashboard tile), set #[code --tablechart-height]. Both can be in #[code px], #[code em] or #[code rem].
 
 		p If the bars of a bar chart need more room than the maximum, the chart gets that room.
@@ -148,6 +179,7 @@ block content
 								td= row[1]
 
 	+section("Charts side by side")
+
 		p If the names under one chart take two lines and those under the chart next to it take one, the baselines of the charts do not line up. If you want them to line up, add #[code data-chart-group] to an element around the charts. Charts on one line of the page then get a row of names of the same height. Charts on another line have their own height, so this also works in a grid that wraps.
 
 		p If the charts are in different places, add #[code data-chart-group="sales"] to each, with the same name.
@@ -193,6 +225,7 @@ block content
 										td= row[1]
 
 	+section("Rounded ends")
+
 		p #[code --tablechart-corner-radius] rounds the corners of columns, bars and donut slices, in #[code px] or #[code em]. If one of them needs another value, #[code --tablechart-bar-radius] sets it for columns and bars, and #[code --tablechart-slice-radius] for slices.
 
 		p On a column or bar, the end that shows the value gets rounded. The end at the baseline is square. In a stack, only the outer end of the stack is rounded. A column shorter than the radius gets a smaller radius. The columns of a waterfall are always square.
@@ -207,6 +240,7 @@ block content
 								td= row[1]
 
 	+section("Rounded slices")
+
 		p #[code --tablechart-corner-radius] also rounds the corners of the slices of a donut. A thin slice gets a smaller radius.
 
 		+chart(null, '1')
@@ -241,8 +275,11 @@ block content
 					td #[code --tablechart-break-color] / #[code -width] / #[code -opacity]
 					td The lines of a break in the scale
 				tr
-					td #[code --tablechart-badge-surface] / #[code -padding] / #[code -radius] / #[code -border-width]
-					td The badge
+					td #[code --tablechart-label-surface] / #[code -padding] / #[code -radius] / #[code -border-width]
+					td The label of an annotation
+				tr
+					td #[code --tablechart-reference-label-surface] / #[code -padding] / #[code -radius] / #[code -border-width]
+					td The label of a reference line, if it differs from the other labels
 				tr
 					td: code --tablechart-slice-gap
 					td The gap between donut slices, in the units of the plot: 4 by default

@@ -24,13 +24,13 @@ import { largest } from "../shared/format";
 import { stackReach, stackTotal } from "../shared/stacks";
 import { keepClear, keepInside, thinOut } from "./labels";
 import { measureAll, sizeOf } from "./measure";
-import { aboveBars, spreadAbove } from "../annotations/reference";
+import { inRow, spreadAbove } from "../annotations/reference";
 import { along as alongScale, reachOf, squeezeOf } from "../scale/scale";
 import { clipAround, cutOut, roundEnds, short, svgEl } from "../draw/svg";
 import type { Scale } from "../scale/axis";
 import { withCrop } from "./crop";
 import type { Box } from "./collision";
-import { inkInside, inkNames, measureSurface } from "../colour/colour";
+import { inkInside, inkLabels, inkNames, measureSurface } from "../colour/colour";
 import { applyPatterns } from "../patterns/hook";
 import { edgeBars } from "../colour/edges";
 import { applySteps } from "../show/steps";
@@ -565,7 +565,8 @@ const layoutOne = withCrop((state: ChartState, config: Config): boolean => {
 	}
 
 	fitNames(state, config, height, unit);
-	spreadAbove(aboveBars(annotations), unit, height);
+	spreadAbove(inRow(annotations, "data-above"), unit, height);
+	spreadAbove(inRow(annotations, "data-top"), unit, height);
 
 	// A badge is a hole in the marks under it, so the background shows through; one above the bars has its own background.
 	const holes = annotations.flatMap(({ badge }) => {
@@ -619,7 +620,7 @@ const layoutOne = withCrop((state: ChartState, config: Config): boolean => {
 		// A reference line also around its own label.
 		const boxOf = (rect: SVGElement): Box => ["x", "y", "width", "height"].map((name) => Number(rect.getAttribute(name))) as Box;
 
-		for (const line of references) lineAround(line, [...under, ...holes].map(boxOf));
+		for (const line of references) lineAround(line, [...under, ...holes].map(boxOf), unit);
 
 		for (const path of framing) {
 			// Around each badge too, rather than under its mask, which only comes once the marks are still.
@@ -694,6 +695,7 @@ const layoutOne = withCrop((state: ChartState, config: Config): boolean => {
 	applyPatterns(state.figure, svg);
 	measureSurface(state.figure);
 	inkInside(state.figure);
+	inkLabels(state.figure);
 	inkNames(state.figure);
 	edgeBars(state.figure, svg);
 	coverBars(state.figure, svg);

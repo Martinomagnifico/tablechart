@@ -9,9 +9,11 @@ block content
 		.container
 			.page-header
 				h1 Data from a file or API
+
 				p.lead A table from a JSON file or an API.
 
 	+section("A JSON file or endpoint")
+
 		p A table can also arrive after the page has loaded, from a JSON file or from an API endpoint. The response is turned into a table, and the chart is rendered from that table. This needs JavaScript and a server: a page opened from your computer, with an address that starts with #[code file://], cannot read a file. Without JavaScript, only the header row written in the figure remains, if there is one. See #[a(href=url('/accessibility/keyboard-and-print.html#without-javascript')) Without JavaScript].
 
 		p If the figure has #[code data-chart-src] with the address of a JSON file, Tablechart reads the file and makes a table from it. If you #[strong also] had an HTML table in there, that is then replaced, unless it has a #[em header row]: see #[a(href="#missing-names") Missing names].
@@ -21,6 +23,7 @@ block content
 				figcaption: b Apples sold by variety
 
 		h3#json-structure JSON structure
+
 		p The rows can be written in two ways. As a list of rows, each with its #[code label] and its #[code value], or its #[code values] if there are more value columns:
 
 		+codeblock('JSON').
@@ -70,6 +73,7 @@ block content
 			</figure>
 
 	+section("What if my API gives other JSON?")
+
 		p Tablechart reads the structures above. Many APIs send their data in another structure, for example with every column in a separate list:
 
 		+codeblock('JSON').
@@ -100,6 +104,7 @@ block content
 		p The file has no column names. A screen reader reads the chart as a table, and uses the header row to say what each value is: "Rain (mm), 67" instead of only "67". So the header row is written in the figure, and the rows of the transform go under it. See #[a(href="#missing-names") Missing names].
 
 		h3#one-transform-for-every-chart One transform for every chart
+
 		p If every endpoint on a page has the same structure, #[code transform] sets one transform for every figure with #[code data-chart-src]. The transforms themselves are only an option.
 
 		+setting('init({ transforms: { perMonth }, transform: "perMonth" });', '<figure data-chart-src="rain.json" data-chart-transform="perMonth">')
@@ -114,12 +119,14 @@ block content
 			li A header row written in the figure is kept, and the rows of the transform go under it.
 
 	+section("A real example: rain from a weather API")
+
 		p #[a(href="https://open-meteo.com") Open-Meteo] is a free weather API that needs no key. This address asks it for the rain of every day in 2025, at a place in the Netherlands:
 
 		+codeblock('plaintext', 'URL').
 			https://archive-api.open-meteo.com/v1/archive?latitude=51.9&longitude=5.4&start_date=2025-01-01&end_date=2025-12-31&daily=precipitation_sum&timezone=Europe%2FAmsterdam
 
 		h3#the-response The response
+
 		p The response starts with information about the place, such as where it is and its time zone. The data itself is in #[code daily], in two lists: the 365 dates of the year, and the rain on each of those days, in millimetres. Shortened, the response looks like this:
 
 		+codeblock('JSON').
@@ -135,6 +142,7 @@ block content
 			}
 
 		h3#what-tablechart-expects What the chart needs
+
 		p A chart with the rain per month needs twelve rows, each with a name and a value:
 
 		+codeblock('JSON').
@@ -147,6 +155,7 @@ block content
 		p The response does not fit in two ways. The dates and the amounts are in two lists, so it is not clear which amount belongs to which date. And the response has days, where the chart has months.
 
 		h3#the-transform The transform
+
 		p The transform solves both. It goes through the days, adds the rain of each day to its month, and then makes a row of each month:
 
 		+codeblock('JS').
@@ -166,6 +175,7 @@ block content
 		p A day without data is #[code null] in the response, and counts as no rain. #[code toFixed(1)] keeps one decimal, as a string, so the values in the chart have one decimal too.
 
 		h3#the-chart The chart
+
 		p The response has no column names either. So that a screen reader can say what each value is, the header row is written in the figure, as in the example above:
 
 		+chart(null, '1')
@@ -181,6 +191,7 @@ block content
 							th Rain (mm)
 
 		h3#with-a-summary With a summary
+
 		p A #[a(href=url('/features/summary.html')) summary] works the same with data from an API. Its sentences are written in the figure, with placeholders, and the summary fills them in once the table is made. The total, the wettest and the driest month then come from the response:
 
 		+chart(null, '1')
@@ -195,6 +206,7 @@ block content
 							th Month
 							th Rain (mm)
 				div.chart-summary
+
 					p In 2025, {total} mm of rain fell. The wettest month was {highest.name}, with {highest.value} mm. The driest was {lowest.name}, with {lowest.value} mm.
 
 		p With #[code data-chart-summary="always"], the summary is also shown on the page. Without it, only a screen reader reads it, right after the title of the chart.
@@ -202,6 +214,7 @@ block content
 		p.small Weather data by #[a(href="https://open-meteo.com") Open-Meteo.com], under #[a(href="https://creativecommons.org/licenses/by/4.0/") CC BY 4.0].
 
 	+section("When the data cannot load")
+
 		p A chart is only built from complete data. If the table cannot be made from the response, the chart is not built, and the figure shows a short message in its place. This happens if:
 		ul
 			li the file or endpoint cannot be fetched: a network error, a 404, or a response that is not valid JSON
@@ -212,16 +225,20 @@ block content
 		p The message is #[em "The data for this chart could not be loaded."] The #[code loaderror] option sets another text. It has #[code role="status"], so a screen reader announces it without interrupting, and the translation key #[code tablechart-load-error], so a translation script translates it. In the console, a message shows the figure, the step that failed (fetch, parse, transform or check), and the cause. The table written in the figure is not changed.
 
 		h3#checks Checks
+
 		p Before a chart is rendered, the rows are checked for:
 		ul
 			li at least one row
 			li a name in every row
 			li the same number of values in every row, as many as there are columns
 			li a number, a text or #[code null] in every value. As in a table, a value without a number (such as #[code "n/a"]) is missing.
+
 		p The message in the console shows the row that failed. The same checks apply to a file that is read without a transform.
 
 		h3#no-fallback No fallback
+
 		p If a transform fails, the response is not read as it is. A response in the wrong structure could be read as a different table, and give a wrong chart. If you want the response read as it is, set #[code data-chart-transform="none"] on the figure.
 
 	+section("Next")
+
 		p For a table in the page, or from Markdown, see #[a(href=url('/data.html')) Data in the page]. For what a screen reader gets from a chart, see #[a(href=url('/accessibility/screen-readers.html')) Screen readers].

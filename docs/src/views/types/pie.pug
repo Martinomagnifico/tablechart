@@ -9,10 +9,13 @@ block content
 		.container
 			.page-header
 				h1 Pie
+
 				p.lead Parts of a whole, as slices of a circle.
 
 	+section("Pie chart")
+
 		p Each row is a slice. The slices start at the top and go clockwise, in the order of the table. The names are shown in a legend under the pie.
+
 		p A pie is a #[a(href=url('/types/donut.html')) donut] without a hole. It has the same colours, gaps and animation.
 
 		+chart
@@ -29,13 +32,17 @@ block content
 								td= row[1]
 
 	+section("Values inside")
+
 		p If a value fits inside its slice, it is shown there. If it does not fit (such as on a small slice or a narrow screen), it is next to the slice, with a short line.
+
 		p The values inside all have one colour. It gets to be the one with enough contrast on the most slices, with the same settings as a value inside a bar. On a slice where that colour has too little contrast, the value is next to the slice. If you want all values next to their slices, add #[code data-chart-labels="outside"] to the figure.
 
 	+section("A total row")
+
 		p A pie has no middle, so it does not show a total. If a row has #[code data-kind="total"], it is not a slice. Screen readers read it in the table. If there is no total row, Tablechart adds a hidden row with the sum, as on a #[a(href=url('/types/donut.html#the-central-value')) donut].
 
 	+section("Gaps and corners")
+
 		p The gaps between the slices go from the middle to the edge. If you want wider or no gaps, set #[code --tablechart-slice-gap]. With #[code --tablechart-slice-radius], the outer corners of the slices are round.
 
 		+style.
@@ -54,6 +61,7 @@ block content
 								td= row[1]
 
 	+section("A sweep")
+
 		p With #[code data-chart-animate="sweep"], the slices go round in one motion, at one speed. See #[a(href=url('/styling/animation.html#grow-or-sweep')) Grow or sweep].
 
 		+chart(null, '1')
@@ -66,4 +74,5 @@ block content
 								td= row[1]
 
 	+section("Next")
+
 		p By default, all slices use one colour, each one a bit lighter. If you want to set a colour for each slice, see #[a(href=url('/styling/colours.html')) Colours].

@@ -9,13 +9,17 @@ block content
 		.container
 			.page-header
 				h1 Animated parents
+
 				p.lead Charts inside an element that animates or transitions in.
 
 	+section("Waiting for the parent")
+
 		p A chart can be inside an element that animates in: a block that slides in, a panel that opens, a tab that fades in. If the chart built at the same time, it would be half done before you could see it.
+
 		p So if an element around the chart has a CSS animation or a CSS transition, the chart builds when that animation is halfway. This works for the parent of the chart and for any element further up. You do not need to set anything.
 
 	+section("Example")
+
 		p This block slides in from the right when it scrolls into view. The chart starts when the block is halfway.
 
 		+style.
@@ -75,14 +79,17 @@ block content
 			})();
 
 	+section("Earlier or later")
+
 		p By default, the chart builds when the element around it is halfway. If you want another moment, set #[code entrance] from #[code 0] to #[code 1]. With #[code 0], the chart builds as soon as the element starts to move. With #[code 1], it builds when the element is in.
 
 		+setting('init({ entrance: 0.25 });', '<figure data-chart-entrance="0.25">')
 
 	+section("A parent that is still hidden")
+
 		p A parent can be invisible, with an opacity of 0, until its own script starts the animation. If the chart comes into view before that, it builds when the parent starts to animate in, or becomes visible.
 
 	+section("In print")
+
 		p When a page is printed, Tablechart shows every chart whole. However, a parent that has not animated in yet is still invisible, so its chart is not printed. If you want the chart in print, the parent needs to be visible in print too, like in the example above:
 
 		+codeblock('CSS').
@@ -94,7 +101,9 @@ block content
 			}
 
 	+section("Animations that follow the scroll")
+
 		p A CSS animation with #[code animation-timeline] follows the scroll position, and has no duration in seconds. Such an animation is ignored.
 
 	+section("Reduced motion")
+
 		p If the visitor has asked for reduced motion in their system settings, charts are shown at once, without animation.

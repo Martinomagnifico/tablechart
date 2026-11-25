@@ -24,9 +24,11 @@ block content
 		.container
 			.page-header
 				h1 Axes and gridlines
+
 				p.lead The axes, their numbers and titles, and the gridlines.
 
 	+section("Showing axes and gridlines")
+
 		p Axes and gridlines are not always shown by default. On every chart with a value axis, the baseline is always shown: at the bottom of a column or line chart, and at the left of a bar chart. The value axis itself is not shown by default, unless the chart type needs it, such as a #[a(href=url('/types/scatter.html')) scatter chart].
 		
 		p If you want to turn the axes on, set #[code axis] to #[code true]. If you want to turn the grid on, set #[code grid] to #[code true]. That works for every type except the donut.
@@ -44,6 +46,7 @@ block content
 								td= row[1]
 
 	+section("The axis on the right")
+
 		p If you want the numbers of the value axis on the right, set #[code axis] to #[code "right"]. That works on a column, line, area or waterfall chart. On a line chart, the names at the ends of the lines go between the lines and the axis, and the gridlines reach the axis. With a #[a(href=url('/features/tooltips.html#crosshair')) crosshair], the values go over the numbers on the right.
 
 		+setting('init({ axis: "right" });', '<figure data-chart-axis="right">')
@@ -61,7 +64,9 @@ block content
 								td= row[1]
 
 	+section("The scale")
+
 		p If a chart has an axis or gridlines, its scale ends on a number of the axis. For example, if the highest value is 84 and the numbers on the axis go up by 10, the scale ends at 90.
+
 		p If you want to set the scale yourself, add #[code data-chart-scale] to the figure, with the number where the scale starts and the number where it ends. Tablechart then chooses the numbers on the axis between them.
 
 		+codeblock('HTML').
@@ -80,6 +85,7 @@ block content
 								td= row[1]
 
 		p If a value is higher than the end of your scale, the scale goes on to that value, so the bar or marker is shown whole.
+
 		p On a column, bar, line, area or waterfall chart, the scale always includes zero. On a scatter chart it does not. There #[code data-chart-scale] sets the axis up, and #[code data-chart-scale-x] the axis across.
 
 	+section("The variables")
@@ -112,6 +118,7 @@ block content
 					td The width of the gridlines: #[code 1px] by default
 
 	+section("Softer axes, stronger gridlines")
+
 		p In this example the axes are lighter and the gridlines are stronger.
 
 		+style.
@@ -125,6 +132,7 @@ block content
 				+varieties
 
 	+section("Dashed gridlines")
+
 		p The gridlines are one #[code path] with the class #[code tablechart-grid]. If you want to set more than the variables (such as dashes), use CSS on that class. A dash is in pixels, at any size of the chart.
 
 		+style.
@@ -138,6 +146,7 @@ block content
 				+varieties
 
 	+section("The numbers and titles")
+
 		p #[code --tablechart-axis-size] sets the size of the numbers and the titles along the axes. If you want to style them separately, use the class #[code tablechart-tick] for the numbers and #[code tablechart-axis-title] for the titles.
 
 		+style.
@@ -153,6 +162,7 @@ block content
 				+varieties
 
 		p If the numbers are smaller, there is room for more of them, so the axis may show more numbers.
+
 		p If you want to make the numbers lighter or darker than the names, set #[code --tablechart-axis-text-color]. The names have their own colour, #[code --tablechart-name-color].
 
 		+style.
@@ -170,6 +180,7 @@ block content
 								td= row[1]
 
 	+section("Light and dark")
+
 		p By default, the axes and gridlines use the text colour, so they change with the colour scheme. If you want to set a colour for each scheme, use #[code light-dark()]. See #[a(href=url('/styling/light-dark.html')) Light and dark].
 
 		+codeblock('CSS').
@@ -179,4 +190,5 @@ block content
 			}
 
 	+section("Next")
+
 		p See #[a(href=url('/reference/variables.html')) CSS variables] for all variables.

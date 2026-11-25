@@ -38,10 +38,13 @@ block content
 		.container
 			.page-header
 				h1 Diverging
+
 				p.lead Answers on a scale, around a line at zero.
 
 	+section("Diverging chart")
+
 		p A diverging chart shows answers on a scale (such as from "Not at all important" to "Very important") as one bar per row. The negative answers go to the left of the line at zero, and the positive answers go to the right. The neutral answer is split in half across the line. It is the usual chart for the answers of a survey. It is also called a Likert chart, after the Likert scale of the answers.
+
 		p The diverging chart is an additional type. If you want to use it, load it before the charts are made. See #[a(href="#load-it") Load it].
 
 		+chart(null, '1')
@@ -53,12 +56,17 @@ block content
 				+importance(answers)
 
 	+section("The sides")
+
 		p #[code data-side] on the header of a series sets its side. With #[code data-side="left"], the series goes to the left of zero. With #[code data-side="middle"], it is the neutral answer, and it is split in half across zero. A series without #[code data-side] goes to the right.
+
 		p The values in the table are the shares, like they were given, so they are all positive. The side of a series shows the direction. So the table, the tooltip and a screen reader say "2%", not "minus 2%".
+
 		p Each side stacks outwards from zero. On the left, the series nearest the neutral answer in the table is nearest the line: in the chart above, "Not very important" is inside "Not at all important". On the right, the series follow the order of the table.
+
 		p The value of the neutral answer is shown once, in the middle of its two halves. If a value does not fit in its part, the chart has to omit it, and the tooltip shows it.
 
 	+section("Without a neutral answer")
+
 		p A scale with an even number of answers has no neutral one. Then no header has #[code data-side="middle"], and the chart has only a left side and a right side.
 
 		+chart(null, '1')
@@ -85,15 +93,21 @@ block content
 								td #{row[4]}%
 
 	+section("The total")
+
 		p The number at the end of a bar is the net share: the right side minus the left side. The neutral answer is not part of it, because its two halves cancel each other out. If more people answered on the left, the net share is negative.
+
 		p If you want only the net shares, without the values inside the parts, set #[code data-chart-values="total"]. See #[a(href=url('/types/column.html#values-in-a-stack')) Values in a stack].
 
 	+section("The scale and the axis")
+
 		p The scale is as wide on both sides of zero, so a bar that reaches 40% to the left is as long as one that reaches 40% to the right. If you want to set the scale yourself, add #[code data-chart-scale]. See #[a(href=url('/styling/axes.html#the-scale')) The scale].
+
 		p With #[code data-chart-axis], the numbers along the axis are not negative on either side: 40% 20% 0% 20% 40%. The side shows the direction, and the number is a share of the answers.
+
 		p The line at zero is always there. It is the middle of the scale, and the split of the neutral answer starts there.
 
 	+section("Legend toggles")
+
 		p With #[code data-chart-legend="toggle"], a click on a name in the legend turns its series off or on. A part that is turned off shrinks onto the part it stands on, and a part that is turned on grows from it. The neutral answer is turned off as a whole: both its halves. A series that is off is not part of the total. See #[a(href=url('/features/legends.html')) Legends].
 
 		+chart(null, '1')
@@ -105,6 +119,7 @@ block content
 				+importance(answers)
 
 	+section("Summary")
+
 		p A #[a(href=url('/features/summary.html')) summary] with #[code data-series="total"] reads the net share of each category, like the number at the end of its bar. The neutral answer is not part of it, and a series on the left counts against it.
 
 		+chart(null, '1,16-18')
@@ -115,9 +130,11 @@ block content
 					span share of answers
 				+importance(answers)
 				.chart-summary
+
 					p(data-summary="extremes" data-series="total") The highest net share is {highest.value}, for {highest.name}. The lowest is {lowest.value}, for {lowest.name}.
 
 	+section("Load it")
+
 		p The diverging chart is not in the main script. It is an additional type, in a separate script. See #[a(href=url('/types/additional-types.html')) Additional types].
 
 		+codeblock('JS').
@@ -137,4 +154,5 @@ block content
 			</script>
 
 	+section("What it does not do")
+
 		p A diverging chart is always a chart of sideways bars. It has no columns that go up and down yet, no line over the bars and no second value axis.

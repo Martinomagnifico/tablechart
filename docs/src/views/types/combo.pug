@@ -9,9 +9,11 @@ block content
 		.container
 			.page-header
 				h1 Combo
+
 				p.lead Columns with a line, and a second value axis on the right.
 
 	+section("Columns and a line")
+
 		p If you want to show a series as a line over the columns, add #[code data-chart="line"] to its header. The line uses the same scale as the columns, unless it has #[a(href='#two-value-axes') a separate value axis]. Each marker is in the middle of its column, and arrives with it.
 
 		+chart(null, '5')
@@ -34,9 +36,11 @@ block content
 								td= row[2]
 
 		p A line suits values that have an order, such as months or years. The legend shows a box for the columns and a line for the line.
+
 		p The line and its markers have an edge in the background colour, so they stand out from a column of a similar colour. A value of the line that is fully inside a column gets the colour of the values of the columns. A value that is partly over a column, or touches the line inside a column, gets the edge. #[code --tablechart-halo-width] sets how wide that edge is. The values of the columns are inside the columns if they fit. If the line or one of its markers would cover a value inside a column, that value moves to the foot of its column. If the line covers it there too, or a value has no room, the chart has to omit it. If you hover over a column (or tap it on a touch device), a tooltip shows all values at that place.
 
 	+section("Several columns and a line")
+
 		p With more than one series without #[code data-chart="line"], each category is a group of columns, and the line goes through the middle of each group. Several series can have #[code data-chart="line"], and each one is a line.
 
 		+chart(null, '5')
@@ -61,6 +65,7 @@ block content
 								td= row[3]
 
 	+section("Two value axes")
+
 		p If two series have different units (such as rainfall and temperature), one scale does not fit both. If the header of a series has #[code data-axis="right"], that series gets a separate value axis, on the right. The other series keep the axis on the left.
 
 		+chart(null, '5')
@@ -83,9 +88,11 @@ block content
 								td= row[2]
 
 		p Both axes show their numbers, and each axis has the names of its columns as its title. Zero is at the same height on both axes, and so is every number, so one set of gridlines fits both. If the chart gets narrower or wider, both axes keep their ends, so the lines keep their places against each other. Only the number of gridlines changes. If a column on the right has values below zero and the left has none, the left axis shows no numbers below zero.
+
 		p Each series has the decimal places of its values in the table.
 
 	+section("Columns on both axes")
+
 		p A series on the right can also be columns rather than a line. Then each category is a group, and each column of the group uses the scale of the axis it is on.
 
 		+chart(null, '5')
@@ -108,6 +115,7 @@ block content
 								td= row[2]
 
 	+section("Two lines or two areas")
+
 		p On a line chart or an area chart, #[code data-axis="right"] works the same: that line or area gets the scale on the right. The names of the lines are in a legend under the chart, not at the ends of the lines, so both axes are at the edges of the chart. If you want the names at the ends, add #[code data-chart-legend="false"].
 
 		+chart(null, '1,5')
@@ -137,4 +145,5 @@ block content
 			li If every series has #[code data-axis="right"], the chart has one axis. If you want that axis on the right, add #[code data-chart-axis="right"] to the figure.
 
 	+section("Next")
+
 		p If you want to change the edge around the line and its values, see #[code --tablechart-halo-width] in #[a(href=url('/reference/variables.html')) CSS variables].

@@ -53,10 +53,13 @@ block content
 		.container
 			.page-header
 				h1 Candlestick
+
 				p.lead Open, high, low and close, as candles.
 
 	+section("Candlestick chart")
+
 		p Each row is a candle. The body goes from the open to the close, and the wick from the low to the high. If the close is at or above the open, the price went up and the body is hollow. If the close is below the open, the body is filled.
+
 		p The candlestick chart is an additional type. If you want to use it, load it before the charts are made. See #[a(href="#load-it") Load it].
 
 		+chart(null, '1')
@@ -70,15 +73,21 @@ block content
 		p The scale fits the prices, from a little under the lowest low to a little over the highest high. It does not start at zero. If you want to set it yourself, add #[code data-chart-scale]. See #[a(href=url('/styling/axes.html#the-scale')) The scale].
 
 	+section("The table")
+
 		p The first four value columns are the open, the high, the low and the close, in that order. Their headers are the names in the tooltip, so they can be in any language.
+
 		p If a row has no number in one of the four columns, it has no candle. The row is still in the table.
+
 		p If categories next to each other have the same short name in #[code data-short] (such as the month), the name is shown once under the chart. See #[a(href=url('/features/many-rows.html')) Many rows].
 
 	+section("The axis")
+
 		p A candlestick chart has the numbers along its value axis by default, as a candle has no numbers on it. If you want them on the right, as in many trading charts, set #[code data-chart-axis="right"]. #[code data-chart-axis="false"] turns them off.
 
 	+section("What if the candles do not fit?")
+
 		p A candle needs at least 4 pixels: a free pixel, then its body with an outline of a pixel on each side. If the candles do not all fit, the chart is cropped.
+
 		p On a phone, the following candlestick chart shows the last part of the half year. On a wide screen, it shows all of it.
 		+chart(null, '1')
 			figure(data-chart="candlestick" data-chart-axis="right" data-chart-grid)
@@ -89,9 +98,11 @@ block content
 				+prices(halfYear, true)
 
 		h3(id="the-chart-will-be-cropped") Cropping
+
 		p If the full range of the data does not fit in the chart, the chart hides the first candles, and more if the screen gets smaller or the data larger. The table and a summary still have all rows.
 
 		p If the chart is cropped, a line under the chart says so. By default, the #[code croptext] option is #[code "Showing the last {shown} of {rows} rows. The table still contains all rows."].
+
 		p #[code croptext] changes that line. You can use some placeholders in it: #[code {shown}] is the number of candles that are shown, and #[code {rows}] the number of rows. Both get the number formatting of the page.
 
 		+setting('init({ croptext: "The last {shown} of {rows} days." });', '<figure data-chart="candlestick" data-chart-croptext="The last {shown} of {rows} days.">')
@@ -123,7 +134,9 @@ block content
 			{ "share-crop": "De laatste {shown} van {rows} rijen worden getoond. De tabel bevat nog steeds alle rijen." }
 
 	+section("Tooltip and crosshair")
+
 		p If you hover over a candle (or tap it on a touch device), the tooltip shows its open, high, low and close, and the change from the open to the close in percent.
+
 		p With #[code data-chart-tooltip="crosshair"], a line goes down through the candle, and a line across follows the pointer. Its label on the axis shows the value of the scale at that height. If the pointer is within 8 pixels of the open, high, low or close, the line goes to that value, with a dot on the candle, and the label shows the exact value from the table, in the colour of the candle. The label under the chart shows the name of the row. See #[a(href=url('/features/tooltips.html#crosshair')) Crosshair].
 
 		+chart(null, '1')
@@ -135,6 +148,7 @@ block content
 				+prices(days)
 
 	+section("Summary")
+
 		p A #[a(href=url('/features/summary.html')) summary] of a candlestick chart is about the close: the fourth series. Its categories are in order, so the summary has the change and the trend from the first close to the last. If you want a sentence about the high or the low, add #[code data-series="2"] or #[code data-series="3"].
 
 		+chart(null, '1,18-23')
@@ -145,15 +159,21 @@ block content
 					span euro, per day
 				+prices(days)
 				.chart-summary
+
 					p(data-summary="change" data-when="up") From {first.name} to {last.name}, the price went up by {change.percent}, from {first.value} to {last.value}.
+
 					p(data-summary="change" data-when="down") From {first.name} to {last.name}, the price went down by {change.percent}, from {first.value} to {last.value}.
+
 					p(data-series="2") The highest price was {highest.value}, on {highest.name}.
+
 					p(data-series="3") The lowest price was {lowest.value}, on {lowest.name}.
 
 		p #[code {total}] and #[code data-series="total"] add the values up, which means nothing for prices.
 
 	+section("Colours")
+
 		p By default, a rising and a falling candle have the same colour: the colour of the bars, #[code --tablechart-bar-color]. The hollow and filled bodies set them apart, also in print and for people who do not see colours well.
+
 		p If you want other colours, set these variables. Without them, the up and down colours of the #[a(href=url('/types/waterfall.html')) waterfall chart] are used.
 
 		table
@@ -193,6 +213,7 @@ block content
 		p Green and red alone are hard to tell apart for many people. If you use them, a hollow rising body still helps.
 
 	+section("Load it")
+
 		p The candlestick chart is not in the main script. It is an additional type, in a separate script. See #[a(href=url('/types/additional-types.html')) Additional types].
 
 		+codeblock('JS').
@@ -212,7 +233,9 @@ block content
 			</script>
 
 	+section("What it does not do")
+
 		p A candlestick chart has no values on its candles, no stacks, no break in the scale and no steps per row. It does not show the volume, so the table has only the four value columns: another column of values would change the scale.
 
 	+section("Next")
+
 		p If you want to style the axis and the gridlines, see #[a(href=url('/styling/axes.html')) Axes and gridlines]. For all the attributes, see #[a(href=url('/reference/attributes.html')) Attributes].

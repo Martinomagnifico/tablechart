@@ -9,11 +9,15 @@ block content
 		.container
 			.page-header
 				h1 Tooltips
+
 				p.lead The values of a category, on hover or tap.
 
 	+section("When a chart has a tooltip")
+
 		p If a chart does not show all its values, because it gets too crowded, it gets a tooltip. If you hover over a category, or tap it, the tooltip shows the name of the category and its values. With several series, each value has the name of its series and a sample in its colour, as in the legend. A stack also shows its total.
+
 		p A chart that shows all its values has no tooltip: it would only repeat the value you hover over, and cover it. If the chart gets narrower and has to omit values, its tooltip comes on.
+
 		p This chart has three lines close together, so it has to omit values. If you hover over it (or tap it on a touch device), the tooltip shows.
 
 		+chart(null, '1')
@@ -46,6 +50,7 @@ block content
 			li Screen readers do not read the tooltip. They read the table, which has the same values.
 
 	+section("Always or never")
+
 		p If you want a tooltip all the time (also when a chart shows all its values), add #[code data-chart-tooltip="true"] to the figure. This chart shows all its values, and has a tooltip anyway.
 
 		+chart(null, '1')
@@ -72,7 +77,9 @@ block content
 			return [`${monthNames[i % 12]} ${2023 + Math.floor(i / 12)}`, String(2023 + Math.floor(i / 12)), north.toFixed(2), south.toFixed(2)];
 		});
 	+section("Crosshair")
+
 		p With #[code data-chart-tooltip="crosshair"], a line or area chart shows a crosshair instead of a tooltip: a thin line down through the place you hover over, and one across through the marker nearest to the pointer. Each line gets a dot, and its value at the side of the value axis, in the colour of its line. The name of the row is under the line down. Values that would touch are pushed apart.
+
 		p Together with #[code data-chart-values="none"] and #[code data-chart-axis], the chart shows clean lines, and exact values only where you hover or tap. This chart has #[code data-chart-axis="right"], so the values go over the numbers on the right. See #[a(href=url('/styling/axes.html')) Axes and gridlines].
 
 		+chart(null, '1')
@@ -100,11 +107,15 @@ block content
 		+setting('init({ tooltip: "crosshair" });', '<figure data-chart-tooltip="crosshair">')
 
 		p On other chart types, #[code crosshair] gives the normal tooltip.
+
 		p Like the tooltip, the crosshair works with a pointer or a tap, and a second tap on the same place closes it. It is not printed, and screen readers read the table instead.
+
 		p The line of the crosshair is #[code --tablechart-crosshair-color] and #[code --tablechart-crosshair-width], and the size of its text is #[code --tablechart-crosshair-size].
 
 	+section("On a touch screen")
+
 		p If a finger starts to move sideways over a chart with a tooltip or crosshair, the chart gets the drag. The tooltip or crosshair follows the finger (also if it then moves up or down), and the page does not scroll. If the finger starts to move up or down, the page scrolls. Two fingers always zoom the page.
+
 		p The direction of the first 4 pixels counts. A start closer than 60° to horizontal goes to the chart. If you want another angle or distance, set #[code touchdrag]. If you want the page to scroll in every direction, set it to #[code false].
 
 		+setting('init({ touchdrag: { angle: 45, distance: 8 } });', `<figure data-chart-touchdrag='{"angle": 45, "distance": 8}'>`)
@@ -148,7 +159,9 @@ block content
 				</figure>
 
 	+section("Style it")
+
 		p The background, text, border, corners and shadow of the tooltip are CSS variables. See #[a(href=url('/styling/tooltips.html')) Styling tooltips], with examples.
 
 	+section("Next")
+
 		p See #[a(href=url('/features/numbers.html')) Numbers] for how numbers are shown, and #[a(href=url('/reference/variables.html')) CSS variables] for all variables.

@@ -20,25 +20,31 @@ block content
 		.container
 			.page-header
 				h1 Scale break
+
 				p.lead Room for small values next to a very large one.
 
 	+section("Which charts")
+
 		p If one value is much larger than the others, the other bars are very short. With a break, part of the scale is shown smaller, and the small values get more room. The bars that run through the break are cut, so you can see they are not to scale there. Every bar shows its value.
+
 		p A break works on column, bar and waterfall charts. With several bars per row, each bar is cut, and a stack is cut as a whole. On a line, area, donut or pie chart, a break would cut through nothing. So there the break is ignored, and a message in the console shows this. A chart with values below zero cannot have a break either.
 
 	+section("Column")
+
 		p The break is a #[code span] with #[code data-annotation="axis-break"], in a #[code div] with the class #[code chart-annotations] inside the chart. #[code data-from="20"] shows the scale above 20 smaller.
 
 		+chart(null, '10')
 			+regions("column")
 
 	+section("Bar")
+
 		p On a bar chart the scale runs to the right, so the bars are cut from top to bottom.
 
 		+chart(null, '10')
 			+regions("bar")
 
 	+section("Waterfall")
+
 		p On a waterfall, the totals stand on the baseline and can be cut. A break may not cut a step that floats, because its height would then be wrong. So a break needs to be below the steps, such as between the baseline and the lowest step. If it is not, the break is ignored, and a message in the console shows why.
 
 		+chart(null, '11')
@@ -53,6 +59,7 @@ block content
 					span(data-annotation="axis-break" data-from="20" data-to="160")
 
 	+section("Straight or zigzag")
+
 		p The cut is two slanted lines by default, as in the charts above. If you want a zigzag, add #[code data-mark="zigzag"]: up, down and up again across a column, and right, left and right again down a bar.
 
 		+chart(null, '10')
@@ -82,6 +89,7 @@ block content
 					td How the cut is drawn: two slanted lines by default, or #[code zigzag].
 
 	+section("Colour and width")
+
 		p The lines of the cut are set with separate CSS variables.
 
 		table

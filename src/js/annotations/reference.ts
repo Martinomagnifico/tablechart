@@ -1,5 +1,6 @@
 import { POINT_CLASS, REFERENCE_CLASS, VIEWBOX_WIDTH } from "../config";
-import { avoidCollisions, type Box } from "../layout/collision";
+import { avoidCollisions, overlaps, type Box } from "../layout/collision";
+import { boxOf } from "../layout/labels";
 import { measureAll, sizeOf } from "../layout/measure";
 import { writeNumber } from "../shared/numbers";
 import { timing } from "../shared/timing";
@@ -93,26 +94,45 @@ export const reference: AnnotationType = {
 				return;
 			}
 
+			// Up a chart without axes, such as a column chart, in the top row, centred on the line; `spreadAbove` moves labels that touch apart.
+			badge.toggleAttribute("data-top", !across && !geo.frame);
+			if (!across && !geo.frame) {
+				placeAt(badge, at, top + badgeHeight / 2, VIEWBOX_WIDTH, height);
+				geo.taken.push([at - badgeWidth / 2, top, badgeWidth, badgeHeight]);
+				badge.style.setProperty("--after", String(after));
+				if ((asked === "mean" || asked === "median") && !filled) checkAgainst(badge, value, `the ${asked}`, geo, "");
+				return;
+			}
+
+			// A horizontal line: at its right end, on it, above or below it; else the same at its left end.
 			const candidates: Box[] = across
-				? [[right - badgeWidth, at - badgeHeight / 2, badgeWidth, badgeHeight], [right - badgeWidth, at - badgeHeight - gap, badgeWidth, badgeHeight], [right - badgeWidth, at + gap, badgeWidth, badgeHeight]]
+				? [right - badgeWidth, left].flatMap((x0): Box[] => [[x0, at - badgeHeight / 2, badgeWidth, badgeHeight], [x0, at - badgeHeight - gap, badgeWidth, badgeHeight], [x0, at + gap, badgeWidth, badgeHeight]])
 				: [...[top, top + badgeHeight, top + 2 * badgeHeight].flatMap((y0): Box[] => [[at - badgeWidth / 2, y0, badgeWidth, badgeHeight], [at + gap, y0, badgeWidth, badgeHeight], [at - gap - badgeWidth, y0, badgeWidth, badgeHeight]])];
 
-			const [pick] = avoidCollisions([candidates], geo.taken, [0, 0, VIEWBOX_WIDTH, height]);
+			// Clear of the other labels and of the values on the chart.
+			const values = geo.seriesValues.flat().flatMap((label) =>
+				!label.style.left || label.dataset.place === "none" || label.hasAttribute("data-left-out") ? [] : [{ label, box: boxOf(label, unit, VIEWBOX_WIDTH, height) }]
+			);
+
+			const [pick] = avoidCollisions([candidates], [...geo.taken, ...values.map((one) => one.box)], [0, 0, VIEWBOX_WIDTH, height]);
 			const box = candidates[pick ?? 0];
 			geo.taken.push(box);
 			placeAt(badge, box[0] + badgeWidth / 2, box[1] + badgeHeight / 2, VIEWBOX_WIDTH, height);
 			badge.style.setProperty("--after", String(after));
+
+			// With no room left, a value under the label is left out, as under a note; its tooltip still has it.
+			if (pick === null) for (const one of values) if (overlaps(one.box, box)) one.label.setAttribute("data-left-out", "");
 			if ((asked === "mean" || asked === "median") && !filled) checkAgainst(badge, value, `the ${asked}`, geo, "");
 		}
 	},
 };
 
-/** The shown labels in the row above the bars of a bar chart. */
-export const aboveBars = (annotations: { badge?: Element | null }[]): HTMLElement[] =>
-	annotations.flatMap(({ badge }) => (badge instanceof HTMLElement && badge.offsetWidth && badge.hasAttribute("data-above") ? [badge] : []));
+/** The shown labels in one row: `data-above` above the bars of a bar chart, `data-top` at the top of a column chart. */
+export const inRow = (annotations: { badge?: Element | null }[], row: "data-above" | "data-top"): HTMLElement[] =>
+	annotations.flatMap(({ badge }) => (badge instanceof HTMLElement && badge.offsetWidth && badge.hasAttribute(row) ? [badge] : []));
 
 /**
- * The labels in the row above the bars, each centred over its line. Labels that would touch move apart, each only as far as needed,
+ * The labels in one row, each centred on its line. Labels that would touch move apart, each only as far as needed,
  * and at most until its edge is just beside its own line; all stay inside the chart.
  */
 export const spreadAbove = (badges: HTMLElement[], unit: number, height: number): void => {

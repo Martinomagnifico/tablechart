@@ -9,9 +9,11 @@ block content
 		.container
 			.page-header
 				h1 API
+
 				p.lead init(), create(), addType() and what they return.
 
 	+section("init()")
+
 		p #[code init()] makes a chart of every figure that matches #[code selector], and builds each chart when it scrolls into view. It returns a promise.
 
 		+codeblock('JS').
@@ -53,6 +55,7 @@ block content
 					td Stops watching scroll, size and language. The charts are not changed.
 
 	+section("create()")
+
 		p #[code create()] makes a chart of one figure, and builds it when it scrolls into view. It returns a promise with the chart, or #[code null] if the figure has no data to draw. If the figure is already a chart, it returns that chart.
 
 		+codeblock('JS').
@@ -65,6 +68,7 @@ block content
 		p The options are the same as for #[code init()]. #[code selector] is not used.
 
 	+section("addType()")
+
 		p #[code addType()] adds one of the additional types. The first argument is the value of #[code data-chart], the second the type. It needs to come before #[code init()] or #[code create()]. A type can also add annotations: adding #[code scatter] also adds #[code quadrant]. See #[a(href=url('/types/additional-types.html')) Additional types].
 
 		+codeblock('JS').
@@ -77,6 +81,7 @@ block content
 		p With a script tag it is #[code Tablechart.addType()]. #[code tablechart-additional-types.js] calls it by itself.
 
 	+section("One chart")
+
 		p Each chart that #[code init()] or #[code create()] makes is also on its element, as #[code tablechart].
 
 		+codeblock('JS').
@@ -122,6 +127,7 @@ block content
 		p A chart that steps sends a #[code tablechart:step] event from its figure at each step, with #[code step] and #[code steps] in #[code event.detail].
 
 	+section("Building blocks")
+
 		p If a script or a plugin sets when a chart is built and shown, it can use #[code @martinomagnifico/tablechart/core]. It has the steps that #[code init()] and #[code create()] use.
 
 		+codeblock('JS').
@@ -164,6 +170,7 @@ block content
 					td Shows a chart that steps up to a step. A presentation plugin calls it for its own steps, with #[code controls] set to #[code false].
 
 		p #[code build()] also gives the chart its tooltip, as set in the #[code tooltip] option. #[code unbuild()] closes it.
+
 		p #[code init()] and #[code create()] get every chart ready for print. If you use the building blocks, you need to do that yourself before the page prints: add #[code PRINTING_CLASS] to the figure, so the chart has no transitions, and show it. After printing, the class can go again.
 
 		+codeblock('JS').
@@ -176,6 +183,7 @@ block content
 			window.addEventListener("afterprint", () => chart.figure.classList.remove(PRINTING_CLASS));
 
 	+section("With a script tag")
+
 		p Without a build tool, load #[code tablechart.js] and #[code tablechart.css]. #[code Tablechart.init()] and #[code Tablechart.create()] work the same as #[code init()] and #[code create()].
 
 		+codeblock('HTML').
@@ -186,6 +194,7 @@ block content
 			</script>
 
 	+section("Summary")
+
 		p The summary is a separate import. See #[a(href=url('/features/summary.html')) Summary].
 
 		+codeblock('JS').
@@ -245,12 +254,14 @@ block content
 		p With a script tag, #[code tablechart-summary.js] adds #[code Tablechart.Summary].
 
 	+section("Defaults")
+
 		p #[code defaultConfig] holds the default options.
 
 		+codeblock('JS').
 			import { defaultConfig } from "@martinomagnifico/tablechart";
 
 	+section("TypeScript")
+
 		p #[code TablechartConfig] describes the options, #[code TablechartInstance] what #[code init()] returns, and #[code TablechartChart] one chart.
 
 		+codeblock('JS').

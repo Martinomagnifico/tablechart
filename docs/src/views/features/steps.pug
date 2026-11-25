@@ -18,9 +18,11 @@ block content
 		.container
 			.page-header
 				h1 Step by step
+
 				p.lead A chart that shows its categories one step at a time.
 
 	+section("Steps")
+
 		p If the figure has #[code data-fragment], the chart starts empty, and each step shows one more category. Tablechart puts a Previous and a Next button under the chart.
 
 		+chart(null, '1')
@@ -29,6 +31,7 @@ block content
 		p The table is always complete, so screen readers read every row, whatever step the chart is at. Without animation, or on paper, a chart shows all its steps at once.
 
 	+section("Categories from the start")
+
 		p If only some rows have #[code data-fragment], the categories of the rows without it are there from the start, and the others arrive one step each.
 
 		+chart(null, '5-7')
@@ -41,6 +44,7 @@ block content
 								td= row[1]
 
 	+section("Several categories on one step")
+
 		p Categories with the same #[code data-fragment-index] arrive on the same step.
 
 		+chart(null, '4-7')
@@ -53,6 +57,7 @@ block content
 								td= row[1]
 
 	+section("A whole series in one step")
+
 		p On a chart with several series, the header of a series can also have #[code data-fragment]. That series arrives whole, on a separate step. An annotation can have #[code data-fragment] too. If not, it arrives with the rows it is about.
 
 		+chart(null, '4')
@@ -71,6 +76,7 @@ block content
 								td= row[2]
 
 	+section("Point by point")
+
 		p If cells have #[code data-fragment], each of their values arrives on a separate step, and the other values are there from the start. The steps go series by series: one line point by point, then the next.
 
 		+chart(null, '7-10')
@@ -106,6 +112,7 @@ block content
 								td(data-fragment)= row[2]
 
 	+section("Your own buttons")
+
 		p If you want to step the chart from your own script, set the #[code controls] option to #[code false]: the buttons are then left out. Each chart has #[code next()], #[code previous()] and #[code stepTo(step)], and #[code step] and #[code steps] are the current step and the number of steps. The figure sends a #[code tablechart:step] event at each step.
 
 		+codeblock('JS').
@@ -118,6 +125,7 @@ block content
 			});
 
 	+section("Change the buttons")
+
 		p The buttons are in a #[code div] with the class #[code tablechart-controls], under the chart. Each button has an icon, #[code .tablechart-control-icon], and a text, #[code .tablechart-control-label], so either can be changed or hidden with CSS.
 
 		table
@@ -167,8 +175,11 @@ block content
 			+seasons({ class: "carousel", "data-fragment": "" })
 
 	+section("The text of the buttons")
+
 		p The #[code previouslabel] and #[code nextlabel] options set the text: #[code "Previous"] and #[code "Next"] by default. Screen readers also hear the #[code stephint] text after each one, #[code "step of the chart"] by default, so they know a button changes only the chart and not the table. With #[code data-chart-keys] on the figure, the texts get translation keys too, such as #[code harvest-previous], #[code harvest-next] and #[code harvest-step]. See #[a(href=url('/features/translation.html')) Translation].
 
 	+section("In a presentation")
+
 		p A scatter chart has one step. With #[code data-fragment] on the figure, it starts with its axes, its gridlines and a quadrant, and all dots arrive on the first step, from left to right. See #[a(href=url('/features/annotations.html#quadrant')) Quadrant].
+
 		p In reveal.js-tablechart, Reveal's fragments step the chart, so the same #[code data-fragment] works there, and the chart gets no Previous and Next buttons.
