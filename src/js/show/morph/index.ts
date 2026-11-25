@@ -1,7 +1,10 @@
 // When a series is turned off or on in a legend: what stays moves from where it was, what is new fades in, what is gone fades out.
 import type { ChartState } from "../../types";
+import { putMasksOn, takeMasksOff } from "../shown";
 import { baselineDrift } from "./drift";
 import { morphMarks } from "./marks";
+import { startMoves } from "./animate";
+import { morphBadges } from "./badges";
 import { morphNames } from "./names";
 import { mapBetween } from "./paths";
 import { frameOf, type Snapshot } from "./snapshot";
@@ -27,6 +30,7 @@ export const moveTime = (figure: HTMLElement): number => {
 /** Moves the marks and numbers of the new layout from where they were in `before`. */
 export const morph = (before: Snapshot, state: ChartState): void => {
 	const duration = moveTime(state.figure);
+	startMoves();
 	const frame = frameOf(state);
 	const mapping = mapBetween(before.frame, frame);
 	const baseline = baselineDrift(before, state, mapping);
@@ -34,4 +38,10 @@ export const morph = (before: Snapshot, state: ChartState): void => {
 	morphMarks(before, state, mapping, baseline, stacks, duration);
 	morphTexts(before, state, frame, baseline, stacks, duration);
 	morphNames(before, state, duration);
+	morphBadges(before, state, frame, duration);
+
+	// Under a mask, Safari draws the whole group again on every frame, so the masks wait until the moves are done, as in the build.
+	if (!state.svg.querySelector('[mask^="url(#tablechart-cut-"]')) return;
+	takeMasksOff(state.svg);
+	setTimeout(() => state.svg.isConnected && putMasksOn(state.svg), duration);
 };

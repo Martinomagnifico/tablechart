@@ -1,7 +1,7 @@
 // The marks of the drawing: a shape moves, a path changes its shape, a new mark fades in, and a mark that is gone fades out.
-import { POINT_CLASS } from "../../config";
+import { POINT_CLASS, REFERENCE_CLASS } from "../../config";
 import type { ChartState } from "../../types";
-import { drift, fadeIn, fadeOut, grow, move, type Reshape, reshape, resize } from "./animate";
+import { afterMoves, drift, fadeIn, fadeOut, grow, move, type Reshape, reshape, resize, shift } from "./animate";
 import { type Drift, onBaseline } from "./drift";
 import { type Mapping, mapBox, mapPath, pathsBetween } from "./paths";
 import { boxOf, type Mark, markKey, marksOf, type Snapshot } from "./snapshot";
@@ -93,7 +93,19 @@ export const morphMarks = (before: Snapshot, state: ChartState, mapping: Mapping
 			if (from === path) continue;
 			const at = pathsBetween(from, path);
 
+			// A line that now joins another at its place stays visible until it is there.
+			if (element.hasAttribute("data-joined") && !old.element.hasAttribute("data-joined")) {
+				(element as SVGElement).style.visibility = "visible";
+				afterMoves(duration, () => (element as SVGElement).style.removeProperty("visibility"));
+			}
+
+			// A reference line has its gaps where it crosses values and names, so a moved one cannot change shape: it moves as a whole.
+			const box = boxOf(element);
 			if (at) changes.push({ path: element, at });
+			else if (element.classList.contains(REFERENCE_CLASS) && old.box && box) {
+				const [x, y, width, height] = mapBox(old.box, mapping);
+				shift(element as SVGElement, x + width / 2 - (box[0] + box[2] / 2), y + height / 2 - (box[1] + box[3] / 2), duration);
+			}
 			else {
 				goAway(old);
 				fadeIn(element, duration);

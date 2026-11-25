@@ -129,6 +129,41 @@ block content
 		h3#the-label The label
 		p The text of the annotation is the label, on the line. If the annotation has no text, there is only the line. If two labels would cover each other, the second one moves beside its line, or one line lower.
 		p If the label has a number and the line uses #[code mean] or #[code median], Tablechart checks it, to the decimals you wrote, and shows a warning in the console if they differ. Your text is always the one shown.
+		p If the label has #[code {value}], Tablechart puts the value of the line there, written like the values of the chart (with their decimals and the text around them, such as #[code %]). With #[code mean] or #[code median], that value follows the toggles of a legend, so the label stays right. Tablechart then does not check the label.
+
+		h3#a-line-that-stays A line that stays, or one that follows
+		p With #[code data-chart-legend="toggle"], a reader can turn series or groups off. A line with #[code mean] or #[code median] follows what is left: Tablechart calculates the mean again from the values that are on the chart, and the line and its label move there.
+		p If you want a line that stays where it is (such as the mean of all varieties, to see how the ones that are left compare to it), give #[code data-value] the number itself, not #[code mean]. A number does not change with a toggle.
+		p In this chart, the dotted line is the mean of all varieties, as a number. The dashed line uses #[code mean], so it follows the groups that are on. With every group on, both lines are at 54. If you turn Eating off, the dashed line moves to the mean of the cooking apples, and the dotted line stays.
+		p If two reference lines are at the same place, the chart shows only the first line and its label. That label leaves out its text in brackets: "Mean[ of all]: 54" becomes "Mean: 54". If the lines are apart, each label shows its text without the brackets. If a toggle moves them apart, the second line and its label move out from the shared place, and back to it if they meet again.
+
+		+chart(null, '1,15-17')
+			figure.group-colours(data-chart="bar" data-chart-legend="toggle")
+				figcaption
+					b Apples picked per tree
+					br
+					span kg
+				table
+					thead
+						tr
+							th Variety
+							th Harvest
+							th(data-group) Use
+					tbody
+						each row in [['Elstar', '42', 'Eating'], ['Bramley', '65', 'Cooking'], ['Jonagold', '55', 'Eating'], ['Boskoop', '70', 'Cooking'], ['Cox', '38', 'Eating']]
+							tr
+								th= row[0]
+								td= row[1]
+								td= row[2]
+				.chart-annotations
+					span(data-annotation="reference" data-value="54" data-line="dotted") Mean[ of all]: 54
+					span(data-annotation="reference" data-value="mean") Mean[ of current]: {value}
+
+		+style.
+			.group-colours {
+				--tablechart-color-1: #3f7fbf;
+				--tablechart-color-2: #d9844f;
+			}
 
 	+section("Quadrant")
 		p A quadrant divides a scatter chart in four, with a line up and a line across, and names each part in its outer corner. #[code data-x] and #[code data-y] set where the lines are, as a number, #[code mean] or #[code median]. Each name has #[code data-corner]: #[code top left], #[code top right], #[code bottom left] or #[code bottom right]. The quadrant is part of the scatter chart type, so it works once you add #[code scatter].
@@ -160,7 +195,7 @@ block content
 		p The lines are dashed by default. If you want to change them, set the #[code --tablechart-quadrant-] variables: see #[a(href=url('/reference/variables.html#annotations')) CSS variables].
 
 	+section("Notes")
-		p A note says what happened at a category, such as a “Share issue” or a “New apple press”. A note is not an annotation you write under the table, but a column in the table: a column whose header has #[code data-note]. Each cell with text is a note at its category. The chart has a line at that category, with the note at the top.
+		p A note says what happened at a category, such as a “Share issue” or a “New apple press”. A note is not an annotation you write under the table, but a column in the table: a column whose header has #[code data-note]. Each cell with text is a note at its category. The chart has a line at that category, with the note at the top. On a column chart, the line stops at the top of the column, which already shows where its category is.
 
 		+chart(null, '5,10')
 			figure(data-chart="column")

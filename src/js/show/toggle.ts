@@ -1,8 +1,8 @@
 // A legend with toggles: a click, Enter or Space on a name turns its series off or on again.
 import { build, unbuild } from "../build/build";
 import { type Config, NAME_CLASS, SHOWN_CLASS, VIEWBOX_WIDTH } from "../config";
+import { sizeOf } from "../layout/measure";
 import { animated } from "../shared/settings";
-import { groupColumn, groupsOf } from "../shared/groups";
 import type { ChartState } from "../types";
 import { morph, snapshot } from "./morph";
 import { stepTo } from "./steps";
@@ -94,6 +94,10 @@ const rebuild = (
 	if (!next) return null;
 
 	if (pixels) next.keptHeight = { pixels, figureWidth };
+
+	// The names beside bars keep their room, so the bars do not move when rows with long names leave.
+	const widest = Math.max(state.keptNames ?? 0, ...state.categories.filter((name) => !name.hidden).map((name) => sizeOf(name).width));
+	if (widest > 0) next.keptNames = widest;
 	unbuild(state);
 	stepTo(next, state.step, true);
 	place(next, shown);
@@ -130,6 +134,6 @@ export const toggleGroup = (
 	if (wanted.has(group)) wanted.delete(group);
 	else wanted.add(group);
 
-	if (groupsOf(state.rows, groupColumn(state.series)).every((one) => wanted.has(one))) return null;
+	if ((state.groups ?? []).every((one) => wanted.has(one))) return null;
 	return rebuild(state, config, seriesOff(state), wanted, group, place, kind);
 };

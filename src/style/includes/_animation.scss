@@ -351,9 +351,9 @@
 		:where(.tablechart-grid[data-gap="badge"]) {
 			transition-duration: 0s;
 		}
-		:where(.tablechart-name)::before {
-			transition: background-color #{$fade} ease, color #{$fade} ease;
-			transition-delay: calc(var(--i) * #{$stagger} + var(--_lag, 0.096) * #{$duration});
+		// A name in a legend fades as a whole: its square, with a pattern or a border, arrives with its text. A legend has few names.
+		:where(.tablechart-name[data-place="legend"]) {
+			transition-property: opacity;
 		}
 		:where(.tablechart-reference) {
 			opacity: 1;
@@ -377,8 +377,7 @@
 	// Once built, a later change of colour, such as to dark mode, is at once rather than with the timing of the build.
 	:where([data-animate].is-built:not([data-steps])) {
 		#{$label},
-		:where(.tablechart-name, .tablechart-legend, .tablechart-badge, .tablechart-centre, .tablechart-reference, .tablechart-head),
-		:where(.tablechart-name)::before {
+		:where(.tablechart-name, .tablechart-legend, .tablechart-badge, .tablechart-centre, .tablechart-reference, .tablechart-head) {
 			transition: none;
 		}
 	}
@@ -390,7 +389,7 @@
 		-webkit-text-stroke-color: transparent;
 	}
 
-	[data-animate]:not([data-steps]):not(.is-shown) :is(.tablechart-name, .tablechart-badge, .tablechart-badge .tablechart-caption, .tablechart-centre) {
+	[data-animate]:not([data-steps]):not(.is-shown) :is(.tablechart-name:not([data-place="legend"]), .tablechart-badge, .tablechart-badge .tablechart-caption, .tablechart-centre) {
 		color: transparent;
 		border-color: transparent;
 		background-color: transparent;
@@ -400,9 +399,8 @@
 		border-color: transparent;
 		background-color: transparent;
 	}
-	[data-animate]:not([data-steps]):not(.is-shown) .tablechart-name::before {
-		background-color: transparent;
-		color: transparent;
+	[data-animate]:not([data-steps]):not(.is-shown) .tablechart-name[data-place="legend"] {
+		opacity: 0;
 	}
 	[data-animate]:not([data-steps]):not(.is-shown) .tablechart-reference {
 		stroke-opacity: 0;

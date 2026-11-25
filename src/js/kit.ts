@@ -13,5 +13,5 @@ export { contrastOf, type Method, methodOf } from "./colour/core/methods";
 export { BLACK, WHITE } from "./colour/core/pick";
 export { css, resolve, rgbOf } from "./colour/core/rgb";
 export { cssLength } from "./shared/settings";
-export { groupColumn, groupOf, groupsOf } from "./shared/groups";
+export { groupButton, groupColumn, groupOf, groupsOf } from "./shared/groups";
 export { bar } from "./charts/bar";

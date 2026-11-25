@@ -6,12 +6,25 @@ import type { Snapshot } from "./snapshot";
 
 const shownOn = (name: HTMLElement): boolean => !name.hidden && !name.hasAttribute("data-left-out") && name.dataset.place !== "none";
 
-/** Moves each name of a row from where it was in `before`. */
+/** Moves each name of a row from where it was in `before`. A name whose row left the chart, such as of a group turned off, fades out. */
 export const morphNames = (before: Snapshot, state: ChartState, duration: number): void => {
+	const rows = state.rows.map((row, index) => row.index ?? index);
+	const container = state.categories[0]?.parentElement;
+
+	for (const [index, was] of before.nameElements.entries()) {
+		if (!rows.includes(before.nameRows[index]) && shownOn(was) && container) fadeOut(was, container, duration);
+	}
+
 	for (const [index, name] of state.categories.entries()) {
-		const old = before.names[index];
-		const was = before.nameElements[index];
-		if (!old || !was) continue;
+		const at = before.nameRows.indexOf(rows[index] ?? index);
+		const old = before.names[at];
+		const was = before.nameElements[at];
+
+		// A name whose row came back, such as of a group turned on again, fades in.
+		if (!old || !was) {
+			if (shownOn(name)) fadeIn(name, duration);
+			continue;
+		}
 
 		const wasShown = shownOn(was);
 		const isShown = shownOn(name);

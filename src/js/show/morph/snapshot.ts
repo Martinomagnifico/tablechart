@@ -1,6 +1,7 @@
 // Where every mark and number of a chart is, so after a legend toggle they can move from there.
 import { TICK_CLASS, VALUE_CLASS } from "../../config";
 import type { ChartState } from "../../types";
+import { type BadgeRect, badgeRects } from "./badges";
 
 export type Box = [number, number, number, number];
 
@@ -45,6 +46,12 @@ export interface Snapshot {
 
 	/** The names themselves, so one that is no longer shown can fade out. */
 	nameElements: HTMLElement[];
+
+	/** The place in the table of the row of each name, so a name matches its row when rows of a group have left the chart. */
+	nameRows: number[];
+
+	/** Where the badge of each annotation was on the screen, or null. */
+	badges: (BadgeRect | null)[];
 	frame: Frame;
 }
 
@@ -53,15 +60,19 @@ export interface Snapshot {
 const SHAPES = "rect, circle, polygon, path, line";
 
 /** A mark by its class, kind, row, series and side, so the same mark is found again in the new drawing. */
+// The row of a mark or number is its place in the table, if rows of a group that is off have left the chart.
+const rowOrAttribute = (element: Element, name: string): string =>
+	(name === "row" && element.getAttribute("data-table-row")) || element.getAttribute(`data-${name}`) || "";
+
 export const markKey = (element: Element): string => {
-	const parts = ["kind", "row", "series", "side"].map((name) => element.getAttribute(`data-${name}`) ?? "");
+	const parts = ["kind", "row", "series", "side"].map((name) => rowOrAttribute(element, name));
 	return [element.classList[0], ...parts].join("|");
 };
 
 // A number along an axis by its side and value, so it moves only along its own axis.
 export const textKey = (element: HTMLElement): string => {
 	if (element.classList.contains(TICK_CLASS)) return `tick|${element.dataset.place}|${element.dataset.value}`;
-	return [element.dataset.kind, element.dataset.row, element.dataset.series].join("|");
+	return [element.dataset.kind, rowOrAttribute(element, "row"), element.dataset.series].join("|");
 };
 
 const visible = (element: HTMLElement): boolean => element.dataset.place !== "none" && !element.hasAttribute("data-left-out");
@@ -177,5 +188,5 @@ export const snapshot = (state: ChartState): Snapshot => {
 
 	const names = state.categories.map((name) => name.getBoundingClientRect());
 
-	return { marks, texts, names, nameElements: [...state.categories], frame };
+	return { marks, texts, names, nameElements: [...state.categories], nameRows: state.rows.map((row, index) => row.index ?? index), badges: badgeRects(state), frame };
 };

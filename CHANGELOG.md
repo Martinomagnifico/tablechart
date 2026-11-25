@@ -5,6 +5,7 @@
 ### Added
 - Patterns, to tell series apart without colour alone.
 - Diverging chart, an additional type.
+- Colours by group on bar and column charts, with `data-group`.
 
 ### Some more additions:
 - A warning for series that look nearly the same (with debug only).
@@ -15,6 +16,7 @@
 - `--tablechart-series-name-color`, for the names next to the lines.
 - Legend toggles on scatter charts, to turn a group off and on.
 - `--tablechart-legend-size-gap`, the space before the size of a bubble in a scatter legend.
+- `{value}` in the label of a reference line, for the value of the line.
 - `data-chart-values` on stacked charts, to show only the values in the parts or only the totals. By default, a value is no longer shown twice.
 - `toggleSeries` and `listenToLegend` are moved to `@martinomagnifico/tablechart/core`, so code that uses the building blocks also has a legend with toggles.
 - Documentation changes: a more logical structure.
@@ -30,16 +32,22 @@
 - The value boxes of the crosshair get enough contrast.
 - Names next to a line get 5:1 contrast, like numbers inside bars.
 - A border grows with a chart that is scaled up, such as on a slide, also when the chart is rendered at that scale.
+- On a column chart, the line of a note stops at the top of its column, so it does not run over it.
+- A reference line has a halo in the background colour, so it stays visible over a column.
+- If two reference lines are at the same place, only the first shows, and its label leaves out its text in brackets.
 - The room a chart keeps before it is rendered includes a line for its legend, so the page moves less when the chart appears.
 - With legend toggles, the name of the last series that is on cannot be clicked or focused, because it cannot be turned off.
 
 ### Fixed
 - Borders follow the colours a chart is shown with, such as on a slide after a dark one that changed them.
 - Parts with a border line up again when a chart is scaled after it is rendered, such as a slide in fullscreen.
+- The label of a reference line moves with its line after a legend toggle.
 - The contrast warning no longer mentions text that is hidden with CSS. Nobody sees that text, so its contrast does not matter.
 - Enter or Space on a legend toggle now works.
 - A chart keeps its height when a legend toggle turns a series off or on.
 - On a bar chart, the label of a reference line goes above the first bar. On the bars, a label taller than a bar cut that bar in two.
+- On a bar chart, the labels of reference lines are boxes in the colour of the line, in one row above the bars, and move apart if they would touch. A label on a bar cut a hole in it, which disappeared and came back with each legend toggle.
+- A legend toggle in Safari moves at full speed. The holes under labels now wait until the marks have moved, as in the build.
 - Numbers inside bars get their colour again when the chart is shown. If the bar colours changed after the chart was built, the numbers could get the same colour as their bars.
 
 

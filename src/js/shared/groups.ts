@@ -9,3 +9,13 @@ export const groupOf = (row: Row, column: number): string => row.cells[column]?.
 
 /** The names of the groups, in the order they first appear in the table. */
 export const groupsOf = (rows: Row[], column: number): string[] => (column < 0 ? [] : [...new Set(rows.map((row) => groupOf(row, column)))]);
+
+/** A group in a legend with toggles: a button that turns its rows off and on. The last group that is on cannot be pressed. */
+export const groupButton = (node: HTMLElement, off: boolean, lastOn: boolean): void => {
+	node.inert = false;
+	node.setAttribute("role", "button");
+	node.setAttribute("aria-pressed", String(!off));
+	node.toggleAttribute("data-off", off);
+	if (lastOn && !off) node.setAttribute("aria-disabled", "true");
+	else node.tabIndex = 0;
+};

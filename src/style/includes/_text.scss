@@ -123,8 +123,10 @@
 		user-select: none;
 		border-radius: 0.2em;
 		// Room at the sides as above and below the square of the sample, inside the focus ring. The legend keeps its spacing.
-		padding-inline: calc((1lh - 0.7em) / 2);
-		margin-inline: calc((1lh - 0.7em) / -2);
+		// The square is larger with patterns, or with `--tablechart-legend-key-size`.
+		--_key-room: max(0px, calc((1lh - var(--_square, 0.7em)) / 2));
+		padding-inline: var(--_key-room);
+		margin-inline: calc(var(--_key-room) * -1);
 		text-decoration-line: underline;
 		text-decoration-thickness: 1px;
 		text-underline-offset: 0.2em;
@@ -170,11 +172,13 @@
 	// The colour of the box is also a variable, so its edge can be measured while the box still fades in.
 	&[data-swatch="box"] {
 		--_sample: #{$seriesink};
+		--_square: var(--tablechart-legend-key-size, var(--_key, 0.7em));
 	}
+	// In the middle of the line, whatever its size: 0.3em above the baseline is the middle of the letters.
 	&[data-swatch="box"]::before {
-		width: var(--tablechart-legend-key-size, var(--_key, 0.7em));
-		height: var(--tablechart-legend-key-size, var(--_key, 0.7em));
-		vertical-align: -0.05em;
+		width: var(--_square);
+		height: var(--_square);
+		vertical-align: calc(0.3em - var(--_square) / 2);
 		border-radius: 0.15em;
 		background: var(--_sample);
 		mask: none;

@@ -10,6 +10,7 @@ const table = (rows) => `<table><thead><tr><th>Team</th><th>A</th><th>B</th><th>
 
 const mixed = table([["North", 20, 30, 10], ["South", 15, "", ""], ["East", 5, 10, 25]]);
 const shares = table([["North", 20, 30, 50], ["South", 40, 40, 20]]);
+const single = table([["North", 20, "", ""], ["South", "", 35, ""], ["East", "", "", 12]]);
 
 const charts = {
 	auto: `<figure data-chart="column" data-chart-stack>${mixed}</figure>`,
@@ -18,6 +19,7 @@ const charts = {
 	total: `<figure data-chart="bar" data-chart-stack data-chart-values="total">${mixed}</figure>`,
 	all: `<figure data-chart="column" data-chart-stack data-chart-values="all">${shares}</figure>`,
 	none: `<figure data-chart="column" data-chart-stack data-chart-values="none">${mixed}</figure>`,
+	single: `<figure data-chart="bar" data-chart-stack style="width: 600px">${single}</figure>`,
 };
 
 const body = Object.entries(charts)
@@ -32,6 +34,7 @@ await frames(10);
 
 // Per chart: the totals that are made, and per row the numbers inside the parts that are placed.
 const read = (figure) => ({
+	leftOut: figure.hasAttribute("data-left-out"),
 	totals: figure.querySelectorAll('.tablechart-value[data-kind="total"]').length,
 	parts: [...figure.querySelectorAll(".tablechart-value[data-series]")].reduce((rows, value) => {
 		const row = Number(value.dataset.row) - 1;
@@ -65,6 +68,7 @@ check(result.parts.totals === 0 && same(result.parts.parts, [3, 1, 3]), `"parts"
 check(result.total.totals === 3 && same(result.total.parts, [0, 0, 0]), `"total" does not show only the totals: ${JSON.stringify(result.total)}.`);
 check(result.all.totals === 2 && same(result.all.parts, [3, 3]), `"all" does not show both: ${JSON.stringify(result.all)}.`);
 check(/60/.test(result.tip), `The tooltip has no total when the chart shows none: "${result.tip}".`);
+check(!result.single.leftOut, "Stacks of one part count as leaving values out, so they get a tooltip they do not need.");
 check(result.none.totals === 0 && same(result.none.parts, [0, 0, 0]), `"none" still shows numbers: ${JSON.stringify(result.none)}.`);
 
 if (failures.length) {

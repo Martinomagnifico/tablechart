@@ -30,7 +30,7 @@ export const onBaseline = (element: Element): boolean =>
 
 /** Whether a value belongs to a column, a bar or a part of a stack, by the keys of the marks of its drawing. */
 export const isColumnValue = (markKeys: Iterable<string>, text: HTMLElement): boolean => {
-	const rowAndSeries = `|${text.dataset.row ?? ""}|${text.dataset.series ?? ""}|`;
+	const rowAndSeries = `|${text.dataset.tableRow ?? text.dataset.row ?? ""}|${text.dataset.series ?? ""}|`;
 
 	for (const key of markKeys) {
 		const column = key.startsWith(`${BAR_CLASS}|`) || key.startsWith(`${PIECE_CLASS}|`);

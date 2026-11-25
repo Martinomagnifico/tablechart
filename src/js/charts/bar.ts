@@ -43,8 +43,8 @@ export const bar: ChartType = {
 		// A series turned off in a legend has no bar, and the group closes up.
 		const several = geo.own.length > 1;
 
-		// The widest name decides where every bar starts.
-		const names = Math.max(largest(categories.map((name) => sizeOf(name).width * unit)), 0);
+		// The widest name decides where every bar starts; after a legend toggle, also the widest name from before, so the bars stay.
+		const names = Math.max(largest(categories.map((name) => sizeOf(name).width * unit)), (geo.keptNames ?? 0) * unit, 0);
 		const left = Math.min(names + 10 * unit, VIEWBOX_WIDTH * 0.42);
 
 		// In percent, so a name wraps rather than runs out on the left when the chart is printed narrower than on screen.

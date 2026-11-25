@@ -24,6 +24,7 @@ import { largest } from "../shared/format";
 import { stackReach, stackTotal } from "../shared/stacks";
 import { keepClear, keepInside, thinOut } from "./labels";
 import { measureAll, sizeOf } from "./measure";
+import { aboveBars, spreadAbove } from "../annotations/reference";
 import { along as alongScale, reachOf, squeezeOf } from "../scale/scale";
 import { clipAround, cutOut, roundEnds, short, svgEl } from "../draw/svg";
 import type { Scale } from "../scale/axis";
@@ -36,6 +37,8 @@ import { applySteps } from "../show/steps";
 import { drawFrame, frameScalesOf, leftSeries, placeFrame, placeValueAxis, valueAxisOf } from "./chart-axes";
 import { placeBothAxes, rightScaleOf } from "./right-axis";
 import { agree, remember } from "./chart-group";
+import { partsIn } from "../build/stack-values";
+import { colourGroups } from "./group-colours";
 import { fitNames, lineUpNames } from "./names";
 import { cornerOf, cssLength, heightRange } from "../shared/settings";
 import type { ChartState, Geometry, Row, ValuePick } from "../types";
@@ -197,6 +200,10 @@ const layoutOne = withCrop((state: ChartState, config: Config): boolean => {
 	const scales = axes ? frameScalesOf(state, config, axes, shaped, unit, widthPx) : [];
 	const ticks = axes ? (Array.from(axes.ticks.children) as HTMLElement[]) : [];
 
+	// The labels of reference lines above the bars have their own padding, so they are marked before they are measured.
+	const aboveBarsCase = type.categories === "beside" && !type.axes;
+	for (const one of annotations) if (one.badge instanceof HTMLElement && one.spec.getAttribute("data-annotation") === "reference") one.badge.toggleAttribute("data-above", aboveBarsCase);
+
 	measureAll([
 		...seriesValues.flat(),
 		...state.totals,
@@ -212,9 +219,9 @@ const layoutOne = withCrop((state: ChartState, config: Config): boolean => {
 	if (type.numbers === false && values[0]) values[0].dataset.place = "none";
 	const badgeHeight = annotations[0]?.badge ? sizeOf(annotations[0].badge).height * unit : 0;
 
-	// A bar chart keeps room above its first bar for the label of a reference line, which would otherwise cover that bar.
-	const referenceBadge = type.categories === "beside" && !type.axes ? annotations.find((one) => one.badge && one.spec.getAttribute("data-annotation") === "reference")?.badge : null;
-	const lead = referenceBadge ? sizeOf(referenceBadge).height * unit + 6 * unit : 0;
+	// A bar chart keeps a row above its first bar for the labels of its reference lines, so they never cover a bar.
+	const referenceBadges = aboveBarsCase ? annotations.flatMap((one) => (one.badge && one.spec.getAttribute("data-annotation") === "reference" ? [one.badge] : [])) : [];
+	const lead = referenceBadges.length ? Math.max(...referenceBadges.map((badge) => sizeOf(badge).height)) * unit + 2 * unit : 0;
 
 	// Never less than `--tablechart-min-height` (200px), or what the kind needs: rows that need more than the maximum get it.
 	const height = Math.max(
@@ -425,6 +432,8 @@ const layoutOne = withCrop((state: ChartState, config: Config): boolean => {
 		stacked: state.stacked,
 		stack: state.stack,
 		partsShown: state.partsShown,
+		decimals: state.decimals,
+		keptNames: state.keptNames,
 		symmetric: type.symmetric,
 		shape,
 		pick,
@@ -555,10 +564,11 @@ const layoutOne = withCrop((state: ChartState, config: Config): boolean => {
 	}
 
 	fitNames(state, config, height, unit);
+	spreadAbove(aboveBars(annotations), unit, height);
 
-	// A badge is a hole in the marks under it, so the background shows through.
+	// A badge is a hole in the marks under it, so the background shows through; one above the bars has its own background.
 	const holes = annotations.flatMap(({ badge }) => {
-		if (!(badge instanceof HTMLElement) || !badge.offsetWidth) return [];
+		if (!(badge instanceof HTMLElement) || !badge.offsetWidth || badge.hasAttribute("data-above")) return [];
 		const width = badge.offsetWidth * unit;
 		const tall = badge.offsetHeight * unit;
 		const x = (Number.parseFloat(badge.style.left) / 100) * VIEWBOX_WIDTH;
@@ -654,8 +664,14 @@ const layoutOne = withCrop((state: ChartState, config: Config): boolean => {
 
 	// A number that is not shown, for lack of room or by design, so `data-chart-table="auto"` prints the table.
 	// A cell without a number, such as "n/a", has nothing to leave out; nor has a donut's total, which is in the middle.
+	// The number inside a stack of one part says the same as its total, so leaving it out leaves nothing out.
+	const sameAsTotal = (label: HTMLElement) => {
+		const row = Number(label.dataset.row) - 1;
+		return label.dataset.series !== undefined && state.partsShown?.[row] === false && !!state.totals[row] && partsIn(rows[row], series) <= 1;
+	};
+
 	const skip = (label: HTMLElement) =>
-		label.dataset.missing !== undefined || (type.centre && rows[Number(label.dataset.row) - 1]?.isTotal);
+		label.dataset.missing !== undefined || (type.centre && rows[Number(label.dataset.row) - 1]?.isTotal) || sameAsTotal(label);
 
 	const seen = (label: HTMLElement) => label.dataset.place !== "none" && !label.hasAttribute("data-left-out");
 
@@ -673,6 +689,7 @@ const layoutOne = withCrop((state: ChartState, config: Config): boolean => {
 	);
 
 	if (geo.barRadius) roundEnds(svg, geo.barRadius);
+	colourGroups(state);
 	applyPatterns(state.figure, svg);
 	measureSurface(state.figure);
 	inkInside(state.figure);

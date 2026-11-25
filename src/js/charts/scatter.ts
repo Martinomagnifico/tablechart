@@ -1,6 +1,7 @@
 import {
 	avoidCollisions,
 	type Box,
+	groupButton,
 	groupColumn,
 	groupOf,
 	groupsOf,
@@ -34,16 +35,6 @@ const fieldsOf = (series: Series[]) => {
 /** Where a row's marker is, as text, so rows at the same place match; null without both numbers, or if its group is off. */
 const placeOf = (row: Row, x: number, y: number): string | null =>
 	row.off || row.cells[x]?.missing || row.cells[y]?.missing ? null : `${row.cells[x]?.value} ${row.cells[y]?.value}`;
-
-// A group in a legend with toggles: a button that turns its points off and on. The last group that is on cannot be pressed.
-const groupButton = (node: HTMLElement, off: boolean, lastOn: boolean): void => {
-	node.inert = false;
-	node.setAttribute("role", "button");
-	node.setAttribute("aria-pressed", String(!off));
-	node.toggleAttribute("data-off", off);
-	if (lastOn && !off) node.setAttribute("aria-disabled", "true");
-	else node.tabIndex = 0;
-};
 
 /** One marker per row, across by its first value and up by its second; a third value makes it a bubble. */
 export const scatter: ChartType = {

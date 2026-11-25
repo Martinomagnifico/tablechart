@@ -178,7 +178,8 @@ const rowLines = (state: ChartState, index: number, config: Config): TooltipLine
 		const named = several ? state.figure.querySelector<HTMLElement>(`.tablechart-name[data-series="${seriesIndex + 1}"]`) : null;
 
 		lines.push({
-			name: several ? (named?.textContent ?? state.series[seriesIndex].name) : "",
+			// On a chart with groups, the name of the group of the row.
+			name: several ? (named?.textContent ?? state.series[seriesIndex].name) : (state.rows[index]?.group ?? ""),
 			value: labels[index].textContent ?? "",
 			colour: several ? colourOf(state, seriesIndex) : undefined,
 

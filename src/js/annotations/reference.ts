@@ -1,92 +1,54 @@
-import { LIBRARY_NAME, POINT_CLASS, REFERENCE_CLASS, VIEWBOX_WIDTH } from "../config";
+import { POINT_CLASS, REFERENCE_CLASS, VIEWBOX_WIDTH } from "../config";
 import { avoidCollisions, type Box } from "../layout/collision";
-import { numberIn } from "../shared/format";
-import { sizeOf } from "../layout/measure";
+import { measureAll, sizeOf } from "../layout/measure";
+import { writeNumber } from "../shared/numbers";
 import { timing } from "../shared/timing";
 import { placeAt, svgEl } from "../draw/svg";
-import type { AnnotationType, Geometry } from "../types";
-import { checkAgainst, createBadge } from "./badge";
+import type { AnnotationType, Geometry, Row } from "../types";
+import { checkAgainst, createBadge, fillLabel } from "./badge";
+import { meetingOf, referencePlace } from "./reference-place";
 
-/** The mean or the median of `numbers`, each counted `weights` times, or the number the author wrote. */
-const valueOf = (asked: string, numbers: number[], weights: number[]): number | null => {
-	const total = weights.reduce((sum, weight) => sum + weight, 0);
-	if (asked === "mean") return total ? numbers.reduce((sum, value, number) => sum + value * weights[number], 0) / total : null;
-
-	if (asked === "median") {
-		const sorted = numbers.map((value, index) => [value, weights[index]]).sort((first, second) => first[0] - second[0]);
-		let reached = 0;
-
-		for (const [index, [value, weight]] of sorted.entries()) {
-			reached += weight;
-
-			// Exactly half way: between this number and the next.
-			if (Math.abs(reached - total / 2) < 1e-9 && sorted[index + 1]) return (value + sorted[index + 1][0]) / 2;
-			if (reached > total / 2) return value;
-		}
-
-		return null;
-	}
-
-	const value = Number.parseFloat(asked);
-	return Number.isFinite(value) ? value : null;
+// A value as the chart writes its values: its decimals, the locale, and the text around the values, such as `%`.
+const written = (value: number, like: Row | undefined, geo: Geometry): string => {
+	const node = document.createElement("span");
+	node.dataset.value = String(value);
+	if (like?.prefix) node.dataset.prefix = like.prefix;
+	if (like?.suffix) node.dataset.suffix = like.suffix;
+	writeNumber(node, geo.decimals ?? 0, geo.config.locale);
+	return node.textContent ?? "";
 };
 
 /**
  * A line at a value: `data-value` on the value axis, or `data-name` among names that are numbers, such as a count per number of sources.
  * `mean` and `median` are worked out from the table; among the names, each name counts as often as its value says.
  */
+// The label of each reference line, so a line that joins another can find the label of that line.
+const badges = new WeakMap<Element, HTMLElement>();
+
 export const reference: AnnotationType = {
 	create(spec, plot) {
 		if (!spec.textContent?.trim()) return null;
 		const badge = createBadge(spec, plot);
 		badge.dataset.kind = "reference";
+		badges.set(spec, badge);
 		return badge;
 	},
 
 	draw(spec: HTMLElement, badge: HTMLElement | null, geo: Geometry) {
 		const { rows, cx, y, x, height, unit, svg, after } = geo;
 		const shown = rows.filter((row) => !row.isTotal && !row.missing);
-		const byName = spec.hasAttribute("data-name");
-		const asked = (spec.getAttribute(byName ? "data-name" : "data-value") ?? "").trim();
+		const asked = (spec.getAttribute(spec.hasAttribute("data-name") ? "data-name" : "data-value") ?? "").trim();
+		const place = referencePlace(spec, geo);
+		if (!place) return;
+		const { value, at, across } = place;
 
-		// Along the value axis: up a bar chart, across the others.
-		let across: boolean;
-		let at: number | null;
-		let value: number | null;
-
-		if (byName) {
-			const names = shown.map((row) => numberIn(row.label));
-
-			if (geo.categories[0]?.parentElement?.dataset.place === "beside" || names.some(Number.isNaN)) {
-				console.warn(`[${LIBRARY_NAME}] A reference line among the names needs names that are numbers, under columns or points.`);
-				return;
-			}
-
-			const level = valueOf(asked, names, shown.map((row) => row.value));
-
-			// Between the two names around it, as if the names were a scale.
-			const index = level === null ? -1 : names.findIndex((name, index) => name <= level && level <= (names[index + 1] ?? name));
-			const [here, next] = [shown[index], shown[index + 1] ?? shown[index]].map((row) => cx(rows.indexOf(row)));
-			const below = names[index];
-			const above = names[index + 1];
-			const between = level !== null && index >= 0 && above !== undefined && above !== below;
-			const share = between ? (level - below) / (above - below) : 0;
-			value = level;
-			at = index < 0 ? null : here + share * (next - here);
-			across = false;
-		} else {
-			// `data-axis="y"` on a scatter chart: a line across, at a value of the axis up. The mean and the median are of that column.
-			const up = Boolean(geo.frame) && spec.getAttribute("data-axis") === "y";
-			const column = geo.frame ? (geo.series.flatMap((one, seriesIndex) => (one.group ? [] : [seriesIndex]))[up ? 1 : 0] ?? 0) : 0;
-			value = valueOf(asked, shown.map((row) => row.cells[column]?.value ?? row.value), shown.map(() => 1));
-			across = up || !x;
-			at = value === null ? null : x && !up ? x(value) : y(value);
-		}
-
-		if (at === null || value === null) {
-			console.warn(`[${LIBRARY_NAME}] A reference line needs a number, "mean" or "median", not "${asked}".`);
-			return;
-		}
+		// Two lines at the same place, such as the mean of all and the mean of what is on, show as one: the first, with one label.
+		// The other is there but not shown, so it moves out from that place when the lines part.
+		const { joins, met } = meetingOf(spec, place, geo);
+		const joined = joins ? badges.get(joins)?.dataset.note : undefined;
+		badge?.toggleAttribute("hidden", !!joins);
+		if (joined) badge?.setAttribute("data-joins", joined);
+		else badge?.removeAttribute("data-joins");
 
 		// Inside the axes on a chart that has them; else from the left edge to the last band, or from the top to the baseline.
 		const [left, top, right, foot] = geo.frame
@@ -94,16 +56,27 @@ export const reference: AnnotationType = {
 			: [0, geo.lead, rows.length > 0 ? cx(rows.length - 1) + cx(0) : VIEWBOX_WIDTH, x ? height : y(0)];
 
 		// Under the points and markers, so a small marker on the line stays visible; over bars and lines.
-		svg.insertBefore(
-			svgEl("line", {
-				class: REFERENCE_CLASS,
-				"data-note": geo.note,
-				...(spec.getAttribute("data-line") === "dotted" && { "data-line": "dotted" }),
-				...(across ? { x1: left, x2: right, y1: at, y2: at } : { x1: at, x2: at, y1: top, y2: foot }),
-				style: timing("--after", after),
-			}),
-			svg.querySelector(`:scope > .${POINT_CLASS}`)
-		);
+		// Under it, a halo in the background colour, so the line stays visible over a column.
+		const points = svg.querySelector(`:scope > .${POINT_CLASS}`);
+		for (const halo of [true, false]) {
+			svg.insertBefore(
+				svgEl("line", {
+					class: REFERENCE_CLASS,
+					...(halo && { "data-kind": "halo" }),
+					...(joins && { "data-joined": "" }),
+					"data-note": geo.note,
+					...(spec.getAttribute("data-line") === "dotted" && { "data-line": "dotted" }),
+					...(across ? { x1: left, x2: right, y1: at, y2: at } : { x1: at, x2: at, y1: top, y2: foot }),
+					style: timing("--after", after),
+				}),
+				points
+			);
+		}
+
+		// `{value}` in the label is the value of the line, written as the values of the chart; measured again, as its text changed.
+		const filled = badge ? fillLabel(badge, written(value, shown[0], geo), met) : false;
+		if (badge) measureAll([badge]);
+		if (joins) return;
 
 		// On the line near its end, where the line is cut out under it; else beside the line, or a line lower, clear of other labels.
 		if (badge) {
@@ -111,18 +84,73 @@ export const reference: AnnotationType = {
 			const badgeHeight = sizeOf(badge).height * unit;
 			const gap = 4 * unit;
 
-			// On a bar chart, first above the line, in the room the layout keeps above the first bar.
-			const overBars: Box[] = !across && geo.lead ? [[at - badgeWidth / 2, geo.lead - badgeHeight - gap, badgeWidth, badgeHeight]] : [];
+			// On a bar chart, above the line, in the row the layout keeps above the first bar; `spreadAbove` moves labels that touch apart.
+			badge.toggleAttribute("data-above", !across && !!geo.lead);
+			if (!across && geo.lead) {
+				placeAt(badge, at, geo.lead - badgeHeight / 2, VIEWBOX_WIDTH, height);
+				badge.style.setProperty("--after", String(after));
+				if ((asked === "mean" || asked === "median") && !filled) checkAgainst(badge, value, `the ${asked}`, geo, "");
+				return;
+			}
+
 			const candidates: Box[] = across
 				? [[right - badgeWidth, at - badgeHeight / 2, badgeWidth, badgeHeight], [right - badgeWidth, at - badgeHeight - gap, badgeWidth, badgeHeight], [right - badgeWidth, at + gap, badgeWidth, badgeHeight]]
-				: [...overBars, ...[top, top + badgeHeight, top + 2 * badgeHeight].flatMap((y0): Box[] => [[at - badgeWidth / 2, y0, badgeWidth, badgeHeight], [at + gap, y0, badgeWidth, badgeHeight], [at - gap - badgeWidth, y0, badgeWidth, badgeHeight]])];
+				: [...[top, top + badgeHeight, top + 2 * badgeHeight].flatMap((y0): Box[] => [[at - badgeWidth / 2, y0, badgeWidth, badgeHeight], [at + gap, y0, badgeWidth, badgeHeight], [at - gap - badgeWidth, y0, badgeWidth, badgeHeight]])];
 
 			const [pick] = avoidCollisions([candidates], geo.taken, [0, 0, VIEWBOX_WIDTH, height]);
 			const box = candidates[pick ?? 0];
 			geo.taken.push(box);
 			placeAt(badge, box[0] + badgeWidth / 2, box[1] + badgeHeight / 2, VIEWBOX_WIDTH, height);
 			badge.style.setProperty("--after", String(after));
-			if (asked === "mean" || asked === "median") checkAgainst(badge, value, `the ${asked}`, geo, "");
+			if ((asked === "mean" || asked === "median") && !filled) checkAgainst(badge, value, `the ${asked}`, geo, "");
 		}
 	},
+};
+
+/** The shown labels in the row above the bars of a bar chart. */
+export const aboveBars = (annotations: { badge?: Element | null }[]): HTMLElement[] =>
+	annotations.flatMap(({ badge }) => (badge instanceof HTMLElement && badge.offsetWidth && badge.hasAttribute("data-above") ? [badge] : []));
+
+/**
+ * The labels in the row above the bars, each centred over its line. Labels that would touch move apart, each only as far as needed,
+ * and at most until its edge is just beside its own line; all stay inside the chart.
+ */
+export const spreadAbove = (badges: HTMLElement[], unit: number, height: number): void => {
+	const gap = 6 * unit;
+	const beside = 3 * unit;
+	const items = badges
+		.map((badge) => ({ badge, width: sizeOf(badge).width * unit, x: (Number.parseFloat(badge.style.left) / 100) * VIEWBOX_WIDTH }))
+		.sort((first, second) => first.x - second.x)
+		.map((item) => ({ ...item, at: item.x, reach: item.width / 2 + beside }));
+
+	// A few passes, as a push between two labels can make one touch the next.
+	for (let pass = 0; pass < items.length * 2; pass++) {
+		let moved = false;
+
+		for (let index = 1; index < items.length; index++) {
+			const left = items[index - 1];
+			const right = items[index];
+			const overlap = left.at + left.width / 2 + gap - (right.at - right.width / 2);
+			if (overlap <= 0.01) continue;
+
+			// Half each, or more for one if the other is already beside its line.
+			const leftRoom = left.at - (left.x - left.reach);
+			const rightRoom = right.x + right.reach - right.at;
+			const leftShare = Math.min(leftRoom, Math.max(overlap / 2, overlap - rightRoom));
+			left.at -= leftShare;
+			right.at += overlap - leftShare;
+			moved = true;
+		}
+
+		if (!moved) break;
+	}
+
+	// Kept inside the chart: a label past an edge pushes the ones beside it along.
+	for (const [index, item] of items.entries()) item.at = Math.max(item.at, item.width / 2, index ? items[index - 1].at + items[index - 1].width / 2 + gap + item.width / 2 : 0);
+	for (let index = items.length - 1; index >= 0; index--) {
+		const item = items[index];
+		item.at = Math.min(item.at, VIEWBOX_WIDTH - item.width / 2, index < items.length - 1 ? items[index + 1].at - items[index + 1].width / 2 - gap - item.width / 2 : Number.POSITIVE_INFINITY);
+	}
+
+	for (const { badge, at } of items) placeAt(badge, at, (Number.parseFloat(badge.style.top) / 100) * height, VIEWBOX_WIDTH, height);
 };

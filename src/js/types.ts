@@ -49,6 +49,12 @@ export interface Row extends Cell {
 
 	/** Its group is turned off in a legend with toggles: the chart leaves it out, the table keeps it. */
 	off?: boolean;
+
+	/** On a bar or column chart with a column with `data-group`: the group of the row, which sets the colour of its bar. */
+	group?: string;
+
+	/** Its place in the table, also when rows of a group that is off leave the chart. */
+	index?: number;
 }
 
 export interface Series {
@@ -170,9 +176,13 @@ export interface Geometry {
 	stacked: boolean;
 
 	/** How the type stacks a row itself, and whether its scale is as wide on both sides of zero. */
+	/** The decimal places of the values, for a number written in a label, such as `{value}`. */
+	decimals?: number;
 	stack?: Stacker;
 	/** Per row of a stack: false if its numbers inside the parts are not shown, from `data-chart-values`. */
 	partsShown?: boolean[];
+	/** The widest name beside the bars before a legend toggle, in pixels: the bars start no further left. */
+	keptNames?: number;
 	symmetric?: boolean;
 	shape: Shape;
 
@@ -402,8 +412,14 @@ export interface ChartState {
 	/** The groups turned off in a legend with toggles, by name; null without toggles for groups. */
 	groupsOff?: ReadonlySet<string> | null;
 
+	/** The names of the groups, in the order they first appear in the table. */
+	groups?: string[];
+
 	/** The height of the drawing in layout pixels before a legend toggle, kept while the figure has the same width, so the legend stays in place. */
 	keptHeight?: { pixels: number; figureWidth: number };
+
+	/** The widest name beside the bars before a legend toggle, in pixels, so the bars keep their place when rows with long names leave. */
+	keptNames?: number;
 	figure: HTMLElement;
 	plot: HTMLElement;
 	svg: SVGSVGElement;

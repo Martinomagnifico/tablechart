@@ -9,6 +9,24 @@ const EASE = "cubic-bezier(0.33, 1, 0.68, 1)";
 
 const easeOut = (progress: number): number => 1 - (1 - progress) ** 3;
 
+// One start for every move of a toggle, so moves made frame by frame, such as a line and its label, keep step from the first frame.
+let started = 0;
+
+/** Starts the clock of the moves of one toggle. */
+export const startMoves = (): void => {
+	started = performance.now();
+};
+
+/** When the moves of the current toggle started. */
+export const movesStart = (): number => started || performance.now();
+
+/** Calls `done` once the moves of the current toggle are over, on the same clock. */
+export const afterMoves = (duration: number, done: () => void): void => {
+	const start = movesStart();
+	const frame = (now: number) => (now - start < duration ? requestAnimationFrame(frame) : done());
+	requestAnimationFrame(frame);
+};
+
 export interface Reshape {
 	path: Element;
 	at: (progress: number) => string;
@@ -204,7 +222,7 @@ export const resize = (element: Element, from: Box, to: Box, duration: number): 
 	if (from.every((value, index) => Math.abs(value - to[index]) < 0.01)) return;
 
 	const names = ["x", "y", "width", "height"];
-	const start = performance.now();
+	const start = movesStart();
 	let written = "";
 
 	// The clip and the dashes of a border change with the mark, so the border keeps its width and its sides.
@@ -269,9 +287,37 @@ export const move = (element: Element, from: Box, to: Box, duration: number): vo
 };
 
 // One loop for every path that changes shape, at the pace of the other moves.
+/**
+ * Moves an element from `shiftX`, `shiftY` back to its place, frame by frame, in step with `reshape` and `resize`: an animation of the
+ * browser runs on a clock of its own in Safari. On SVG in units of the drawing, as a `transform`; on HTML in pixels, as `translate`.
+ */
+export const shift = (element: HTMLElement | SVGElement, shiftX: number, shiftY: number, duration: number): void => {
+	const svg = element instanceof SVGElement;
+	const start = movesStart();
+
+	const write = (left: number) => {
+		if (svg) element.setAttribute("transform", `translate(${shiftX * left} ${shiftY * left})`);
+		else element.style.translate = `${shiftX * left}px ${shiftY * left}px`;
+	};
+
+	const frame = (now: number) => {
+		if (!element.isConnected) return;
+		const progress = Math.min((now - start) / duration, 1);
+
+		if (progress < 1) {
+			write(1 - easeOut(progress));
+			requestAnimationFrame(frame);
+		} else if (svg) element.removeAttribute("transform");
+		else element.style.removeProperty("translate");
+	};
+
+	write(1);
+	requestAnimationFrame(frame);
+};
+
 export const reshape = (changes: Reshape[], duration: number): void => {
 	if (!changes.length) return;
-	const start = performance.now();
+	const start = movesStart();
 
 	const frame = (now: number) => {
 		const progress = Math.min((now - start) / duration, 1);

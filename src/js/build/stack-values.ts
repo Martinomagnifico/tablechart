@@ -21,8 +21,8 @@ const wordOf = (figure: HTMLElement, config: Config): string => {
 	return word ?? "auto";
 };
 
-// The parts of a row that have a value, by series: a series in two pieces, such as the middle answer of a diverging chart, counts once.
-const partsIn = (row: Row, series: Series[]): number =>
+/** The parts of a row that have a value, by series: a series in two pieces, such as the middle answer of a diverging chart, counts once. */
+export const partsIn = (row: Row, series: Series[]): number =>
 	series.filter((one, index) => !one.off && !one.group && !row.cells[index]?.missing && row.cells[index]?.value).length;
 
 // Totals that are all the same, such as stacks that each add up to 100%, say nothing.

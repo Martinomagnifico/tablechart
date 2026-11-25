@@ -21,6 +21,28 @@ export const createBadge = (spec: HTMLElement, plot: HTMLElement): HTMLElement =
 	return badge;
 };
 
+// The text of a badge with `{value}` as it was written, per piece of text, so a new layout fills in the new value.
+const templates = new WeakMap<Text, string>();
+
+/**
+ * Puts `value` in the place of `{value}` in the text of a badge, and leaves out the text in brackets if `met`, such as " of all"
+ * in "Mean[ of all]: 54"; else only the brackets. False if its text has no `{value}`.
+ */
+export const fillLabel = (badge: HTMLElement, value: string, met = false): boolean => {
+	let filled = false;
+	const walker = document.createTreeWalker(badge, NodeFilter.SHOW_TEXT);
+
+	for (let node = walker.nextNode() as Text | null; node; node = walker.nextNode() as Text | null) {
+		const template = templates.get(node) ?? node.data;
+		if (!template.includes("{value}") && !template.includes("[")) continue;
+		templates.set(node, template);
+		node.data = template.split("{value}").join(value).replace(/\[([^\]]*)\]/g, met ? "" : "$1");
+		filled ||= template.includes("{value}");
+	}
+
+	return filled;
+};
+
 /** The author's number always wins; a mismatch is only reported in the console. A number without `%` may be off by its last decimal place. */
 export const checkAgainst = (
 	badge: HTMLElement | null,

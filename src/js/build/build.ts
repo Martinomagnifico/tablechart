@@ -23,7 +23,8 @@ import { markerOf } from "../draw/markers";
 import { stackTotal } from "../shared/stacks";
 import { readSeries, readTable } from "./read-table";
 import { stackValuesOf } from "./stack-values";
-import { groupColumn, groupOf, groupsOf } from "../shared/groups";
+import { groupButton, groupColumn, groupOf, groupsOf } from "../shared/groups";
+import { barGroupNames, readBarGroups } from "./bar-groups";
 import { htmlEl, svgEl } from "../draw/svg";
 import { debug } from "../shared/debug";
 import { makeControls, planSteps, stepTo } from "../show/steps";
@@ -227,8 +228,9 @@ export const build = (
 	}
 
 	nameTable(figure);
+	for (const [index, row] of rows.entries()) row.index = index;
 
-	let series = readSeries(figure, rows, config.langattribute);
+	let series = readBarGroups(figure, kind, type, rows, readSeries(figure, rows, config.langattribute));
 
 	if (series.length > 1 && !type.series && !type.columns) {
 		console.warn(
@@ -293,11 +295,19 @@ export const build = (
 	const lined = series.some((one) => one.chart);
 	const several = series.length > 1;
 
-	// A group turned off in the legend: its rows stay in the table, and the chart leaves them out. The last group that is on stays on.
-	const groups = groupsOf(rows, groupColumn(series));
+	// Groups: on a scatter chart the names in its group column, on a bar or column chart the group of each row.
+	// A group turned off in the legend stays in the table. The last group that is on stays on.
+	const groups = type.columns ? groupsOf(rows, groupColumn(series)) : barGroupNames(rows);
 	const groupToggles = groups.length > 1 && legendOf(figure, config) === "toggle";
 	const groupsAreOff = groupToggles && groups.some((group) => !groupsOff.has(group)) ? groupsOff : new Set<string>();
-	if (groupToggles) for (const row of rows) row.off = groupsAreOff.has(groupOf(row, groupColumn(series)));
+
+	// A scatter chart keeps its scale and leaves out the points; on a bar chart the rows leave, so the other bars close up.
+	if (groupToggles && type.columns) for (const row of rows) row.off = groupsAreOff.has(groupOf(row, groupColumn(series)));
+	if (groupToggles && !type.columns) rows.splice(0, rows.length, ...rows.filter((row) => !groupsAreOff.has(row.group ?? "")));
+
+	// Bars in the colours of their groups share the colour steps as series do.
+	const grouped = !type.columns && groups.length > 1;
+	if (grouped) figure.style.setProperty("--_series-count", String(groups.length));
 
 	// How many lines or bars share the colour steps, so the last is not too light.
 	if (several) figure.style.setProperty("--_series-count", String(series.length));
@@ -394,8 +404,10 @@ export const build = (
 	const legendAsked = figure.getAttribute("data-chart-legend");
 
 	// With two value axes, the names go in a legend: at the ends of the lines they would take room from both axes.
+	// The groups of a bar or column chart are always in a legend, unless it is turned off.
 	const legend =
-		several && !type.columns && (legendAsked === null ? !!config.legend || type.legend !== undefined || twoAxes : legendAsked !== "false")
+		(several && !type.columns && (legendAsked === null ? !!config.legend || type.legend !== undefined || twoAxes : legendAsked !== "false")) ||
+		(grouped && legendAsked !== "false")
 			? document.createElement("div")
 			: null;
 
@@ -403,7 +415,7 @@ export const build = (
 		legend.className = LEGEND_CLASS;
 
 		// With toggles, the names are buttons; without, screen readers read the names in the table.
-		if (!toggles) {
+		if (!toggles && !(grouped && groupToggles)) {
 			legend.setAttribute("aria-hidden", "true");
 			legend.inert = true;
 		}
@@ -451,6 +463,26 @@ export const build = (
 				return node;
 			})
 		: [];
+
+	// The groups of a bar or column chart, each with a square in its colour; with toggles, each is a button.
+	if (grouped && legend) {
+		const cells = Array.from(tableOf(figure)?.querySelectorAll("tbody td") ?? []);
+
+		for (const [index, name] of groups.entries()) {
+			const node = htmlEl(NAME_CLASS, legend);
+			node.dataset.place = "legend";
+			node.dataset.swatch = type.legend ?? "box";
+			node.dataset.group = name;
+			node.dataset.groupIndex = String(index + 1);
+			node.textContent = name;
+			const key = config.langattribute ? cells.find((td) => td.textContent?.trim() === name)?.getAttribute(config.langattribute) : null;
+			if (key && config.langattribute) node.setAttribute(config.langattribute, key);
+			node.style.setProperty("--n", String(index));
+			node.style.setProperty("--palette", `var(--tablechart-color-${index + 1})`);
+			node.style.setProperty("--i", String(last.slot));
+			if (groupToggles) groupButton(node, groupsAreOff.has(name), groups.length - groupsAreOff.size === 1);
+		}
+	}
 
 	// Made with the rest of the text, so a translation script finds it; `relabel` fills it.
 	const centre = type.centre ? htmlEl(CENTRE_CLASS, plot) : null;
@@ -640,6 +672,7 @@ export const build = (
 		rightAxis,
 		stacked,
 		stack,
+		groups,
 		groupsOff: groupToggles ? groupsAreOff : null,
 		partsShown: shows?.parts,
 		totals,

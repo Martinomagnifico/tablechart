@@ -152,6 +152,57 @@ block content
 								td= row[1]
 								td= row[2]
 
+	+section("Colours by group")
+		p If each bar belongs to a group (such as a team to its department), add #[code data-group] to the header of a column with the names of the groups. Each bar then has the colour of its group, and the legend shows the groups. The colours are #[code --tablechart-color-1], #[code --tablechart-color-2] and so on, in the order the groups first appear in the table. With patterns, each group gets its own pattern.
+		p The group column is not a series: it has no bars and no values. The tooltip shows the value and the name of the group. A bar whose group cell is empty keeps the colour of the series, and has no entry in the legend.
+
+		+chart(null, '5')
+			figure.group-colours(data-chart="bar")
+				figcaption
+					b Apples picked per tree
+					br
+					span kg
+				table
+					thead
+						tr
+							th Variety
+							th Harvest
+							th(data-group) Use
+					tbody
+						each row in [['Elstar', '42', 'Eating'], ['Bramley', '65', 'Cooking'], ['Jonagold', '55', 'Eating'], ['Boskoop', '70', 'Cooking'], ['Cox', '38', 'Eating']]
+							tr
+								th= row[0]
+								td= row[1]
+								td= row[2]
+
+		+style.
+			.group-colours {
+				--tablechart-color-1: #3f7fbf;
+				--tablechart-color-2: #d9844f;
+			}
+
+		p A chart with groups has one series. On a chart with several series, or a stacked chart, every series already has its own colour, so #[code data-group] does nothing there, and the console says so.
+		p With #[code data-chart-legend="toggle"], each group in the legend is a button. If you click a group, its bars go, the other bars close up, and the scale fits what is left. The table, and so a screen reader, still has all rows. See #[a(href=url('/features/legends.html#turn-series-off-and-on')) Turn series off and on].
+
+		+chart(null, '1')
+			figure.group-colours(data-chart="bar" data-chart-legend="toggle")
+				figcaption
+					b Apples picked per tree
+					br
+					span kg
+				table
+					thead
+						tr
+							th Variety
+							th Harvest
+							th(data-group) Use
+					tbody
+						each row in [['Elstar', '42', 'Eating'], ['Bramley', '65', 'Cooking'], ['Jonagold', '55', 'Eating'], ['Boskoop', '70', 'Cooking'], ['Cox', '38', 'Eating']]
+							tr
+								th= row[0]
+								td= row[1]
+								td= row[2]
+
 	+section("Scale break")
 		p If one bar is much longer than the others, a break in the scale shows part of the scale smaller, so the other bars have room. See #[a(href=url('/features/scale-break.html')) Scale break].
 

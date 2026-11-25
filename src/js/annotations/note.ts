@@ -1,4 +1,4 @@
-import { LIBRARY_NAME, POINT_CLASS, REFERENCE_CLASS, VIEWBOX_WIDTH } from "../config";
+import { BAR_CLASS, LIBRARY_NAME, PIECE_CLASS, POINT_CLASS, REFERENCE_CLASS, VIEWBOX_WIDTH } from "../config";
 import { avoidCollisions, overlaps, type Box } from "../layout/collision";
 import { boxOf } from "../layout/labels";
 import { sizeOf } from "../layout/measure";
@@ -36,7 +36,10 @@ export const note: AnnotationType = {
 		}
 
 		const at = cx(rowIndex);
-		const foot = y(0);
+
+		// On a column chart, the column itself shows where its category is: the line stops at its top, rather than run down over it.
+		const tops = Array.from(svg.querySelectorAll(`:is(.${BAR_CLASS}, .${PIECE_CLASS})[data-row="${rowIndex + 1}"]`), (mark) => Number(mark.getAttribute("y")));
+		const foot = tops.length ? Math.min(...tops) : y(0);
 
 		// Under the points and markers, as a reference line is; it stops at the text it would cross.
 		svg.insertBefore(

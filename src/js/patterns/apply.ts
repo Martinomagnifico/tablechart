@@ -42,6 +42,7 @@ const clearPatterns = (figure: HTMLElement, svg: SVGSVGElement): void => {
 // The place of a mark in the list of patterns: its slice, its kind of column on a waterfall, or else its series.
 const placeOf = (figure: HTMLElement, mark: Element): number => {
 	if (mark.classList.contains("tablechart-slice")) return Number(mark.getAttribute("data-slice") ?? 1) - 1;
+	if (mark.hasAttribute("data-group-index")) return Number(mark.getAttribute("data-group-index")) - 1;
 	if (figure.dataset.chart === "waterfall") return KINDS[mark.getAttribute("data-kind") ?? "up"] ?? 0;
 	return Number(mark.getAttribute("data-series") ?? 1) - 1;
 };
@@ -134,6 +135,9 @@ export const applyPatterns = (figure: HTMLElement, svg: SVGSVGElement | null = f
 	const squares: [HTMLElement, number, string | undefined][] = [
 		...Array.from(figure.querySelectorAll<HTMLElement>('.tablechart-name[data-place="legend"][data-swatch="box"][data-series]')).map(
 			(name): [HTMLElement, number, string | undefined] => [name, Number(name.dataset.series) - 1, css(resolve(name, "var(--_sample)"))]
+		),
+		...Array.from(figure.querySelectorAll<HTMLElement>('.tablechart-name[data-place="legend"][data-swatch="box"][data-group-index]')).map(
+			(name): [HTMLElement, number, string | undefined] => [name, Number(name.dataset.groupIndex) - 1, css(resolve(name, "var(--_sample)"))]
 		),
 		...Array.from(figure.querySelectorAll<HTMLElement>(".tablechart-categories span[data-slice]")).map(
 			(key): [HTMLElement, number, string | undefined] => [key, Number(key.dataset.slice) - 1, undefined]
