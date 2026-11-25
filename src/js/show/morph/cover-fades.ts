@@ -4,7 +4,7 @@ import { REFERENCE_CLASS } from "../../config";
 import { defsOf, svgEl } from "../../draw/svg";
 import { clipsIn, copyOf, drawClips, isCovered } from "../../layout/reference-covers";
 import type { Box } from "../../layout/collision";
-import { movesStart } from "./animate";
+import { eachFrame } from "./animate";
 
 let fades = 0;
 
@@ -38,22 +38,18 @@ const fadeOver = (svg: SVGSVGElement, bars: Fading[], duration: number, done: ()
 	});
 
 	svg.querySelector(`.${REFERENCE_CLASS}`)?.parentElement?.after(group);
-	const start = movesStart();
-
-	const frame = (now: number) => {
-		if (!group.isConnected) return;
+	const write = () => {
 		const shown = Number(getComputedStyle(bars[0].element).opacity);
 		for (const { use, cover } of uses) use.style.opacity = String(cover ? shown : 1 - shown);
-
-		if (now - start < duration) requestAnimationFrame(frame);
-		else {
-			group.remove();
-			clip.remove();
-			done();
-		}
 	};
 
-	requestAnimationFrame(frame);
+	const end = () => {
+		group.remove();
+		clip.remove();
+		done();
+	};
+
+	eachFrame(duration, write, end, () => group.isConnected);
 };
 
 /** Fades the line over covered bars that come, and over copies of covered bars that go, with each bar. */

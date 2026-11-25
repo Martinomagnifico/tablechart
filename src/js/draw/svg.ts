@@ -1,6 +1,10 @@
 import { FADE_STOP_CLASS } from "../config";
 const SVGNS = "http://www.w3.org/2000/svg";
 
+/** The box of a rect, from its attributes, in units of the drawing. */
+export const rectBox = (rect: Element): [number, number, number, number] =>
+	["x", "y", "width", "height"].map((name) => Number(rect.getAttribute(name))) as [number, number, number, number];
+
 /** Two decimals: a hundredth of a viewBox unit is far less than a pixel. */
 export const short = (value: number): number => Math.round(value * 100) / 100;
 

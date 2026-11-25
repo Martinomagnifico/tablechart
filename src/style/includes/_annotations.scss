@@ -110,6 +110,7 @@
 		transform: translateX(-50%);
 		border: 0;
 		background: none;
-		color: var(--tablechart-color, var(--_label-line, currentColor));
+		// The colour of the label, so it fades in with it; on a label with a background, whose text can be light, the colour of the line.
+		color: var(--tablechart-color, var(--_label-caption, currentColor));
 	}
 }

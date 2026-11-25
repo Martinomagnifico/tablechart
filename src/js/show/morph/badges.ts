@@ -1,6 +1,7 @@
 // The labels of annotations, such as the badge of a reference line at the mean: each moves from where it was on the screen to its
 // new place, with the hole under it, so the line keeps its gap around the label.
 import { BADGE_CLASS, HOLE_CLASS } from "../../config";
+import { rectBox } from "../../draw/svg";
 import type { ChartState } from "../../types";
 import { fadeAlong, fadeIn, resize, shift } from "./animate";
 import type { Frame, Snapshot } from "./snapshot";
@@ -71,7 +72,7 @@ export const morphBadges = (before: Snapshot, state: ChartState, frame: Frame, d
 		// The hole moves along, in units of the drawing.
 		const hole = holes[shown.indexOf(badge)];
 		if (!hole) continue;
-		const box = ["x", "y", "width", "height"].map((name) => Number(hole.getAttribute(name))) as [number, number, number, number];
+		const box = rectBox(hole);
 		const from: [number, number, number, number] = [box[0] + shiftX / frame.scaleX, box[1] + shiftY / frame.scaleY, box[2], box[3]];
 		resize(hole, from, box, duration);
 	}

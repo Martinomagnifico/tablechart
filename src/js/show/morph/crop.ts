@@ -1,7 +1,7 @@
 // The number of a part of a stack that comes or goes stays on that part and is cropped by it, frame by frame. A move of the browser
 // itself runs on its own clock in Safari, so the number and its crop would not keep step with the part.
 
-import { movesStart } from "./animate";
+import { eachFrame } from "./animate";
 
 type Edges = { top: number; right: number; bottom: number; left: number };
 
@@ -26,7 +26,6 @@ const edgesOf = (part: SVGGraphicsElement): Edges => {
 export const followPart = (text: HTMLElement, part: Element, axis: number, duration: number): void => {
 	const box = text.getBoundingClientRect();
 	const scale = box.width / (text.offsetWidth || 1) || 1;
-	const start = movesStart();
 
 	const write = () => {
 		const seen = edgesOf(part as SVGGraphicsElement);
@@ -42,19 +41,11 @@ export const followPart = (text: HTMLElement, part: Element, axis: number, durat
 		text.style.clipPath = `inset(${top / scale}px ${right / scale}px ${bottom / scale}px ${left / scale}px)`;
 	};
 
-	const frame = (now: number) => {
-		if (!text.isConnected || !part.isConnected) return;
-
-		if (now - start >= duration) {
-			text.style.removeProperty("translate");
-			text.style.removeProperty("clip-path");
-			return;
-		}
-
-		write();
-		requestAnimationFrame(frame);
+	write();
+	const end = () => {
+		text.style.removeProperty("translate");
+		text.style.removeProperty("clip-path");
 	};
 
-	write();
-	requestAnimationFrame(frame);
+	eachFrame(duration, write, end, () => text.isConnected && part.isConnected);
 };

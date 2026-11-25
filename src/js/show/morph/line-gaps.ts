@@ -2,9 +2,10 @@
 // that is still far away would look like a hole in the line, and a number that is there would get none.
 import { CATEGORIES_CLASS, HOLE_CLASS, VALUE_CLASS, VIEWBOX_WIDTH } from "../../config";
 import type { Box } from "../../layout/collision";
+import { rectBox } from "../../draw/svg";
 import { piecesOf } from "../../layout/gaps";
 import type { ChartState } from "../../types";
-import { movesStart } from "./animate";
+import { eachFrame } from "./animate";
 
 const TEXTS = `.${VALUE_CLASS}, .${CATEGORIES_CLASS}[data-place="beside"] > *`;
 
@@ -27,7 +28,7 @@ const textBoxes = (state: ChartState, unit: number): Box[] => {
 
 // The holes under the labels, which move frame by frame with their labels.
 const badgeBoxes = (state: ChartState): Box[] =>
-	Array.from(state.svg.querySelectorAll(`rect.${HOLE_CLASS}[data-for="badge"]`), (hole) => ["x", "y", "width", "height"].map((name) => Number(hole.getAttribute(name))) as Box);
+	Array.from(state.svg.querySelectorAll(`rect.${HOLE_CLASS}[data-for="badge"]`), rectBox);
 
 /** Gives a moving reference line, on each frame, its gaps around the texts and labels where they are then, until `done`. */
 export const followGaps = (state: ChartState, line: SVGGraphicsElement, duration: number, done: () => void): void => {
@@ -36,20 +37,14 @@ export const followGaps = (state: ChartState, line: SVGGraphicsElement, duration
 
 	const [x1, y1] = [Number(ends[1]), Number(ends[2])];
 	const [x2, y2] = ends[3] === "H" ? [Number(ends[4]), y1] : [x1, Number(ends[4])];
-	const start = movesStart();
 
-	const frame = (now: number) => {
-		if (!line.isConnected) return;
-		if (now - start >= duration) return done();
-
-		// The line where it is now: its place plus the shift it has on this frame.
+	// The line where it is now: its place plus the shift it has on this frame.
+	const write = () => {
 		const unit = VIEWBOX_WIDTH / (state.plot.getBoundingClientRect().width || 1);
 		const { e: shiftX, f: shiftY } = line.transform.baseVal.consolidate()?.matrix ?? { e: 0, f: 0 };
 		const boxes = [...textBoxes(state, unit), ...badgeBoxes(state)].map(([x, y, width, height]): Box => [x - shiftX, y - shiftY, width, height]);
-
 		line.setAttribute("d", piecesOf(x1, y1, x2, y2, boxes, Number(line.dataset.period) || 0));
-		requestAnimationFrame(frame);
 	};
 
-	requestAnimationFrame(frame);
+	eachFrame(duration, write, done, () => line.isConnected);
 };

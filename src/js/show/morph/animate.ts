@@ -18,25 +18,32 @@ export const startMoves = (): void => {
 	started = performance.now();
 };
 
-/** When the moves of the current toggle started. */
-export const movesStart = (): number => started || performance.now();
-
-/** Fades an element from `from` to `to` with the moves of the current toggle, frame by frame, so in Safari it keeps in step with them. */
-export const fadeAlong = (element: HTMLElement | SVGElement, from: number, to: number, duration: number, done?: () => void): void => {
-	const start = movesStart();
+/**
+ * Calls `step` on each frame of the moves of the current toggle, with how far they are (eased, from 0 to 1), and then `done`.
+ * It stops once `alive` is false, such as for an element that a new layout replaced. In Safari, an animation of the browser runs
+ * on a clock of its own, so moves that must keep in step are made frame by frame on this one.
+ */
+export const eachFrame = (duration: number, step: (progress: number) => void, done?: () => void, alive?: () => boolean): void => {
+	const start = started || performance.now();
 
 	const frame = (now: number) => {
+		if (alive && !alive()) return;
 		const progress = Math.min((now - start) / duration, 1);
-		element.style.opacity = String(from + (to - from) * easeOut(progress));
+		step(easeOut(progress));
 		if (progress < 1) requestAnimationFrame(frame);
-		else {
-			element.style.removeProperty("opacity");
-			done?.();
-		}
+		else done?.();
 	};
 
-	element.style.opacity = String(from);
 	requestAnimationFrame(frame);
+};
+
+/** Fades an element from `from` to `to` with the moves of the current toggle. */
+export const fadeAlong = (element: HTMLElement | SVGElement, from: number, to: number, duration: number, done?: () => void): void => {
+	element.style.opacity = String(from);
+	eachFrame(duration, (progress) => element.style.setProperty("opacity", String(from + (to - from) * progress)), () => {
+		element.style.removeProperty("opacity");
+		done?.();
+	});
 };
 
 export interface Reshape {
@@ -234,7 +241,6 @@ export const resize = (element: Element, from: Box, to: Box, duration: number): 
 	if (from.every((value, index) => Math.abs(value - to[index]) < 0.01)) return;
 
 	const names = ["x", "y", "width", "height"];
-	const start = movesStart();
 	let written = "";
 
 	// The clip and the dashes of a border change with the mark, so the border keeps its width and its sides.
@@ -256,17 +262,8 @@ export const resize = (element: Element, from: Box, to: Box, duration: number): 
 		written = names.map((name) => element.getAttribute(name)).join();
 	};
 
-	const frame = (now: number) => {
-		const current = names.map((name) => element.getAttribute(name)).join();
-		if (!element.isConnected || current !== written) return;
-
-		const progress = Math.min((now - start) / duration, 1);
-		write(easeOut(progress));
-		if (progress < 1) requestAnimationFrame(frame);
-	};
-
 	write(0);
-	requestAnimationFrame(frame);
+	eachFrame(duration, write, undefined, () => element.isConnected && names.map((name) => element.getAttribute(name)).join() === written);
 };
 
 // A shape moves, and a bar also scales, from its old box to its new one.
@@ -301,49 +298,35 @@ export const move = (element: Element, from: Box, to: Box, duration: number): vo
 	};
 };
 
-// One loop for every path that changes shape, at the pace of the other moves.
 /**
- * Moves an element from `shiftX`, `shiftY` back to its place, frame by frame, in step with `reshape` and `resize`: an animation of the
- * browser runs on a clock of its own in Safari. On SVG in units of the drawing, as a `transform`; on HTML in pixels, as `translate`.
+ * Moves an element from `shiftX`, `shiftY` back to its place, in step with `reshape` and `resize`. On SVG in units of the drawing,
+ * as a `transform`; on HTML in pixels, as `translate`.
  */
 export const shift = (element: HTMLElement | SVGElement, shiftX: number, shiftY: number, duration: number, done?: () => void): void => {
 	const svg = element instanceof SVGElement;
-	const start = movesStart();
 
 	const write = (left: number) => {
 		if (svg) element.setAttribute("transform", `translate(${shiftX * left} ${shiftY * left})`);
 		else element.style.translate = `${shiftX * left}px ${shiftY * left}px`;
 	};
 
-	const frame = (now: number) => {
-		if (!element.isConnected) return;
-		const progress = Math.min((now - start) / duration, 1);
-
-		if (progress < 1) {
-			write(1 - easeOut(progress));
-			requestAnimationFrame(frame);
-			return;
-		}
-
+	write(1);
+	const end = () => {
 		if (svg) element.removeAttribute("transform");
 		else element.style.removeProperty("translate");
 		done?.();
 	};
 
-	write(1);
-	requestAnimationFrame(frame);
+	eachFrame(duration, (progress) => write(1 - progress), end, () => element.isConnected);
 };
 
+// One loop for every path that changes shape, at the pace of the other moves.
 export const reshape = (changes: Reshape[], duration: number): void => {
 	if (!changes.length) return;
-	const start = movesStart();
-
-	const frame = (now: number) => {
-		const progress = Math.min((now - start) / duration, 1);
-		for (const { path, at } of changes) path.setAttribute("d", at(easeOut(progress)));
-		if (progress < 1) requestAnimationFrame(frame);
+	const write = (progress: number) => {
+		for (const { path, at } of changes) path.setAttribute("d", at(progress));
 	};
 
-	for (const { path, at } of changes) path.setAttribute("d", at(0));
-	requestAnimationFrame(frame);
+	write(0);
+	eachFrame(duration, write);
 };

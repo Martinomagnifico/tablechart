@@ -102,8 +102,13 @@ export const inkLabels = (figure: HTMLElement): void => {
 		const given = getComputedStyle(label).getPropertyValue("--_label-fill").trim();
 		const fill = given && given !== "none" ? resolve(around, given) : null;
 
-		if (ink && fill && fill[3] > 0.5) label.style.setProperty("--_label-ink", ink(fill));
+		const filled = !!ink && !!fill && fill[3] > 0.5;
+		if (filled) label.style.setProperty("--_label-ink", ink(fill));
 		else label.style.removeProperty("--_label-ink");
+
+		// A caption above it is not on that background, so it keeps the colour of the line.
+		if (filled) label.style.setProperty("--_label-caption", label.style.getPropertyValue("--_label-line"));
+		else label.style.removeProperty("--_label-caption");
 	}
 };
 

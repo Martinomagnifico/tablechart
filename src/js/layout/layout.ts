@@ -26,7 +26,7 @@ import { keepClear, keepInside, thinOut } from "./labels";
 import { measureAll, sizeOf } from "./measure";
 import { inRow, spreadAbove } from "../annotations/reference";
 import { along as alongScale, reachOf, squeezeOf } from "../scale/scale";
-import { clipAround, cutOut, roundEnds, short, svgEl } from "../draw/svg";
+import { clipAround, cutOut, rectBox, roundEnds, short, svgEl } from "../draw/svg";
 import type { Scale } from "../scale/axis";
 import { withCrop } from "./crop";
 import type { Box } from "./collision";
@@ -618,20 +618,19 @@ const layoutOne = withCrop((state: ChartState, config: Config): boolean => {
 
 		// A line is left out where it crosses text, rather than masked: under a mask, Safari draws everything again on each frame.
 		// A reference line also around its own label.
-		const boxOf = (rect: SVGElement): Box => ["x", "y", "width", "height"].map((name) => Number(rect.getAttribute(name))) as Box;
 
-		for (const line of references) lineAround(line, [...under, ...holes].map(boxOf), unit);
+		for (const line of references) lineAround(line, [...under, ...holes].map(rectBox), unit);
 
 		for (const path of framing) {
 			// Around each badge too, rather than under its mask, which only comes once the marks are still.
 			const gaps = [...under, ...holes];
 			const lines = linesIn(path);
-			path.setAttribute("d", lines.map(([x1, y1, x2, y2]) => piecesOf(x1, y1, x2, y2, gaps.map(boxOf))).join(""));
+			path.setAttribute("d", lines.map(([x1, y1, x2, y2]) => piecesOf(x1, y1, x2, y2, gaps.map(rectBox))).join(""));
 
 			// Over each gap, the piece of line it leaves out, with the timing and step of its text: it fades as the text arrives.
 			// Under a badge it goes at once as the badge arrives, so the line never runs through it.
 			for (const rect of gaps) {
-				const pathData = piecesIn(lines, boxOf(rect));
+				const pathData = piecesIn(lines, rectBox(rect));
 				const gap = rect.dataset.for === "badge" ? "badge" : "";
 				if (pathData) path.after(svgEl("path", { class: path.getAttribute("class") ?? GRID_CLASS, "data-gap": gap, d: pathData, style: rect.getAttribute("style") ?? "" }));
 			}
