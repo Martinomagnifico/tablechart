@@ -107,11 +107,11 @@ block content
 
 		+setting('init({ autocontrast: { textcolor: false } });', `<figure data-chart-autocontrast='{"textcolor": false}'>`)
 
-		p Without #[code textcolor], a value inside a dark bar is white, and a value inside a light bar is black. The warnings in the console still run, and show each colour with too little contrast. A border of your own colour is always there, also with #[code autocontrast: false].
+		p Without #[code textcolor], a value inside a dark bar gets to be white, and a value inside a light bar gets to be black. The warnings in the console still run, and show each colour with too little contrast. A border of your own colour is always there, also with #[code autocontrast: false].
 
 		h3#borders Borders
 
-		p If a column or bar has a colour with less than 3:1 contrast with the background, it gets a border that has enough (WCAG 1.4.11). The border is in the colour of the bar, moved towards the text colour as far as needed. It is inside the bar, so the bar keeps its size. Where the bar is on the baseline, the baseline is its border. Then the baseline gets a contrast of 4.5:1, so it is darker than the borders. #[code --tablechart-bar-border-width] sets the width of the border (1px by default). If you want no border, set #[code --tablechart-bar-border: none].
+		p If a column or bar has a colour with less than 3:1 contrast with the background, it gets a border that has enough (WCAG 1.4.11). The border gets the colour of the bar, moved towards the text colour as far as needed. It is inside the bar, so the bar keeps its size. Where the bar is on the baseline, the baseline is its border. Then the baseline gets a contrast of 4.5:1, so it is darker than the borders. #[code --tablechart-bar-border-width] sets the width of the border (1px by default). If you want no border, set #[code --tablechart-bar-border: none].
 
 		+style.
 			.pale {

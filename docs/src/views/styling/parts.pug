@@ -95,7 +95,7 @@ block content
 
 	+section("Annotation labels")
 
-		p The label of an annotation (such as a bracket, a trend arrow, a note or a reference line) is a box with rounded corners by default. These variables set its corners, padding and background for every label. If you want an ellipse, set the corners to #[code 50%], with more padding at the sides, so the text stays clear of the curve:
+		p The label of an annotation (such as a bracket, a trend arrow, a note or a reference line) is a box with rounded corners by default. These variables set its corners, padding, border and background for every label. If you want an ellipse, set the corners to #[code 50%], with more padding at the sides, so the text stays clear of the curve:
 
 		+style.
 			.ellipse {
@@ -116,7 +116,7 @@ block content
 
 		p If you want the labels of reference lines to look different from the other labels, the same variables with #[code reference] in the name set only those, such as #[code --tablechart-reference-label-radius: 0] for square corners. If one is not set, the label of a reference line uses the variable for every label.
 
-		p In this chart, the label of the reference line is a small dark box with rounded corners, and the label of the bracket keeps the look of every label. If a label has a background, its text gets the colour with enough contrast, as a number inside a bar does. If you want another colour, set #[code --tablechart-label-color], or #[code --tablechart-reference-label-color] for only the labels of reference lines.
+		p In this chart, the label of the reference line is a small dark box with rounded corners, and the label of the bracket keeps the look of every label. If a label has a background, its text gets the colour with enough contrast, like a number inside a bar. If you want another colour, set #[code --tablechart-label-color], or #[code --tablechart-reference-label-color] for only the labels of reference lines.
 
 		+style.
 			.dark-labels {

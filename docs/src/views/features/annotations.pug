@@ -136,7 +136,7 @@ block content
 
 		h3#the-reference-line-label The reference line label
 
-		p The text of the annotation is the label, on the reference line. If the annotation has no text, there is only the line. If the labels of two vertical lines would cover each other, they move apart, each only as far as needed and at most until it is just beside its own line. The label of a horizontal line moves above or below its line instead, or to its left end, clear of the numbers on the chart. If there is no room anywhere, the number under the label is left out, and its tooltip still shows it.
+		p The text of the annotation is the label, on the reference line. If the annotation has no text, there is only the line. If the labels of two vertical lines would cover each other, they move apart, each only as far as needed and at most until it is just beside its own line. On a scatter chart, the label moves beside its line or a row lower. The label of a horizontal line moves above or below its line instead, or to its left end, clear of the numbers on the chart. If there is no room anywhere, the number under the label is left out, and its tooltip still shows it.
 
 		p If the label has a number and the reference line uses #[code mean] or #[code median], Tablechart checks it, to the decimals you wrote, and shows a warning in the console if they differ. Your text is always the one shown.
 
@@ -150,7 +150,7 @@ block content
 
 		p In this chart, the dotted reference line is the mean of all varieties, as a number. The dashed line uses #[code mean], so it follows the groups that are on. With every group on, both lines are at 54. If you turn Eating off, the dashed line moves to the mean of the cooking apples, and the dotted line stays.
 
-		p If two reference lines are at the same place, the chart shows only the first line and its label. That label leaves out its text in brackets: "Mean[ of all]: 54" becomes "Mean: 54". If the lines are apart, each label shows its text without the brackets. If a toggle moves them apart, the second line and its label fade in as they move out from the shared place. If they meet again, they fade out as they move back.
+		p If two reference lines are at the same place, the chart shows only the first line and its label. That label leaves out its text in square brackets: “Mean[ of all]: 54” becomes “Mean: 54”. If the lines are apart, each label shows the text in the brackets, without the brackets themselves. In the label of a reference line, square brackets always work like this. If a toggle moves them apart, the second line and its label fade in as they move out from the shared place. If they meet again, they fade out as they move back.
 
 		+chart(null, '1,15-17')
 			figure.group-colours(data-chart="bar" data-chart-legend="toggle")
@@ -214,7 +214,7 @@ block content
 
 	+section("Notes")
 
-		p A note says what happened at a category, such as a “Share issue” or a “New apple press”. A note is not an annotation you write under the table, but a column in the table: a column whose header has #[code data-note]. Each cell with text is a note at its category. The chart has a line at that category, with the note at the top. Over a dark column, the line is in the background colour, as a reference line is.
+		p A note says what happened at a category, such as a “Share issue” or a “New apple press”. A note is not an annotation you write under the table, but a column in the table: a column whose header has #[code data-note]. Each cell with text is a note at its category. The chart has a line at that category, with the note at the top. Over a column on which the line has too little contrast, the line gets the background colour, like a reference line.
 
 		+chart(null, '5,10')
 			figure(data-chart="column")
@@ -235,7 +235,7 @@ block content
 								td= row[1]
 								td= row[2]
 
-		p The note is in the table, so a screen reader reads it with its row, a printed table has it, and a translation script translates it like any other cell. If you hover over the line of the note (or tap it on a touch device), the tooltip shows the note too. A row without a note has an empty cell.
+		p The note is in the table, so a screen reader reads it with its row, a printed table has it, and a translation script translates it like any other cell. The tooltip of a category with a note shows the note too, under the values. A row without a note has an empty cell.
 
 		p A note works on a chart with its categories along the horizontal axis: a column, line, area or waterfall chart. In a summary, #[code data-each="notes"] lists them: see #[a(href=url('/features/summary.html#notes')) Summary]. From a JSON file, a row has its note in #[code note]: see #[a(href=url('/data-from-a-file.html#json-structure')) Data from a file or API].
 
