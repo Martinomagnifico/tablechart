@@ -27,6 +27,9 @@ export interface Text {
 	// For a number that is still moving: its middle on the screen and its opacity now.
 	centre: [number, number] | null;
 	opacity: number | null;
+
+	// Its text size, which a copy keeps while it fades: the numbers that stay can get larger, such as in wider columns.
+	size: string;
 }
 
 // Where the drawing and the plot were on the screen, and how large a unit of the drawing was.
@@ -183,7 +186,7 @@ export const snapshot = (state: ChartState): Snapshot => {
 		const rect = moving(element) ? element.getBoundingClientRect() : null;
 		const centre: [number, number] | null = rect ? [rect.left + rect.width / 2, rect.top + rect.height / 2] : null;
 		const opacity = rect ? Number.parseFloat(getComputedStyle(element).opacity) : null;
-		texts.set(key, { element, left: element.style.left, top: element.style.top, centre, opacity });
+		texts.set(key, { element, left: element.style.left, top: element.style.top, centre, opacity, size: getComputedStyle(element).fontSize });
 	}
 
 	const names = state.categories.map((name) => name.getBoundingClientRect());

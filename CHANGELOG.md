@@ -42,6 +42,8 @@
 - With legend toggles, the name of the last series that is on cannot be clicked or focused, because it cannot be turned off.
 
 ### Fixed
+- A point that goes on a toggle shrinks where it was, also when the chart gets another scale or width.
+- A number that goes on a toggle keeps its size while it fades, also when the numbers that stay get larger.
 - Borders follow the colours a chart is shown with, such as on a slide after a dark one that changed them.
 - Parts with a border line up again when a chart is scaled after it is rendered, such as a slide in fullscreen.
 - The label of a reference line moves with its line after a legend toggle.

@@ -1,5 +1,6 @@
 // The marks of the drawing: a shape moves, a path changes its shape, a new mark fades in, and a mark that is gone fades out.
 import { POINT_CLASS, REFERENCE_CLASS } from "../../config";
+import { svgEl } from "../../draw/svg";
 import type { ChartState } from "../../types";
 import { drift, fadeAlong, fadeIn, fadeOut, grow, move, type Reshape, reshape, resize, shift } from "./animate";
 import { type Drift, onBaseline } from "./drift";
@@ -44,9 +45,18 @@ export const morphMarks = (before: Snapshot, state: ChartState, mapping: Mapping
 			return null;
 		}
 
-		// A point, such as of a group that is turned off, shrinks away into its middle.
-		if (element.classList.contains(POINT_CLASS) && !look?.transform) {
-			grow(fadeOut(element, state.svg, duration, { place: inOldPlace, from: look?.opacity, stay: true }), 1, 0, duration);
+		// A point, such as of a group that is turned off, shrinks away into its middle. A group moves it to where it is now: a
+		// transform on the point itself would be turned around its middle too, and put it somewhere else.
+		if (element.classList.contains(POINT_CLASS) && !look?.transform && old.box) {
+			const ghost = fadeOut(element, state.svg, duration, { from: look?.opacity, stay: true });
+			const [x, y, width, height] = mapBox(old.box, mapping);
+			const [oldX, oldY, oldWidth, oldHeight] = old.box;
+			const shiftX = x + width / 2 - (oldX + oldWidth / 2);
+			const shiftY = y + height / 2 - (oldY + oldHeight / 2);
+			const group = svgEl("g", { "data-ghost": "", transform: `translate(${shiftX} ${shiftY})` });
+			ghost.before(group);
+			group.append(ghost);
+			grow(ghost, 1, 0, duration);
 			return null;
 		}
 

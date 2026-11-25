@@ -193,7 +193,11 @@ export const fadeOut = (element: Element, into: Element, duration: number, optio
 	if (edge && !stay) fadeEdge(ghost, fade);
 
 	fade.onfinish = () => {
+		const group = ghost.parentElement;
 		ghost.remove();
+
+		// A copy that was put in a group of its own copies, such as a point, takes that group along.
+		if (group?.hasAttribute("data-ghost") && !group.childElementCount) group.remove();
 		release();
 	};
 

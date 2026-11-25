@@ -127,6 +127,7 @@ export const morphTexts = (
 			const style = (copy as HTMLElement).style;
 			style.left = left(old.left);
 			style.top = top(old.top);
+			style.fontSize = old.size;
 
 			// Without the shift and crop of an earlier move: where it was on the screen is in `old.centre`.
 			style.removeProperty("translate");
