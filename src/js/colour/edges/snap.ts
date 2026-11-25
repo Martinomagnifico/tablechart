@@ -1,3 +1,5 @@
+import { followBar } from "../../layout/reference-covers";
+
 // A column with an edge has its straight sides on whole pixels of the screen, so its edge is as sharp and as wide as on every other column.
 
 /** Moves the sides of a rect to the nearest whole pixel of the screen; the move is less than half a pixel. */
@@ -25,4 +27,5 @@ export const snapToPixels = (mark: SVGGeometryElement, svg: SVGSVGElement): void
 	mark.setAttribute("y", String(Number(top.toFixed(3))));
 	mark.setAttribute("width", String(Number(Math.max(0, right - left).toFixed(3))));
 	mark.setAttribute("height", String(Number(Math.max(0, bottom - top).toFixed(3))));
+	followBar(mark);
 };

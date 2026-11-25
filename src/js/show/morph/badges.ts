@@ -2,7 +2,7 @@
 // new place, with the hole under it, so the line keeps its gap around the label.
 import { BADGE_CLASS, HOLE_CLASS } from "../../config";
 import type { ChartState } from "../../types";
-import { afterMoves, fadeIn, resize, shift } from "./animate";
+import { fadeAlong, fadeIn, resize, shift } from "./animate";
 import type { Frame, Snapshot } from "./snapshot";
 
 // The badges that have a hole under them, in the order the holes are made: not those above the bars.
@@ -23,7 +23,7 @@ const rectOf = (badge: HTMLElement, state: ChartState): BadgeRect | null => {
 export const badgeRects = (state: ChartState): (BadgeRect | null)[] =>
 	state.annotations.map(({ badge }) => (badge instanceof HTMLElement ? rectOf(badge, state) : null));
 
-// A badge whose line now joins another moves to the badge of that line, with its old text, and is hidden once it is there.
+// A badge whose line now joins another moves to the badge of that line and fades out on its way, as its line does.
 const joinBadge = (badge: HTMLElement, old: DOMRect, state: ChartState, duration: number): void => {
 	const joins = badge.dataset.joins && state.plot.querySelector<HTMLElement>(`.${BADGE_CLASS}[data-note="${badge.dataset.joins}"]`);
 	if (!joins) return;
@@ -34,7 +34,7 @@ const joinBadge = (badge: HTMLElement, old: DOMRect, state: ChartState, duration
 	const now = badge.getBoundingClientRect();
 	const scale = now.width / (badge.offsetWidth || 1) || 1;
 	shift(badge, (old.left - now.left) / scale, (old.top - now.top) / scale, duration);
-	afterMoves(duration, () => (badge.hidden = badge.hasAttribute("data-joins")));
+	fadeAlong(badge, 1, 0, duration, () => (badge.hidden = badge.hasAttribute("data-joins")));
 };
 
 /** Moves each badge, and the hole under it, from where it was in `before`. */
@@ -55,6 +55,9 @@ export const morphBadges = (before: Snapshot, state: ChartState, frame: Frame, d
 			fadeIn(badge, duration, 0, false);
 			continue;
 		}
+
+		// One that leaves the badge it joined fades in as it moves out, as its line does.
+		if (old.joined) fadeAlong(badge, 0, 1, duration);
 
 		const now = badge.getBoundingClientRect();
 		const shiftX = old.left - now.left;

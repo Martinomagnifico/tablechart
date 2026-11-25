@@ -5,6 +5,7 @@ import {
 } from "../config";
 import { inkInside, inkNames, measureSurface } from "../colour/colour";
 import { edgeBars, refreshEdges } from "../colour/edges";
+import { coverBars } from "../layout/reference-covers";
 import { applyPatterns } from "../patterns/hook";
 import type { ChartState } from "../types";
 
@@ -19,6 +20,7 @@ export const setShown = (state: ChartState, shown: boolean, atOnce = false): voi
 		if (measureSurface(state.figure)) {
 			applyPatterns(state.figure);
 			edgeBars(state.figure, state.svg);
+			coverBars(state.figure, state.svg);
 		} else refreshEdges(state.figure, state.svg);
 
 		inkInside(state.figure);

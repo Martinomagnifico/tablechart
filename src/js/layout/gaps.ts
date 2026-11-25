@@ -26,7 +26,8 @@ export const piecesOf = (x1: number, y1: number, x2: number, y2: number, boxes: 
 /** A straight `line` as a path in pieces around `boxes`. */
 export const lineAround = (line: SVGElement, boxes: Box[]): void => {
 	const [x1, y1, x2, y2] = ["x1", "y1", "x2", "y2"].map((name) => Number(line.getAttribute(name)));
-	const path = svgEl("path", { d: piecesOf(x1, y1, x2, y2, boxes) });
+	// The whole line too, for while it moves: its gaps are for the text where it ends up.
+	const path = svgEl("path", { d: piecesOf(x1, y1, x2, y2, boxes), "data-whole": piecesOf(x1, y1, x2, y2, []) });
 	for (const { name, value } of Array.from(line.attributes)) if (!/^[xy][12]$/.test(name)) path.setAttribute(name, value);
 	line.replaceWith(path);
 };

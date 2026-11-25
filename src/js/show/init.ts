@@ -8,6 +8,7 @@ import { putMasksOn, setShown } from "./shown";
 import { inkInside, inkNames, measureSurface, paintOf } from "../colour/colour";
 import { applyPatterns } from "../patterns/hook";
 import { edgeBars, refreshEdges } from "../colour/edges";
+import { coverBars } from "../layout/reference-covers";
 import { checkAlike } from "../colour/alike";
 import { checkContrast, checkTextContrast } from "../colour/contrast";
 import { debug } from "../shared/debug";
@@ -505,6 +506,7 @@ const followScheme = (): void => {
 				inkInside(figure);
 				inkNames(figure);
 				edgeBars(figure);
+				coverBars(figure);
 			}
 		}
 	};

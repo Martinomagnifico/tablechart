@@ -56,13 +56,13 @@ export const reference: AnnotationType = {
 			: [0, geo.lead, rows.length > 0 ? cx(rows.length - 1) + cx(0) : VIEWBOX_WIDTH, x ? height : y(0)];
 
 		// Under the points and markers, so a small marker on the line stays visible; over bars and lines.
-		// Under it, a halo in the background colour, so the line stays visible over a column.
+		// Over it, a copy that the layout clips to the bars, so the line is in the background colour over a column.
 		const points = svg.querySelector(`:scope > .${POINT_CLASS}`);
-		for (const halo of [true, false]) {
+		for (const cover of [false, true]) {
 			svg.insertBefore(
 				svgEl("line", {
 					class: REFERENCE_CLASS,
-					...(halo && { "data-kind": "halo" }),
+					...(cover && { "data-kind": "cover" }),
 					...(joins && { "data-joined": "" }),
 					"data-note": geo.note,
 					...(spec.getAttribute("data-line") === "dotted" && { "data-line": "dotted" }),

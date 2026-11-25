@@ -135,7 +135,7 @@ block content
 		p With #[code data-chart-legend="toggle"], a reader can turn series or groups off. A line with #[code mean] or #[code median] follows what is left: Tablechart calculates the mean again from the values that are on the chart, and the line and its label move there.
 		p If you want a line that stays where it is (such as the mean of all varieties, to see how the ones that are left compare to it), give #[code data-value] the number itself, not #[code mean]. A number does not change with a toggle.
 		p In this chart, the dotted line is the mean of all varieties, as a number. The dashed line uses #[code mean], so it follows the groups that are on. With every group on, both lines are at 54. If you turn Eating off, the dashed line moves to the mean of the cooking apples, and the dotted line stays.
-		p If two reference lines are at the same place, the chart shows only the first line and its label. That label leaves out its text in brackets: "Mean[ of all]: 54" becomes "Mean: 54". If the lines are apart, each label shows its text without the brackets. If a toggle moves them apart, the second line and its label move out from the shared place, and back to it if they meet again.
+		p If two reference lines are at the same place, the chart shows only the first line and its label. That label leaves out its text in brackets: "Mean[ of all]: 54" becomes "Mean: 54". If the lines are apart, each label shows its text without the brackets. If a toggle moves them apart, the second line and its label fade in as they move out from the shared place. If they meet again, they fade out as they move back.
 
 		+chart(null, '1,15-17')
 			figure.group-colours(data-chart="bar" data-chart-legend="toggle")

@@ -1,4 +1,5 @@
 // The moves themselves: fading in, fading out, moving a shape, and changing the shape of paths.
+import { followBar, isCovered } from "../../layout/reference-covers";
 import { RULE_CLASS } from "../../config";
 import { dashOf } from "../../colour/edges/lines";
 import { openSides } from "../../colour/edges/sides";
@@ -20,10 +21,21 @@ export const startMoves = (): void => {
 /** When the moves of the current toggle started. */
 export const movesStart = (): number => started || performance.now();
 
-/** Calls `done` once the moves of the current toggle are over, on the same clock. */
-export const afterMoves = (duration: number, done: () => void): void => {
+/** Fades an element from `from` to `to` with the moves of the current toggle, frame by frame, so in Safari it keeps in step with them. */
+export const fadeAlong = (element: HTMLElement | SVGElement, from: number, to: number, duration: number, done?: () => void): void => {
 	const start = movesStart();
-	const frame = (now: number) => (now - start < duration ? requestAnimationFrame(frame) : done());
+
+	const frame = (now: number) => {
+		const progress = Math.min((now - start) / duration, 1);
+		element.style.opacity = String(from + (to - from) * easeOut(progress));
+		if (progress < 1) requestAnimationFrame(frame);
+		else {
+			element.style.removeProperty("opacity");
+			done?.();
+		}
+	};
+
+	element.style.opacity = String(from);
 	requestAnimationFrame(frame);
 };
 
@@ -237,6 +249,8 @@ export const resize = (element: Element, from: Box, to: Box, duration: number): 
 			border?.setAttribute(name, String(values[index]));
 		});
 
+		followBar(element);
+
 		dash();
 
 		written = names.map((name) => element.getAttribute(name)).join();
@@ -257,7 +271,8 @@ export const resize = (element: Element, from: Box, to: Box, duration: number): 
 
 // A shape moves, and a bar also scales, from its old box to its new one.
 export const move = (element: Element, from: Box, to: Box, duration: number): void => {
-	if (element.tagName === "rect" && (element.hasAttribute("data-plain") || element.hasAttribute("data-edge"))) {
+	// A bar under a reference line in the background colour too, so the clip of that line follows it.
+	if (element.tagName === "rect" && (element.hasAttribute("data-plain") || element.hasAttribute("data-edge") || isCovered(element))) {
 		resize(element, from, to, duration);
 		return;
 	}
@@ -291,7 +306,7 @@ export const move = (element: Element, from: Box, to: Box, duration: number): vo
  * Moves an element from `shiftX`, `shiftY` back to its place, frame by frame, in step with `reshape` and `resize`: an animation of the
  * browser runs on a clock of its own in Safari. On SVG in units of the drawing, as a `transform`; on HTML in pixels, as `translate`.
  */
-export const shift = (element: HTMLElement | SVGElement, shiftX: number, shiftY: number, duration: number): void => {
+export const shift = (element: HTMLElement | SVGElement, shiftX: number, shiftY: number, duration: number, done?: () => void): void => {
 	const svg = element instanceof SVGElement;
 	const start = movesStart();
 
@@ -307,8 +322,12 @@ export const shift = (element: HTMLElement | SVGElement, shiftX: number, shiftY:
 		if (progress < 1) {
 			write(1 - easeOut(progress));
 			requestAnimationFrame(frame);
-		} else if (svg) element.removeAttribute("transform");
+			return;
+		}
+
+		if (svg) element.removeAttribute("transform");
 		else element.style.removeProperty("translate");
+		done?.();
 	};
 
 	write(1);

@@ -45,7 +45,7 @@ let cuts = 0;
 let clips = 0;
 let fades = 0;
 
-const defsOf = (svg: SVGSVGElement): SVGDefsElement => {
+export const defsOf = (svg: SVGSVGElement): SVGDefsElement => {
 	let defs = svg.querySelector<SVGDefsElement>(":scope > defs");
 
 	if (!defs) {
@@ -98,7 +98,9 @@ export const fadeFill = (svg: SVGSVGElement, top: number, zero: number, bottom: 
 };
 
 /** The outline of a hole `rect`, its rounded corners included, so a badge of 50% radius leaves an ellipse. */
-const outlineOf = (rect: SVGElement): string => {
+export const outlineOf = (rect: SVGElement): string => {
+	if (rect.tagName === "path") return rect.getAttribute("d") ?? "";
+
 	// An open marker: a circle, or a polygon such as a diamond.
 	if (rect.tagName === "circle") {
 		const [cx, cy, radius] = ["cx", "cy", "r"].map((name) => Number(rect.getAttribute(name)) || 0);

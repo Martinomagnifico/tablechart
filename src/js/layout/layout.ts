@@ -43,6 +43,7 @@ import { fitNames, lineUpNames } from "./names";
 import { cornerOf, cssLength, heightRange } from "../shared/settings";
 import type { ChartState, Geometry, Row, ValuePick } from "../types";
 import { lineAround, linesIn, piecesIn, piecesOf } from "./gaps";
+import { coverBars } from "./reference-covers";
 import { shapeOf } from "../shared/settings";
 import { takeMasksOff } from "../show/shown";
 
@@ -695,6 +696,7 @@ const layoutOne = withCrop((state: ChartState, config: Config): boolean => {
 	inkInside(state.figure);
 	inkNames(state.figure);
 	edgeBars(state.figure, svg);
+	coverBars(state.figure, svg);
 	lineUpNames(state.figure);
 	return true;
 });

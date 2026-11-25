@@ -28,12 +28,9 @@
 		visibility: hidden;
 	}
 
-	// An edge in the background colour, like the halo of a line, so the line stays visible over a column.
-	&[data-kind="halo"] {
+	// The copy over dark bars, in the background colour.
+	&[data-kind="cover"] {
 		stroke: #{$surface};
-		stroke-dasharray: none;
-		stroke-linecap: butt;
-		stroke-width: calc(var(--tablechart-annotation-width, 1.25px) + 1.2 * var(--tablechart-halo-width, 2.5px));
 	}
 }
 

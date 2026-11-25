@@ -6,8 +6,9 @@ export interface Method {
 	/** The contrast of text on a background: a ratio for WCAG 2, Lc for APCA, which can be negative. */
 	measure: (text: Colour, background: Colour) => number;
 
-	/** The least for a line, bar or slice, for text, and for large text. */
+	/** The least for a line, bar or slice, for a thin line such as a dashed reference line, for text, and for large text. */
 	part: number;
+	thin: number;
 	text: number;
 	large: number;
 
@@ -32,6 +33,7 @@ export const WCAG: Method = {
 		return (light + 0.05) / (dark + 0.05);
 	},
 	part: 3,
+	thin: 4.5,
 	text: 4.5,
 	large: 3,
 	goal: 5,
@@ -43,6 +45,7 @@ export const WCAG: Method = {
 export const APCA: Method = {
 	measure: (text, background) => APCAcontrast(sRGBtoY(text), sRGBtoY(background)),
 	part: 30,
+	thin: 45,
 	text: 60,
 	large: 45,
 	goal: 60,
