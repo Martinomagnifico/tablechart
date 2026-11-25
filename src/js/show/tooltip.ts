@@ -1,4 +1,4 @@
-import { PLACED_CLASS, SHOWN_CLASS, VIEWBOX_WIDTH } from "../config";
+import { LEGEND_CLASS, PLACED_CLASS, SHOWN_CLASS, VIEWBOX_WIDTH } from "../config";
 import type { Config } from "../config";
 import { place } from "../layout/place";
 import { noteCell } from "../build/read-table";
@@ -427,6 +427,9 @@ export const attachTooltip = (state: ChartState, config: Config, auto = false): 
 		else if (event.type === "pointerup" || !moved || resting) return;
 
 		if (!plot.classList.contains(PLACED_CLASS) || !state.figure.classList.contains(SHOWN_CLASS)) return;
+
+		// On a legend inside the plot, the pointer is on the names, not on a row.
+		if ((event.target as Element).closest?.(`.${LEGEND_CLASS}`)) return owner === state ? hide() : undefined;
 
 		// `auto`: only while the chart leaves numbers out, which can change with its width.
 		if (auto && !state.figure.hasAttribute("data-left-out")) return owner === state ? hide() : undefined;

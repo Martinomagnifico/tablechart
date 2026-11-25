@@ -6,6 +6,7 @@
 
 // The charts on the start page, each in a box of its own, with the donut in the middle.
 .hero-charts {
+	--tablechart-corner-radius: 2px;
 	// Square boxes, at most as wide as the row needs; if the row is wider, the boxes are in the middle.
 	display: grid;
 	grid-template-columns: repeat(5, minmax(0, 13rem));
@@ -204,6 +205,28 @@
 // A button that does something to an example, such as building it again.
 .demo-actions {
 	margin-bottom: 0.8em;
+
+	&.is-last {
+		margin-bottom: 0;
+	}
+}
+
+// The chart that the Wide and Narrow buttons of How it works resize.
+.size-demo {
+	--tablechart-min-height: 200px;
+	--tablechart-max-height: 250px;
+}
+
+// Charts of a group side by side, under each other on a narrow screen.
+.chart-row {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(14em, 1fr));
+	gap: 1.5rem;
+}
+
+// The colour filters of Colour vision, out of the way.
+.vision-filters {
+	position: absolute;
 }
 
 // The buttons set color-scheme on the example only, not on its code block.

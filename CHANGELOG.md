@@ -3,6 +3,7 @@
 ## [1.6.0] - [Unreleased]
 
 ### Added
+- `legendPlace` and `data-chart-legend-place` put the legend at the top, or inside the chart in a free corner.
 - Patterns, to tell series apart without colour alone.
 - Diverging chart, an additional type.
 - Colours by group on bar and column charts, with `data-group`.

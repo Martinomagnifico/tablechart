@@ -1,0 +1,150 @@
+extends /views/templates/layouts/_base
+
+append variables
+	- pagetitle = "Styling | Legends"
+	- pagedescription = "The box of the legend in Tablechart, the squares before its names, the space around it, and its toggles."
+
+block content
+	.lane
+		.container
+			.page-header
+				h1 Legends
+
+				p.lead The box of the legend, the squares before its names, and the space around it.
+
+	+section("The variables")
+		table
+			thead
+				tr
+					th Variable
+					th Sets
+			tbody
+				tr
+					td: code --tablechart-legend-surface
+					td The background: none by default
+				tr
+					td: code --tablechart-legend-border
+					td The border: none by default
+				tr
+					td: code --tablechart-legend-padding
+					td The space inside the border: none by default, or #[code 0.4em 0.6em] inside the chart
+				tr
+					td: code --tablechart-legend-radius
+					td The corners
+				tr
+					td: code --tablechart-legend-gap
+					td The space between the legend and the chart, under it or at the top
+				tr
+					td: code --tablechart-legend-inset
+					td The space between a legend inside the chart and the edges of the chart: #[code 8px] by default
+				tr
+					td: code --tablechart-legend-key-size
+					td The square before each name of columns, bars, areas, donuts and pies: #[code 0.7em], or #[code 1em] with patterns
+				tr
+					td: code --tablechart-legend-pattern-opacity
+					td How strong the shape of a pattern in such a square is: #[code 0.5] by default
+				tr
+					td: code --tablechart-legend-off-opacity
+					td The sample of a series that is turned off with a toggle: #[code 0.3] by default
+				tr
+					td: code --tablechart-legend-focus-color
+					td The focus ring of a name with a toggle: the text colour by default
+				tr
+					td: code --tablechart-legend-focus-width
+					td How wide that focus ring is: #[code 2px] by default
+				tr
+					td: code --tablechart-legend-focus-offset
+					td The space between that focus ring and the name: #[code 2px] by default
+				tr
+					td: code --tablechart-legend-size-gap
+					td The extra space before the size of a bubble in the legend of a scatter chart: #[code 1em] by default
+
+	+section("A box around the legend")
+
+		p A legend is as wide as its names. In this example, it has a border, padding and rounded corners.
+
+		+style.
+			.boxed-legend {
+				--tablechart-legend-border: 1px solid currentColor;
+				--tablechart-legend-padding: 0.3em 0.8em;
+				--tablechart-legend-radius: 0.4em;
+			}
+
+		+chart(null, '1')
+			figure.boxed-legend(data-chart="line" data-chart-legend)
+				table
+					thead
+						tr
+							th Year
+							th North
+							th South
+					tbody
+						each row in [['2016', '41', '30'], ['2019', '58', '39'], ['2022', '77', '52'], ['2025', '105', '61']]
+							tr
+								th= row[0]
+								td= row[1]
+								td= row[2]
+
+	+section("Inside the chart")
+
+		p Inside the chart, the legend has some padding by default (#[code 0.4em 0.6em]), so a border of your own does not touch the names. It keeps #[code --tablechart-legend-inset] from the edges of the chart, and the gridlines leave that space around the legend free too.
+
+		+style.
+			.boxed-inside {
+				--tablechart-legend-border: 1px solid currentColor;
+				--tablechart-legend-radius: 0.4em;
+				--tablechart-legend-inset: 12px;
+			}
+
+		+chart(null, '1')
+			figure.boxed-inside(data-chart="line" data-chart-legend data-chart-legend-place="inside" data-chart-grid data-chart-values="last" data-chart-shape="smooth")
+				table
+					thead
+						tr
+							th Year
+							th North
+							th South
+							th East
+					tbody
+						each row in [['2016', '41', '30', '22'], ['2017', '52', '36', '28'], ['2018', '47', '33', '25'], ['2019', '63', '44', '34'], ['2020', '58', '40', '45'], ['2021', '79', '52', '38'], ['2022', '71', '61', '55'], ['2023', '98', '58', '70'], ['2024', '112', '80', '64'], ['2025', '140', '100', '110']]
+							tr
+								th= row[0]
+								td= row[1]
+								td= row[2]
+								td= row[3]
+
+		p Where the legend goes (under the chart, at the top or inside it) is in #[a(href=url('/features/legends.html#place-of-the-legend')) Place of the legend].
+
+	+section("A custom background")
+
+		p By default, the text, border and focus ring of the legend use the text colour, so they change with the colour scheme. If you want to set a colour for each scheme, use #[code light-dark()]. See #[a(href=url('/styling/light-dark.html')) Light and dark].
+
+		p In this example, the legend is inside the chart, without a border. Its background is lighter than the page in light mode, and darker in dark mode, so the legend stands out a little in both.
+
+		+style.
+			.soft-legend {
+				--tablechart-legend-surface: light-dark(rgb(255 255 255 / 0.6), rgb(0 0 0 / 0.3));
+				--tablechart-legend-radius: 0.5em;
+			}
+
+		+chart(null, '1')
+			figure.soft-legend(data-chart="line" data-chart-legend data-chart-legend-place="inside" data-chart-grid data-chart-values="last" data-chart-shape="smooth")
+				figcaption: b Apples per tree
+				table
+					thead
+						tr
+							th Year
+							th North
+							th South
+							th East
+					tbody
+						each row in [['2016', '41', '30', '22'], ['2017', '52', '36', '28'], ['2018', '47', '33', '25'], ['2019', '63', '44', '34'], ['2020', '58', '40', '45'], ['2021', '79', '52', '38'], ['2022', '71', '61', '55'], ['2023', '98', '58', '70'], ['2024', '112', '80', '64'], ['2025', '140', '100', '110']]
+							tr
+								th= row[0]
+								td= row[1]
+								td= row[2]
+								td= row[3]
+
+	+section("Next")
+
+		p See #[a(href=url('/styling/light-dark.html')) Light and dark] for colours that follow the colour scheme, such as the background of the legend above.

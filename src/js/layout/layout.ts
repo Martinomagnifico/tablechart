@@ -44,10 +44,31 @@ import { cornerOf, cssLength, heightRange } from "../shared/settings";
 import type { ChartState, Geometry, Row, ValuePick } from "../types";
 import { lineAround, linesIn, piecesIn, piecesOf } from "./gaps";
 import { coverBars } from "./reference-covers";
+import { legendPlaceOf, placeLegendInside } from "./legend-place";
 import { shapeOf } from "../shared/settings";
 import { takeMasksOff } from "../show/shown";
 
 // ---------------------------------------------------------------------------------------------------------------------------------
+
+// Where a legend inside the plot can go: within the axes, or else on the side of the baseline where the values are. A little room
+// next to the baseline or an axis, so the gap that the gridlines leave for the legend does not cut into it.
+const legendRoom = (geo: Geometry, height: number, unit: number): Box => {
+	const edge = 2 * unit;
+
+	if (geo.frame) {
+		const [x, y, width, tall] = geo.frame;
+		return [x + edge, y, width - edge, tall - edge];
+	}
+
+	if (!geo.domain) return [0, 0, VIEWBOX_WIDTH, height];
+
+	if (geo.x) {
+		const left = geo.x(geo.domain[0]) + edge;
+		return [left, 0, VIEWBOX_WIDTH - left, height];
+	}
+
+	return [0, 0, VIEWBOX_WIDTH, geo.y(geo.domain[0]) - edge];
+};
 
 // A CSS length in viewBox units, or null if it is not a length, such as `none`.
 const insideAlign = (figure: HTMLElement): Geometry["insideAlign"] => {
@@ -597,6 +618,13 @@ const layoutOne = withCrop((state: ChartState, config: Config): boolean => {
 			}),
 		];
 	});
+
+	// A legend inside the plot, in a free corner: the gridlines leave its area free, with the inset around it.
+	const legendArea = legendPlaceOf(state.figure, config) === "inside" ? placeLegendInside(state, unit, height, legendRoom(geo, height, unit)) : null;
+	if (legendArea) {
+		const [x, y, width, tall] = legendArea;
+		holes.push(svgEl("rect", { class: HOLE_CLASS, "data-for": "legend", x, y, width, height: tall }));
+	}
 
 	// The gridlines stop a little before each number and name on the chart, and go on after it, so the text reads on any background.
 	// Reference lines too, so a line across a chart stops at the names and numbers it would cross.

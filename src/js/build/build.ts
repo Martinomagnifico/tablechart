@@ -1,3 +1,4 @@
+import { legendPlaceOf } from "../layout/legend-place";
 import { note } from "../annotations/note";
 import { patternOrder } from "../patterns/hook";
 import {
@@ -581,6 +582,14 @@ export const build = (
 	const rightAxis = bothSides ? makeRightAxis(plot, series, config) : null;
 	type.text?.({ figure, plot, rows, series, config, groupsOff: groupToggles ? groupsAreOff : null });
 
+	// The legend, or one a type makes itself after the plot, such as the groups of a scatter chart. At the top, it goes between
+	// the title and the plot; inside the plot, the layout puts it in a free corner.
+	const legendElement = legend ?? (plot.nextElementSibling?.classList.contains(LEGEND_CLASS) ? (plot.nextElementSibling as HTMLElement) : null);
+	if (legendElement && legendPlaceOf(figure, config) === "top") {
+		legendElement.dataset.place = "top";
+		plot.before(legendElement);
+	}
+
 	// A chart that steps (`data-fragment`) builds a step at a time, from left to right. Without animation it is shown whole.
 	// A scatter chart has one step: the whole chart arrives together, after its axes and a quadrant, with `data-fragment` on the figure.
 	const plan = animated(figure, config) ? planSteps(figure, Boolean(type.axes)) : null;
@@ -666,6 +675,7 @@ export const build = (
 		series,
 		seriesValues,
 		names: legend ? [] : names,
+		legendElement,
 		categories: Array.from(categories.children) as HTMLElement[],
 		centre,
 		axes,
@@ -747,6 +757,6 @@ export const unbuild = (state: ChartState): void => {
 	state.crosshair?.hide();
 	state.plot.remove();
 	state.categories[0]?.parentElement?.remove();
-	state.figure.querySelector(`:scope > .${LEGEND_CLASS}`)?.remove();
+	state.legendElement?.remove();
 	state.controls?.remove();
 };

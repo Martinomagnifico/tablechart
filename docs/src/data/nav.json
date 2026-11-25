@@ -231,6 +231,11 @@
                     "href": "/styling/colours.html"
                 },
                 {
+                    "text": "Styling | Legends",
+                    "label": "Legends",
+                    "href": "/styling/legends.html"
+                },
+                {
                     "text": "Styling | Light and dark",
                     "label": "Light and dark",
                     "href": "/styling/light-dark.html"

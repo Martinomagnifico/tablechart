@@ -147,8 +147,13 @@ block content
 					td: code --tablechart-area-color
 					td The colour of the fill. By default, the colour of the line.
 
+		+style.
+			.strong-area {
+				--tablechart-area-opacity: 0.5;
+			}
+
 		+chart(null, '1')
-			figure(data-chart="area" style="--tablechart-area-opacity: 0.5")
+			figure.strong-area(data-chart="area")
 				table
 					tbody
 						each row in [['2021', '12'], ['2022', '18'], ['2023', '15'], ['2024', '24'], ['2025', '29']]

@@ -86,7 +86,7 @@ block content
 
 		+setting('init({ legend: "toggle" });', '<figure data-chart-legend="toggle">')
 
-		p If a name has focus from the keyboard, it gets a focus ring. If the page has its own focus style for #[code :focus-visible], the names use that style. If not, #[code --tablechart-legend-focus-color], #[code --tablechart-legend-focus-width] and #[code --tablechart-legend-focus-offset] set the colour, width and space of the ring.
+		p If a name has focus from the keyboard, it gets a focus ring. If the CSS of the page sets a focus style for #[code :focus-visible], the names get that style. If not, #[code --tablechart-legend-focus-color], #[code --tablechart-legend-focus-width] and #[code --tablechart-legend-focus-offset] set the colour, width and space of the ring.
 
 	+section("Toggles with two value axes")
 
@@ -115,43 +115,61 @@ block content
 								td= row[2]
 								td= row[3]
 
-	+section("Style the legend")
+	+section("Location of the legend")
 
-		p A legend is as wide as its items. These variables set its background, border, padding and corners. By default, there are none.
+		p The legend is under the chart by default.
+
+		h3#legend-at-the-top At the top
+
+		p If you want the legend at the top, between the title and the chart, add #[code data-chart-legend-place="top"]. The space between the legend and the chart is then under the legend.
+
+		+setting('init({ legendPlace: "top" });', '<figure data-chart-legend-place="top">')
 
 		+chart(null, '1')
-			figure(data-chart="line" data-chart-legend style="--tablechart-legend-border: 1px solid currentColor; --tablechart-legend-padding: 0.3em 0.8em; --tablechart-legend-radius: 0.4em")
+			figure(data-chart="line" data-chart-legend data-chart-legend-place="top")
+				figcaption: b Apples per tree
 				table
 					thead
 						tr
 							th Year
 							th North
 							th South
+							th East
 					tbody
-						each row in [['2016', '41', '30'], ['2019', '58', '39'], ['2022', '77', '52'], ['2025', '105', '61']]
+						each row in [['2016', '41', '30', '22'], ['2019', '58', '39', '35'], ['2022', '77', '52', '41'], ['2025', '105', '61', '70']]
 							tr
 								th= row[0]
 								td= row[1]
 								td= row[2]
+								td= row[3]
 
-		table
-			thead
-				tr
-					th Variable
-					th Sets
-			tbody
-				tr
-					td: code --tablechart-legend-surface
-					td The background
-				tr
-					td: code --tablechart-legend-border
-					td The border
-				tr
-					td: code --tablechart-legend-padding
-					td The space inside the border
-				tr
-					td: code --tablechart-legend-radius
-					td The corners
-				tr
-					td: code --tablechart-legend-gap
-					td The space above the legend of a line chart
+
+		h3#legend-inside-the-chart Inside the chart
+
+		p If you add #[code data-chart-legend-place="inside"], the legend goes inside the chart, in a corner where it touches no line, column, number or label. Tablechart tries the top left corner first, then top right, bottom left and bottom right. If no corner is free, such as on a narrow screen, the legend goes under the chart.
+
+		p With toggles, a click does not move the legend, so the name you click stays under the pointer, and you can click it again. The legend stays in its corner, or under the chart, also if another corner is free after the click. If the new scale would take its corner, the chart keeps its old scale. If the chart gets narrower or wider, the legend can move to another corner.
+
+		p Inside the chart, the legend has some padding, so a border of your own (see #[a(href=url('/styling/legends.html')) Styling legends]) does not touch the names. The legend keeps #[code --tablechart-legend-inset] (#[code 8px] by default) from the edges of the chart, and the gridlines leave that space around the legend free too. #[code --tablechart-legend-padding] sets the padding.
+
+		+setting('init({ legendPlace: "inside" });', '<figure data-chart-legend-place="inside">')
+
+
+		+chart(null, '1')
+			figure(data-chart="line" data-chart-legend="toggle" data-chart-legend-place="inside" data-chart-grid data-chart-values="last" data-chart-shape="smooth")
+				figcaption: b Apples per tree
+				table
+					thead
+						tr
+							th Year
+							th North
+							th South
+							th East
+					tbody
+						each row in [['2016', '41', '30', '22'], ['2017', '52', '36', '28'], ['2018', '47', '33', '25'], ['2019', '63', '44', '34'], ['2020', '58', '40', '45'], ['2021', '79', '52', '38'], ['2022', '71', '61', '55'], ['2023', '98', '58', '70'], ['2024', '112', '80', '64'], ['2025', '140', '100', '110']]
+							tr
+								th= row[0]
+								td= row[1]
+								td= row[2]
+								td= row[3]
+

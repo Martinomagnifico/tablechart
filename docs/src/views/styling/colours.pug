@@ -127,8 +127,13 @@ block content
 								th= row[0]
 								td= row[1]
 
+		+style.
+			.rounded-bars {
+				--tablechart-bar-radius: 6px;
+			}
+
 		+chart(null, '1')
-			figure.pale(data-chart="bar" style="--tablechart-bar-radius: 6px")
+			figure.pale.rounded-bars(data-chart="bar")
 				table
 					tbody
 						each row in [['Spring', '58'], ['Summer', '72'], ['Autumn', '70'], ['Winter', '91']]
@@ -177,8 +182,13 @@ block content
 								th= row[0]
 								td= row[1]
 
+		+style.
+			.rounded-slices {
+				--tablechart-slice-radius: 8px;
+			}
+
 		+chart(null, '1')
-			figure.pastel(data-chart="donut" style="--tablechart-slice-radius: 8px")
+			figure.pastel.rounded-slices(data-chart="donut")
 				table
 					thead
 						tr

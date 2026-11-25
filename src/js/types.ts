@@ -429,6 +429,9 @@ export interface ChartState {
 	values: HTMLElement[];
 	series: Series[];
 	seriesValues: HTMLElement[][];
+	/** The legend, under the chart, at the top or inside the plot; removed with the chart. */
+	legendElement: HTMLElement | null;
+
 	names: HTMLElement[];
 	categories: HTMLElement[];
 	centre: HTMLElement | null;

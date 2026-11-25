@@ -1,6 +1,7 @@
 // A legend with toggles: a click, Enter or Space on a name turns its series off or on again.
 import { build, unbuild } from "../build/build";
 import { type Config, NAME_CLASS, SHOWN_CLASS, VIEWBOX_WIDTH } from "../config";
+import { holdLegend, legendSpotOf, releaseLegend } from "../layout/legend-place";
 import { sizeOf } from "../layout/measure";
 import { animated } from "../shared/settings";
 import type { ChartState } from "../types";
@@ -100,7 +101,20 @@ const rebuild = (
 	if (widest > 0) next.keptNames = widest;
 	unbuild(state);
 	stepTo(next, state.step, true);
+
+	// A legend inside the chart stays where it is, so the name that was pressed stays under the pointer: in its corner, with the old
+	// scale if the new one would take that corner; or below the chart, also if a corner is free now.
+	const spot = legendSpotOf(state, config);
+	if (spot) holdLegend(next.figure, spot);
 	place(next, shown);
+
+	if (spot && spot !== "below" && legendSpotOf(next, config) !== spot && state.measured) {
+		next.agreed = { ...state.measured };
+		place(next, shown);
+	}
+
+	releaseLegend(next.figure);
+
 	if (before) morph(before, next);
 	focusName(next.figure, pressed);
 	return next;

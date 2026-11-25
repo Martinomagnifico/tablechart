@@ -189,8 +189,14 @@ block content
 
 		p A marker grows from its middle as the chart builds, with the easing of the chart. #[code --tablechart-animation-marker-ease] sets the easing of the markers only. If it goes above 1, a marker grows a bit too large and settles, and with a #[code linear()] curve it bounces a few times. A bounce is easier to see with a longer element time, such as #[code 1.2s]. The element time can be as long as the maximum, #[code 2s] by default.
 
+		+style.
+			.elastic {
+				--tablechart-animation-marker-ease: linear(0, 0.64 10%, 1.11 20%, 1.21 28%, 1.11 40%, 0.98 52%, 0.95 62%, 0.98 75%, 1.01 88%, 1);
+				--tablechart-animation-element-duration: 1.2s;
+			}
+
 		+chart(null, '1')
-			figure(data-chart="scatter" data-chart-grid style="--tablechart-animation-marker-ease: linear(0, 0.64 10%, 1.11 20%, 1.21 28%, 1.11 40%, 0.98 52%, 0.95 62%, 0.98 75%, 1.01 88%, 1); --tablechart-animation-element-duration: 1.2s")
+			figure.elastic(data-chart="scatter" data-chart-grid)
 				figcaption: b Elastic markers
 				table
 					thead

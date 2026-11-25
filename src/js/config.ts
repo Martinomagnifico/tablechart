@@ -117,6 +117,9 @@ export interface Config {
 	/** Names of several lines in a legend instead of at the end of each line; `"toggle"` also lets a click turn a series off and on. A figure overrides it with `data-chart-legend`. */
 	legend: boolean | "toggle";
 
+	/** Where the legend goes: `below` the chart, at the `top`, or `inside` the plot, in a corner that is free, else below. A figure overrides it with `data-chart-legend-place`. */
+	legendPlace: "below" | "top" | "inside";
+
 	/** Numbers along the value axis of a column, bar, line, area or waterfall chart; `"right"` puts them on the right of an upright chart. A figure overrides it with `data-chart-axis`. */
 	axis: boolean | "right";
 
@@ -208,6 +211,7 @@ export const defaultConfig: Config = {
 	ticks: true,
 	shape: "straight",
 	legend: false,
+	legendPlace: "below",
 	axis: false,
 	grid: false,
 	names: true,

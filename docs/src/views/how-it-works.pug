@@ -76,7 +76,7 @@ block content
 								tr
 									th= row[0]
 									td= row[1]
-			.demo-actions(style="margin-bottom: 0")
+			.demo-actions.is-last
 				button.btn.solid.build-again(type="button") Build again
 
 		script.
@@ -127,7 +127,7 @@ block content
 						path(d="m7 14-2-2 2-2")
 						rect(x="2" y="6" width="20" height="12" rx="2")
 				.size-box
-					figure(data-chart="column" data-chart-aspect="1" style="--tablechart-min-height: 200px; --tablechart-max-height: 250px")
+					figure.size-demo(data-chart="column" data-chart-aspect="1")
 						table
 							tbody
 								each row in [['Jan', '41'], ['Feb', '52'], ['Mar', '74'], ['Apr', '88']]
