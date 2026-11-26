@@ -115,7 +115,9 @@ export const reference: AnnotationType = {
 			);
 
 			const [pick] = avoidCollisions([candidates], [...geo.taken, ...values.map((one) => one.box)], [0, 0, VIEWBOX_WIDTH, height]);
-			const box = candidates[pick ?? 0];
+			// Without room, clear of the other labels at least; the values under it are left out below.
+			const [clear] = pick === null ? avoidCollisions([candidates], geo.taken, [0, 0, VIEWBOX_WIDTH, height]) : [pick];
+			const box = candidates[pick ?? clear ?? 0];
 			geo.taken.push(box);
 			placeAt(badge, box[0] + badgeWidth / 2, box[1] + badgeHeight / 2, VIEWBOX_WIDTH, height);
 			badge.style.setProperty("--after", String(after));

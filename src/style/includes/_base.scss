@@ -19,6 +19,7 @@
 	}
 
 	// Clipped rather than hidden, so screen readers can go through the cells and VoiceOver shows where it reads.
+	// From the bottom up: a long table above the figure does not make the page or a slide higher.
 	position: relative;
 
 	:where(table:not(.chart-summary *)),
@@ -26,7 +27,7 @@
 	:where(.chart-summary) {
 		position: absolute;
 		inset-inline: 0;
-		top: 0;
+		bottom: 0;
 		margin: 0;
 		clip-path: inset(50%);
 	}

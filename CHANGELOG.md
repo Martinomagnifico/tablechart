@@ -44,6 +44,8 @@
 - With legend toggles, the name of the last series that is on cannot be clicked or focused, because it cannot be turned off.
 
 ### Fixed
+- A long hidden table no longer makes the page or a slide higher. It runs up from the bottom of the chart, so a Reveal slide with a long table is centred again.
+- The label of a horizontal reference line stays clear of other labels, also on a low chart. Without room, it went on top of the first label.
 - The gaps between the slices of a donut or pie grow with the ring, not with the width of the chart.
 - The last slice of a donut that sweeps slows down evenly, without a jump at the end.
 - A point that goes on a toggle shrinks where it was, also when the chart gets another scale or width.
