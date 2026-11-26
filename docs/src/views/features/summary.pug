@@ -57,7 +57,7 @@ block content
 
 		p A summary says in a few sentences what matters, such as the highest and the lowest value. You write the sentences. Tablechart fills in the values from the table, formatted like on the chart.
 
-	+section("What a summary needs")
+	+section("Parts of a summary")
 
 		p A chart only gets a summary if two things are there:
 		ul
@@ -70,7 +70,7 @@ block content
 
 		p By default, a summary is not on the page for everyone to see. Screen readers read it, right after the title of the chart. In print and in a PDF, it is printed if the chart has to omit values and its table is not printed.
 
-		p If you want everyone to see the summary on screen too, add #[code data-chart-summary="always"] to the figure. The examples on this page have it, so you can see them. For all values, see #[a(href='#who-sees-what') Who sees what].
+		p If you want everyone to see the summary on screen too, add #[code data-chart-summary="always"] to the figure. The examples on this page have it, so you can see them. For all values, see #[a(href='#visible-or-not') Who sees what].
 
 	+section("Example")
 
@@ -271,7 +271,7 @@ block content
 		+codeblock('JS').
 			Summary.init({ delimiters: ["[[", "]]"] });
 
-	+section("Which sentences are shown")
+	+section("Shown sentences")
 
 		p A sentence is about the first series. With #[code data-series="2"], it is about the second. On a #[a(href=url('/types/candlestick.html#summary')) candlestick chart], it is about the close, the fourth series.
 
@@ -637,7 +637,7 @@ block content
 
 		p A change to these attributes is used the next time the summary is filled, such as after #[code Summary.fill(figure)].
 
-	+section("Who sees what")
+	+section("Visible or not")
 
 		p #[code summary] sets when the summary is shown. It takes the same values as #[code table].
 

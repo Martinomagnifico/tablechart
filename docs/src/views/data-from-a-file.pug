@@ -111,10 +111,10 @@ block content
 
 		p If a file is already in one of the structures above, #[code data-chart-transform="none"] on its figure reads the file as it is.
 
-		h3#what-a-transform-does What a transform does
+		h3#a-transform A transform
 		ul
 			li It runs after the response is read as JSON, and before the table is made.
-			li It gives back one of the structures above. Anything else, such as a text, a number or nothing, counts as an error: see #[a(href="#when-the-data-cannot-load") When the data cannot load].
+			li It gives back one of the structures above. Anything else, such as a text, a number or nothing, counts as an error: see #[a(href="#data-that-cannot-load") When the data cannot load].
 			li It runs at once, so it cannot fetch a second response.
 			li A header row written in the figure is kept, and the rows of the transform go under it.
 
@@ -141,7 +141,7 @@ block content
 				}
 			}
 
-		h3#what-tablechart-expects What the chart needs
+		h3#the-structure-the-chart-needs The structure the chart needs
 
 		p A chart with the rain per month needs twelve rows, each with a name and a value:
 
@@ -213,7 +213,7 @@ block content
 
 		p.small Weather data by #[a(href="https://open-meteo.com") Open-Meteo.com], under #[a(href="https://creativecommons.org/licenses/by/4.0/") CC BY 4.0].
 
-	+section("When the data cannot load")
+	+section("Data that cannot load")
 
 		p A chart is only built from complete data. If the table cannot be made from the response, the chart is not built, and the figure shows a short message in its place. This happens if:
 		ul
