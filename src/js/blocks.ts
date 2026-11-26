@@ -3,6 +3,8 @@ export { addType } from "./charts/registry";
 export { usePatterns } from "./patterns/hook";
 export { build, relabel, unbuild } from "./build/build";
 export { layout } from "./layout/layout";
+export { fitIn } from "./layout/fit";
+export { fitAround } from "./show/fit-boxes";
 export { setShown } from "./show/shown";
 export { stepTo, type StepPlan } from "./show/steps";
 export { listenToLegend, toggleGroup, toggleSeries } from "./show/toggle";

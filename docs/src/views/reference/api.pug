@@ -166,6 +166,12 @@ block content
 					td: code unbuild()
 					td Removes what #[code build()] made, so the chart can be built again.
 				tr
+					td: code fitIn(box, charts, height)
+					td Lowers the charts in #[code box] just enough for the box not to overflow, and gives them their natural height back if there is room. Without #[code charts], every chart in the box counts; without #[code height], the height of the box. A presentation plugin calls it with the height of the slide. #[code data-chart-fit] does the same without a script.
+				tr
+					td: code fitAround(figure)
+					td If the chart is in a box with #[code data-chart-fit], that box fits its charts, also after a resize and when the fonts have loaded. #[code init()] calls it after each #[code layout()]. If you use the building blocks and want #[code data-chart-fit] to work, you need to call it after #[code layout()] too.
+				tr
 					td: code stepTo()
 					td Shows a chart that steps up to a step. A presentation plugin calls it for its own steps, with #[code controls] set to #[code false].
 

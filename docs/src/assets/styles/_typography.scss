@@ -71,6 +71,10 @@ h2,
 h3,
 h4 {
 	font-weight: 500;
+}
+
+// A heading inside an example has the text colour, like on the page it is copied into.
+:is(h2, h3, h4):not(.demo *) {
 	color: var(--text-heading-2);
 }
 

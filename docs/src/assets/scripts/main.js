@@ -21,13 +21,14 @@ document.querySelectorAll('.width-toggle').forEach((group) => {
 	});
 });
 
-document.querySelectorAll('.height-toggle').forEach((group) => {
-	const box = group.closest('.card')?.querySelector('.chart-box');
-	if (!box) return;
+// The buttons of the example of a chart that fits in a tile: the height of the tile.
+document.querySelectorAll('.tile-toggle').forEach((group) => {
+	const tile = group.closest('.card')?.querySelector('.tile');
+	if (!tile) return;
 	group.querySelectorAll('button').forEach((button) => {
 		button.addEventListener('click', () => {
 			group.querySelectorAll('button').forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
-			box.style.height = button.dataset.height;
+			tile.style.height = button.dataset.height;
 		});
 	});
 });

@@ -6,7 +6,7 @@ import { largest } from "../shared/format";
 import { fitTogether } from "./labels";
 import { turnedOn } from "../shared/settings";
 import { short } from "../draw/svg";
-import { bottomOf, fills, inFlow } from "../shared/fill";
+import { bottomOf, inFlow } from "../shared/flow";
 
 /** The room under the plot of a figure, in layout pixels: the names, and a legend under the chart. */
 const scaleOf = (figure: HTMLElement): number => (figure.offsetHeight ? figure.getBoundingClientRect().height / figure.offsetHeight : 1);
@@ -19,17 +19,13 @@ const roomUnder = (figure: HTMLElement): number => {
 	return (bottom - plot.getBoundingClientRect().bottom) / scale;
 };
 
-/**
- * In a `data-chart-group`, charts on one line of the page get the same room under the plot, so their baselines line up.
- * Gives the charts with `fill` whose room changed: they need to be rendered again.
- */
-export const lineUpNames = (figure: HTMLElement): HTMLElement[] => {
+/** In a `data-chart-group`, charts on one line of the page get the same room under the plot, so their baselines line up. */
+export const lineUpNames = (figure: HTMLElement): void => {
 	const holder = figure.closest<HTMLElement>("[data-chart-group]");
-	if (!holder) return [];
+	if (!holder) return;
 	const name = holder.getAttribute("data-chart-group");
 	const holders = name ? Array.from(document.querySelectorAll<HTMLElement>(`[data-chart-group="${CSS.escape(name)}"]`)) : [holder];
 	const rows = holders.flatMap((one) => Array.from(one.querySelectorAll<HTMLElement>(`.${CATEGORIES_CLASS}:not([data-place])`)));
-	const before = rows.map((row) => row.style.minHeight);
 	for (const row of rows) row.style.minHeight = "";
 
 	const found = rows
@@ -51,12 +47,6 @@ export const lineUpNames = (figure: HTMLElement): HTMLElement[] => {
 		if (line.length > 1) for (const { row, tall, under } of line) row.style.minHeight = `${tall + target - under}px`;
 		index = end + 1;
 	}
-
-	return rows.flatMap((row, index) => {
-		const owner = row.closest("figure") as HTMLElement;
-		const moved = Math.abs((Number.parseFloat(row.style.minHeight) || 0) - (Number.parseFloat(before[index]) || 0)) > 0.01;
-		return moved && fills(owner) ? [owner] : [];
-	});
 };
 
 /**

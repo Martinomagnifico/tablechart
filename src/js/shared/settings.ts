@@ -1,7 +1,7 @@
 // Settings read from a figure: its CSS lengths and its on or off attributes.
 import { VIEWBOX_WIDTH } from "../config";
 import type { Config } from "../config";
-import { fillHeight } from "./fill";
+import { ceilingOf } from "./ceiling";
 import type { Shape } from "../types";
 
 export const cssLength = (figure: HTMLElement, unit: number, name: string, fallback: string) => {
@@ -22,13 +22,18 @@ export const cssLength = (figure: HTMLElement, unit: number, name: string, fallb
 	return amount * size * unit;
 };
 
-/** The least and the most a chart may be high; `--tablechart-height` is both, also with `fill`. */
+/** The least and the most a chart may be high; `--tablechart-height` is both. A ceiling from `fitIn` wins over the minimum. */
 export const heightRange = (figure: HTMLElement, unit: number): [number, number] => {
-	const filled = fillHeight(figure);
-	const fixed = filled === null ? cssLength(figure, unit, "--tablechart-height", "none") : filled * unit;
-	const least = fixed ?? cssLength(figure, unit, "--tablechart-min-height", "200px") ?? 0;
-	const most = fixed ?? cssLength(figure, unit, "--tablechart-max-height", "none") ?? Number.POSITIVE_INFINITY;
-	return [least, most];
+	const fixed = cssLength(figure, unit, "--tablechart-height", "none");
+	if (fixed !== null) return [fixed, fixed];
+
+	const least = cssLength(figure, unit, "--tablechart-min-height", "200px") ?? 0;
+	const most = cssLength(figure, unit, "--tablechart-max-height", "none") ?? Number.POSITIVE_INFINITY;
+	const ceiling = ceilingOf(figure);
+	if (ceiling === undefined) return [least, most];
+
+	const top = Math.min(most, ceiling * unit);
+	return [Math.min(least, top), top];
 };
 
 /** A corner of a column, bar or slice: its own variable, or else the one for all of them. */

@@ -14,14 +14,15 @@
 		background: var(--bg-surface);
 	}
 
-	* + h3,
-	* + h4 {
+	// Not inside an example, which has only the CSS it shows.
+	* + h3:not(.demo *),
+	* + h4:not(.demo *) {
 		margin-top: var(--padding-small);
 	}
 
-	h3 + p,
-	h4 + p,
-	h4 + dl {
+	h3 + p:not(.demo *),
+	h4 + p:not(.demo *),
+	h4 + dl:not(.demo *) {
 		margin-top: -0.5rem;
 	}
 }
@@ -121,8 +122,8 @@ dl.bg-surface-tint-contrast {
 
 
 
-.card h3,
-.card h4 {
+.card h3:not(.demo *),
+.card h4:not(.demo *) {
 	color: var(--text-heading-3);
 }
 
