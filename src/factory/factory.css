@@ -1,0 +1,130 @@
+/* The charts of the factory. Text over a line or area has a halo in the colour behind the chart, instead of a hole. */
+
+figure[data-factory] {
+	--tf-surface: var(--tablechart-surface, Canvas);
+	--tf-base: var(--tablechart-series-color, var(--tablechart-bar-color, currentColor));
+	position: relative;
+}
+
+/* The table stays for screen readers. */
+figure[data-factory] > table {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.tf-plot {
+	position: relative;
+}
+
+.tf-plot svg {
+	display: block;
+	overflow: visible;
+}
+
+.tf-layer {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+
+.tf-layer > div {
+	position: absolute;
+	top: 0;
+	left: 0;
+	white-space: nowrap;
+	line-height: 1;
+	font-variant-numeric: tabular-nums;
+}
+
+/* A step of the range per series, from the base colour towards the colour behind the chart. */
+[style*="--n"] {
+	--tf-range: color-mix(in oklab, var(--tf-base) max(40%, calc(100% - var(--n) * min(30%, 60% / max(var(--tf-count, 2) - 1, 1)))), var(--tf-surface));
+}
+
+.tf-box {
+	fill: var(--tf-ink);
+}
+
+.tf-area {
+	fill: color-mix(in oklab, var(--tf-ink) 55%, var(--tf-surface));
+}
+
+.tf-line {
+	fill: none;
+	stroke: var(--tf-ink);
+	stroke-width: 2.5px;
+	stroke-linejoin: round;
+}
+
+.tf-point {
+	fill: var(--tf-ink);
+	stroke: var(--tf-ink);
+	stroke-width: 2px;
+}
+
+.tf-open {
+	fill: var(--tf-surface);
+}
+
+.tf-value {
+	font-size: 0.85em;
+	text-shadow: 0 0 2px var(--tf-surface), 0 0 2px var(--tf-surface), 0 0 3px var(--tf-surface);
+}
+
+/* Inside a part of a stack: in the colour behind the chart, without a halo. */
+.tf-value[style*="--tf-inside"] {
+	color: var(--tf-surface);
+	text-shadow: none;
+}
+
+.tf-name {
+	font-size: 0.85em;
+}
+
+.tf-legend {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 0.3em 1em;
+	margin-top: 0.8em;
+	font-size: 0.9em;
+}
+
+.tf-legend button {
+	all: unset;
+	cursor: pointer;
+	text-decoration: underline 1px color-mix(in oklab, currentColor 45%, transparent);
+	text-underline-offset: 0.2em;
+}
+
+.tf-legend button::before {
+	content: "";
+	display: inline-block;
+	width: 0.7em;
+	height: 0.7em;
+	margin-right: 0.4em;
+	border-radius: 0.15em;
+	background: var(--tf-ink);
+}
+
+.tf-legend button[aria-pressed="false"] {
+	text-decoration-line: line-through;
+}
+
+.tf-legend button[aria-pressed="false"]::before {
+	opacity: 0.3;
+}
+
+.tf-legend button[disabled] {
+	cursor: default;
+	text-decoration-line: none;
+}
+
+.tf-legend button:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}

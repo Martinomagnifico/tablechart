@@ -1,0 +1,72 @@
+// What a chart shows, as numbers: the names of the rows, the series, and where each value starts and ends, also in a stack.
+import { readSeries, readTable } from "../js/build/read-table";
+import { niceStep } from "../js/scale/axis";
+import type { Series } from "../js/types";
+
+export interface Data {
+	names: string[];
+	series: Series[];
+
+	/** By series, then by row; null where a cell has no number. */
+	values: (number | null)[][];
+}
+
+/** What a layout is asked for: which series are off, and the empty scene that a build starts from. */
+export interface Ask {
+	off: ReadonlySet<number>;
+	stacked: boolean;
+	smooth: boolean;
+	empty: boolean;
+	width: number;
+
+	/** The scale fits the values, without zero, as on a line chart side by side. */
+	floats: boolean;
+}
+
+export interface Level {
+	from: number;
+	to: number;
+}
+
+export const readData = (figure: HTMLElement): Data => {
+	const rows = readTable(figure, false);
+	const series = readSeries(figure, rows, false);
+	const values = series.map((_one, index) => rows.map((row) => (row.cells[index] && !row.cells[index].missing ? row.cells[index].value : null)));
+	return { names: rows.map((row) => row.label), series, values };
+};
+
+/**
+ * Where each value starts and ends, by series and row. A value that is off, or not built yet, rests on what is under it: in a
+ * stack on the series under it, else on `floor`, the bottom of the scale.
+ */
+export const levelsOf = (data: Data, ask: Ask, floor = 0): Level[][] => {
+	const below = data.names.map(() => 0);
+
+	return data.values.map((row, series) =>
+		row.map((value, index) => {
+			const rests = ask.empty || ask.off.has(series);
+
+			if (!ask.stacked) return { from: floor, to: rests || value === null ? floor : value };
+
+			const from = below[index];
+			below[index] += rests ? 0 : (value ?? 0);
+			return { from, to: below[index] };
+		})
+	);
+};
+
+// About this many steps of a nice size cover a scale that floats.
+const STEPS = 4;
+
+/** The lowest and highest value the scale reaches: of the series that are on, and of the stacks they make, from zero unless it floats. */
+export const reachOf = (data: Data, ask: Ask): [number, number] => {
+	const levels = levelsOf(data, { ...ask, empty: false });
+	const on = levels.filter((_levels, series) => !ask.off.has(series)).flat();
+	const ends = on.flatMap(({ from, to }) => (ask.floats ? [to] : [from, to]));
+	const [low, high] = [Math.min(...ends), Math.max(...ends)];
+	if (!ask.floats) return [Math.min(0, low), Math.max(0, high)];
+
+	// From a nice step under the lowest value, so the lowest line does not lie on the bottom.
+	const step = niceStep(high - low || Math.abs(high) || 1, STEPS);
+	return [Math.floor(low / step - 0.5) * step, high];
+};

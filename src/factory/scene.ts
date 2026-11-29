@@ -1,0 +1,97 @@
+// The scene: every mark of a chart as plain numbers, in pixels of the plot. A layout makes it; a driver moves from one to the next.
+import type { Shape } from "../js/draw/markers";
+
+interface Base {
+	/** The same mark in the next scene has the same key, so it moves rather than comes and goes. */
+	key: string;
+
+	/** Classes, and a style that does not move, such as the colour of its series. */
+	class: string;
+	style: string;
+
+	/** The row of the table, from 0, for a stagger. */
+	row: number;
+
+	opacity: number;
+
+	/** When it goes, it fades where it is on the screen; when it comes, it fades in at its new place. */
+	stay?: boolean;
+
+	/** How much later than the others it starts, as a share of the time of a move. */
+	delay?: number;
+}
+
+/** A bar, a part of a stack. */
+export interface Box extends Base {
+	kind: "box";
+	x: number;
+	y: number;
+	width: number;
+	height: number;
+}
+
+/** A line or an area: a height per row, and for an area a bottom per row. A row in a gap has no height. */
+export interface Run extends Base {
+	kind: "run";
+	xs: number[];
+	tops: number[];
+	bottoms: number[] | null;
+	gaps: boolean[];
+	smooth: boolean;
+
+	/** A delay per row, so each point of a line moves with the line there. */
+	rowDelays?: number[];
+}
+
+export interface Point extends Base {
+	kind: "point";
+	x: number;
+	y: number;
+	shape: Shape;
+	open: boolean;
+	size: number;
+}
+
+/** A straight line: a gridline, a reference line, a leader. */
+export interface Segment extends Base {
+	kind: "segment";
+	x1: number;
+	y1: number;
+	x2: number;
+	y2: number;
+}
+
+/** A slice of a ring or pie: angles in radians, clockwise from the top. */
+export interface Arc extends Base {
+	kind: "arc";
+	cx: number;
+	cy: number;
+	inner: number;
+	outer: number;
+	start: number;
+	length: number;
+}
+
+/** A number, a name or a label, centred on its place. */
+export interface Text extends Base {
+	kind: "text";
+	x: number;
+	y: number;
+	text: string;
+
+	/** The middle it turns around when it moves, such as the middle of a ring, so it goes round rather than across. */
+	around?: [number, number];
+}
+
+export type Mark = Box | Run | Point | Segment | Arc | Text;
+
+export interface Scene {
+	width: number;
+	height: number;
+	marks: Mark[];
+}
+
+/** How long a move takes, in milliseconds. */
+export interface Timing {
+	duration: number;
+}
