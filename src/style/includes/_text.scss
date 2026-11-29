@@ -99,6 +99,46 @@
 	color: var(--tablechart-series-name-color, var(--_ink, #{$seriesink}));
 }
 
+// A name that turns its series, group or slice off and on.
+@mixin toggle-name {
+	// A name that is off keeps its contrast, with a line through it.
+	// An underline, as on a link, shows that the name can be clicked. The sample is not underlined.
+	&[role="button"] {
+		cursor: pointer;
+		user-select: none;
+		border-radius: 0.2em;
+		// Room at the sides as above and below the square of the sample, inside the focus ring. The legend keeps its spacing.
+		// The square is larger with patterns, or with `--tablechart-legend-key-size`.
+		--_key-room: max(0px, calc((1lh - var(--_square, 0.7em)) / 2));
+		padding-inline: var(--_key-room);
+		margin-inline: calc(var(--_key-room) * -1);
+		text-decoration-line: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.2em;
+		text-decoration-color: color-mix(in oklab, currentColor 45%, transparent);
+
+		&:hover {
+			text-decoration-color: currentColor;
+		}
+
+		// The last series that is on cannot be turned off, so its name does not look like it can be clicked.
+		&[aria-disabled="true"] {
+			cursor: default;
+			text-decoration-line: none;
+		}
+	}
+
+	// Off, a line through the name instead of the underline.
+	&[data-off] {
+		text-decoration-line: line-through;
+		text-decoration-color: currentColor;
+
+		&::before {
+			opacity: var(--tablechart-legend-off-opacity, 0.3);
+		}
+	}
+}
+
 .tablechart-legend {
 	@include legend-box;
 	margin-top: var(--tablechart-legend-gap, 1em);
@@ -135,42 +175,7 @@
 	color: inherit;
 	font-size: inherit;
 
-	// A name that turns its series off and on. The name of a series that is off keeps its contrast, with a line through it.
-	// An underline, as on a link, shows that the name can be clicked. The sample is not underlined.
-	&[role="button"] {
-		cursor: pointer;
-		user-select: none;
-		border-radius: 0.2em;
-		// Room at the sides as above and below the square of the sample, inside the focus ring. The legend keeps its spacing.
-		// The square is larger with patterns, or with `--tablechart-legend-key-size`.
-		--_key-room: max(0px, calc((1lh - var(--_square, 0.7em)) / 2));
-		padding-inline: var(--_key-room);
-		margin-inline: calc(var(--_key-room) * -1);
-		text-decoration-line: underline;
-		text-decoration-thickness: 1px;
-		text-underline-offset: 0.2em;
-		text-decoration-color: color-mix(in oklab, currentColor 45%, transparent);
-
-		&:hover {
-			text-decoration-color: currentColor;
-		}
-
-		// The last series that is on cannot be turned off, so its name does not look like it can be clicked.
-		&[aria-disabled="true"] {
-			cursor: default;
-			text-decoration-line: none;
-		}
-	}
-
-	// Off, a line through the name instead of the underline.
-	&[data-off] {
-		text-decoration-line: line-through;
-		text-decoration-color: currentColor;
-
-		&::before {
-			opacity: var(--tablechart-legend-off-opacity, 0.3);
-		}
-	}
+	@include toggle-name;
 
 	// A sample of the line and its point, as two masks over the colour. A step line has no point.
 	// In pixels, as the points on the chart are, so a point has the same size in all three places.
@@ -214,7 +219,7 @@
 }
 
 // The focus ring of a name in a legend with toggles. Without weight, so a focus style of the page wins if it has one.
-:where(.tablechart-name[role="button"]:focus-visible) {
+:where(.tablechart-name[role="button"]:focus-visible, .tablechart-categories span[role="button"]:focus-visible) {
 	outline: var(--tablechart-legend-focus-width, 2px) solid var(--tablechart-legend-focus-color, currentColor);
 	outline-offset: var(--tablechart-legend-focus-offset, 2px);
 }
@@ -383,9 +388,15 @@
 .tablechart-categories[data-place="key"] {
 	@include legend-box;
 
+	&:has([role="button"]) {
+		user-select: none;
+	}
+
 	:where(span) {
+		--_square: var(--tablechart-legend-key-size, var(--_key, 0.7em));
 		padding: 0;
 		white-space: nowrap;
+		@include toggle-name;
 	}
 }
 

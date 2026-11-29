@@ -278,6 +278,59 @@ mixin logoicon
 		path(d="M8 3v16")
 
 
+mixin illustration1
+	svg.image(xmlns='http://www.w3.org/2000/svg', width='200', height='200', fill='none', viewBox='0 0 141 140')
+		path(fill='url(#paint0_linear_274_872)', d='M100.3 17.9L78.8 30.3c-2.4 1.4-2.1 4-4 5.1L57.5 47.3 30.5 0h80l-10.2 17.9z')
+		path(fill='url(#paint1_linear_274_872)', d='M110.5 140h-80l40-70 40 70z')
+		path(stroke='var(--text-muted)', stroke-linecap='round', d='M.5 70h2m138 0h-2M6.4 70h4m3.8 0H18m3.9 0h3.9m3.9 0h3.9m3.8 0h4m3.8 0h4m3.8 0h3.9m3.9 0h3.9m3.9 0h3.8m4 0h3.8m4 0H88m3.9 0h3.9m3.9 0h3.9m3.8 0h4m3.8 0h4m3.8 0h3.9m3.9 0h3.9')
+		path.arrow(fill='currentColor', d='M71 70.9a1 1 0 1 0-1-1.8l.5.9.5.9zM48 83l.5.9 22.5-13-.5-.9-.5-.9-22.5 13 .5.9zm-7.8 4.5h11.5l-5.7-10-5.8 10z')
+		path.finger(stroke='var(--text-muted)', stroke-linecap='round', stroke-width='2', d='M117.4 8L78.8 30.3c-2.4 1.4-2.1 4-4 5.1-1.8 1-18.4 12.7-19.6 13.4-1 .6-.7 1.5-.5 2-1.2 1.2-3 4.7-.4 9.1 3.2 5.5 17.2 13 27.8 6.4 10.5-6.5 28.4-17.2 29.2-18 .7-.9 10.3-4 16-7.6l6.8-4.4')
+		path.nail(stroke='var(--text-muted)', stroke-linecap='round', d='M57 51c2.5.5 7.5-1 11.5-4 3.6-2.7 5.8-5 7-7 1.2-2 1-3.5 1-3.5')
+		path(fill='var(--btn-plain-text)', d='M20.5 70h1A49 49 0 0 1 46 27.6l-.5-1-.5-.8A51 51 0 0 0 19.5 70h1zm25 43.3l.5-.9A49 49 0 0 1 21.5 70h-2A51 51 0 0 0 45 114.2l.5-.9zm1-86.4a1 1 0 0 0-.7-1.2L37 23.4a1 1 0 0 0-.6 2l7.8 2-2 7.7a1 1 0 1 0 1.8.5l2.4-8.7zm-.7 87.4c.5-.2.8-.7.7-1.3l-2.4-8.6a1 1 0 1 0-1.9.5l2 7.7-7.7 2a1 1 0 1 0 .6 2l8.7-2.3z')
+		defs
+			lineargradient#paint0_linear_274_872(x1='70.1', x2='70.1', y1='70', y2='0', gradientUnits='userSpaceOnUse')
+				stop(offset='.1', stop-color='var(--gradient-pink)')
+				stop(offset='.3', stop-color='var(--gradient-pink)', stop-opacity='.5')
+				stop(offset='1', stop-color='var(--gradient-pink)', stop-opacity='0')
+			lineargradient#paint1_linear_274_872(x1='70.9', x2='70.9', y1='70', y2='140', gradientUnits='userSpaceOnUse')
+				stop(stop-color='var(--text-muted)')
+				stop(offset='.3', stop-color='var(--text-muted)', stop-opacity='.5')
+				stop(offset='1', stop-color='var(--text-muted)', stop-opacity='0')
+
+mixin illustration2
+	svg.image(xmlns='http://www.w3.org/2000/svg', width='220', height='220', fill='none', viewBox='0 0 141 140')
+		path(fill='url(#paint0_radial_275_880)', d='M56.6 46a197 197 0 0 1-5 3.8c-1 .6-.7 1.7-.5 2-1.1 1.4-2.8 5.3-.3 10 2.3 4.5 10.1 8.7 19.7 8.2l-35.2 60.5a70 70 0 0 1 0-121L56.6 46z')
+		path(fill='url(#paint1_radial_275_880)', d='M130.3 33.7a70 70 0 0 1-24.6 96.9L70.5 70c3-.2 6.3-.9 9.5-2.1a90.6 90.6 0 0 0 25.5-18.6c.7-1 15-8.3 20.4-12.2 1.5-1 3-2.3 4.4-3.4z')
+		path(fill='url(#paint2_radial_275_880)', d='M70.5 70l35.2 60.5a69.7 69.7 0 0 1-70.4 0L70.5 70z')
+		path(fill='url(#paint3_radial_275_880)', d='M70.5 0C83.1 0 95 3.3 105.2 9.2L74.3 29.9c-2.3 1.5-2 4.4-3.8 5.6-1.2.7-8.7 6.6-14 10.6L35.4 9.5C45.6 3.5 57.7 0 70.5 0z')
+		path#horizon(stroke='var(--text-muted)', stroke-linecap='round', d='M.5 70h2m138 0h-2M6.4 70h4m3.8 0H18m3.9 0h3.9m3.9 0h3.9m3.8 0h4m3.8 0h4m3.8 0h3.9m3.9 0h3.9m3.9 0h3.8m4 0h3.8m4 0H88m3.9 0h3.9m3.9 0h3.9m3.8 0h4m3.8 0h4m3.8 0h3.9m3.9 0h3.9')
+		path#arrow(fill='var(--btn-plain-text)', d='M71 70.9a1 1 0 1 0-1-1.8l.5.9.5.9zM48 83l.5.9 22.5-13-.5-.9-.5-.9-22.5 13 .5.9zm-7.8 4.5h11.5l-5.7-10-5.8 10z')
+		path#finger(stroke='currentColor', stroke-linecap='round', stroke-width='2', d='M111.4 5l-37 25c-2.4 1.4-2.1 4.3-3.9 5.5-1.8 1-17.7 13.6-18.9 14.3-1 .6-.7 1.7-.5 2-1.1 1.4-2.8 5.3-.3 10 3 6 15.7 11.3 29.2 6a90.6 90.6 0 0 0 25.5-18.5c.7-1 15-8.3 20.4-12.2 4.3-3.2 9.6-7.7 9.6-7.7')
+		path#nail(stroke='currentColor', stroke-linecap='round', d='M53.4 51c2.4.4 7.8-.8 11.6-4 3.4-2.9 5.4-4.9 6.5-7 1.1-2.1 1-3 1-3')
+		path#range(fill='var(--btn-plain-text)', d='M20.5 70h1A49 49 0 0 1 46 27.6l-.5-1-.5-.8A51 51 0 0 0 19.5 70h1zm25 43.3l.5-.9A49 49 0 0 1 21.5 70h-2A51 51 0 0 0 45 114.2l.5-.9zm1-86.4a1 1 0 0 0-.7-1.2L37 23.4a1 1 0 0 0-.6 2l7.8 2-2 7.7a1 1 0 1 0 1.8.5l2.4-8.7zm-.7 87.4c.5-.2.8-.7.7-1.3l-2.4-8.6a1 1 0 1 0-1.9.5l2 7.7-7.7 2a1 1 0 1 0 .6 2l8.7-2.3z')
+		defs
+			radialGradient#paint0_radial_275_880(cx='0', cy='0', r='1', gradientTransform='rotate(90 .3 70.2) scale(70.498 70.001)', gradientUnits='userSpaceOnUse')
+				stop(stop-color='var(--illu-gradient-horizontal)', stop-opacity='1')
+				stop(offset='.4', stop-color='var(--illu-gradient-horizontal)', stop-opacity='.9')
+				stop(offset='1', stop-color='var(--illu-gradient-horizontal)', stop-opacity='0')
+			radialGradient#paint1_radial_275_880(cx='0', cy='0', r='1', gradientTransform='rotate(90 .3 70.2) scale(70.498 70.001)', gradientUnits='userSpaceOnUse')
+				stop(stop-color='var(--illu-gradient-horizontal)', stop-opacity='1')
+				stop(offset='.4', stop-color='var(--illu-gradient-horizontal)', stop-opacity='.9')
+				stop(offset='1', stop-color='var(--illu-gradient-horizontal)', stop-opacity='0')
+			radialGradient#paint2_radial_275_880(cx='0', cy='0', r='1', gradientTransform='matrix(0 70 -70 0 70.5 70)', gradientUnits='userSpaceOnUse')
+				stop(stop-color='var(--illu-gradient-vertical)')
+				stop(offset='.4', stop-color='var(--illu-gradient-vertical)', stop-opacity='.5')
+				stop(offset='1', stop-color='var(--illu-gradient-vertical)', stop-opacity='0')
+			radialGradient#paint3_radial_275_880(cx='0', cy='0', r='1', gradientTransform='matrix(0 70 -70 0 70.5 70)', gradientUnits='userSpaceOnUse')
+				stop(stop-color='var(--illu-gradient-vertical)')
+				stop(offset='.4', stop-color='var(--illu-gradient-vertical)', stop-opacity='.5')
+				stop(offset='1', stop-color='var(--illu-gradient-vertical)', stop-opacity='0')
+
+
+
+
+
+
 // Installing/using
 
 mixin installWizard(name, imports)

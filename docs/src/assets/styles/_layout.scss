@@ -221,3 +221,55 @@ a.github-corner {
 
 }
 
+
+.threegrid {
+  display: grid;
+  grid-template-columns: 40% 1fr;
+  grid-template-areas:
+    "image p1"
+    "image p2";
+  gap: 1rem;
+  row-gap: 0;
+  align-items: start;
+
+  .image {
+    grid-area: image;
+	margin: auto;
+	padding: var(--standard-padding);
+  }
+
+  .paragraph-1 {
+    grid-area: p1;
+	margin: 0;
+
+  }
+
+
+  // Medium screens: 50/50, second paragraph below
+  @container (max-width: 900px) {
+    grid-template-columns: 40% 1fr;
+    grid-template-areas:
+      "image p1"
+      "p2 p2";
+
+	.paragraph-1 {
+		margin: auto;
+	}
+
+  }
+
+  // Small screens: image above both paragraphs
+  @container (max-width: 600px) {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "image"
+      "p1"
+      "p2";
+
+	.image {
+		width: 300px;
+		height: 300px;
+	}
+
+  }
+}

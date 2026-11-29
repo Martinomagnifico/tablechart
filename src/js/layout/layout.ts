@@ -2,7 +2,6 @@ import { bar } from "../charts/bar";
 import { column } from "../charts/column";
 import { area, line } from "../charts/line";
 import {
-	AREA_CLASS,
 	BREAK_GAP,
 	GRID_CLASS,
 	HEAD_CLASS,
@@ -15,7 +14,6 @@ import {
 	QUADRANT_CLASS,
 	REFERENCE_CLASS,
 	RULE_CLASS,
-	SERIES_CLASS,
 	LIBRARY_NAME,
 	SHOWN_CLASS,
 	VIEWBOX_WIDTH,
@@ -25,6 +23,9 @@ import { stackReach, stackTotal } from "../shared/stacks";
 import { keepClear, keepInside, thinOut } from "./labels";
 import { measureAll, sizeOf } from "./measure";
 import { inRow, spreadAbove } from "../annotations/reference";
+import { setValuesOf } from "../annotations/reference-place";
+import { CONNECTOR_ROOM, connectAbove } from "../annotations/connectors";
+import { besideChanged, connectBeside, keyForRow, makeRoomBeside, rememberTexts, renderKey, spreadBeside } from "../annotations/side-labels";
 import { along as alongScale, reachOf, squeezeOf } from "../scale/scale";
 import { clipAround, cutOut, rectBox, roundEnds, short, svgEl } from "../draw/svg";
 import type { Scale } from "../scale/axis";
@@ -161,7 +162,10 @@ const showTable = ({ figure, rows, series }: ChartState, config: Config): void =
 /** Pass 3. Needs layout; makes no text, only places it. */
 export const layout = (state: ChartState, config: Config): boolean => {
 	remember(state, config);
-	const done = layoutOne(state, config);
+	let done = layoutOne(state, config);
+
+	// The first render measures labels with `{value}` in them; with their values, the room at the side can differ.
+	if (done && besideChanged(state)) done = layoutOne(state, config);
 	if (done) agree(state.figure, layoutOne);
 	return done;
 };
@@ -188,7 +192,15 @@ const layoutOne = withCrop((state: ChartState, config: Config): boolean => {
 	if (along) {
 		valueScale = valueAxisOf(state, config, along, aspect);
 		if (!valueScale) return false;
+	} else {
+		plot.style.margin = "";
+		const namesUnder = sideways ? null : state.categories[0]?.parentElement;
+		if (namesUnder) namesUnder.style.margin = "";
 	}
+
+	// Room at one side for the labels of two horizontal reference lines or more, before the width is read.
+	rememberTexts(state);
+	const beside = makeRoomBeside(state, along?.numbers ? (along.right ? "right" : "left") : null);
 
 	const widthPx = plot.clientWidth;
 	if (!widthPx) return false;
@@ -241,9 +253,24 @@ const layoutOne = withCrop((state: ChartState, config: Config): boolean => {
 	if (type.numbers === false && values[0]) values[0].dataset.place = "none";
 	const badgeHeight = annotations[0]?.badge ? sizeOf(annotations[0].badge).height * unit : 0;
 
+	// The labels of vertical reference lines in a row: above the bars of a bar chart, or at the top of a chart without axes.
+	// If they do not fit side by side in the width, they go in the key under the chart instead, and the row is not kept.
+	const rowLabels = aboveBarsCase
+		? annotations.flatMap((one) => (one.badge instanceof HTMLElement && one.spec.getAttribute("data-annotation") === "reference" ? [one.badge] : []))
+		: !sideways && !type.axes
+			? annotations.flatMap((one) => (one.badge instanceof HTMLElement && one.spec.getAttribute("data-annotation") === "reference" && one.spec.hasAttribute("data-name") ? [one.badge] : []))
+			: [];
+	const rowInKey = keyForRow(rowLabels, widthPx);
+
 	// A bar chart keeps a row above its first bar for the labels of its reference lines, so they never cover a bar.
-	const referenceBadges = aboveBarsCase ? annotations.flatMap((one) => (one.badge && one.spec.getAttribute("data-annotation") === "reference" ? [one.badge] : [])) : [];
-	const lead = referenceBadges.length ? Math.max(...referenceBadges.map((badge) => sizeOf(badge).height)) * unit + 2 * unit : 0;
+	const referenceBadges = aboveBarsCase && !rowInKey ? rowLabels : [];
+	// With two labels or more, one can move away from its line, so the row has room under the labels for a connector.
+	const connectorRoom = referenceBadges.length > 1 ? CONNECTOR_ROOM * unit : 0;
+	const lead = referenceBadges.length ? Math.max(...referenceBadges.map((badge) => sizeOf(badge).height)) * unit + 2 * unit + connectorRoom : 0;
+
+	// The same in the top row of a chart without axes, for the labels of vertical lines: these lines start under the labels and the room.
+	const topLabels = !aboveBarsCase && !rowInKey ? rowLabels : [];
+	const topLead = topLabels.length > 1 ? Math.max(...topLabels.map((badge) => sizeOf(badge).height)) * unit + CONNECTOR_ROOM * unit : 0;
 
 	// Never less than `--tablechart-min-height` (200px), or what the kind needs: rows that need more than the maximum get it.
 	const height = Math.max(
@@ -290,11 +317,17 @@ const layoutOne = withCrop((state: ChartState, config: Config): boolean => {
 	// With two value axes, the left scale reaches the values of its own series only.
 	const onLeft = leftSeries(state);
 
-	const { extent, depth, steps } = reachOf(
+	const reach = reachOf(
 		state.rightAxis ? [] : segments,
 		rows.flatMap((row) => onLeft.flatMap((seriesIndex) => (row.cells[seriesIndex] ? [row.cells[seriesIndex].value] : []))),
 		state.stacked ? rows.map((row) => stackReach(row, series.length, type.running, state.stack)) : null
 	);
+
+	// The scale also reaches a reference line at a set value, such as a target above every value.
+	const setValues = type.axes ? [] : setValuesOf(annotations);
+	const extent = Math.max(reach.extent, ...setValues);
+	const depth = Math.min(reach.depth, ...setValues);
+	const { steps } = reach;
 
 	const lineSeries = series.flatMap((one, seriesIndex) => (one.chart ? [seriesIndex] : []));
 
@@ -440,11 +473,15 @@ const layoutOne = withCrop((state: ChartState, config: Config): boolean => {
 		sliceRadius: cornerOf(state.figure, unit, "--tablechart-slice-radius"),
 		height,
 		lead,
+		connectorRoom,
+		topLead,
+		beside,
 		unit,
 		labelHeight,
 		badgeHeight,
 		after: rows.length,
 		note: 0,
+		keptEnds: state.keptEnds?.figureWidth === state.figure.clientWidth ? state.keptEnds.ends : null,
 		labels: labelsOf(state.figure, config, lineSeries.length > 0),
 		insideAlign: insideAlign(state.figure),
 		breakAt,
@@ -473,7 +510,6 @@ const layoutOne = withCrop((state: ChartState, config: Config): boolean => {
 		config,
 		checks: state.checks,
 		taken: [],
-		lineHoles: [],
 	};
 
 	// How many elements start one after the other, so the stagger can shrink under `--tablechart-animation-max`.
@@ -496,16 +532,24 @@ const layoutOne = withCrop((state: ChartState, config: Config): boolean => {
 	// Columns and bars of a series turned off in a legend are left out, and the others close up; a line has no values there.
 	const on = series.flatMap((one, seriesIndex) => (one.off ? [] : [seriesIndex]));
 
+	// Some of the series on a copy; the value scale of a bar chart comes back from it, for the annotations.
+	const drawPart = (own: number[]) => {
+		const part: Geometry = { ...geo, own, ...(own.length === 1 && { ...only(own[0]), y: yOf?.(own[0]) ?? y }) };
+		type.draw(part);
+		geo.x = part.x;
+		geo.breakX = part.breakX;
+	};
+
 	if (lineSeries.length) {
 		// The columns first, then the line over them, in the same bands.
 		const bars = on.filter((seriesIndex) => !series[seriesIndex].chart);
 
-		if (bars.length) type.draw({ ...geo, own: bars, ...(bars.length === 1 && { ...only(bars[0]), y: yOf?.(bars[0]) ?? y }) });
+		if (bars.length) drawPart(bars);
 		else svg.appendChild(svgEl("line", { class: RULE_CLASS, x1: 0, x2: VIEWBOX_WIDTH, y1: y(0), y2: y(0) }));
 
 		line.draw({ ...geo, own: lineSeries });
 	} else if (type.groups && on.length < series.length) {
-		type.draw({ ...geo, own: on, ...(on.length === 1 && { ...only(on[0]), y: yOf?.(on[0]) ?? y }) });
+		drawPart(on);
 	} else type.draw(geo);
 
 	// The numbers of a series turned off are not shown.
@@ -586,8 +630,21 @@ const layoutOne = withCrop((state: ChartState, config: Config): boolean => {
 	}
 
 	fitNames(state, config, height, unit);
-	spreadAbove(inRow(annotations, "data-above"), unit, height);
-	spreadAbove(inRow(annotations, "data-top"), unit, height);
+	const aboveLabels = inRow(annotations, "data-above");
+	spreadAbove(aboveLabels, unit, height);
+	connectAbove(svg, aboveLabels, unit, lead, connectorRoom);
+
+	if (beside && beside.side !== "key") {
+		const sideLabels = annotations.flatMap(({ badge }) => (badge instanceof HTMLElement && badge.offsetWidth && badge.hasAttribute("data-side") ? [badge] : []));
+		spreadBeside(sideLabels, unit, base, height);
+		connectBeside(svg, sideLabels, beside, unit, height);
+	}
+
+	// A label that joins another is in the key with that one.
+	renderKey(state, annotations.flatMap(({ badge }) => (badge instanceof HTMLElement && badge.hasAttribute("data-key") && !badge.hidden ? [badge] : [])));
+	const topRow = inRow(annotations, "data-top");
+	spreadAbove(topRow, unit, height);
+	connectAbove(svg, topRow, unit, topLead, topLead ? CONNECTOR_ROOM * unit : 0);
 
 	// A badge is a hole in the marks under it, so the background shows through; one above the bars has its own background.
 	const holes = annotations.flatMap(({ badge }) => {
@@ -635,9 +692,6 @@ const layoutOne = withCrop((state: ChartState, config: Config): boolean => {
 	const framing = [...(grid ? [grid] : []), ...svg.querySelectorAll<SVGElement>(`:scope > .${QUADRANT_CLASS}`)];
 	const holeUnder = textHoles(plot, unit);
 
-	// A growing line keeps its holes in the mask, which follows it as it grows.
-	const grows = state.figure.getAttribute("data-animate") === "grow";
-
 	// A number of a line over columns, or one that crosses a line, has an edge in the background colour rather than a hole under
 	// it: the edge arrives with the number, and a hole would be there before it.
 	if (framing.length || references.length) {
@@ -668,19 +722,6 @@ const layoutOne = withCrop((state: ChartState, config: Config): boolean => {
 	// A trend or a bracket is drawn while the chart builds, so it is kept out of each badge by a clip, from the start: it stops at the
 	// badge rather than running through it until the mask comes. Its arrowhead too.
 	clipAround(svg, holes, VIEWBOX_WIDTH, height, Array.from(svg.querySelectorAll<SVGElement>(`.${LINE_CLASS}, .${HEAD_CLASS}`)));
-
-	// The holes in the lines and areas under open markers are there as the lines arrive.
-	// A line has its own clip as it sweeps in, so it gets a group for this one.
-	if (!grows && geo.lineHoles.length) {
-		const lines = Array.from(svg.querySelectorAll<SVGElement>(`.${SERIES_CLASS}`)).map((path) => {
-			const group = svgEl("g", {});
-			path.before(group);
-			group.append(path);
-			return group;
-		});
-
-		clipAround(svg, geo.lineHoles, VIEWBOX_WIDTH, height, [...lines, ...svg.querySelectorAll<SVGElement>(`.${AREA_CLASS}`)]);
-	}
 
 	// What is kept out of the badges another way stays out of that group: under its mask, a line that is drawn or fades would make
 	// Safari draw the whole group again on each frame. And the mask would wait for it.

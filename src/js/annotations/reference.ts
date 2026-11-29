@@ -1,4 +1,6 @@
 import { POINT_CLASS, REFERENCE_CLASS, VIEWBOX_WIDTH } from "../config";
+import { placeBeside } from "./side-labels";
+import { spreadGroups } from "./spread";
 import { avoidCollisions, overlaps, type Box } from "../layout/collision";
 import { boxOf } from "../layout/labels";
 import { measureAll, sizeOf } from "../layout/measure";
@@ -67,7 +69,7 @@ export const reference: AnnotationType = {
 					...(joins && { "data-joined": "" }),
 					"data-note": geo.note,
 					...(spec.getAttribute("data-line") === "dotted" && { "data-line": "dotted" }),
-					...(across ? { x1: left, x2: right, y1: at, y2: at } : { x1: at, x2: at, y1: top, y2: foot }),
+					...(across ? { x1: left, x2: right, y1: at, y2: at } : { x1: at, x2: at, y1: !geo.frame && geo.topLead ? top + geo.topLead : top, y2: foot }),
 					style: timing("--after", after),
 				}),
 				points
@@ -85,10 +87,22 @@ export const reference: AnnotationType = {
 			const badgeHeight = sizeOf(badge).height * unit;
 			const gap = 4 * unit;
 
+			// In the key under the chart: the label itself is not shown.
+			if (badge.hasAttribute("data-key")) {
+				if (spec.getAttribute("data-line") === "dotted") badge.dataset.line = "dotted";
+				else delete badge.dataset.line;
+				badge.removeAttribute("data-above");
+				badge.removeAttribute("data-top");
+				return;
+			}
+
 			// On a bar chart, above the line, in the row the layout keeps above the first bar; `spreadAbove` moves labels that touch apart.
 			badge.toggleAttribute("data-above", !across && !!geo.lead);
 			if (!across && geo.lead) {
-				placeAt(badge, at, geo.lead - badgeHeight / 2, VIEWBOX_WIDTH, height);
+				placeAt(badge, at, geo.lead - geo.connectorRoom - badgeHeight / 2, VIEWBOX_WIDTH, height);
+				badge.dataset.lineAt = String(at);
+				if (spec.getAttribute("data-line") === "dotted") badge.dataset.line = "dotted";
+				else delete badge.dataset.line;
 				badge.style.setProperty("--after", String(after));
 				if ((asked === "mean" || asked === "median") && !filled) checkAgainst(badge, value, `the ${asked}`, geo, "");
 				return;
@@ -98,15 +112,32 @@ export const reference: AnnotationType = {
 			badge.toggleAttribute("data-top", !across && !geo.frame);
 			if (!across && !geo.frame) {
 				placeAt(badge, at, top + badgeHeight / 2, VIEWBOX_WIDTH, height);
+				badge.dataset.lineAt = String(at);
+				if (spec.getAttribute("data-line") === "dotted") badge.dataset.line = "dotted";
+				else delete badge.dataset.line;
 				geo.taken.push([at - badgeWidth / 2, top, badgeWidth, badgeHeight]);
 				badge.style.setProperty("--after", String(after));
 				if ((asked === "mean" || asked === "median") && !filled) checkAgainst(badge, value, `the ${asked}`, geo, "");
 				return;
 			}
 
-			// A horizontal line: at its right end, on it, above or below it; else the same at its left end.
+
+			// Beside the plot, with room kept for it, clear of the values; `spreadBeside` moves labels that touch apart.
+			if (across && geo.beside && geo.beside.side !== "key" && badge.hasAttribute("data-side")) {
+				placeBeside(badge, geo.beside, geo.beside.side === "right" ? right : left, at, unit, height, right - left);
+				if (spec.getAttribute("data-line") === "dotted") badge.dataset.line = "dotted";
+				else delete badge.dataset.line;
+				badge.style.setProperty("--after", String(after));
+				if ((asked === "mean" || asked === "median") && !filled) checkAgainst(badge, value, `the ${asked}`, geo, "");
+				return;
+			}
+
+			// A horizontal line: at its right end, on it, above or below it; else the same at its left end. After a toggle, only the end
+			// it had, so a click does not move it to the other side.
+			const kept = geo.keptEnds?.[geo.note - 1];
+			const ends = kept === "left" ? [left] : kept === "right" ? [right - badgeWidth] : [right - badgeWidth, left];
 			const candidates: Box[] = across
-				? [right - badgeWidth, left].flatMap((x0): Box[] => [[x0, at - badgeHeight / 2, badgeWidth, badgeHeight], [x0, at - badgeHeight - gap, badgeWidth, badgeHeight], [x0, at + gap, badgeWidth, badgeHeight]])
+				? ends.flatMap((x0): Box[] => [[x0, at - badgeHeight / 2, badgeWidth, badgeHeight], [x0, at - badgeHeight - gap, badgeWidth, badgeHeight], [x0, at + gap, badgeWidth, badgeHeight]])
 				: [...[top, top + badgeHeight, top + 2 * badgeHeight].flatMap((y0): Box[] => [[at - badgeWidth / 2, y0, badgeWidth, badgeHeight], [at + gap, y0, badgeWidth, badgeHeight], [at - gap - badgeWidth, y0, badgeWidth, badgeHeight]])];
 
 			// Clear of the other labels and of the values on the chart.
@@ -120,6 +151,8 @@ export const reference: AnnotationType = {
 			const box = candidates[pick ?? clear ?? 0];
 			geo.taken.push(box);
 			placeAt(badge, box[0] + badgeWidth / 2, box[1] + badgeHeight / 2, VIEWBOX_WIDTH, height);
+			if (across) badge.dataset.end = box[0] === left ? "left" : "right";
+			else delete badge.dataset.end;
 			badge.style.setProperty("--after", String(after));
 
 			// With no room left, a value under the label is left out, as under a note; its tooltip still has it.
@@ -133,46 +166,17 @@ export const reference: AnnotationType = {
 export const inRow = (annotations: { badge?: Element | null }[], row: "data-above" | "data-top"): HTMLElement[] =>
 	annotations.flatMap(({ badge }) => (badge instanceof HTMLElement && badge.offsetWidth && badge.hasAttribute(row) ? [badge] : []));
 
-/**
- * The labels in one row, each centred on its line. Labels that would touch move apart, each only as far as needed,
- * and at most until its edge is just beside its own line; all stay inside the chart.
- */
+/** The labels in one row: labels that would touch move apart, centred on their lines, inside the chart. */
 export const spreadAbove = (badges: HTMLElement[], unit: number, height: number): void => {
-	const gap = 6 * unit;
-	const beside = 3 * unit;
 	const items = badges
-		.map((badge) => ({ badge, width: sizeOf(badge).width * unit, x: (Number.parseFloat(badge.style.left) / 100) * VIEWBOX_WIDTH }))
-		.sort((first, second) => first.x - second.x)
-		.map((item) => ({ ...item, at: item.x, reach: item.width / 2 + beside }));
+		.map((badge) => {
+			const x = (Number.parseFloat(badge.style.left) / 100) * VIEWBOX_WIDTH;
+			return { badge, size: sizeOf(badge).width * unit, at: Number(badge.dataset.lineAt ?? x) || x };
+		})
+		.sort((first, second) => first.at - second.at);
 
-	// A few passes, as a push between two labels can make one touch the next.
-	for (let pass = 0; pass < items.length * 2; pass++) {
-		let moved = false;
+	const middles = spreadGroups(items, 6 * unit, 0, VIEWBOX_WIDTH);
 
-		for (let index = 1; index < items.length; index++) {
-			const left = items[index - 1];
-			const right = items[index];
-			const overlap = left.at + left.width / 2 + gap - (right.at - right.width / 2);
-			if (overlap <= 0.01) continue;
-
-			// Half each, or more for one if the other is already beside its line.
-			const leftRoom = left.at - (left.x - left.reach);
-			const rightRoom = right.x + right.reach - right.at;
-			const leftShare = Math.min(leftRoom, Math.max(overlap / 2, overlap - rightRoom));
-			left.at -= leftShare;
-			right.at += overlap - leftShare;
-			moved = true;
-		}
-
-		if (!moved) break;
-	}
-
-	// Kept inside the chart: a label past an edge pushes the ones beside it along.
-	for (const [index, item] of items.entries()) item.at = Math.max(item.at, item.width / 2, index ? items[index - 1].at + items[index - 1].width / 2 + gap + item.width / 2 : 0);
-	for (let index = items.length - 1; index >= 0; index--) {
-		const item = items[index];
-		item.at = Math.min(item.at, VIEWBOX_WIDTH - item.width / 2, index < items.length - 1 ? items[index + 1].at - items[index + 1].width / 2 - gap - item.width / 2 : Number.POSITIVE_INFINITY);
-	}
-
-	for (const { badge, at } of items) placeAt(badge, at, (Number.parseFloat(badge.style.top) / 100) * height, VIEWBOX_WIDTH, height);
+	for (const [index, { badge }] of items.entries())
+		placeAt(badge, middles[index], (Number.parseFloat(badge.style.top) / 100) * height, VIEWBOX_WIDTH, height);
 };

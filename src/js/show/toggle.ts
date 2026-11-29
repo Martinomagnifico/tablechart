@@ -1,6 +1,6 @@
 // A legend with toggles: a click, Enter or Space on a name turns its series off or on again.
 import { build, unbuild } from "../build/build";
-import { type Config, NAME_CLASS, SHOWN_CLASS, VIEWBOX_WIDTH } from "../config";
+import { CATEGORIES_CLASS, type Config, NAME_CLASS, SHOWN_CLASS, VIEWBOX_WIDTH } from "../config";
 import { holdLegend, legendSpotOf, releaseLegend } from "../layout/legend-place";
 import { sizeOf } from "../layout/measure";
 import { animated } from "../shared/settings";
@@ -21,9 +21,12 @@ export const toggled = (off: ReadonlySet<number>, series: number, count: number)
 	return next.size < count ? next : null;
 };
 
+// A name in a legend, or a slice in the key of a donut or pie.
+const NAMES = `:is(.${NAME_CLASS}, .${CATEGORIES_CLASS} > span)[role="button"]`;
+
 const nameOf = (event: Event): HTMLElement | null => {
 	const target = event.target as Element | null;
-	return target?.closest?.<HTMLElement>(`.${NAME_CLASS}[role="button"]:not([aria-disabled="true"])`) ?? null;
+	return target?.closest?.<HTMLElement>(`${NAMES}:not([aria-disabled="true"])`) ?? null;
 };
 
 const seriesOf = (name: HTMLElement): number => Number(name.dataset.series) - 1;
@@ -55,7 +58,7 @@ export const listenToLegend = (figure: HTMLElement, press: (series: number) => v
 	// Safari shows a selection on a quick second press, also with user-select: none.
 	const quickPress = (event: MouseEvent) => {
 		const target = event.target as Element | null;
-		if (event.detail > 1 && target?.closest?.(`.${NAME_CLASS}[role="button"]`)) event.preventDefault();
+		if (event.detail > 1 && target?.closest?.(NAMES)) event.preventDefault();
 	};
 
 	figure.addEventListener("click", click);
@@ -71,9 +74,10 @@ export const listenToLegend = (figure: HTMLElement, press: (series: number) => v
 
 /** The legend is made again, so the focus goes to the new name of the series or group that was pressed. */
 export const focusName = (figure: HTMLElement, series: number | string): void => {
-	const names = figure.querySelectorAll<HTMLElement>(`.${NAME_CLASS}[role="button"]`);
+	const names = figure.querySelectorAll<HTMLElement>(NAMES);
 	const named = [...names].find((name) => (typeof series === "string" ? name.dataset.group === series : name.dataset.series === String(series + 1)));
-	named?.focus();
+	// Without a scroll: the name is where it was clicked, and Safari would otherwise scroll the page a little.
+	named?.focus({ preventScroll: true });
 };
 
 // The chart built again with `off` and `groupsOff`; the marks that stay move from where they were. See `toggleSeries`.
@@ -91,10 +95,18 @@ const rebuild = (
 	// In layout pixels, from the width of the plot: a slide deck can scale the chart, and when an axis goes the plot gets wider.
 	const pixels = ((state.svg.viewBox.baseVal?.height ?? 0) * state.plot.clientWidth) / VIEWBOX_WIDTH;
 	const figureWidth = state.figure.clientWidth;
+
+	// While the old chart goes and the new one is not rendered yet, the page is shorter for a moment; scrolled to its end, the
+	// browser would scroll it back. The scroll is put back once the new chart is rendered, before anything is painted.
+	const scroll = [window.scrollX, window.scrollY];
+
 	const next = build(state.figure, config, kind, off, groupsOff);
 	if (!next) return null;
 
 	if (pixels) next.keptHeight = { pixels, figureWidth };
+
+	// A label of a reference line stays at the end of its line it had: a click does not send it to the other side.
+	next.keptEnds = { ends: state.annotations.map(({ badge }) => (badge instanceof HTMLElement ? badge.dataset.end : undefined)), figureWidth };
 
 	// The names beside bars keep their room, so the bars do not move when rows with long names leave.
 	const widest = Math.max(state.keptNames ?? 0, ...state.categories.filter((name) => !name.hidden).map((name) => sizeOf(name).width));
@@ -114,6 +126,7 @@ const rebuild = (
 	}
 
 	releaseLegend(next.figure);
+	if (window.scrollX !== scroll[0] || window.scrollY !== scroll[1]) window.scrollTo(scroll[0], scroll[1]);
 
 	if (before) morph(before, next);
 	focusName(next.figure, pressed);

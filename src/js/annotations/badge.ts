@@ -24,23 +24,62 @@ export const createBadge = (spec: HTMLElement, plot: HTMLElement): HTMLElement =
 // The text of a badge with `{value}` as it was written, per piece of text, so a new layout fills in the new value.
 const templates = new WeakMap<Text, string>();
 
+// The badges whose text in brackets is in a span of its own.
+const split = new WeakSet<HTMLElement>();
+
+export const BRACKET_ATTRIBUTE = "data-bracket";
+
+/** Once per badge: each text in brackets, such as " of all" in "Mean[ of all]: 54", in a span, so a toggle can narrow it as it goes. */
+const splitBrackets = (badge: HTMLElement): void => {
+	if (split.has(badge)) return;
+	split.add(badge);
+
+	const walker = document.createTreeWalker(badge, NodeFilter.SHOW_TEXT);
+	const nodes: Text[] = [];
+	for (let node = walker.nextNode() as Text | null; node; node = walker.nextNode() as Text | null) if (/\[[^\]]*\]/.test(node.data)) nodes.push(node);
+
+	for (const node of nodes) {
+		const parts = node.data.split(/(\[[^\]]*\])/);
+		const pieces = parts.flatMap((part): Node[] => {
+			if (!part) return [];
+			if (!part.startsWith("[")) return [document.createTextNode(part)];
+			const bracket = document.createElement("span");
+			bracket.setAttribute(BRACKET_ATTRIBUTE, "");
+			bracket.textContent = part.slice(1, -1);
+			return [bracket];
+		});
+		node.replaceWith(...pieces);
+	}
+};
+
 /**
- * Puts `value` in the place of `{value}` in the text of a badge, and leaves out the text in brackets if `met`, such as " of all"
- * in "Mean[ of all]: 54"; else only the brackets. False if its text has no `{value}`.
+ * Puts `value` in the place of `{value}` in the text of a badge. If `met`, the text in brackets is not shown, such as " of all"
+ * in "Mean[ of all]: 54"; else only the brackets are left out. False if its text has no `{value}`.
  */
 export const fillLabel = (badge: HTMLElement, value: string, met = false): boolean => {
+	splitBrackets(badge);
 	let filled = false;
 	const walker = document.createTreeWalker(badge, NodeFilter.SHOW_TEXT);
 
 	for (let node = walker.nextNode() as Text | null; node; node = walker.nextNode() as Text | null) {
 		const template = templates.get(node) ?? node.data;
-		if (!template.includes("{value}") && !template.includes("[")) continue;
+		if (!template.includes("{value}")) continue;
 		templates.set(node, template);
-		node.data = template.split("{value}").join(value).replace(/\[([^\]]*)\]/g, met ? "" : "$1");
-		filled ||= template.includes("{value}");
+		node.data = template.split("{value}").join(value);
+		filled = true;
 	}
 
+	badge.toggleAttribute("data-met", met);
 	return filled;
+};
+
+/** The text of a badge as it shows, without the text in brackets if that is not shown. */
+export const shownText = (badge: HTMLElement): string => {
+	const walker = document.createTreeWalker(badge, NodeFilter.SHOW_TEXT);
+	let text = "";
+	for (let node = walker.nextNode() as Text | null; node; node = walker.nextNode() as Text | null)
+		if (!(badge.hasAttribute("data-met") && node.parentElement?.hasAttribute(BRACKET_ATTRIBUTE))) text += node.data;
+	return text;
 };
 
 /** The author's number always wins; a mismatch is only reported in the console. A number without `%` may be off by its last decimal place. */

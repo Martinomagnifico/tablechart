@@ -141,7 +141,7 @@
 			transition-delay: calc(var(--after) * #{$stagger});
 		}
 
-		:where(.tablechart-reference) {
+		:where(.tablechart-reference, .tablechart-reference-connector) {
 			opacity: 0;
 			transition: opacity calc(0.3s / #{$speed}) ease;
 			transition-delay: calc(var(--after) * #{$stagger} + calc(0.35s / #{$speed}));
@@ -247,7 +247,7 @@
 		:where(.tablechart-grid[data-gap], .tablechart-quadrant[data-gap]) {
 			stroke-opacity: 0;
 		}
-		:where(.tablechart-reference),
+		:where(.tablechart-reference, .tablechart-reference-connector),
 		:where(.tablechart-value),
 		:where(.tablechart-name),
 		:where(.tablechart-legend),
@@ -288,7 +288,7 @@
 			opacity: 1;
 			transition: none;
 		}
-		:where(.tablechart-point, .tablechart-halo[data-kind="point"], .tablechart-hole:not([data-for])) {
+		:where(.tablechart-point, .tablechart-halo[data-kind="point"]) {
 			opacity: 0;
 			transform: translateY(var(--rise, 0));
 			transition: transform #{$rise} #{$easing}, opacity calc(0.15s / #{$speed}) ease;
@@ -304,7 +304,7 @@
 		:where(.tablechart-series, .tablechart-halo[data-kind="line"], .tablechart-area) {
 			transform: scaleY(1);
 		}
-		:where(.tablechart-point, .tablechart-halo[data-kind="point"], .tablechart-hole:not([data-for])) {
+		:where(.tablechart-point, .tablechart-halo[data-kind="point"]) {
 			opacity: 1;
 			transform: none;
 		}
@@ -355,7 +355,7 @@
 		:where(.tablechart-name[data-place="legend"]) {
 			transition-property: opacity;
 		}
-		:where(.tablechart-reference) {
+		:where(.tablechart-reference, .tablechart-reference-connector) {
 			opacity: 1;
 			transition-property: stroke-opacity;
 		}
@@ -367,17 +367,12 @@
 		:where(.tablechart-hole[data-for="badge"]) {
 			transition-duration: 0s;
 		}
-		// Around a point: on when the point is nearly there, so the line does not look broken.
-		:where(.tablechart-hole:not([data-for])) {
-			transition: opacity 0s linear;
-			transition-delay: calc(var(--i) * #{$stagger} + 0.048 * #{$duration} + 0.7 * #{$fade});
-		}
 	}
 
 	// Once built, a later change of colour, such as to dark mode, is at once rather than with the timing of the build.
 	:where([data-animate].is-built:not([data-steps])) {
 		#{$label},
-		:where(.tablechart-name, .tablechart-legend, .tablechart-badge, .tablechart-centre, .tablechart-reference, .tablechart-head) {
+		:where(.tablechart-name, .tablechart-legend, .tablechart-badge, .tablechart-centre, .tablechart-reference, .tablechart-reference-connector, .tablechart-head) {
 			transition: none;
 		}
 	}
@@ -402,16 +397,12 @@
 	[data-animate]:not([data-steps]):not(.is-shown) .tablechart-name[data-place="legend"] {
 		opacity: 0;
 	}
-	[data-animate]:not([data-steps]):not(.is-shown) .tablechart-reference {
+	[data-animate]:not([data-steps]):not(.is-shown) :is(.tablechart-reference, .tablechart-reference-connector) {
 		stroke-opacity: 0;
 	}
 
 	[data-animate]:not([data-steps]):not(.is-shown) .tablechart-head {
 		fill-opacity: 0;
-	}
-
-	:where([data-animate="grow"]:is([data-chart="line"], [data-chart="area"]):not([data-steps])) :where(.tablechart-hole:not([data-for])) {
-		transition: transform #{$rise} #{$easing}, opacity 0s linear #{$rise};
 	}
 
 	// A chart in a sequence waits hidden and fades in as its marks start to build.

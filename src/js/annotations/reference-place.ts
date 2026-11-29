@@ -57,6 +57,15 @@ const amongNames = (asked: string, shown: Row[], geo: Geometry, quiet: boolean):
 	return { value: level, at: here + share * (next - here), across: false };
 };
 
+/** The series a reference line counts: the one in `data-series` (from 1), or else the first that is on; on a stacked chart, the totals. */
+const seriesOf = (spec: Element, geo: Geometry): number => {
+	if (geo.stacked) return 0;
+	const asked = Number(spec.getAttribute("data-series"));
+	if (asked >= 1 && asked <= geo.series.length) return asked - 1;
+	const first = geo.series.findIndex((one) => !one.off && !one.group);
+	return Math.max(first, 0);
+};
+
 /** Where the line of `spec` goes; null, with a warning unless `quiet`, if it has no number. */
 export const referencePlace = (spec: Element, geo: Geometry, quiet = false): ReferencePlace | null => {
 	const shown = geo.rows.filter((row) => !row.isTotal && !row.missing);
@@ -68,8 +77,9 @@ export const referencePlace = (spec: Element, geo: Geometry, quiet = false): Ref
 	else {
 		// `data-axis="y"` on a scatter chart: a line across, at a value of the axis up. The mean and the median are of that column.
 		const up = Boolean(geo.frame) && spec.getAttribute("data-axis") === "y";
-		const column = geo.frame ? (geo.series.flatMap((one, seriesIndex) => (one.group ? [] : [seriesIndex]))[up ? 1 : 0] ?? 0) : 0;
-		const value = valueOf(asked, shown.map((row) => row.cells[column]?.value ?? row.value), shown.map(() => 1));
+		const column = geo.frame ? (geo.series.flatMap((one, seriesIndex) => (one.group ? [] : [seriesIndex]))[up ? 1 : 0] ?? 0) : seriesOf(spec, geo);
+		const counted = geo.stacked ? shown : shown.filter((row) => !row.cells[column]?.missing);
+		const value = valueOf(asked, counted.map((row) => row.cells[column]?.value ?? row.value), counted.map(() => 1));
 		place = value === null ? null : { value, at: geo.x && !up ? geo.x(value) : geo.y(value), across: up || !geo.x };
 	}
 
@@ -95,3 +105,14 @@ export const meetingOf = (spec: Element, place: ReferencePlace, geo: Geometry): 
 	const joins = others.slice(0, index).find(meets);
 	return { joins, met: !!joins || others.slice(index + 1).some(meets) };
 };
+
+/**
+ * The set values of reference lines along the value scale, such as a target of 90; not a mean or median, which are among the values.
+ * The scale reaches them, so their lines stay in the chart, also when a toggle leaves only lower values.
+ */
+export const setValuesOf = (annotations: { spec: Element }[]): number[] =>
+	annotations.flatMap(({ spec }) => {
+		if (spec.getAttribute("data-annotation") !== "reference" || spec.hasAttribute("data-name") || spec.hasAttribute("data-axis")) return [];
+		const value = Number.parseFloat(spec.getAttribute("data-value") ?? "");
+		return Number.isFinite(value) ? [value] : [];
+	});

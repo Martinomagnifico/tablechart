@@ -1,6 +1,6 @@
 // The moves themselves: fading in, fading out, moving a shape, and changing the shape of paths.
 import { followBar, isCovered } from "../../layout/reference-covers";
-import { RULE_CLASS } from "../../config";
+import { HALO_CLASS, POINT_CLASS, RULE_CLASS } from "../../config";
 import { dashOf } from "../../colour/edges/lines";
 import { openSides } from "../../colour/edges/sides";
 import type { Box } from "./snapshot";
@@ -11,11 +11,12 @@ const EASE = "cubic-bezier(0.33, 1, 0.68, 1)";
 const easeOut = (progress: number): number => 1 - (1 - progress) ** 3;
 
 // One start for every move of a toggle, so moves made frame by frame, such as a line and its label, keep step from the first frame.
-let started = 0;
+// It is the first frame after the click, where the animations of the browser start too; null until that frame.
+let started: number | null = 0;
 
 /** Starts the clock of the moves of one toggle. */
 export const startMoves = (): void => {
-	started = performance.now();
+	started = null;
 };
 
 /**
@@ -24,11 +25,13 @@ export const startMoves = (): void => {
  * on a clock of its own, so moves that must keep in step are made frame by frame on this one.
  */
 export const eachFrame = (duration: number, step: (progress: number) => void, done?: () => void, alive?: () => boolean): void => {
-	const start = started || performance.now();
+	const own = started === 0 ? performance.now() : null;
 
 	const frame = (now: number) => {
 		if (alive && !alive()) return;
-		const progress = Math.min((now - start) / duration, 1);
+		if (started === null) started = now;
+		const start = own ?? started;
+		const progress = Math.min(Math.max((now - start) / duration, 0), 1);
 		step(easeOut(progress));
 		if (progress < 1) requestAnimationFrame(frame);
 		else done?.();
@@ -41,7 +44,8 @@ export const eachFrame = (duration: number, step: (progress: number) => void, do
 export const fadeAlong = (element: HTMLElement | SVGElement, from: number, to: number, duration: number, done?: () => void): void => {
 	element.style.opacity = String(from);
 	eachFrame(duration, (progress) => element.style.setProperty("opacity", String(from + (to - from) * progress)), () => {
-		element.style.removeProperty("opacity");
+		// A copy that faded out stays out until it is removed, which can be a frame later.
+		if (!(to === 0 && element.closest("[data-ghost]"))) element.style.removeProperty("opacity");
 		done?.();
 	});
 };
@@ -169,6 +173,9 @@ export interface FadeOut {
 }
 
 // A copy of what is gone, in the new drawing, that fades out where it was and is then removed.
+/** The share of a move in which a mark that goes fades out. */
+export const FADE_SHARE = 0.6;
+
 export const fadeOut = (element: Element, into: Element, duration: number, options: FadeOut = {}): Element => {
 	const { first = false, place, from, stay = false, edge = true } = options;
 	const ghost = element.cloneNode(true) as Element;
@@ -178,6 +185,9 @@ export const fadeOut = (element: Element, into: Element, duration: number, optio
 
 	const release = keepPattern(ghost, element, into);
 	ghost.setAttribute("data-ghost", "");
+
+	// Without the transitions of the build, such as the delayed fade of a point, which would hold back a fade frame by frame.
+	(ghost as SVGElement).style.transition = "none";
 
 	if (first) into.prepend(ghost);
 	else into.append(ghost);
@@ -189,15 +199,19 @@ export const fadeOut = (element: Element, into: Element, duration: number, optio
 
 	// From its own opacity, such as that of a gridline, unless it was still fading.
 	const start = from === undefined ? {} : faded(from);
-	const fade = ghost.animate([start, stay ? {} : faded()], { duration: stay ? duration : duration * 0.6, easing: EASE });
+	const fade = ghost.animate([start, stay ? {} : faded()], { duration: stay ? duration : duration * FADE_SHARE, easing: EASE });
 	if (edge && !stay) fadeEdge(ghost, fade);
 
 	fade.onfinish = () => {
-		const group = ghost.parentElement;
+		let group = ghost.parentElement;
 		ghost.remove();
 
-		// A copy that was put in a group of its own copies, such as a point, takes that group along.
-		if (group?.hasAttribute("data-ghost") && !group.childElementCount) group.remove();
+		// A copy that was put in groups of copies, such as a point or the path of an area, takes those groups along.
+		while (group?.hasAttribute("data-ghost") && !group.childElementCount) {
+			const above: HTMLElement | null = group.parentElement;
+			group.remove();
+			group = above;
+		}
 		release();
 	};
 
@@ -273,7 +287,7 @@ export const resize = (element: Element, from: Box, to: Box, duration: number): 
 // A shape moves, and a bar also scales, from its old box to its new one.
 export const move = (element: Element, from: Box, to: Box, duration: number): void => {
 	// A bar under a reference line in the background colour too, so the clip of that line follows it.
-	if (element.tagName === "rect" && (element.hasAttribute("data-plain") || element.hasAttribute("data-edge") || isCovered(element))) {
+	if (element.tagName === "rect" && !element.classList.contains(POINT_CLASS) && (element.hasAttribute("data-plain") || element.hasAttribute("data-edge") || isCovered(element))) {
 		resize(element, from, to, duration);
 		return;
 	}
@@ -281,8 +295,9 @@ export const move = (element: Element, from: Box, to: Box, duration: number): vo
 	const [fromX, fromY, fromWidth, fromHeight] = from;
 	const [toX, toY, toWidth, toHeight] = to;
 
-	// A round shape, such as a point, only moves, from its old centre to its new one.
-	const round = element.tagName !== "rect" && element.tagName !== "line";
+	// A round shape, and a point of any shape, only moves, from its old centre to its new one.
+	const point = element.matches(`.${POINT_CLASS}, .${HALO_CLASS}[data-kind="point"]`);
+	const round = point || (element.tagName !== "rect" && element.tagName !== "line");
 	const scaleX = round || !toWidth ? 1 : fromWidth / toWidth;
 	const scaleY = round || !toHeight ? 1 : fromHeight / toHeight;
 	const shiftX = round ? fromX + fromWidth / 2 - (toX + toWidth / 2) : fromX - toX * scaleX;
@@ -291,6 +306,15 @@ export const move = (element: Element, from: Box, to: Box, duration: number): vo
 	if (still) return;
 
 	const style = (element as SVGElement).style;
+
+	// A point moves frame by frame, on the clock of the lines and areas it is on, so it stays on them.
+	if (point) {
+		const write = (left: number) => (style.translate = `${shiftX * left}px ${shiftY * left}px`);
+		write(1);
+		eachFrame(duration, (progress) => write(1 - progress), () => style.removeProperty("translate"), () => element.isConnected);
+		return;
+	}
+
 	style.transformBox = "view-box";
 	style.transformOrigin = "0 0";
 	const start = { transform: `matrix(${scaleX},0,0,${scaleY},${shiftX},${shiftY})` };

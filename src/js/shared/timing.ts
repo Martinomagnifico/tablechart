@@ -7,7 +7,7 @@ export const STOP = "cubic-bezier(0.3, 0.3, 0.6, 1)";
  * `run` is the share of the neighbouring slices that sweep as one, less than 1 on a step.
  */
 export const sweepTiming = (from: number, share: number, run = 1) => {
-	if (from + share < run - 1e-4) return { start: from, span: share, easing: "linear" };
+	if (!share || from + share < run - 1e-4) return { start: from, span: share, easing: "linear" };
 
 	// The last slice gets extra time to slow down, up to its own share: it starts at the even speed and ends at rest.
 	const extra = Math.min(share, 0.1);

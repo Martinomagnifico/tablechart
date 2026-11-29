@@ -66,7 +66,8 @@ const ring = (fill?: number): ChartType => ({
 
 		const parts = slices(rows);
 		const inside = fill === 1 && svg.closest("[data-chart]")?.getAttribute("data-chart-labels") !== "outside";
-		const whole = parts.reduce((sum, row) => sum + Math.abs(row.value), 0);
+		// A slice that is turned off keeps its place, with no length, so a toggle grows it from there or shrinks it to there.
+		const whole = parts.reduce((sum, row) => sum + (row.off ? 0 : Math.abs(row.value)), 0);
 		if (!whole) return;
 
 		// Room all round for a label outside the ring and its leader.
@@ -100,7 +101,7 @@ const ring = (fill?: number): ChartType => ({
 				return;
 			}
 
-			const share = Math.abs(row.value) / whole;
+			const share = row.off ? 0 : Math.abs(row.value) / whole;
 			const own = sweepTiming(before, share);
 			const timed = `--share:${share.toFixed(4)}; --start:${own.start.toFixed(4)}; --span:${own.span.toFixed(4)};`;
 			const arc = share * circumference;
@@ -131,6 +132,14 @@ const ring = (fill?: number): ChartType => ({
 			const sin = Math.sin(middle);
 			label.style.setProperty("--start", own.start.toFixed(4));
 			label.style.setProperty("--span", own.span.toFixed(4));
+
+			if (row.off) {
+				label.dataset.place = "none";
+				run += arc;
+				before += share;
+				part += 1;
+				return;
+			}
 
 			const width = sizeOf(label).width * unit;
 

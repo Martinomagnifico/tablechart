@@ -9,6 +9,7 @@ import { writeNumber } from "../shared/numbers";
 import type { Squeeze } from "../scale/scale";
 import { alignScales, steadyScales } from "../scale/align";
 import { heightRange, turnedOn } from "../shared/settings";
+import { setValuesOf } from "../annotations/reference-place";
 import { htmlEl, placeAt, short, svgEl } from "../draw/svg";
 
 type ChartAxes = NonNullable<ChartState["axes"]>;
@@ -34,6 +35,9 @@ export const valueAxisOf = (state: ChartState, config: Config, along: ChartAxes,
 		: segs.some((segment) => segment.kind === "up" || segment.kind === "down")
 			? segs.flatMap((segment) => [segment.from, segment.to])
 			: valuesOf(rows, leftSeries(state));
+
+	// With the set values of reference lines, such as a target, so their lines stay in the chart.
+	all.push(...setValuesOf(state.annotations));
 
 	// A chart whose scale floats fits its values; the others reach zero.
 	const zero = type.floats ? [] : [0];

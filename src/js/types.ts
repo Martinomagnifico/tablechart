@@ -23,6 +23,9 @@ export interface Cell {
 	/** No number, such as "n/a": no mark, and the label says what the cell says. Counts as zero. */
 	missing: boolean;
 	value: number;
+
+	/** Missing only because its series is turned off in a legend: it keeps its place in a stack, for the next toggle. */
+	off?: boolean;
 }
 
 export interface Row extends Cell {
@@ -43,6 +46,9 @@ export interface Row extends Cell {
 	/** Copied to everything drawn for the row, so one class styles all of it. */
 	classes: string[];
 	isTotal: boolean;
+
+	/** A total row with `{total}`: the sum of the rows that are shown, rather than a number of its own. */
+	sums?: boolean;
 
 	/** The stagger counts from here. */
 	slot: number;
@@ -144,6 +150,15 @@ export interface Geometry {
 	/** On a bar chart, the room above the first bar, such as for the label of a reference line; 0 without it. */
 	lead: number;
 
+	/** The part of `lead` under the labels, for the connectors to their lines; 0 with fewer than two labels. */
+	connectorRoom: number;
+
+	/** On a chart without axes, where vertical reference lines start, under the row of their labels; 0 with fewer than two labels. */
+	topLead: number;
+
+	/** The side where the labels of horizontal reference lines go, with room kept for them; null if they go on their lines. */
+	beside: import("./annotations/side-labels").Beside | null;
+
 	/** viewBox units per screen pixel. */
 	unit: number;
 	labelHeight: number;
@@ -154,6 +169,9 @@ export interface Geometry {
 
 	/** An annotation's number in the figure, from 1, set as `data-note` on its marks. Zero for the chart. */
 	note: number;
+
+	/** After a toggle, at the same width: the end of its line each label of a reference line had, by annotation; null otherwise. */
+	keptEnds: (string | undefined)[] | null;
 
 	/** Where the break's mark goes, as a value. Null when the scale runs straight through. */
 	breakAt: number | null;
@@ -220,7 +238,6 @@ export interface Geometry {
 	taken: [number, number, number, number][];
 
 	/** Holes in the lines and areas, such as under an open marker: the core leaves them out with a clip, from the start. */
-	lineHoles: SVGElement[];
 }
 
 export interface Check {
@@ -417,6 +434,9 @@ export interface ChartState {
 
 	/** The height of the drawing in layout pixels before a legend toggle, kept while the figure has the same width, so the legend stays in place. */
 	keptHeight?: { pixels: number; figureWidth: number };
+
+	/** The ends of their lines the labels of reference lines had before a toggle, kept at the same width of the figure. */
+	keptEnds?: { ends: (string | undefined)[]; figureWidth: number };
 
 	/** The widest name beside the bars before a legend toggle, in pixels, so the bars keep their place when rows with long names leave. */
 	keptNames?: number;

@@ -3,11 +3,13 @@ import type { ChartState } from "../../types";
 import { putMasksOn, takeMasksOff } from "../shown";
 import { baselineDrift } from "./drift";
 import { morphMarks } from "./marks";
+import { followConnectors } from "./connector-follow";
 import { startMoves } from "./animate";
 import { morphBadges } from "./badges";
 import { morphNames } from "./names";
+import { morphSlices } from "./slices";
 import { mapBetween } from "./paths";
-import { frameOf, type Snapshot } from "./snapshot";
+import { followPage, frameOf, type Snapshot } from "./snapshot";
 import { stackMoves } from "./stacks";
 import { morphTexts } from "./texts";
 
@@ -28,7 +30,8 @@ export const moveTime = (figure: HTMLElement): number => {
 };
 
 /** Moves the marks and numbers of the new layout from where they were in `before`. */
-export const morph = (before: Snapshot, state: ChartState): void => {
+export const morph = (snapshot: Snapshot, state: ChartState): void => {
+	const before = followPage(snapshot, state);
 	const duration = moveTime(state.figure);
 	startMoves();
 	const frame = frameOf(state);
@@ -36,9 +39,11 @@ export const morph = (before: Snapshot, state: ChartState): void => {
 	const baseline = baselineDrift(before, state, mapping);
 	const stacks = stackMoves(before, state, mapping);
 	morphMarks(before, state, mapping, baseline, stacks, duration);
+	morphSlices(before, state, duration);
 	morphTexts(before, state, frame, baseline, stacks, duration);
 	morphNames(before, state, duration);
 	morphBadges(before, state, frame, duration);
+	followConnectors(state, duration);
 
 	// Under a mask, Safari draws the whole group again on every frame, so the masks wait until the moves are done, as in the build.
 	if (!state.svg.querySelector('[mask^="url(#tablechart-cut-"]')) return;

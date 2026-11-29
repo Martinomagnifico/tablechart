@@ -22,7 +22,12 @@ const textBoxes = (state: ChartState, unit: number): Box[] => {
 
 		const tall = (bounds.height * unit) / lines;
 		const y = (bounds.top - plot.top) * unit + (bounds.height * unit - tall) / 2 - unit;
-		return [[(bounds.left - plot.left) * unit - 3 * unit, y, bounds.width * unit + 6 * unit, tall + 2 * unit]];
+		const width = bounds.width * unit + 6 * unit;
+
+		// A number that fades out closes its gap as it fades, so the line grows back under it instead of at once at the end.
+		const shown = text.hasAttribute("data-ghost") ? Number(getComputedStyle(text).opacity) : 1;
+		const left = (bounds.left - plot.left) * unit - 3 * unit + (width * (1 - shown)) / 2;
+		return [[left, y, width * shown, tall + 2 * unit]];
 	});
 };
 

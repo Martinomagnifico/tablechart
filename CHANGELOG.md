@@ -11,6 +11,9 @@
 - Colours by group on bar and column charts, with `data-group`.
 
 ### Some more additions:
+- Legend toggles on donuts and pies: a click on a slice name turns that slice off and on.
+- `{total}` in the total row of a donut or pie: the sum of the slices that are on.
+- On a bar chart, a label of a reference line that moves away from its line gets a connector to it.
 - A warning for series that look nearly the same (with debug only).
 - `autocontrast` and `data-chart-autocontrast`, to turn off contrast adjustments, all or by part.
 - `--tablechart-bar-border-color`: a border in your own colour, also without autocontrast.
@@ -25,6 +28,7 @@
 - Documentation changes: a more logical structure.
 
 ### Changed
+- An open marker is filled with the colour behind the chart, instead of a hole in the lines and areas under it. It builds and moves more smoothly.
 - `--tablechart-bar-edge` and `--tablechart-bar-edge-width` are now `--tablechart-bar-border` and `--tablechart-bar-border-width`. The old names still work.
 - `--tablechart-point-color` is now `--tablechart-marker-color`. The old name still works.
 - `--tablechart-marker-ease`, `--tablechart-annotation-duration` and `--tablechart-queue-duration` now start with `--tablechart-animation-`, and `--tablechart-waterfall-stagger-factor` is `--tablechart-animation-waterfall-factor`. The old names still work.
@@ -44,6 +48,13 @@
 - With legend toggles, the name of the last series that is on cannot be clicked or focused, because it cannot be turned off.
 
 ### Fixed
+- On a legend toggle, points and their numbers move in step with their lines and areas, also after a quick second click. Lines and areas first made a small step back.
+- On a bar chart with several series, a reference line stays vertical after a legend toggle. It went across the chart.
+- On a stacked chart, a mean or median line counts the totals of the parts that are on.
+- The scale reaches a reference line at a set value, such as a target, so the line stays in the chart.
+- An area of a stack collapses onto the area under it on a toggle, and grows from it when it comes back. The areas never show a gap or an overlap while they move, also after quick clicks.
+- A mean or median line on a chart with several series counts the first series that is on, also when the first series is off.
+- The gap in a reference line for a number that fades out on a toggle closes as the number fades.
 - A long hidden table no longer makes the page or a slide higher. It runs up from the bottom of the chart, so a Reveal slide with a long table is centred again.
 - The label of a horizontal reference line stays clear of other labels, also on a low chart. Without room, it went on top of the first label.
 - The gaps between the slices of a donut or pie grow with the ring, not with the width of the chart.

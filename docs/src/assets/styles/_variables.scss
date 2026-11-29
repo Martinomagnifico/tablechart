@@ -180,9 +180,16 @@
 		--standard-padding: var(--padding-large);
 		--doc-sidebar-width: 256px;
 	}
+
+	--pink: light-dark(var(--color-special-tint-400), var(--color-special-tint-500));
+
+	--illu-gradient-vertical: light-dark(var(--color-special-tint-400), black);
+	--illu-gradient-horizontal: light-dark(transparent, var(--bg-surface-tint-contrast));
+
 }
 
 body {
 	background: var(--bg-surface);
 }
+
 

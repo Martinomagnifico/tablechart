@@ -208,7 +208,7 @@ export const bar: ChartType = {
 			});
 
 			svg.appendChild(
-				svgEl("line", { class: RULE_CLASS, x1: zero, x2: zero, y1: 0, y2: height })
+				svgEl("line", { class: RULE_CLASS, x1: zero, x2: zero, y1: geo.lead, y2: height })
 			);
 
 			return;
@@ -279,7 +279,7 @@ export const bar: ChartType = {
 			});
 
 			svg.appendChild(
-				svgEl("line", { class: RULE_CLASS, x1: zero, x2: zero, y1: 0, y2: height })
+				svgEl("line", { class: RULE_CLASS, x1: zero, x2: zero, y1: geo.lead, y2: height })
 			);
 
 			return;
@@ -345,7 +345,7 @@ export const bar: ChartType = {
 		});
 
 		svg.appendChild(
-			svgEl("line", { class: RULE_CLASS, x1: zero, x2: zero, y1: 0, y2: height })
+			svgEl("line", { class: RULE_CLASS, x1: zero, x2: zero, y1: geo.lead, y2: height })
 		);
 	},
 };

@@ -1,7 +1,7 @@
 // The numbers on the marks and along the axes: a number moves, a new one fades in, and one that is gone fades out.
 import { BAR_CLASS, PIECE_CLASS, TICK_CLASS, VALUES_CLASS } from "../../config";
 import type { ChartState } from "../../types";
-import { drift, fadeIn, fadeOut, slide } from "./animate";
+import { drift, fadeIn, fadeOut, shift, slide } from "./animate";
 import { followPart } from "./crop";
 import { type Drift, isColumnValue } from "./drift";
 import { type Frame, markKey, marksOf, type Snapshot, textKey, textsOf } from "./snapshot";
@@ -66,6 +66,9 @@ export const morphTexts = (
 	// frame by frame. It fades as a whole: its edge keeps the colour of that mark.
 	const followed = (text: Element, gone: boolean): Element | null => {
 		if (stacks.has(stackKey(text))) return markOf(text, gone);
+
+		// Only a number inside its mark; one above or beside it fades in or out where it is.
+		if ((text as HTMLElement).dataset.place !== "inside") return null;
 		const mark = markOf(text);
 		return mark && before.marks.has(markKey(mark)) ? mark : null;
 	};
@@ -99,10 +102,10 @@ export const morphTexts = (
 		// A number that was still moving goes on from where it was on the screen, and fades on if it was fading.
 		if (old.opacity !== null && old.opacity < 1) fadeIn(element, duration, old.opacity);
 
+		// Frame by frame, on the clock of the marks, so a number stays with its point or part.
 		if (old.centre) {
-			const own = ownOf(element);
 			const [x, y] = offsetOf(old.centre, element);
-			drift(element, shifted(own, x, y), own || "none", duration, false);
+			if (x || y) shift(element, x, y, duration);
 			continue;
 		}
 

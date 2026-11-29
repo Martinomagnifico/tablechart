@@ -1,7 +1,9 @@
 // Where every mark and number of a chart is, so after a legend toggle they can move from there.
+import { REFERENCE_CONNECTOR_CLASS } from "../../annotations/connectors";
 import { TICK_CLASS, VALUE_CLASS } from "../../config";
 import type { ChartState } from "../../types";
 import { type BadgeRect, badgeRects } from "./badges";
+import { collapsesOf, pathsOf } from "./collapses";
 
 export type Box = [number, number, number, number];
 
@@ -15,6 +17,9 @@ export interface Look {
 export interface Mark {
 	element: Element;
 	box: Box | null;
+
+	/** Its box without any move, as a copy of it starts. */
+	own: Box | null;
 	path: string | null;
 	look: Look | null;
 }
@@ -56,6 +61,12 @@ export interface Snapshot {
 	/** Where the badge of each annotation was on the screen, or null. */
 	badges: (BadgeRect | null)[];
 	frame: Frame;
+
+	/** Where the figure was on the screen, so a page that scrolls before the new drawing is shown does not count as a move. */
+	figure: [number, number];
+
+	/** In a stack, the places of the series that are off, by their run, as they are now. */
+	collapses: Map<string, string>;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------
@@ -68,8 +79,10 @@ const rowOrAttribute = (element: Element, name: string): string =>
 	(name === "row" && element.getAttribute("data-table-row")) || element.getAttribute(`data-${name}`) || "";
 
 export const markKey = (element: Element): string => {
-	const parts = ["kind", "row", "series", "side"].map((name) => rowOrAttribute(element, name));
-	return [element.classList[0], ...parts].join("|");
+	// A mark without a class of its own, such as the path of an area, is known by its group, which has the class and the series.
+	const own = element.getAttribute("class") ? element : (element.parentElement?.closest("g[class]:not([class$='-fill'])") ?? element);
+	const parts = ["kind", "row", "series", "side"].map((name) => rowOrAttribute(own, name));
+	return [own.classList[0], ...parts].join("|");
 };
 
 // A number along an axis by its side and value, so it moves only along its own axis.
@@ -83,7 +96,8 @@ const visible = (element: HTMLElement): boolean => element.dataset.place !== "no
 // The marks of the drawing, not the shapes inside a mask or clip, nor the copies that fade out.
 export const marksOf = (state: ChartState): Element[] => {
 	const shapes = Array.from(state.svg.querySelectorAll(SHAPES));
-	return shapes.filter((element) => !element.closest("defs, mask, clipPath, [data-ghost]"));
+	// A connector follows its line and label on each frame, so it is not one of the marks that move.
+	return shapes.filter((element) => !element.closest("defs, mask, clipPath, [data-ghost]") && !element.classList.contains(REFERENCE_CONNECTOR_CLASS));
 };
 
 export const textsOf = (state: ChartState): HTMLElement[] => {
@@ -172,7 +186,7 @@ export const snapshot = (state: ChartState): Snapshot => {
 
 		const now = moving(element) ? lookOf(element, state, frame) : null;
 		const list = marks.get(key) ?? [];
-		list.push({ element, box: now?.box ?? boxOf(element), path: element.getAttribute("d"), look: now?.look ?? null });
+		list.push({ element, box: now?.box ?? boxOf(element), own: boxOf(element), path: element.getAttribute("d"), look: now?.look ?? null });
 		marks.set(key, list);
 	}
 
@@ -183,13 +197,52 @@ export const snapshot = (state: ChartState): Snapshot => {
 		const key = textKey(element);
 		if (texts.has(key)) continue;
 
-		const rect = moving(element) ? element.getBoundingClientRect() : null;
-		const centre: [number, number] | null = rect ? [rect.left + rect.width / 2, rect.top + rect.height / 2] : null;
-		const opacity = rect ? Number.parseFloat(getComputedStyle(element).opacity) : null;
+		// Where it is on the screen, also at rest: a number that goes from under its point to above it is anchored otherwise after
+		// the toggle, so its old place in percent would start it with a jump.
+		const rect = element.getBoundingClientRect();
+		const centre: [number, number] | null = rect.width ? [rect.left + rect.width / 2, rect.top + rect.height / 2] : null;
+		const opacity = moving(element) ? Number.parseFloat(getComputedStyle(element).opacity) : null;
 		texts.set(key, { element, left: element.style.left, top: element.style.top, centre, opacity, size: getComputedStyle(element).fontSize });
 	}
 
 	const names = state.categories.map((name) => name.getBoundingClientRect());
 
-	return { marks, texts, names, nameElements: [...state.categories], nameRows: state.rows.map((row, index) => row.index ?? index), badges: badgeRects(state), frame };
+	const figure = state.figure.getBoundingClientRect();
+	return {
+		marks,
+		texts,
+		names,
+		nameElements: [...state.categories],
+		nameRows: state.rows.map((row, index) => row.index ?? index),
+		badges: badgeRects(state),
+		frame,
+		figure: [figure.left, figure.top],
+		collapses: pathsOf(collapsesOf(state.svg)),
+	};
+};
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+
+const moved = (rect: DOMRect, x: number, y: number): DOMRect => new DOMRect(rect.x + x, rect.y + y, rect.width, rect.height);
+
+/**
+ * If the page moved after the snapshot, such as Safari scrolling at a click, the places on the screen in it move along, so the
+ * marks, numbers and labels start where they are now and not where the page was.
+ */
+export const followPage = (before: Snapshot, state: ChartState): Snapshot => {
+	const now = state.figure.getBoundingClientRect();
+	const [x, y] = [now.left - before.figure[0], now.top - before.figure[1]];
+	if (Math.abs(x) < 0.5 && Math.abs(y) < 0.5) return before;
+
+	const texts = new Map([...before.texts].map(([key, text]) => [key, { ...text, centre: text.centre && ([text.centre[0] + x, text.centre[1] + y] as [number, number]) }]));
+	const badges = before.badges.map((badge) => badge && Object.assign(moved(badge, x, y), { joined: badge.joined, met: badge.met }));
+
+	return {
+		...before,
+		texts,
+		names: before.names.map((name) => moved(name, x, y)),
+		badges,
+		frame: { ...before.frame, svg: moved(before.frame.svg, x, y), plot: moved(before.frame.plot, x, y) },
+		figure: [now.left, now.top],
+	};
 };

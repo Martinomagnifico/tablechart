@@ -55,6 +55,7 @@ export const readTable = (figure: HTMLElement, langattribute: string | false = "
 			cells,
 			classes: Array.from(tr.classList),
 			isTotal: tr.getAttribute("data-kind") === "total",
+			sums: tr.getAttribute("data-kind") === "total" && !!tds[0] && (tds[0].hasAttribute("data-chart-total") || tds[0].textContent?.trim() === "{total}"),
 			slot: index,
 		};
 	});

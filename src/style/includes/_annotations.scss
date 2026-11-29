@@ -34,6 +34,68 @@
 	}
 }
 
+// The text in brackets of a label whose line meets another, such as " of all" in "Mean[ of all]", is not shown.
+.tablechart-badge[data-met] [data-bracket] {
+	display: none;
+}
+
+// A label in the key under the chart is not shown on the chart.
+.tablechart-badge[data-key] {
+	display: none;
+}
+
+// The key of the reference lines under the chart: a piece of each line, and its label.
+.tablechart-reference-key {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 0.3em 1.2em;
+	margin-top: 0.6em;
+	font-size: var(--tablechart-name-size, 0.95em);
+
+	> span {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4em;
+	}
+
+	svg {
+		overflow: visible;
+	}
+}
+
+// A label beside the plot.
+.tablechart-badge[data-side] {
+	box-sizing: border-box;
+	width: max-content;
+
+	// Over the numbers of the value axis, like the values of the crosshair, so a number under it does not show through.
+	&[data-over-axis] {
+		--_label-fill: var(--tablechart-reference-label-surface, var(--tablechart-label-surface, #{$surface}));
+	}
+}
+
+// From a label above the bars that moved away from its reference line to that line, in the look of the line.
+.tablechart-reference-connector {
+	fill: none;
+
+	// The piece of a line that joins another is hidden with that line.
+	&[data-joined] {
+		visibility: hidden;
+	}
+
+	stroke: var(--tablechart-annotation-color, currentColor);
+	stroke-width: var(--tablechart-annotation-width, 1.25px);
+	stroke-dasharray: 6 4;
+	stroke-linejoin: round;
+	vector-effect: non-scaling-stroke;
+
+	&[data-line="dotted"] {
+		stroke-dasharray: 0 4;
+		stroke-linecap: round;
+	}
+}
+
 // The lines of a quadrant, dashed and a little stronger than a reference line: a frame for the dots, there from the start.
 .tablechart-quadrant {
 	fill: none;

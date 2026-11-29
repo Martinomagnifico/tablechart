@@ -139,9 +139,9 @@
 	stroke-width: 2px;
 	vector-effect: non-scaling-stroke;
 
-	// Every second series has open points; the line under an open point is cut out.
+	// Every second series has open points, filled with the colour behind the chart, so the lines and areas under them do not show.
 	&[data-open] {
-		fill: none;
+		fill: #{$surface};
 	}
 }
 

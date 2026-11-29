@@ -114,9 +114,20 @@ block content
 
 	+section("On a touch screen")
 
-		p If a finger starts to move sideways over a chart with a tooltip or crosshair, the chart gets the drag. The tooltip or crosshair follows the finger (also if it then moves up or down), and the page does not scroll. If the finger starts to move up or down, the page scrolls. Two fingers always zoom the page.
+		.threegrid
+			+illustration2
+			.paragraph-1
+				p If a finger touches a chart (with a tooltip or crosshair needed or just enabled) and starts a dragging movement, the behaviour that follows depends on how the user starts to move. 
+				ul
+					li If the finger starts the drag with a mostly horizontal move, the chart takes over the drag and uses it for tooltips or crosshairs. If the finger does not lift, the tooltip or crosshair then follows it (also if it then moves up or down), and the page will not scroll. 
+					li If the finger starts the drag with a mostly vertical move, the page scrolls.
 
-		p The direction of the first 4 pixels counts. A start closer than 60° to horizontal goes to the chart. If you want another angle or distance, set #[code touchdrag]. If you want the page to scroll in every direction, set it to #[code false].
+
+		h3#vertical-or-horizontal When is a drag vertical and when is it horizontal? 
+		p The direction of the first 4 pixels counts. When it is measured to be mostly horizontally, then it is considered a horizontal drag. 'Mostly horizontal' means within the angle set by #[code touchdrag]. If you want another angle or distance, set #[code touchdrag]. If you want the page to scroll in every direction, set it to #[code false].
+
+
+
 
 		+setting('init({ touchdrag: { angle: 45, distance: 8 } });', `<figure data-chart-touchdrag='{"angle": 45, "distance": 8}'>`)
 
@@ -165,3 +176,6 @@ block content
 	+section("Next")
 
 		p See #[a(href=url('/features/numbers.html')) Numbers] for how numbers are shown, and #[a(href=url('/reference/variables.html')) CSS variables] for all variables.
+
+
+

@@ -44,6 +44,21 @@ block content
 								th= row[0]
 								td= row[1]
 
+	+section("Turn slices off and on")
+
+		p With #[code data-chart-legend="toggle"], the names under the ring are buttons. If you click a name, its slice shrinks to nothing where it is, and the other slices turn to fill the ring. If you click it again, the slice grows back. The last slice that is on stays on.
+
+		p If the table has no total row, the middle shows the sum of the slices that are on. If the total row has #[code {total}] instead of a number, the middle and the table show that sum too. If the total row has a number, that number stays.
+
+		+chart(null, '1,4')
+			figure(data-chart="donut" data-chart-legend="toggle")
+				table
+					tbody
+						each row in [['Picked', '{total}', 'total'], ['Juiced', '38.2'], ['Eaten fresh', '18.1'], ['Sold whole', '12.4'], ['Composted', '5.8']]
+							tr(data-kind=row[2])
+								th= row[0]
+								td= row[1]
+
 	+section("A sweep, step by step")
 
 		p With #[code data-chart-animate="sweep"] and steps, the slices of one step start together, at the same speed. Slices of one step that are next to each other sweep as one. Here the first and third slice are there from the start, and the other two arrive together on the next step, with the same #[code data-fragment-index]. See #[a(href=url('/features/steps.html')) Step by step] and #[a(href=url('/styling/animation.html#grow-or-sweep')) Grow or sweep]. This example is slower, so you can follow it.

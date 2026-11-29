@@ -4,7 +4,7 @@ import { join, relative } from 'path';
 function pagesIn(dir, root = dir) {
 	return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
 		const path = join(dir, entry.name);
-		if (entry.isDirectory()) return entry.name === 'templates' ? [] : pagesIn(path, root);
+		if (entry.isDirectory()) return entry.name === 'templates' || entry.name === 'lab' ? [] : pagesIn(path, root);
 		if (!entry.name.endsWith('.pug') || entry.name.startsWith('_')) return [];
 		return [relative(root, path).replace(/\.pug$/, '.html')];
 	});

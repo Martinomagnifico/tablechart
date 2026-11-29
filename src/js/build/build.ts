@@ -109,6 +109,15 @@ const addTotalRow = (figure: HTMLElement, centre: HTMLElement, config: Config): 
 	return cell;
 };
 
+/** The cell with `{total}` in the total row: the sum goes in it, and `data-chart-total` keeps it a sum when the chart is built again. */
+const sumCell = (figure: HTMLElement, centre: HTMLElement): HTMLElement | null => {
+	const cell = tableOf(figure)?.querySelector<HTMLElement>('tbody tr[data-kind="total"] td');
+	if (!cell) return null;
+	cell.setAttribute("data-chart-total", "");
+	cell.dataset.value = centre.dataset.value ?? "0";
+	return cell;
+};
+
 let captions = 0;
 
 /** The title names the figure and its table, for screen readers. A name of their own is kept. */
@@ -281,7 +290,7 @@ export const build = (
 
 		for (const row of rows) {
 			for (const index of off) {
-				if (row.cells[index]) row.cells[index] = { ...row.cells[index], missing: true, value: 0 };
+				if (row.cells[index]) row.cells[index] = { ...row.cells[index], missing: true, value: 0, off: !row.cells[index].missing };
 			}
 
 			// A row on its own is its first series, which must be one that is on.
@@ -298,16 +307,18 @@ export const build = (
 
 	// Groups: on a scatter chart the names in its group column, on a bar or column chart the group of each row.
 	// A group turned off in the legend stays in the table. The last group that is on stays on.
-	const groups = type.columns ? groupsOf(rows, groupColumn(series)) : barGroupNames(rows);
+	// On a donut or pie, each slice is a group of its own, so its name in the key turns it off and on.
+	const groups = type.columns ? groupsOf(rows, groupColumn(series)) : type.centre ? rows.flatMap((row) => (row.isTotal ? [] : [row.label])) : barGroupNames(rows);
 	const groupToggles = groups.length > 1 && legendOf(figure, config) === "toggle";
 	const groupsAreOff = groupToggles && groups.some((group) => !groupsOff.has(group)) ? groupsOff : new Set<string>();
 
 	// A scatter chart keeps its scale and leaves out the points; on a bar chart the rows leave, so the other bars close up.
 	if (groupToggles && type.columns) for (const row of rows) row.off = groupsAreOff.has(groupOf(row, groupColumn(series)));
-	if (groupToggles && !type.columns) rows.splice(0, rows.length, ...rows.filter((row) => !groupsAreOff.has(row.group ?? "")));
+	if (groupToggles && type.centre) for (const row of rows) row.off = !row.isTotal && groupsAreOff.has(row.label);
+	if (groupToggles && !type.columns && !type.centre) rows.splice(0, rows.length, ...rows.filter((row) => !groupsAreOff.has(row.group ?? "")));
 
 	// Bars in the colours of their groups share the colour steps as series do.
-	const grouped = !type.columns && groups.length > 1;
+	const grouped = !type.columns && !type.centre && groups.length > 1;
 	if (grouped) figure.style.setProperty("--_series-count", String(groups.length));
 
 	// How many lines or bars share the colour steps, so the last is not too light.
@@ -488,19 +499,20 @@ export const build = (
 	// Made with the rest of the text, so a translation script finds it; `relabel` fills it.
 	const centre = type.centre ? htmlEl(CENTRE_CLASS, plot) : null;
 
-	if (centre) {
-		const stated = rows.find((row) => row.isTotal);
+	const stated = rows.find((row) => row.isTotal);
 
-		const whole = stated
+	if (centre) {
+		// A total row with `{total}` is the sum of the slices that are on, as is the middle of a chart without a total row.
+		const whole = stated && !stated.sums
 			? stated.value
-			: rows.reduce((sum, row) => sum + Math.abs(row.value), 0);
+			: rows.reduce((sum, row) => sum + (row.isTotal || row.off ? 0 : Math.abs(row.value)), 0);
 
 		centre.dataset.value = String(whole);
-		if (stated) centre.dataset.decimals = String(decimalsIn(stated.number));
+		if (stated && !stated.sums) centre.dataset.decimals = String(decimalsIn(stated.number));
 	}
 
-	// A total that Tablechart works out is added to the table, so screen readers read it.
-	const totalCell = centre && !rows.some((row) => row.isTotal) ? addTotalRow(figure, centre, config) : null;
+	// A total that Tablechart works out is in the table, so screen readers read it: in the cell with `{total}`, or in a row it adds.
+	const totalCell = !centre ? null : stated?.sums ? sumCell(figure, centre) : stated ? null : addTotalRow(figure, centre, config);
 
 	// Beside means inside the plot, and the chart places each name itself.
 	const beside = type.categories === "beside";
@@ -510,6 +522,12 @@ export const build = (
 	// `inert` as well as `aria-hidden`: Safari with VoiceOver reads the names otherwise.
 	categories.setAttribute("aria-hidden", "true");
 	categories.inert = true;
+
+	// With toggles, the names in the key of a donut or pie are buttons.
+	if (type.centre && groupToggles) {
+		categories.removeAttribute("aria-hidden");
+		categories.inert = false;
+	}
 
 	if (beside) categories.dataset.place = "beside";
 	else if (type.centre) categories.dataset.place = "key";
@@ -533,6 +551,11 @@ export const build = (
 				span.style.setProperty("--n", String(slice));
 				span.style.setProperty("--palette", `var(--tablechart-color-${slice + 1})`);
 				slice += 1;
+
+				if (groupToggles) {
+					span.dataset.group = row.label;
+					groupButton(span, !!row.off, groups.length - groupsAreOff.size === 1);
+				}
 			}
 		}
 

@@ -35,7 +35,7 @@ const read = (chart) => ({
 	legend: [...chart.querySelectorAll(".tablechart-legend .tablechart-name")].map((name) => name.textContent + ":" + (name.getAttribute("aria-pressed") ?? "-")),
 	rows: chart.querySelectorAll("tbody tr").length,
 	start: Number(chart.querySelector("rect.tablechart-bar:not([data-ghost])")?.getAttribute("x")),
-	labels: [...chart.querySelectorAll(".tablechart-badge:not([hidden])")].map((badge) => badge.textContent).join(" | "),
+	labels: [...chart.querySelectorAll(".tablechart-badge:not([hidden])")].map((badge) => badge.innerText).join(" | "),
 	lines: chart.querySelectorAll(".tablechart-reference:not([data-kind]):not([data-gap]):not([data-joined])").length,
 });
 

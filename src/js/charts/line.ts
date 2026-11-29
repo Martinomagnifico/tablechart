@@ -1,11 +1,11 @@
 import { sizeOf } from "../layout/measure";
-import { AREA_CLASS, AREA_FILL_CLASS, BAR_CLASS, HALO_CLASS, HOLE_CLASS, PIECE_CLASS, POINT_CLASS, RULE_CLASS, SERIES_CLASS, VIEWBOX_WIDTH } from "../config";
+import { AREA_CLASS, AREA_FILL_CLASS, BAR_CLASS, COLLAPSE_CLASS, HALO_CLASS, PIECE_CLASS, POINT_CLASS, RULE_CLASS, SERIES_CLASS, VIEWBOX_WIDTH } from "../config";
 import { stackOf } from "../shared/stacks";
 import { markerEl, markerOf } from "../draw/markers";
 import { boxOf, spread, stepOf } from "../layout/labels";
 import { avoidCollisions, overlaps, type Box } from "../layout/collision";
 import { curveTo, fixed, tangentsWithGaps } from "../draw/smooth";
-import { cutOut, fadeFill, placeAt, svgEl } from "../draw/svg";
+import { fadeFill, placeAt, svgEl } from "../draw/svg";
 import { trendOf } from "../scale/trend";
 import { adjusts } from "../colour/colour";
 import type { Cell, ChartType, Geometry, Row, Segment } from "../types";
@@ -104,15 +104,15 @@ const trend = (area: boolean): ChartType => ({
 		const pointTiming = (rowIndex: number): string => `--i:${fixed(reach(rowIndex))}`;
 
 		// A line runs from point to point until a value is missing; on a step chart a run can be one row.
-		const runsOf = (seriesIndex: number): [number, number][] => {
+		const runsOf = (seriesIndex: number, gap = missing): [number, number][] => {
 			const runs: [number, number][] = [];
 			let first = -1;
 
 			rows.forEach((_row, rowIndex) => {
-				if (missing(seriesIndex, rowIndex)) return;
+				if (gap(seriesIndex, rowIndex)) return;
 				if (first < 0) first = rowIndex;
 
-				if (rowIndex === last || missing(seriesIndex, rowIndex + 1)) {
+				if (rowIndex === last || gap(seriesIndex, rowIndex + 1)) {
 					if (step || rowIndex > first) runs.push([first, rowIndex]);
 					first = -1;
 				}
@@ -130,11 +130,11 @@ const trend = (area: boolean): ChartType => ({
 		const runAttrs = (start: number, end: number) => ({ "data-from": start + 1, "data-to": end + 1, ...(step && { "data-flat": "" }) });
 
 		// For a smooth chart, the slope at each point: of the top of each line, and of the bottom of each area.
-		const slopesAlong = (pointOf: (seriesIndex: number, rowIndex: number) => Point) =>
+		const slopesAlong = (pointOf: (seriesIndex: number, rowIndex: number) => Point, gap = missing) =>
 			series.map((_one, seriesIndex) =>
 				tangentsWithGaps(
 					rows.length,
-					(rowIndex) => missing(seriesIndex, rowIndex),
+					(rowIndex) => gap(seriesIndex, rowIndex),
 					(rowIndex) => pointOf(seriesIndex, rowIndex)
 				)
 			);
@@ -143,7 +143,7 @@ const trend = (area: boolean): ChartType => ({
 
 		const topSlopes = smooth ? slopesAlong(pointAt) : [];
 
-		const bottomSlopes = smooth && area ? slopesAlong(bottomAt) : [];
+		const bottomSlopes = smooth && (area || stacked) ? slopesAlong(bottomAt) : [];
 
 		// The path commands through `points` after a path that is at the first one (on a step chart, at its left edge).
 		// `direction` is -1 for the way back, from right to left.
@@ -172,6 +172,17 @@ const trend = (area: boolean): ChartType => ({
 		const leftOf = (start: number) => cx(start) - (step ? band / 2 : 0);
 
 		const rightOf = (end: number) => cx(end) + (step ? band / 2 : 0);
+
+		// One shape per run of an area: along the top from left to right, and back along the bottom.
+		const areaShape = (start: number, end: number, upper: Point[], bottom: Point[], upperSlopes: number[] | null, backSlopes: number[] | null): string =>
+			[
+				`M${fixed(leftOf(start))},${fixed(bottom[0][1])}`,
+				`L${fixed(leftOf(start))},${fixed(upper[0][1])}`,
+				...through(upper, upperSlopes, 1),
+				`L${fixed(rightOf(end))},${fixed(bottom[bottom.length - 1][1])}`,
+				...through([...bottom].reverse(), backSlopes, -1),
+				"Z",
+			].join(" ");
 
 		// Every area fades over the same height, so the same height has the same strength. A stack stays flat: its bands are the data.
 		const levelsOf = (seriesIndex: number) =>
@@ -203,22 +214,17 @@ const trend = (area: boolean): ChartType => ({
 
 			group.appendChild(fill);
 
-			// One shape per run: along the top from left to right, and back along the bottom.
 			for (const [start, end] of runs) {
 				const top = pointsOf(seriesIndex, start, end, topValue);
 				const bottom = pointsOf(seriesIndex, start, end, bottomValue);
-				const backSlopes = slopesOf(bottomSlopes, seriesIndex, start, end)?.reverse() ?? null;
+				const lowSlopes = slopesOf(bottomSlopes, seriesIndex, start, end);
+				const backSlopes = lowSlopes ? [...lowSlopes].reverse() : null;
 
-				const pathData = [
-					`M${fixed(leftOf(start))},${fixed(bottom[0][1])}`,
-					`L${fixed(leftOf(start))},${fixed(top[0][1])}`,
-					...through(top, slopesOf(topSlopes, seriesIndex, start, end), 1),
-					`L${fixed(rightOf(end))},${fixed(bottom[bottom.length - 1][1])}`,
-					...through(bottom.reverse(), backSlopes, -1),
-					"Z",
-				].join(" ");
+				// In a stack, the same shape with its top on its bottom, so an area that goes or comes collapses onto the one under it.
+				const pathData = areaShape(start, end, top, bottom, slopesOf(topSlopes, seriesIndex, start, end), backSlopes);
+				const collapsed = stacked ? areaShape(start, end, bottom, bottom, lowSlopes, backSlopes) : null;
 
-				fill.appendChild(svgEl("path", { d: pathData, ...runAttrs(start, end), style: runTiming(start, end) }));
+				fill.appendChild(svgEl("path", { d: pathData, ...(collapsed && { "data-collapsed": collapsed }), ...runAttrs(start, end), style: runTiming(start, end) }));
 			}
 
 			svg.appendChild(group);
@@ -248,12 +254,17 @@ const trend = (area: boolean): ChartType => ({
 				const top = pointsOf(seriesIndex, start, end, topValue);
 				const pathData = [`M${fixed(leftOf(start))},${fixed(top[0][1])}`, ...through(top, slopesOf(topSlopes, seriesIndex, start, end), 1)].join(" ");
 
+				// In a stack, the line along the top of the series under it, where it goes when it is turned off.
+				const bottom = stacked ? pointsOf(seriesIndex, start, end, bottomValue) : null;
+				const collapsed = bottom ? [`M${fixed(leftOf(start))},${fixed(bottom[0][1])}`, ...through(bottom, slopesOf(bottomSlopes, seriesIndex, start, end), 1)].join(" ") : null;
+
 				svg.appendChild(
 					withHalo(
 						svgEl("path", {
 							class: SERIES_CLASS,
 							...marks[seriesIndex].attrs,
 							d: pathData,
+							...(collapsed && { "data-collapsed": collapsed }),
 							...(one.line && { "data-line": one.line }),
 							...runAttrs(start, end),
 							style: `${marks[seriesIndex].ink}${runTiming(start, end)}`,
@@ -276,6 +287,9 @@ const trend = (area: boolean): ChartType => ({
 			const point = (seriesIndex: number, rowIndex: number, attrs: Record<string, string | number>) => {
 				const [px, py] = pointAt(seriesIndex, rowIndex);
 
+				// In a stack, where the point goes when its series is turned off: on the top of the series under it.
+				if (stacked) attrs = { ...attrs, "data-collapsed-y": fixed(bottomAt(seriesIndex, rowIndex)[1]) };
+
 				// With its 2px stroke, a circle is 8px across; a square and a diamond are sized to look as large.
 				const style = `${attrs.style ?? ""}${riseFrom(py)}${pointTiming(rowIndex)}`;
 				return markerEl(markers[seriesIndex].shape, px, py, 3 * unit, { ...attrs, style });
@@ -287,19 +301,6 @@ const trend = (area: boolean): ChartType => ({
 				const rowIndexes = rows.map((_row, rowIndex) => rowIndex);
 				return rowIndexes.filter((rowIndex) => !missing(seriesIndex, rowIndex) && at(seriesIndex, rowIndex));
 			};
-
-			// An open point is a hole in the lines and areas under it.
-			const holes = own.flatMap((seriesIndex) =>
-				markers[seriesIndex].open
-					? shown(seriesIndex).map((rowIndex) =>
-							point(seriesIndex, rowIndex, { class: HOLE_CLASS, "data-row": rowIndex + 1, ...(several && { "data-series": seriesIndex + 1 }) })
-						)
-					: []
-			);
-
-			// Left out of the lines with a clip, by the core, from the start; growing lines keep the mask, which follows them.
-			if (svg.closest("[data-animate]")?.getAttribute("data-animate") === "grow") cutOut(svg, holes, VIEWBOX_WIDTH, height);
-			else geo.lineHoles.push(...holes);
 
 			own.forEach((seriesIndex) => {
 				for (const rowIndex of shown(seriesIndex)) {
@@ -319,6 +320,32 @@ const trend = (area: boolean): ChartType => ({
 				}
 			});
 		};
+
+		// In a stack, a series that is off has its place on the series under it, as a shape that is not shown. A toggle collapses the
+		// series onto it, or grows the series from it, so the areas never open a gap or overlap while they move.
+		const drawCollapses = () => {
+			const off = series.flatMap((one, seriesIndex) => (one.off ? [seriesIndex] : []));
+			if (!stacked || !off.length) return;
+
+			const gap = (seriesIndex: number, rowIndex: number) => missing(seriesIndex, rowIndex) && !cellAt(seriesIndex, rowIndex)?.off;
+			const offSlopes = smooth ? slopesAlong(bottomAt, gap) : [];
+			const defs = svg.querySelector("defs") ?? svg.insertBefore(svgEl("defs", {}), svg.firstChild);
+
+			for (const seriesIndex of off) {
+				for (const [start, end] of runsOf(seriesIndex, gap)) {
+					const bottom = pointsOf(seriesIndex, start, end, bottomValue);
+					const slopes = slopesOf(offSlopes, seriesIndex, start, end);
+					const back = slopes ? [...slopes].reverse() : null;
+					const line = [`M${fixed(leftOf(start))},${fixed(bottom[0][1])}`, ...through(bottom, slopes, 1)].join(" ");
+					const attrs = { class: COLLAPSE_CLASS, "data-series": seriesIndex + 1, ...runAttrs(start, end) };
+
+					if (area) defs.appendChild(svgEl("path", { ...attrs, "data-kind": "area", d: areaShape(start, end, bottom, bottom, slopes, back) }));
+					defs.appendChild(svgEl("path", { ...attrs, "data-kind": "line", d: line }));
+				}
+			}
+		};
+
+		drawCollapses();
 
 		// Areas first, then every line, then the points, so a point is always on top of a line. The points come once the values are known.
 		if (area) own.forEach((seriesIndex) => drawArea(seriesIndex));
