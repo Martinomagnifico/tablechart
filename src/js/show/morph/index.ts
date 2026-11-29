@@ -8,6 +8,7 @@ import { startMoves } from "./animate";
 import { morphBadges } from "./badges";
 import { morphNames } from "./names";
 import { morphSlices } from "./slices";
+import { moveAround } from "./around";
 import { mapBetween } from "./paths";
 import { followPage, frameOf, type Snapshot } from "./snapshot";
 import { stackMoves } from "./stacks";
@@ -40,6 +41,7 @@ export const morph = (snapshot: Snapshot, state: ChartState): void => {
 	const stacks = stackMoves(before, state, mapping);
 	morphMarks(before, state, mapping, baseline, stacks, duration);
 	morphSlices(before, state, duration);
+	moveAround(before, state, mapping, duration);
 	morphTexts(before, state, frame, baseline, stacks, duration);
 	morphNames(before, state, duration);
 	morphBadges(before, state, frame, duration);

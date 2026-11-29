@@ -102,7 +102,9 @@ export const morphTexts = (
 		// A number that was still moving goes on from where it was on the screen, and fades on if it was fading.
 		if (old.opacity !== null && old.opacity < 1) fadeIn(element, duration, old.opacity);
 
-		// Frame by frame, on the clock of the marks, so a number stays with its point or part.
+		// Frame by frame, on the clock of the marks, so a number stays with its point or part. Round a ring, see `moveAround`.
+		if (old.centre && state.type.centre) continue;
+
 		if (old.centre) {
 			const [x, y] = offsetOf(old.centre, element);
 			if (x || y) shift(element, x, y, duration);

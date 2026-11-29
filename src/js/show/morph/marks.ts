@@ -1,5 +1,5 @@
 // The marks of the drawing: a shape moves, a path changes its shape, a new mark fades in, and a mark that is gone fades out.
-import { POINT_CLASS, REFERENCE_CLASS, SERIES_CLASS } from "../../config";
+import { LEADER_CLASS, POINT_CLASS, REFERENCE_CLASS, SERIES_CLASS } from "../../config";
 import { svgEl } from "../../draw/svg";
 import type { ChartState } from "../../types";
 import { drift, eachFrame, FADE_SHARE, fadeAlong, fadeIn, fadeOut, grow, move, type Reshape, reshape, resize, shift } from "./animate";
@@ -238,7 +238,8 @@ export const morphMarks = (before: Snapshot, state: ChartState, mapping: Mapping
 			continue;
 		}
 
-		if (element.tagName !== "path") {
+		// A leader of a donut goes round the ring with its number, see `moveAround`.
+		if (element.tagName !== "path" && !element.classList.contains(LEADER_CLASS)) {
 			const box = boxOf(element);
 			if (old.box && box) move(element, mapBox(old.box, mapping), box, duration);
 		}

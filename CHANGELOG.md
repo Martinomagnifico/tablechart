@@ -48,6 +48,7 @@
 - With legend toggles, the name of the last series that is on cannot be clicked or focused, because it cannot be turned off.
 
 ### Fixed
+- The numbers around a donut or pie are all at the same distance from the ring. Numbers at the top and bottom were further out, and wide numbers on a diagonal nearly touched it.
 - On a legend toggle, points and their numbers move in step with their lines and areas, also after a quick second click. Lines and areas first made a small step back.
 - On a bar chart with several series, a reference line stays vertical after a legend toggle. It went across the chart.
 - On a stacked chart, a mean or median line counts the totals of the parts that are on.

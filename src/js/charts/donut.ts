@@ -47,6 +47,29 @@ const fitsIn = (at: number[], width: number, tall: number, cx: number, cy: numbe
 const RING_REFERENCE = 250;
 
 /** Each slice is a circle with one dash, so the ring draws itself round. A total row is the central value. */
+// Digits take about this share of the height of their line.
+const DIGITS = 0.56;
+
+/** How near a box centred at `reach` in the direction (cos, sin) comes to the middle: the distance to its nearest point. */
+const nearest = (reach: number, cos: number, sin: number, halfWidth: number, halfHeight: number): number => {
+	const x = Math.max(Math.abs(cos * reach) - halfWidth, 0);
+	const y = Math.max(Math.abs(sin * reach) - halfHeight, 0);
+	return Math.hypot(x, y);
+};
+
+/** How far out a box goes in the direction (cos, sin), so its nearest point is `distance` from the middle. */
+const reachFor = (distance: number, cos: number, sin: number, halfWidth: number, halfHeight: number): number => {
+	let [low, high] = [distance, distance + halfWidth + halfHeight];
+
+	for (let step = 0; step < 24; step++) {
+		const middle = (low + high) / 2;
+		if (nearest(middle, cos, sin, halfWidth, halfHeight) < distance) low = middle;
+		else high = middle;
+	}
+
+	return high;
+};
+
 const slices = (rows: Row[]): Row[] => rows.filter((row) => !row.isTotal);
 
 /** A ring of slices: as thick as the `ringfill` option, or with `fill` 1 a pie, which has no central value. */
@@ -157,8 +180,9 @@ const ring = (fill?: number): ChartType => ({
 					})
 				);
 
-				const reach = outer + 9 * unit;
-				placeAt(label, middleX + cos * (reach + (Math.abs(cos) * width) / 2), middleY + sin * (reach + Math.abs(sin) * labelHeight * 0.7), VIEWBOX_WIDTH, height);
+				// Out along the leader until the nearest point of the digits is as far from the ring at every angle.
+				const reach = reachFor(outer + 9 * unit, cos, sin, width / 2, (labelHeight * DIGITS) / 2);
+				placeAt(label, middleX + cos * reach, middleY + sin * reach, VIEWBOX_WIDTH, height);
 				label.dataset.place = "around";
 			};
 
