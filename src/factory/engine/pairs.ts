@@ -11,6 +11,10 @@ export interface Pair {
 
 	/** By row for a line or area, else one. */
 	delays: number[];
+
+	/** How long it takes, as a share of the time of the move, and its own ease if it has one. */
+	length: number;
+	ease?: string;
 }
 
 // A gridline has the ends of the other gridlines across the plot: one that comes starts with the ends they had, one that goes ends with theirs.
@@ -45,13 +49,13 @@ export const pairsOf = (start: Scene, target: Scene): Pair[] => {
 		const from = before.get(to.key) ?? faded(to, endsBefore);
 		// A mark that cannot be seen at either end, such as a left-out number, has nothing to show on the way.
 		const hidden = !from.opacity && !to.opacity;
-		return { from, to, still: hidden || sameMark(from, to), delays: delaysOf(to) };
+		return { from, to, still: hidden || sameMark(from, to), delays: delaysOf(to), length: to.length ?? 1, ease: to.ease };
 	});
 
 	// What goes starts at once, whatever its delay was.
 	const gone = start.marks
 		.filter((mark) => !keys.has(mark.key))
-		.map((from): Pair => ({ from, to: faded(from, endsAfter), still: !from.opacity, delays: delaysOf(from).map(() => 0) }));
+		.map((from): Pair => ({ from, to: faded(from, endsAfter), still: !from.opacity, delays: delaysOf(from).map(() => 0), length: 1 }));
 
 	return [...moves, ...gone];
 };

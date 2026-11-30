@@ -41,10 +41,10 @@ const pointGeometry = ({ x, y, size, shape }: Point): Record<string, number | st
 	return { d: `M${rounded(x)},${rounded(y - corner)}L${rounded(x + corner)},${rounded(y)}L${rounded(x)},${rounded(y + corner)}L${rounded(x - corner)},${rounded(y)}Z` };
 };
 
-/** Where a mark is, as the attributes (or CSS properties) of its element. */
-const geometryOf = (mark: Exclude<Mark, { kind: "text" }>): Record<string, number | string> => {
+/** Where a mark is, as the attributes (or CSS properties) of its element; `whole` draws all of a line that sweeps in, for a clip. */
+const geometryOf = (mark: Exclude<Mark, { kind: "text" }>, whole = false): Record<string, number | string> => {
 	if (mark.kind === "box") return { x: mark.x, y: mark.y, width: Math.max(mark.width, 0), height: Math.max(mark.height, 0) };
-	if (mark.kind === "run") return { d: runPath(mark) || "M0,0" };
+	if (mark.kind === "run") return { d: runPath(whole ? { ...mark, reveal: undefined } : mark) || "M0,0" };
 	if (mark.kind === "arc") return { d: arcPath(mark) || "M0,0" };
 	if (mark.kind === "segment") return { d: `M${rounded(mark.x1)},${rounded(mark.y1)}L${rounded(mark.x2)},${rounded(mark.y2)}` };
 	return pointGeometry(mark);
@@ -60,6 +60,16 @@ const takesCss = (name: string, value: string): boolean => {
 
 // Without CSS paths, the points of a line move as their line does, with an `<animate>`, so both turn round alike.
 const PATH = 'path("M0 0")';
+
+/**
+ * With the CSS driver, a line that sweeps in is whole, under a clip that a transition opens from left to right, as in the
+ * published library: from none of it to all of it and a little room around, for its width. Once clipped, it keeps a clip.
+ */
+const writeReveal = (style: CSSStyleDeclaration, reveal: number | undefined): void => {
+	if (reveal === undefined && !style.clipPath) return;
+	const hidden = 1 - (reveal ?? 1);
+	style.clipPath = `inset(-10px calc(${rounded(hidden * 100)}% + ${rounded(hidden * 20 - 10)}px) -10px -10px)`;
+};
 
 /** Whether a mark moves with an `<animate>`: a point, where its line has to. */
 const animated = (mark: Mark): boolean => mark.kind === "point" && !takesCss("d", PATH);
@@ -108,8 +118,9 @@ const write = (element: Element, mark: Mark, moving: Moving | null): void => {
 	style.visibility = mark.opacity > 0 ? "" : "hidden";
 
 	if (mark.kind !== "text") {
-		if (motion) writeStyled(element, mark, style, geometryOf(mark), motion);
+		if (motion) writeStyled(element, mark, style, geometryOf(mark, true), motion);
 		else set(element, geometryOf(mark));
+		if (motion && mark.kind === "run") writeReveal(style, mark.reveal);
 	} else {
 		if (element.textContent !== mark.text) element.textContent = mark.text;
 		if (mark.fit) style.setProperty("--tf-fit", String(mark.fit));

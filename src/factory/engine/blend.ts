@@ -91,6 +91,7 @@ export const blend = (from: Mark, to: Mark, timing: Progress, time = typeof timi
 			xs: rowsBetween(from.xs, to.xs, atRow),
 			tops: rowsBetween(from.tops, to.tops, atRow),
 			bottoms: to.bottoms && rowsBetween(from.bottoms ?? to.bottoms, to.bottoms, atRow),
+			reveal: from.reveal === undefined && to.reveal === undefined ? undefined : between(from.reveal ?? 1, to.reveal ?? 1, progress),
 		};
 	}
 

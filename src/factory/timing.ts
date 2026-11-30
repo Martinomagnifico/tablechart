@@ -1,0 +1,84 @@
+// How long moves take, as in the published library: the `--tablechart-animation-…` variables of the animation playground.
+
+export interface Settings {
+	/** `--tablechart-animation-element-duration`, `-max` and `-min`, in milliseconds, already divided by `-speed`. */
+	element: number;
+	most: number;
+	least: number;
+
+	/** `--tablechart-animation-stagger`: the next element starts this share of the element time later. */
+	ratio: number;
+
+	/** `--tablechart-animation-speed`, which also sets the longest fade. */
+	speed: number;
+
+	/** `--tablechart-animation-ease`, for the build. */
+	ease: string;
+}
+
+export interface BuildTime {
+	duration: number;
+
+	/** Between the starts of two rows, in milliseconds. */
+	stagger: number;
+}
+
+/** A time such as `0.4s` or `400ms`, in milliseconds. */
+const milliseconds = (text: string, fallback: number): number => {
+	const value = Number.parseFloat(text);
+	if (!Number.isFinite(value)) return fallback;
+	return text.trim().endsWith("ms") ? value : value * 1000;
+};
+
+/** The settings of a chart, from the variables on its figure or around it. */
+export const settingsOf = (figure: HTMLElement): Settings => {
+	const style = getComputedStyle(figure);
+	const read = (name: string) => style.getPropertyValue(`--tablechart-animation-${name}`).trim();
+	const speed = Number.parseFloat(read("speed")) || 1;
+	const ratio = Number.parseFloat(read("stagger"));
+
+	return {
+		element: milliseconds(read("element-duration"), 400) / speed,
+		most: milliseconds(read("max"), 2000) / speed,
+		least: milliseconds(read("min"), 500) / speed,
+		ratio: Number.isFinite(ratio) ? ratio : 0.25,
+		speed,
+		ease: read("ease") || "ease-in-out",
+	};
+};
+
+/**
+ * The build of `count` rows one after the other: each takes the element time, longer if the chart would end before the minimum,
+ * and their starts move closer together above the maximum.
+ */
+export const staggeredTime = (settings: Settings, count: number): BuildTime => {
+	const { element, most, least, ratio } = settings;
+	const steps = Math.max(count - 1, 0);
+	const duration = Math.min(Math.max(element, least / (1 + steps * ratio)), most);
+	const stagger = steps ? Math.min(ratio * duration, Math.max(0, (most - duration) / steps)) : 0;
+	return { duration, stagger };
+};
+
+/** The build of a line or area that rises as a whole: 1.6 element times, so the numbers can still fade in under the maximum. */
+export const risingTime = (settings: Settings): BuildTime => {
+	const { element, most, speed } = settings;
+	const fade = Math.min(element, most / 4, 600 / speed);
+	return { duration: Math.min(element * 1.6, most - fade), stagger: 0 };
+};
+
+export interface SweepTime extends BuildTime {
+	/** How long a point or number takes to fade in as the line reaches it. */
+	fade: number;
+}
+
+/**
+ * A line or area that sweeps in from the left: at an even speed, a stagger per row, its starts together at least the minimum
+ * and its rows no further apart than the maximum allows.
+ */
+export const sweepTime = (settings: Settings, count: number): SweepTime => {
+	const { most, least, ratio, speed } = settings;
+	const { duration } = staggeredTime(settings, count);
+	const steps = Math.max(count - 1, 1);
+	const stagger = Math.min(Math.max(ratio * duration, least / steps), Math.max(0, (most - duration) / steps));
+	return { duration, stagger, fade: Math.min(duration, most / 4, 600 / speed) };
+};

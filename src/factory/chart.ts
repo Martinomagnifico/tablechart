@@ -13,25 +13,11 @@ import { measureSurface } from "../js/colour/colour";
 import { followScheme, onScheme } from "./colours";
 import { insideInks } from "./ink";
 import type { Scene, Timing } from "./scene";
+import { risingTime, settingsOf, staggeredTime, sweepTime } from "./timing";
+import { sweepOf } from "./engine/sweep";
 
 const SVG = "http://www.w3.org/2000/svg";
 
-// The stagger of the build: rows start one after the other, together over at most this share of the move.
-const SPREAD = 0.6;
-const STEP = 0.08;
-
-// Without `--tablechart-animation-element-duration`, in milliseconds: a toggle or resize is quicker than the build, as in the published library.
-const BUILD_TIME = 600;
-const CHANGE_TIME = 400;
-
-/** How long a move takes: `--tablechart-animation-element-duration` at `--tablechart-animation-speed`. */
-const moveTime = (figure: HTMLElement, fallback: number): number => {
-	const style = getComputedStyle(figure);
-	const speed = Number.parseFloat(style.getPropertyValue("--tablechart-animation-speed")) || 1;
-	const time = style.getPropertyValue("--tablechart-animation-element-duration").trim();
-	const value = Number.parseFloat(time);
-	return (Number.isFinite(value) ? (time.endsWith("ms") ? value : value * 1000) : fallback) / speed;
-};
 
 /** The series with `data-axis="right"`, on a column, line or area chart that also has series on the left. */
 const rightSeriesOf = (data: Data, kind: string): ReadonlySet<number> => {
@@ -109,13 +95,28 @@ export const factory = (figure: HTMLElement): void => {
 	const move = css
 		? cssMover((scene, moving, coming) => paint(canvas, scene, moving, coming), () => void svg.getBoundingClientRect())
 		: mover((scene) => paint(canvas, scene));
-	const timing = (target: Scene, fallback = CHANGE_TIME): Timing | null =>
-		still() || shownCount(target) > MOST_MOVING ? null : { duration: moveTime(figure, fallback) };
+	// A toggle or resize takes the element time, with the ease of a toggle; the build its own time and ease.
+	const timing = (target: Scene, build?: Timing): Timing | null =>
+		still() || shownCount(target) > MOST_MOVING ? null : (build ?? { duration: settingsOf(figure).element });
 
 	// A build goes to the chart with columns and bars one row after the other; no text moves.
 	const rebuild = () => {
-		const target = staggered ? stagger(sceneOf(), Math.min(STEP, SPREAD / data.names.length)) : sceneOf();
-		move.go(target, buildStart(sceneOf(true), move.shown(), target), timing(target, BUILD_TIME));
+		const scene = sceneOf();
+		const settings = settingsOf(figure);
+		const count = scene.marks.reduce((most, mark) => Math.max(most, mark.row + 1), 1);
+		const start = buildStart(sceneOf(true), move.shown(), scene);
+
+		// Lines and areas sweep in from the left, or with `data-chart-animate="grow"` rise as a whole.
+		if (!staggered && figure.getAttribute("data-chart-animate") !== "grow") {
+			const time = sweepTime(settings, count);
+			const [from, target] = sweepOf(start, scene, time);
+			move.go(target, from, timing(target, { duration: time.duration, ease: settings.ease }));
+			return;
+		}
+
+		const time = staggered ? staggeredTime(settings, count) : risingTime(settings);
+		const target = staggered ? stagger(scene, time.stagger / time.duration) : scene;
+		move.go(target, buildStart(sceneOf(true), move.shown(), target), timing(target, { duration: time.duration, ease: settings.ease }));
 	};
 
 	const toggle = (series: number) => {

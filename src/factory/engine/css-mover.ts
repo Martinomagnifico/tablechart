@@ -19,23 +19,24 @@ const endsOf = ({ from, to }: Pair): [Mark, Mark] => {
 };
 
 /** The opacity of a text: at the build a value comes once its mark has nearly settled; numbers of an axis and names cross-fade. */
-const textFade = (from: Mark, to: Mark, duration: number, delay: number): string => {
+const textFade = (from: Mark, to: Mark, duration: number, delay: number, ease: string): string => {
 	const coming = to.opacity > from.opacity;
 	const [start, end] = TEXT_IN;
 	const fade = (share: number, wait: number) => `${duration * share}ms linear ${delay + duration * wait}ms`;
 	if (to.frame) return coming ? fade(FRAME_FADE, 1 - FRAME_FADE) : fade(FRAME_FADE, 0);
 	if (coming && from.kind === "text" && from.late) return fade(end - start, start);
-	return `${duration}ms ${EASE_OUT} ${delay}ms`;
+	return `${duration}ms ${ease} ${delay}ms`;
 };
 
 /** How a mark of `pair` moves; a resize moves nothing and only fades. */
 const motionOf = (pair: Pair, timing: Timing): Motion => {
-	const { duration } = timing;
-	const delay = (pair.delays[0] ?? 0) * duration;
-	const ease = `${duration}ms ${EASE_OUT} ${delay}ms`;
+	const duration = timing.duration * pair.length;
+	const delay = (pair.delays[0] ?? 0) * timing.duration;
+	const curve = pair.ease ?? timing.ease ?? EASE_OUT;
+	const ease = `${duration}ms ${curve} ${delay}ms`;
 	if (timing.keepClock) return { transition: `opacity ${ease}, visibility ${ease}`, duration: 0, delay: 0 };
 	if (pair.to.kind !== "text") return { transition: `all ${ease}`, duration, delay };
-	const fade = textFade(pair.from, pair.to, duration, delay);
+	const fade = textFade(pair.from, pair.to, duration, delay, curve);
 	return { transition: `transform ${ease}, opacity ${fade}, visibility ${fade}`, duration, delay };
 };
 
@@ -85,13 +86,13 @@ export const cssMover = (paint: (scene: Scene, moving: Moving, coming?: Readonly
 		paint(written, (mark) => motionOf(byKey.get(mark.key) as Pair, timing));
 		moving = true;
 
-		const last = pairs.reduce((latest, { delays }) => Math.max(latest, ...delays.slice(0, 1)), 0);
+		const last = pairs.reduce((latest, { delays, length }) => Math.max(latest, (delays[0] ?? 0) + length), 1);
 
 		timer = window.setTimeout(() => {
 			moving = false;
 			written = target;
 			paint(target, still);
-		}, (1 + last) * timing.duration);
+		}, last * timing.duration);
 	};
 
 	return { go, finish, shown: () => goal };

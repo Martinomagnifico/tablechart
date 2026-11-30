@@ -2,6 +2,7 @@
 import type { Scene, Timing } from "../scene";
 import { blend } from "./blend";
 import { pairsOf } from "./pairs";
+import { easingOf } from "./ease";
 
 const easeOut = (progress: number): number => 1 - (1 - progress) ** 3;
 
@@ -53,19 +54,22 @@ export const mover = (paint: (scene: Scene) => void): Mover => {
 		}
 
 		const pairs = pairsOf(start, target);
-		const end = 1 + pairs.reduce((latest, { delays }) => delays.reduce((most, delay) => Math.max(most, delay), latest), 0);
+		const end = pairs.reduce((latest, { delays, length }) => delays.reduce((most, delay) => Math.max(most, delay + length), latest), 1);
+
+		const eased = timing.ease ? easingOf(timing.ease) : easeOut;
 
 		const at = (elapsed: number): Scene => ({
 			...target,
-			marks: pairs.map(({ from, to, still, delays }) => {
+			marks: pairs.map(({ from, to, still, delays, length, ease: own }) => {
+				const ease = own ? easingOf(own) : eased;
 				if (still) return to;
 				if (to.kind !== "run") {
-					const time = clamp(elapsed - delays[0]);
-					return blend(from, to, easeOut(time), time);
+					const time = clamp((elapsed - delays[0]) / length);
+					return blend(from, to, ease(time), time);
 				}
 
 				// Once per row and frame, as a line or area asks for each row several times.
-				const rows = delays.map((delay) => easeOut(clamp(elapsed - delay)));
+				const rows = delays.map((delay) => ease(clamp((elapsed - delay) / length)));
 				return blend(from, to, (row) => rows[row]);
 			}),
 		});

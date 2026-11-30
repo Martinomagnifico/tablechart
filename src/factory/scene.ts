@@ -20,6 +20,10 @@ interface Base {
 	/** How much later than the others it starts, as a share of the time of a move. */
 	delay?: number;
 
+	/** How long it takes, as a share of the time of a move, if not the whole; and its own CSS ease, such as `linear`. */
+	length?: number;
+	ease?: string;
+
 	/** Part of the frame of the chart, such as a name: a rebuild leaves it as it is. */
 	frame?: boolean;
 }
@@ -44,6 +48,9 @@ export interface Run extends Base {
 
 	/** A delay per row, so each point of a line moves with the line there. */
 	rowDelays?: number[];
+
+	/** How much of it is shown, from its first row to its last, as when a line sweeps in from the left; all of it without. */
+	reveal?: number;
 }
 
 export interface Point extends Base {
@@ -106,6 +113,9 @@ export interface Scene {
 /** How long a move takes, in milliseconds. */
 export interface Timing {
 	duration: number;
+
+	/** A CSS ease, such as `ease-in-out`; without one, the ease of a toggle, which slows down to its end. */
+	ease?: string;
 
 	/** Keeps the clock of a move that is running, so a resize on every frame does not start its fades again and again. */
 	keepClock?: boolean;

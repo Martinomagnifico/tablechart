@@ -22,6 +22,9 @@ const { blend, sameMark } = await vite.ssrLoadModule("/src/factory/engine/blend.
 const { mover } = await vite.ssrLoadModule("/src/factory/engine/mover.ts");
 const { stagger } = await vite.ssrLoadModule("/src/factory/engine/stagger.ts");
 const { pathBetween } = await vite.ssrLoadModule("/src/factory/render/smil.ts");
+const { staggeredTime, risingTime, sweepTime } = await vite.ssrLoadModule("/src/factory/timing.ts");
+const { sweepOf } = await vite.ssrLoadModule("/src/factory/engine/sweep.ts");
+const { easingOf } = await vite.ssrLoadModule("/src/factory/engine/ease.ts");
 const { buildStart, resizeStart } = await vite.ssrLoadModule("/src/factory/engine/starts.ts");
 const { levelsOf, reachOf } = await vite.ssrLoadModule("/src/factory/data.ts");
 const { runPath, arcPath } = await vite.ssrLoadModule("/src/factory/render/paths.ts");
@@ -48,6 +51,49 @@ const recorded = () => {
 };
 
 const tests = {
+	"a line that sweeps in is cut where it is shown, also exactly on a curve": () => {
+		const line = { ...base, kind: "run", key: "line", xs: [0, 10, 20], tops: [0, 10, 0], bottoms: null, gaps: [false, false, false], smooth: false };
+		assert.equal(runPath({ ...line, reveal: 0.75 }), "M0,0L10,10L15,5");
+		assert.equal(runPath({ ...line, reveal: 1 }), runPath(line));
+		const curve = runPath({ ...line, smooth: true, reveal: 0.75 });
+		assert.ok(curve.endsWith(" 15,7.5") || /,?15,[\d.]+$/.test(curve), curve);
+		assert.equal(runPath({ ...line, bottoms: [20, 20, 20], reveal: 0.5 }), runPath({ ...line, bottoms: [20, 20, 20] }));
+	},
+	"a sweep: lines open from the left at an even speed, points and numbers follow their row, areas fade in": () => {
+		const settings = { element: 400, most: 2000, least: 500, ratio: 0.25, speed: 1, ease: "ease-in-out" };
+		const time = sweepTime(settings, 6);
+		assert.deepEqual(time, { duration: 400, stagger: 100, fade: 400 });
+		const line = { ...base, kind: "run", key: "line", xs: [0, 50], tops: [0, 0], bottoms: null, gaps: [false, false], smooth: false };
+		const area = { ...line, key: "area", bottoms: [9, 9] };
+		const dot = { ...base, kind: "point", key: "point", row: 5, x: 50, y: 0, shape: "circle", open: false, size: 3 };
+		const number = text("value", 50, -10, { row: 5 });
+		const target = scene(line, area, dot, number, { ...base, kind: "text", key: "name|0", x: 0, y: 90, text: "Jan", frame: true });
+		const [from, to] = sweepOf(scene(...target.marks.map((mark) => ({ ...mark, opacity: 0 }))), target, time);
+		const of = (list, key) => list.marks.find((mark) => mark.key === key);
+		assert.deepEqual([of(from, "line").reveal, of(from, "line").opacity, of(to, "line").length, of(to, "line").ease], [0, 1, 1.25, "linear"]);
+		assert.deepEqual([of(from, "area").opacity, of(to, "area").ease], [0, "linear"]);
+		assert.deepEqual([of(to, "point").delay, of(to, "value").delay], [1.25 + 0.048, 1.25 + 0.096]);
+		assert.equal(of(to, "name|0").delay, undefined);
+	},
+	"a build takes the time of the published library: the element time, a quarter of it between rows, from 0.5s to 2s": () => {
+		const settings = { element: 400, most: 2000, least: 500, ratio: 0.25, speed: 1, ease: "ease-in-out" };
+		assert.deepEqual(staggeredTime(settings, 6), { duration: 400, stagger: 100 });
+		assert.deepEqual(staggeredTime(settings, 1), { duration: 500, stagger: 0 });
+		const many = staggeredTime(settings, 101);
+		assert.equal(many.duration, 400);
+		assert.equal(many.stagger, 16);
+		assert.equal(risingTime(settings).duration, 640);
+		const slow = { ...settings, element: 1000, most: 5000, least: 1250, speed: 0.4 };
+		assert.deepEqual(staggeredTime(slow, 6), { duration: 1000, stagger: 250 });
+	},
+	"a CSS ease as a function: linear, named and cubic-bezier": () => {
+		const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 0.01, `${actual} is not ${expected}`);
+		near(easingOf("linear")(0.3), 0.3);
+		near(easingOf("ease-in-out")(0.5), 0.5);
+		near(easingOf("ease-in-out")(0.25), 0.129);
+		near(easingOf("cubic-bezier(0.33, 1, 0.68, 1)")(0.5), 0.875);
+		near(easingOf("unknown")(0.25), 0.129);
+	},
 	"a scale that floats starts a step under the lowest value, but not below zero if no value is": () => {
 		const floating = (values) => reachOf({ names: values.map(String), series: [{}], values: [values] }, { off: new Set(), stacked: false, empty: false, floats: true });
 		assert.equal(floating([1, 40, 60])[0], 0);
