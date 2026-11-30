@@ -1,6 +1,6 @@
 // The frame of a chart as marks: the baseline, the gridlines, the axis with its numbers. A new scale moves them with the rest.
 import type { Ask } from "../data";
-import { type Frame, TICK_GAP, textWidth } from "../frame";
+import { type Frame, TICK_GAP, textHeight, textWidth } from "../frame";
 import type { Mark, Segment, Text } from "../scene";
 
 // The short mark at each number of the axis, in pixels.
@@ -30,6 +30,38 @@ const line = (key: string, className: string, x1: number, y1: number, x2: number
 	y2,
 });
 
+interface Side {
+	at: (value: number) => number;
+	low: number;
+	high: number;
+	ticks: number[];
+	tickText: (value: number) => string;
+	numbered: (value: number) => boolean;
+}
+
+/** An upright axis at `edge`, with a short mark and a number at each of its numbers; `key` tells the two sides apart. */
+const uprightAxis = (side: Side, key: string, edge: number, outward: number, opacity: number, layer: Element, over: Mark[], texts: Text[]): void => {
+	over.push(line(`axis${key}`, "tf-axis", edge, side.at(side.low), edge, side.at(side.high), opacity));
+
+	for (const value of side.ticks.filter(side.numbered)) {
+		const place = side.at(value);
+		const text = side.tickText(value);
+		over.push(line(`mark${key}|${value}`, "tf-axis", edge, place, edge + MARK * outward, place, opacity));
+		const x = edge + (TICK_GAP + textWidth(text, layer, "tf-tick") / 2) * outward;
+		texts.push({ kind: "text", key: `tick${key}|${value}`, class: "tf-tick", style: "", row: 0, opacity, frame: true, x, y: place, text });
+	}
+};
+
+/** The names of the series of each axis, over its numbers, from the outer edge inwards. */
+const titlesOf = (frame: Frame, opacity: number, layer: Element): Text[] => {
+	if (!frame.second) return [];
+	const [leftTitle, rightTitle] = frame.second.titles;
+	const y = 2 + textHeight(layer, "tf-axis-title") / 2;
+	const title = (key: string, text: string, x: number): Text => ({ kind: "text", key, class: "tf-axis-title", style: "", row: 0, opacity, frame: true, x, y, text });
+	const half = (text: string) => textWidth(text, layer, "tf-axis-title") / 2;
+	return [title("title|left", leftTitle, half(leftTitle)), title("title|right", rightTitle, frame.width - half(rightTitle))];
+};
+
 /** The baseline at zero, or at the foot of a scale without zero; gridlines and the axis if asked. `across` for a bar chart. */
 export const axesOf = (frame: Frame, ask: Ask, layer: Element, across: boolean): Axes => {
 	const { at, left, right, top, bottom, ticks } = frame;
@@ -43,21 +75,23 @@ export const axesOf = (frame: Frame, ask: Ask, layer: Element, across: boolean):
 	const under = ask.grid ? ticks.map((value) => along(`grid|${value}`, "tf-grid", at(value))) : [];
 	const over: Mark[] = [along("rule", "tf-rule", base)];
 	const texts: Text[] = [];
-	if (!ask.axis) return { under, over, texts };
+	if (!frame.axis) return { under, over, texts };
 
-	const onRight = !across && ask.axis === "right";
-	const edge = across ? bottom : onRight ? right : left;
-	const outward = onRight || across ? 1 : -1;
-	const [first, last] = [at(frame.low), at(frame.high)];
-	over.push(across ? line("axis", "tf-axis", first, edge, last, edge, opacity) : line("axis", "tf-axis", edge, first, edge, last, opacity));
+	if (!across) {
+		const onRight = frame.axis === "right";
+		// Keys by side, so an axis that changes sides at a toggle fades out on one side and in on the other.
+		uprightAxis(frame, onRight ? "|right" : "", onRight ? right : left, onRight ? 1 : -1, opacity, layer, over, texts);
+		if (frame.second) uprightAxis(frame.second, "|right", right, 1, opacity, layer, over, texts);
+		return { under, over, texts: [...texts, ...titlesOf(frame, opacity, layer)] };
+	}
+
+	over.push(line("axis", "tf-axis", at(frame.low), bottom, at(frame.high), bottom, opacity));
 
 	for (const value of ticks) {
 		const place = at(value);
 		const text = frame.tickText(value);
-		over.push(across ? line(`mark|${value}`, "tf-axis", place, edge, place, edge + MARK, opacity) : line(`mark|${value}`, "tf-axis", edge, place, edge + MARK * outward, place, opacity));
-
-		const [x, y] = across ? [place, edge + TICK_GAP + frame.line * 0.4] : [edge + (TICK_GAP + textWidth(text, layer, "tf-tick") / 2) * outward, place];
-		texts.push({ kind: "text", key: `tick|${value}`, class: "tf-tick", style: "", row: 0, opacity, frame: true, x, y, text });
+		over.push(line(`mark|${value}`, "tf-axis", place, bottom, place, bottom + MARK, opacity));
+		texts.push({ kind: "text", key: `tick|${value}`, class: "tf-tick", style: "", row: 0, opacity, frame: true, x: place, y: bottom + TICK_GAP + frame.line * 0.4, text });
 	}
 
 	return { under, over, texts };

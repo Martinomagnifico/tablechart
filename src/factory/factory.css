@@ -128,7 +128,8 @@ figure[data-factory][data-series-range] [style*="--n"] {
 	vector-effect: non-scaling-stroke;
 }
 
-.tf-tick {
+.tf-tick,
+.tf-axis-title {
 	font-size: var(--tablechart-axis-size, var(--tablechart-name-size, 0.95em));
 	color: var(--tablechart-axis-text-color, inherit);
 }

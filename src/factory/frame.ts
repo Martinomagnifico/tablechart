@@ -3,6 +3,8 @@ import type { Ask, Data } from "./data";
 import { reachOf } from "./data";
 import { written } from "./format";
 import { clearScale, niceScale } from "./scale";
+import { askOf, type BothScales, bothScales, numberedFor, onRight, seriesOn, valuesOf } from "./sides";
+import type { Scale } from "../js/scale/axis";
 import { decimalsIn } from "../js/shared/format";
 import { heightRange } from "../js/shared/settings";
 
@@ -93,6 +95,33 @@ export interface Frame {
 	/** The numbers of the axis that are clear of each other, and how each is written. */
 	ticks: number[];
 	tickText: (value: number) => string;
+
+	/** The side of the numbers of the value axis, or null without them. */
+	axis: "left" | "right" | null;
+
+	/** Whether a number of the axis is shown; its gridline always is. */
+	numbered: (value: number) => boolean;
+
+	/** From a value of a series to its place: on the right axis for a series with `data-axis="right"`. */
+	atOf: (series: number) => (value: number) => number;
+
+	/** The axis on the right, while series on both sides are on. */
+	second: Second | null;
+}
+
+export interface Second {
+	at: (value: number) => number;
+	low: number;
+	high: number;
+	ticks: number[];
+	tickText: (value: number) => string;
+	numbered: (value: number) => boolean;
+
+	/** The room its numbers take. */
+	room: number;
+
+	/** The names of the series of each axis, over it. */
+	titles: [string, string];
 }
 
 // The plot is this share of its width high, as in the published library (`--_room`), within `--tablechart-min-height` and `--tablechart-max-height`.
@@ -102,13 +131,15 @@ const ASPECT = 0.38;
 const NAMES_GAP = 7;
 const FLOOR = 2;
 
-const plotHeightOf = (layer: Element, width: number): number => {
+/** The height of the plot, and the height its share of the width asks for before the minimum, which sets the steps of two axes. */
+const plotHeightOf = (layer: Element, width: number): [number, number] => {
 	const figure = layer.closest("figure");
-	if (!(figure instanceof HTMLElement)) return Math.max(width * ASPECT, 200);
+	if (!(figure instanceof HTMLElement)) return [Math.max(width * ASPECT, 200), width * ASPECT];
 
 	const share = Number.parseFloat(getComputedStyle(figure).getPropertyValue("--_room")) || ASPECT;
 	const [least, most] = heightRange(figure, 1);
-	return Math.min(Math.max(width * share, least), most);
+	const shaped = least === most ? most : Math.min(width * share, most);
+	return [Math.min(Math.max(width * share, least), most), shaped];
 };
 
 // Between a number of the axis and the axis, with its short mark, in pixels.
@@ -118,35 +149,72 @@ export const TICK_GAP = 8;
 const STEP_UP = 3 / 1.3;
 const STEP_ACROSS = 9 / 1.3;
 
-/** How the numbers of the axis are written: as the first series writes its numbers, with the decimals the steps need. */
-const tickTextOf = (data: Data, ticks: number[]): ((value: number) => string) => {
-	const format = data.formats[0] ?? { prefix: "", suffix: "", decimals: 0 };
+/** How the numbers of the axis are written: as its first series writes its numbers, with the decimals the steps need. */
+const tickTextOf = (data: Data, ticks: number[], first = 0): ((value: number) => string) => {
+	const format = data.formats[first] ?? { prefix: "", suffix: "", decimals: 0 };
 	const decimals = ticks.reduce((most, value) => Math.max(most, decimalsIn(String(value))), 0);
 	return (value) => written(value, format, decimals);
 };
 
 const lineOf = (layer: Element): number => Number.parseFloat(getComputedStyle(layer).fontSize) * 1.3;
 
+/** The room for the numbers of an axis: the widest one that is shown, and the gap to the axis. */
+const roomOf = (ticks: number[], tickText: (value: number) => string, numbered: (value: number) => boolean, layer: Element): number =>
+	ticks.filter(numbered).reduce((widest, value) => Math.max(widest, textWidth(tickText(value), layer, "tf-tick")), 0) + TICK_GAP;
+
+/** From a value to its height, with the scale from `start` (its lowest) to `end` (its highest). */
+const heightOf = (scale: Scale, start: number, end: number): ((value: number) => number) => {
+	const per = (start - end) / (scale.max - scale.min);
+	return (value) => start - (value - scale.min) * per;
+};
+
+/** The scale of one axis; with numbers along it or gridlines, it ends on a number that is shown. */
+const oneScale = (data: Data, ask: Ask, numbers: boolean, height: number, length: number, line: number): Scale => {
+	const [low, high] = reachOf(data, ask);
+	const nice = niceScale(low, high, height, line * STEP_UP);
+	return numbers || ask.grid ? clearScale(low, high, nice, length, () => line * 1.2) : nice;
+};
+
+/** The axis on the right, for the series on it, with the names of the series of each side as titles. */
+const secondOf = (data: Data, ask: Ask, sides: BothScales, start: number, end: number, layer: Element): Second => {
+	const rightOn = seriesOn(data, ask, true);
+	const tickText = tickTextOf(data, sides.rightTicks, rightOn[0]);
+	const numbered = numberedFor(valuesOf(data, rightOn));
+	const titleOf = (right: boolean) => data.series.flatMap((one, series) => (onRight(ask, series) === right ? [one.name] : [])).join(", ");
+	const room = roomOf(sides.rightTicks, tickText, numbered, layer);
+	return { at: heightOf(sides.right, start, end), low: sides.right.min, high: sides.right.max, ticks: sides.rightTicks, tickText, numbered, room, titles: [titleOf(false), titleOf(true)] };
+};
+
 /** Columns and lines: the values go up, with room above for a number, under the plot for the names, and beside it for the axis. */
 export const upright = (data: Data, ask: Ask, layer: Element): Frame => {
 	const line = lineOf(layer);
-	const plot = plotHeightOf(layer, ask.width);
+	const [plot, shaped] = plotHeightOf(layer, ask.width);
 	const height = plot + NAMES_GAP + textHeight(layer, "tf-name");
-	const [low, high] = reachOf(data, ask);
 
-	// Below zero, a column has its number under it, inside the plot.
-	const under = !ask.floats && low < 0 ? textHeight(layer, "tf-value") + 4 : 0;
-	const [start, end] = [plot - FLOOR - under, line * 1.4];
-	// With numbers along the axis or gridlines, the scale ends on a number that is shown.
-	const nice = niceScale(low, high, height, line * STEP_UP);
-	const scale = ask.axis || ask.grid ? clearScale(low, high, nice, start - end, () => line * 1.2) : nice;
-	const { ticks } = scale;
-	const tickText = tickTextOf(data, ticks);
-	const room = ask.axis ? ticks.reduce((widest, value) => Math.max(widest, textWidth(tickText(value), layer, "tf-tick")), 0) + TICK_GAP : 0;
-	const [left, right] = ask.axis === "right" ? [0, ask.width - room] : [room, ask.width];
-	const per = (start - end) / (scale.max - scale.min);
-	const at = (value: number) => start - (value - scale.min) * per;
-	return { width: ask.width, height, line, start, end, low: scale.min, high: scale.max, at, left, right, top: end, bottom: start, ticks, tickText };
+	// With series on the right, the numbers are on both sides; with the series of one side all off, on the side that is on.
+	const twoSided = (ask.right?.size ?? 0) > 0;
+	const [leftOn, rightOn] = [seriesOn(data, ask, false), seriesOn(data, ask, true)];
+	const both = twoSided && leftOn.length > 0 && rightOn.length > 0;
+	const axis = twoSided ? (leftOn.length || !rightOn.length ? "left" : "right") : ask.axis;
+
+	// Below zero, a column has its number under it, inside the plot. With two axes, their titles go above the plot.
+	const under = !ask.floats && reachOf(data, ask)[0] < 0 ? textHeight(layer, "tf-value") + 4 : 0;
+	const titles = both ? textHeight(layer, "tf-axis-title") + 4 : 0;
+	const [start, end] = [plot - FLOOR - under, line * 1.4 + titles];
+
+	// Two axes take their steps from the height that the width asks for, as in the published library.
+	const sides = both ? bothScales(data, ask, Math.max(shaped / (line * STEP_UP), 2), start - end, () => line * 1.2) : null;
+	const scale = sides?.left ?? oneScale(data, twoSided ? askOf(data, ask, axis === "right") : ask, !!axis, height, start - end, line);
+	const ticks = sides?.leftTicks ?? scale.ticks;
+	const tickText = tickTextOf(data, ticks, twoSided ? ((axis === "right" ? rightOn : leftOn)[0] ?? 0) : 0);
+	const numbered = both ? numberedFor(valuesOf(data, leftOn)) : () => true;
+	const second = sides && secondOf(data, ask, sides, start, end, layer);
+
+	const room = axis ? roomOf(ticks, tickText, numbered, layer) : 0;
+	const [left, right] = axis === "right" ? [0, ask.width - room] : [room, ask.width - (second?.room ?? 0)];
+	const at = heightOf(scale, start, end);
+	const atOf = (series: number) => (second && onRight(ask, series) ? second.at : at);
+	return { width: ask.width, height, line, start, end, low: scale.min, high: scale.max, at, left, right, top: end, bottom: start, ticks, tickText, axis, numbered, atOf, second };
 };
 
 /** Bars: the values go to the right, with the names before them, room after them for a number, and under them for the axis. */
@@ -163,5 +231,5 @@ export const sideways = (data: Data, ask: Ask, layer: Element, gutter: number): 
 	const { ticks } = scale;
 	const per = (end - start) / (scale.max - scale.min);
 	const at = (value: number) => start + (value - scale.min) * per;
-	return { width: ask.width, height, line, start, end, low: scale.min, high: scale.max, at, left: start, right: end, top: 0, bottom, ticks, tickText };
+	return { width: ask.width, height, line, start, end, low: scale.min, high: scale.max, at, left: start, right: end, top: 0, bottom, ticks, tickText, axis: ask.axis, numbered: () => true, atOf: () => at, second: null };
 };

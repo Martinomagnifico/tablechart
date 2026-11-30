@@ -1,6 +1,6 @@
 // Columns and bars, side by side or stacked: a box per value, its number at its end, and the names of the rows.
 import { type Ask, type Data, levelsOf } from "../data";
-import { type Frame, sideways, textHeight, textWidth, upright } from "../frame";
+import { sideways, textHeight, textWidth, upright } from "../frame";
 import type { Box, Mark, Scene, Text } from "../scene";
 import { inkOf, namesBefore, namesUnder, textMark } from "./common";
 import { axesOf } from "./axes";
@@ -10,9 +10,9 @@ import { compact, groupSizeOf } from "./compact";
 import { barMaxOf, groupOf, stackGapOf } from "./group";
 
 /** A box from one place on the value axis to another, at `place` across it; sideways for bars. `cut` is left off at the end of `to`. */
-const boxOf = (across: boolean, frame: Frame, from: number, to: number, place: number, thickness: number, cut = 0) => {
-	const toward = Math.sign(frame.at(to) - frame.at(from));
-	const [start, end] = [frame.at(from), frame.at(to) - toward * Math.min(cut, Math.abs(frame.at(to) - frame.at(from)) / 2)];
+const boxOf = (across: boolean, at: (value: number) => number, from: number, to: number, place: number, thickness: number, cut = 0) => {
+	const toward = Math.sign(at(to) - at(from));
+	const [start, end] = [at(from), at(to) - toward * Math.min(cut, Math.abs(at(to) - at(from)) / 2)];
 	const [low, size] = [Math.min(start, end), Math.abs(end - start)];
 	return across ? { x: low, y: place, width: size, height: thickness } : { x: place, y: low, width: thickness, height: size };
 };
@@ -24,9 +24,9 @@ const GROUP_LEAST = 0.5;
 // Between the end of a column and its number, in pixels, as in the published library.
 const VALUE_GAP = 4;
 
-const pastEnd = (across: boolean, frame: Frame, end: number, below: boolean, middle: number, width: number, height: number): [number, number] => {
+const pastEnd = (across: boolean, at: (value: number) => number, end: number, below: boolean, middle: number, width: number, height: number): [number, number] => {
 	const outward = below ? -1 : 1;
-	return across ? [frame.at(end) + (6 + width / 2) * outward, middle] : [middle, frame.at(end) - (VALUE_GAP + height / 2) * outward];
+	return across ? [at(end) + (6 + width / 2) * outward, middle] : [middle, at(end) - (VALUE_GAP + height / 2) * outward];
 };
 
 export const barScene = (table: Data, ask: Ask, layer: Element, across: boolean): Scene => {
@@ -65,24 +65,25 @@ export const barScene = (table: Data, ask: Ask, layer: Element, across: boolean)
 	data.values.forEach((values, series) =>
 		values.forEach((value, row) => {
 			const { from, to } = levels[series][row];
+			const at = frame.atOf(series);
 			const off = ask.off.has(series);
 			const place = placeOf(series, row);
 			const size = off && !ask.stacked ? 0 : thickness;
 			// Side by side, a bar that is off also fades as it sinks; in a stack, a part lies on the one under it.
 			const opacity = off && !ask.stacked ? 0 : 1;
 			const cut = stackGap && covered(series, row) ? stackGap : 0;
-			boxes.push({ kind: "box", key: `bar|${series}|${row}`, class: "tf-box", style: inkOf(series), row, opacity, ...boxOf(across, frame, from, to, place, size, cut) });
+			boxes.push({ kind: "box", key: `bar|${series}|${row}`, class: "tf-box", style: inkOf(series), row, opacity, ...boxOf(across, at, from, to, place, size, cut) });
 
 			// Side by side, each number is at the end of its bar; in a stack, inside its part, if it fits as in the published library.
 			const text = written(value ?? 0, data.formats[series]);
 			const width = textWidth(text, layer, "tf-value") * (fit || 1);
 			const middle = place + size / 2;
-			const length = Math.abs(frame.at(to) - frame.at(from));
+			const length = Math.abs(at(to) - at(from));
 			// In whole pixels, as the published library measures a text.
 			const [wide, high] = [Math.round(width), Math.round(valueHeight)];
 			const fits = !ask.stacked || (across ? length >= wide * 1.5 && high <= size : length >= high * 1.6 && wide <= size - 4);
 			const shown = value !== null && !off && !ask.empty && fits && fit > 0;
-			const [x, y] = ask.stacked ? (across ? [frame.at((from + to) / 2), middle] : [middle, frame.at((from + to) / 2)]) : pastEnd(across, frame, to, (value ?? 0) < 0, middle, width, valueHeight * (fit || 1));
+			const [x, y] = ask.stacked ? (across ? [at((from + to) / 2), middle] : [middle, at((from + to) / 2)]) : pastEnd(across, at, to, (value ?? 0) < 0, middle, width, valueHeight * (fit || 1));
 			const mark = textMark(`value|${series}|${row}`, row, x, y, text, shown ? 1 : 0, ask.stacked ? `--tf-inside: 1; ${inkOf(series)}${ask.inks?.[series] ? ` --_ink: ${ask.inks[series]};` : ""}` : "");
 			texts.push(fit > 0 && fit < 1 ? { ...mark, fit } : mark);
 		})
@@ -94,7 +95,7 @@ export const barScene = (table: Data, ask: Ask, layer: Element, across: boolean)
 			const total = Math.max(0, ...on.map((series) => levels[series][row].to));
 			const decimals = on.reduce((most, series) => Math.max(most, data.formats[series].decimals), 0);
 			const text = written(on.reduce((sum, series) => sum + (data.values[series][row] ?? 0), 0), data.formats[on[0] ?? 0], decimals);
-			const [x, y] = pastEnd(across, frame, total, total < 0, placeOf(0, row) + thickness / 2, textWidth(text, layer, "tf-value"), valueHeight);
+			const [x, y] = pastEnd(across, frame.at, total, total < 0, placeOf(0, row) + thickness / 2, textWidth(text, layer, "tf-value"), valueHeight);
 			texts.push(textMark(`total|${row}`, row, x, y, text, ask.empty ? 0 : 1));
 		});
 	}

@@ -5,7 +5,7 @@ import { niceStep, type Scale, ticksOf } from "../js/scale/axis";
 const tidy = (value: number): number => Number(value.toPrecision(12));
 
 /** From `low` to `high`, widened to whole steps of `step`. */
-const scaleOf = (low: number, high: number, step: number): Scale => {
+export const scaleOf = (low: number, high: number, step: number): Scale => {
 	const min = tidy(Math.floor(low / step + 1e-9) * step);
 	const max = Math.max(tidy(Math.ceil(high / step - 1e-9) * step), tidy(min + step));
 	return { min, max, step, ticks: ticksOf(min, max, step) };

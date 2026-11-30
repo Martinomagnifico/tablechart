@@ -17,7 +17,8 @@ export const lineScene = (table: Data, ask: Ask, layer: Element, area: boolean):
 	const frame = upright(data, ask, layer);
 	const band = (frame.right - frame.left) / data.names.length;
 	const xs = data.names.map((_name, row) => frame.left + (row + 0.5) * band);
-	const levels = levelsOf(data, ask, frame.low);
+	// Each series rests at the foot of its own axis.
+	const levels = levelsOf(data, ask, (series) => (frame.second && frame.atOf(series) === frame.second.at ? frame.second.low : frame.low));
 	const areas: Run[] = [];
 	const lines: Run[] = [];
 	const points: Point[] = [];
@@ -34,8 +35,9 @@ export const lineScene = (table: Data, ask: Ask, layer: Element, area: boolean):
 		const stay = off && !ask.stacked;
 
 		const gaps = values.map((value) => !ask.stacked && value === null);
-		const tops = levels[series].map(({ to }) => frame.at(to));
-		const bottoms = levels[series].map(({ from }) => frame.at(from));
+		const at = frame.atOf(series);
+		const tops = levels[series].map(({ to }) => at(to));
+		const bottoms = levels[series].map(({ from }) => at(from));
 		const run = { kind: "run" as const, row: 0, xs, tops, gaps, smooth: ask.smooth, style, stay };
 
 		if (area) areas.push({ ...run, key: `area|${series}`, class: "tf-area", bottoms, opacity: off && !ask.stacked ? 0 : 1 });

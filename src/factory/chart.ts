@@ -1,7 +1,7 @@
 // One chart: a scene for every state, and one driver that moves between them, for the build, a toggle and a resize alike.
 import { barScene } from "./charts/bars";
 import { lineScene } from "./charts/lines";
-import { type Ask, readData } from "./data";
+import { type Ask, type Data, readData } from "./data";
 import { mover } from "./engine/mover";
 import { stagger } from "./engine/stagger";
 import { buildStart, resizeStart } from "./engine/starts";
@@ -30,6 +30,19 @@ const moveTime = (figure: HTMLElement, fallback: number): number => {
 	const time = style.getPropertyValue("--tablechart-animation-element-duration").trim();
 	const value = Number.parseFloat(time);
 	return (Number.isFinite(value) ? (time.endsWith("ms") ? value : value * 1000) : fallback) / speed;
+};
+
+/** The series with `data-axis="right"`, on a column, line or area chart that also has series on the left. */
+const rightSeriesOf = (data: Data, kind: string): ReadonlySet<number> => {
+	const right = data.series.flatMap((one, series) => (one.axis === "right" ? [series] : []));
+	if (!right.length) return new Set();
+
+	if (!["column", "line", "area"].includes(kind) || right.length === data.series.length) {
+		console.warn(`[Tablechart] data-axis="right" works on a column, line or area chart with series on both sides.`);
+		return new Set();
+	}
+
+	return new Set(right);
 };
 
 /** `data-chart-axis`: the numbers along the value axis, on the left unless it says `right`. */
@@ -68,12 +81,17 @@ export const factory = (figure: HTMLElement): void => {
 	figure.style.setProperty("--_series-count", String(data.series.length));
 	measureSurface(figure);
 
+	// A chart with series on two value axes is not stacked, and its scales reach zero.
+	const right = rightSeriesOf(data, kind);
+	const stacked = figure.hasAttribute("data-chart-stack") && !right.size;
+
 	const ask = (empty = false): Ask => ({
 		off,
 		empty,
-		stacked: figure.hasAttribute("data-chart-stack"),
+		stacked,
 		smooth: figure.getAttribute("data-chart-shape") === "smooth",
-		floats: kind === "line" && !figure.hasAttribute("data-chart-stack"),
+		floats: kind === "line" && !stacked && !right.size,
+		right,
 		width: plot.clientWidth,
 		axis: axisOf(figure),
 		grid: turnedOn(figure, "data-chart-grid", false),

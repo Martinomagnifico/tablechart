@@ -26,6 +26,7 @@ const { levelsOf, reachOf } = await vite.ssrLoadModule("/src/factory/data.ts");
 const { runPath, arcPath } = await vite.ssrLoadModule("/src/factory/render/paths.ts");
 const { fitOf, leaveOut, thinNames } = await vite.ssrLoadModule("/src/factory/fit.ts");
 const { niceScale, clearTicks, clearScale } = await vite.ssrLoadModule("/src/factory/scale.ts");
+const { bothScales, numberedFor, askOf } = await vite.ssrLoadModule("/src/factory/sides.ts");
 const { formatOf, written } = await vite.ssrLoadModule("/src/factory/format.ts");
 const { compact, compactRuns, groupSizeOf, lineGroupSizeOf, MOST_BOXES } = await vite.ssrLoadModule("/src/factory/charts/compact.ts");
 
@@ -291,6 +292,22 @@ const tests = {
 		const scale = niceScale(-9, 15, 210, 48);
 		assert.deepEqual([scale.min, scale.max, scale.step], [-10, 15, 5]);
 		assert.deepEqual(scale.ticks, [-10, -5, 0, 5, 10, 15]);
+	},
+	"two axes have zero and every number at the same height, and the right shows its numbers where the left does": () => {
+		const climate = { names: ["Jan", "Feb", "Mar", "Apr"], series: [{ name: "Rain" }, { name: "Temperature" }], values: [[67, 56, 53, 41], [-3.4, 3.8, 6.6, 9.9]] };
+		const asked = { off: new Set(), stacked: false, smooth: false, empty: false, width: 400, floats: false, axis: null, grid: true, right: new Set([1]) };
+		const { left, right, leftTicks, rightTicks } = bothScales(climate, asked, 5, 170, () => 25);
+		assert.equal(left.ticks.length, right.ticks.length);
+		assert.equal(left.ticks.indexOf(0), right.ticks.indexOf(0));
+		assert.ok(left.max >= 67 && right.max >= 9.9 && right.min <= -3.4);
+		assert.deepEqual(rightTicks, right.ticks.filter((_value, index) => leftTicks.includes(left.ticks[index])));
+		assert.deepEqual([...askOf(climate, asked, false).off], [1]);
+	},
+	"an axis shows numbers only on the side of zero where its series have values": () => {
+		const rain = numberedFor([67, 56]);
+		assert.deepEqual([-20, 0, 20].map(rain), [false, true, true]);
+		const both = numberedFor([-3, 9]);
+		assert.deepEqual([-20, 0, 20].map(both), [true, true, true]);
 	},
 	"with fewer numbers, the scale ends on one of them, above the highest value": () => {
 		const scale = clearScale(0, 138, { min: 0, max: 140, step: 20, ticks: [0, 20, 40, 60, 80, 100, 120, 140] }, 150, () => 25);

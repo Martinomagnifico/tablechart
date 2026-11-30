@@ -34,6 +34,9 @@ export interface Ask {
 
 	/** Per series, the colour of a number inside its bars, if the chart chooses it. */
 	inks?: string[];
+
+	/** The series with `data-axis="right"`: a value axis of their own, on the right. */
+	right?: ReadonlySet<number>;
 }
 
 export interface Level {
@@ -53,14 +56,15 @@ export const readData = (figure: HTMLElement): Data => {
  * Where each value starts and ends, by series and row. A value that is off, or not built yet, rests on what is under it: in a
  * stack on the series under it, else on `floor`, the bottom of the scale.
  */
-export const levelsOf = (data: Data, ask: Ask, floor = 0): Level[][] => {
+export const levelsOf = (data: Data, ask: Ask, floor: number | ((series: number) => number) = 0): Level[][] => {
 	const below = data.names.map(() => 0);
 
 	return data.values.map((row, series) =>
 		row.map((value, index) => {
 			const rests = ask.empty || ask.off.has(series);
+			const base = typeof floor === "number" ? floor : floor(series);
 
-			if (!ask.stacked) return { from: floor, to: rests || value === null ? floor : value };
+			if (!ask.stacked) return { from: base, to: rests || value === null ? base : value };
 
 			const from = below[index];
 			below[index] += rests ? 0 : (value ?? 0);
