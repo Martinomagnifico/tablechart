@@ -21,6 +21,7 @@ const vite = await createServer({ configFile: false, logLevel: "error", server: 
 const { blend, sameMark } = await vite.ssrLoadModule("/src/factory/engine/blend.ts");
 const { mover } = await vite.ssrLoadModule("/src/factory/engine/mover.ts");
 const { stagger } = await vite.ssrLoadModule("/src/factory/engine/stagger.ts");
+const { pathBetween } = await vite.ssrLoadModule("/src/factory/render/smil.ts");
 const { buildStart, resizeStart } = await vite.ssrLoadModule("/src/factory/engine/starts.ts");
 const { levelsOf, reachOf } = await vite.ssrLoadModule("/src/factory/data.ts");
 const { runPath, arcPath } = await vite.ssrLoadModule("/src/factory/render/paths.ts");
@@ -47,6 +48,16 @@ const recorded = () => {
 };
 
 const tests = {
+	"a scale that floats starts a step under the lowest value, but not below zero if no value is": () => {
+		const floating = (values) => reachOf({ names: values.map(String), series: [{}], values: [values] }, { off: new Set(), stacked: false, empty: false, floats: true });
+		assert.equal(floating([1, 40, 60])[0], 0);
+		assert.ok(floating([52, 60, 70])[0] > 0);
+		assert.ok(floating([-5, 40, 60])[0] < -5);
+	},
+	"a path on its way has each number part of the way; a path of other commands is the nearer one": () => {
+		assert.equal(pathBetween("M0,100L50,100", "M0,20L50,60", 0.5), "M0,60L50,80");
+		assert.equal(pathBetween("M0,100L50,100", "M0,20L50,60L90,10", 0.4), "M0,100L50,100");
+	},
 	"a gridline that comes starts with the ends the other gridlines had, and one that goes ends with their new ends": () => {
 		const grid = (key, y, x1, opacity = 1) => ({ ...base, kind: "segment", key, class: "tf-grid", x1, y1: y, x2: 100, y2: y, opacity, span: true });
 		const { driver, mark } = recorded();

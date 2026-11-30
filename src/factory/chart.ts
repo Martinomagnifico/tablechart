@@ -3,6 +3,7 @@ import { barScene } from "./charts/bars";
 import { lineScene } from "./charts/lines";
 import { type Ask, type Data, readData } from "./data";
 import { mover } from "./engine/mover";
+import { cssMover } from "./engine/css-mover";
 import { stagger } from "./engine/stagger";
 import { buildStart, resizeStart } from "./engine/starts";
 import { makeLegend, markLegend } from "./legend";
@@ -101,7 +102,13 @@ export const factory = (figure: HTMLElement): void => {
 	const sceneOf = (empty = false): Scene =>
 		kind === "line" || kind === "area" ? lineScene(data, ask(empty), layer, kind === "area") : barScene(data, ask(empty), layer, kind === "bar");
 
-	const move = mover((scene) => paint({ svg, layer }, scene));
+	// `data-factory-driver="css"` on the figure or around it moves the marks with CSS transitions, to compare the two drivers.
+	const css = figure.closest("[data-factory-driver]")?.getAttribute("data-factory-driver") === "css";
+	const canvas = { svg, layer };
+
+	const move = css
+		? cssMover((scene, moving, coming) => paint(canvas, scene, moving, coming), () => void svg.getBoundingClientRect())
+		: mover((scene) => paint(canvas, scene));
 	const timing = (target: Scene, fallback = CHANGE_TIME): Timing | null =>
 		still() || shownCount(target) > MOST_MOVING ? null : { duration: moveTime(figure, fallback) };
 

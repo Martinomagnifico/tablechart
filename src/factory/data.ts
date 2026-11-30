@@ -85,7 +85,8 @@ export const reachOf = (data: Data, ask: Ask): [number, number] => {
 	const [low, high] = [ends.reduce((lowest, end) => Math.min(lowest, end), Infinity), ends.reduce((highest, end) => Math.max(highest, end), -Infinity)];
 	if (!ask.floats) return [Math.min(0, low), Math.max(0, high)];
 
-	// From a nice step under the lowest value, so the lowest line does not lie on the bottom.
+	// From a nice step under the lowest value, so the lowest line does not lie on the bottom; not below zero if no value is.
 	const step = niceStep(high - low || Math.abs(high) || 1, STEPS);
-	return [Math.floor(low / step - 0.5) * step, high];
+	const foot = Math.floor(low / step - 0.5) * step;
+	return [low >= 0 ? Math.max(0, foot) : foot, high];
 };

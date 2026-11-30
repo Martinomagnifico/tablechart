@@ -19,10 +19,10 @@ const slowest = (count: number, progress: (row: number) => number): number => {
 const TURN = 2 * Math.PI;
 
 // At the build, a value fades in over this part of the time of its move, once its mark has nearly settled; else it fades with its mark.
-const TEXT_IN = [0.5, 0.85];
+export const TEXT_IN = [0.5, 0.85];
 
 // A number of the axis or a title fades out over the first part of the time and in over the last, so the old and new overlap.
-const FRAME_FADE = 0.6;
+export const FRAME_FADE = 0.6;
 
 const share = (time: number, start: number, end: number): number => Math.min(Math.max((time - start) / (end - start), 0), 1);
 
