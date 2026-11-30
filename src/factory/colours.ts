@@ -5,6 +5,14 @@ const CHARTS = "figure[data-factory]";
 
 let following = false;
 
+// What each chart does once its background is measured again, such as choosing the colours of its numbers again.
+const followers = new Set<() => void>();
+
+/** Calls `follower` after every switch between light and dark. */
+export const onScheme = (follower: () => void): void => {
+	followers.add(follower);
+};
+
 /** Measures the background of every chart again after a switch: by the system, or by a class or attribute around the charts. */
 export const followScheme = (): void => {
 	if (following || typeof matchMedia !== "function") return;
@@ -19,6 +27,7 @@ export const followScheme = (): void => {
 		requestAnimationFrame(() => {
 			waiting = false;
 			for (const figure of document.querySelectorAll<HTMLElement>(CHARTS)) measureSurface(figure);
+			for (const follower of followers) follower();
 		});
 	};
 

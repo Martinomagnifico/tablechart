@@ -73,15 +73,17 @@ export const barScene = (table: Data, ask: Ask, layer: Element, across: boolean)
 			const cut = stackGap && covered(series, row) ? stackGap : 0;
 			boxes.push({ kind: "box", key: `bar|${series}|${row}`, class: "tf-box", style: inkOf(series), row, opacity, ...boxOf(across, frame, from, to, place, size, cut) });
 
-			// Side by side, each number is at the end of its bar; in a stack, inside its part, if it fits.
+			// Side by side, each number is at the end of its bar; in a stack, inside its part, if it fits as in the published library.
 			const text = written(value ?? 0, data.formats[series]);
 			const width = textWidth(text, layer, "tf-value") * (fit || 1);
 			const middle = place + size / 2;
 			const length = Math.abs(frame.at(to) - frame.at(from));
-			const fits = ask.stacked ? (across ? length > width + 8 && size > frame.line : length > frame.line && size > width + 4) : true;
+			// In whole pixels, as the published library measures a text.
+			const [wide, high] = [Math.round(width), Math.round(valueHeight)];
+			const fits = !ask.stacked || (across ? length >= wide * 1.5 && high <= size : length >= high * 1.6 && wide <= size - 4);
 			const shown = value !== null && !off && !ask.empty && fits && fit > 0;
 			const [x, y] = ask.stacked ? (across ? [frame.at((from + to) / 2), middle] : [middle, frame.at((from + to) / 2)]) : pastEnd(across, frame, to, (value ?? 0) < 0, middle, width, valueHeight * (fit || 1));
-			const mark = textMark(`value|${series}|${row}`, row, x, y, text, shown ? 1 : 0, ask.stacked ? `--tf-inside: 1; ${inkOf(series)}` : "");
+			const mark = textMark(`value|${series}|${row}`, row, x, y, text, shown ? 1 : 0, ask.stacked ? `--tf-inside: 1; ${inkOf(series)}${ask.inks?.[series] ? ` --_ink: ${ask.inks[series]};` : ""}` : "");
 			texts.push(fit > 0 && fit < 1 ? { ...mark, fit } : mark);
 		})
 	);

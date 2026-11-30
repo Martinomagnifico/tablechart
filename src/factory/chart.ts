@@ -9,7 +9,8 @@ import { makeLegend, markLegend } from "./legend";
 import { paint } from "./render/draw";
 import { turnedOn } from "../js/shared/settings";
 import { measureSurface } from "../js/colour/colour";
-import { followScheme } from "./colours";
+import { followScheme, onScheme } from "./colours";
+import { insideInks } from "./ink";
 import type { Scene, Timing } from "./scene";
 
 const SVG = "http://www.w3.org/2000/svg";
@@ -72,6 +73,7 @@ export const factory = (figure: HTMLElement): void => {
 		width: plot.clientWidth,
 		axis: axisOf(figure),
 		grid: turnedOn(figure, "data-chart-grid", false),
+		inks,
 	});
 
 	const sceneOf = (empty = false): Scene =>
@@ -96,6 +98,16 @@ export const factory = (figure: HTMLElement): void => {
 
 	const legend = data.series.length > 1 ? makeLegend(data.series.map((one) => one.name), toggle) : null;
 	figure.querySelector(":scope > table")?.before(plot);
+
+	// The colours of the numbers inside stack parts, chosen again after a switch between light and dark.
+	let inks = insideInks(figure, layer, data.series.length);
+
+	onScheme(() => {
+		const chosen = insideInks(figure, layer, data.series.length);
+		if (chosen.join() === inks.join()) return;
+		inks = chosen;
+		move.go(sceneOf(waiting));
+	});
 	if (legend) plot.after(legend);
 
 	// Waiting in the empty scene; the build moves from there, as a toggle does from the scene before it.

@@ -31,6 +31,9 @@ export interface Ask {
 
 	/** Gridlines at each number of the axis (`data-chart-grid`). */
 	grid: boolean;
+
+	/** Per series, the colour of a number inside its bars, if the chart chooses it. */
+	inks?: string[];
 }
 
 export interface Level {
