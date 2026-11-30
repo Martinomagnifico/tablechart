@@ -9,7 +9,24 @@ export const between = (from: number, to: number, progress: number): number => f
 const rowsBetween = (from: number[], to: number[], progress: (row: number) => number): number[] =>
 	to.map((value, index) => between(from[index] ?? value, value, progress(index)));
 
+// A loop, not Math.min(...rows): thousands of arguments on every frame.
+const slowest = (count: number, progress: (row: number) => number): number => {
+	let lowest = progress(0);
+	for (let row = 1; row < count; row++) lowest = Math.min(lowest, progress(row));
+	return lowest;
+};
+
 const TURN = 2 * Math.PI;
+
+// A text that comes fades in over this part of the time of its move, once its mark has nearly settled; one that goes fades out over the first part.
+const TEXT_IN = [0.5, 0.85];
+const TEXT_OUT = 0.3;
+
+const textOpacity = (from: number, to: number, progress: number, time: number): number => {
+	const [start, end] = TEXT_IN;
+	const share = to > from ? Math.min(Math.max((time - start) / (end - start), 0), 1) : Math.min(progress / TEXT_OUT, 1);
+	return between(from, to, share);
+};
 
 /** Round its middle, the short way, while the middle moves too; else straight. */
 const placeBetween = (from: Text, to: Text, progress: number): [number, number] => {
@@ -25,13 +42,26 @@ const placeBetween = (from: Text, to: Text, progress: number): [number, number] 
 	return [between(fromX, toX, progress) + Math.cos(angle) * distance, between(fromY, toY, progress) + Math.sin(angle) * distance];
 };
 
-/** `to` at `timing` of the way from `from`; marks of another kind do not blend, and are `to` at once. */
-export const blend = (from: Mark, to: Mark, timing: Progress): Mark => {
+/** A text that fades where it is does not move; else it moves with its mark. */
+const textPlace = (from: Text, to: Text, progress: number): [number, number] => {
+	if (to.stay && !to.opacity) return [from.x, from.y];
+	if (from.stay && !from.opacity) return [to.x, to.y];
+	return placeBetween(from, to, progress);
+};
+
+/** `to` at `timing` of the way from `from`, after `time` of the move; marks of another kind do not blend, and are `to` at once. */
+export const blend = (from: Mark, to: Mark, timing: Progress, time = typeof timing === "number" ? timing : 1): Mark => {
 	const atRow = typeof timing === "number" ? () => timing : timing;
 
 	// A line or area is done, and as visible as it gets, when its last row is.
-	const progress = typeof timing === "number" ? timing : Math.min(...(to.kind === "run" ? to.xs.map((_x, row) => timing(row)) : [timing(0)]));
+	const progress = typeof timing === "number" ? timing : slowest(to.kind === "run" ? to.xs.length : 1, timing);
 	if (progress >= 1 || from.kind !== to.kind) return to;
+
+	if (to.kind === "text" && from.kind === "text") {
+		const [x, y] = textPlace(from, to, progress);
+		return { ...to, opacity: textOpacity(from.opacity, to.opacity, progress, time), x, y };
+	}
+
 	const opacity = between(from.opacity, to.opacity, progress);
 	const at = (start: number, end: number) => between(start, end, progress);
 
@@ -70,11 +100,6 @@ export const blend = (from: Mark, to: Mark, timing: Progress): Mark => {
 			start: at(from.start, to.start),
 			length: at(from.length, to.length),
 		};
-	}
-
-	if (to.kind === "text" && from.kind === "text") {
-		const [x, y] = placeBetween(from, to, progress);
-		return { ...to, opacity, x, y };
 	}
 
 	return to;

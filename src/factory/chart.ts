@@ -4,8 +4,12 @@ import { lineScene } from "./charts/lines";
 import { type Ask, readData } from "./data";
 import { mover } from "./engine/mover";
 import { stagger } from "./engine/stagger";
+import { buildStart, resizeStart } from "./engine/starts";
 import { makeLegend, markLegend } from "./legend";
 import { paint } from "./render/draw";
+import { turnedOn } from "../js/shared/settings";
+import { measureSurface } from "../js/colour/colour";
+import { followScheme } from "./colours";
 import type { Scene, Timing } from "./scene";
 
 const SVG = "http://www.w3.org/2000/svg";
@@ -23,7 +27,19 @@ const moveTime = (figure: HTMLElement): number => {
 	return (Number.isFinite(value) ? (time.endsWith("ms") ? value : value * 1000) : 600) / speed;
 };
 
+/** `data-chart-axis`: the numbers along the value axis, on the left unless it says `right`. */
+const axisOf = (figure: HTMLElement): "left" | "right" | null => {
+	const asked = figure.getAttribute("data-chart-axis");
+	if (asked === null || asked === "false") return null;
+	return asked === "right" ? "right" : "left";
+};
+
 const still = (): boolean => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Above this many marks that can be seen, a chart is there at once: moving them all would make the frames slow.
+const MOST_MOVING = 3000;
+
+const shownCount = (scene: Scene): number => scene.marks.filter((mark) => mark.opacity > 0).length;
 
 // How each chart builds again, by its figure.
 const replays = new WeakMap<HTMLElement, () => void>();
@@ -44,7 +60,8 @@ export const factory = (figure: HTMLElement): void => {
 	const layer = document.createElement("div");
 	layer.className = "tf-layer";
 	plot.append(svg, layer);
-	figure.style.setProperty("--tf-count", String(data.series.length));
+	figure.style.setProperty("--_series-count", String(data.series.length));
+	measureSurface(figure);
 
 	const ask = (empty = false): Ask => ({
 		off,
@@ -53,22 +70,28 @@ export const factory = (figure: HTMLElement): void => {
 		smooth: figure.getAttribute("data-chart-shape") === "smooth",
 		floats: kind === "line" && !figure.hasAttribute("data-chart-stack"),
 		width: plot.clientWidth,
+		axis: axisOf(figure),
+		grid: turnedOn(figure, "data-chart-grid", false),
 	});
 
 	const sceneOf = (empty = false): Scene =>
 		kind === "line" || kind === "area" ? lineScene(data, ask(empty), layer, kind === "area") : barScene(data, ask(empty), layer, kind === "bar");
 
 	const move = mover((scene) => paint({ svg, layer }, scene));
-	const timing = (): Timing | null => (still() ? null : { duration: moveTime(figure) });
+	const timing = (target: Scene): Timing | null => (still() || shownCount(target) > MOST_MOVING ? null : { duration: moveTime(figure) });
 
-	// The scene a build goes to: with columns and bars one row after the other.
-	const built = (): Scene => (staggered ? stagger(sceneOf(), Math.min(STEP, SPREAD / data.names.length)) : sceneOf());
+	// A build goes to the chart with columns and bars one row after the other; no text moves.
+	const rebuild = () => {
+		const target = staggered ? stagger(sceneOf(), Math.min(STEP, SPREAD / data.names.length)) : sceneOf();
+		move.go(target, buildStart(sceneOf(true), move.shown(), target), timing(target));
+	};
 
 	const toggle = (series: number) => {
 		if (off.has(series)) off.delete(series);
 		else if (data.series.length - off.size > 1) off.add(series);
 		if (legend) markLegend(legend, off);
-		move.go(sceneOf(), null, timing());
+		const target = sceneOf();
+		move.go(target, null, timing(target));
 	};
 
 	const legend = data.series.length > 1 ? makeLegend(data.series.map((one) => one.name), toggle) : null;
@@ -80,30 +103,39 @@ export const factory = (figure: HTMLElement): void => {
 	move.go(sceneOf(true));
 
 	// It builds once it is in view; a move that goes out of view, or that is printed, is at its end at once.
-	const view = new IntersectionObserver((entries) => {
-		const seen = entries.some((entry) => entry.isIntersecting);
-		if (!seen) move.finish();
-		if (!seen || !waiting) return;
+	const build = (entries: IntersectionObserverEntry[]) => {
+		if (!waiting || !entries.some((entry) => entry.isIntersecting)) return;
 		waiting = false;
-		move.go(built(), null, timing());
+		rebuild();
+	};
+
+	const view = new IntersectionObserver((entries) => {
+		if (!entries.some((entry) => entry.isIntersecting)) move.finish();
+		build(entries);
 	}, { threshold: 0.3 });
 
+	// A chart taller than about three screens never has 30% of it in view, so it also builds once it reaches the middle of the screen.
+	const middle = new IntersectionObserver(build, { rootMargin: "-35% 0px -35% 0px" });
+
 	view.observe(figure);
+	middle.observe(figure);
 	window.addEventListener("beforeprint", move.finish);
 
 	// From the empty scene again, as the first build.
 	replays.set(figure, () => {
 		waiting = false;
-		move.go(built(), sceneOf(true), timing());
+		rebuild();
 	});
 
-	// A new width is a new layout, there at once.
+	// A new width is a new layout: every mark is at its new place at once, and only a text that comes or goes fades.
 	let width = plot.clientWidth;
 
 	new ResizeObserver(() => {
 		if (plot.clientWidth === width) return;
 		width = plot.clientWidth;
-		move.go(sceneOf(waiting));
+		const target = sceneOf(waiting);
+		const moving = timing(target);
+		move.go(target, resizeStart(move.shown(), target), moving && { ...moving, keepClock: true });
 	}).observe(plot);
 };
 
@@ -115,5 +147,6 @@ export const replayFactory = (root: ParentNode = document): void => {
 
 /** Every figure with `data-factory` in `root`. */
 export const initFactory = (root: ParentNode = document): void => {
+	followScheme();
 	for (const figure of root.querySelectorAll<HTMLElement>("figure[data-factory]")) factory(figure);
 };

@@ -1,20 +1,30 @@
 // The path of a line or an area, from its heights per row. Made again on every frame, so an area always meets the one under it.
-import { curveTo, monotoneTangents } from "../../js/draw/smooth";
+import { monotoneTangents } from "../../js/draw/smooth";
 import type { Run } from "../scene";
-
-type Point = [number, number];
 
 const short = (value: number): string => String(Math.round(value * 100) / 100);
 
-const slopesOf = (points: Point[], smooth: boolean): number[] | null =>
-	smooth ? monotoneTangents(points.map(([x]) => x), points.map(([, y]) => y)) : null;
+/** From the first point on, straight or curved; with loops, as this is made again for thousands of rows on every frame. */
+const through = (xs: number[], ys: number[], smooth: boolean): string => {
+	const slopes = smooth ? monotoneTangents(xs, ys) : null;
+	let path = "";
 
-/** From the first point on, straight or curved. */
-const through = (points: Point[], slopes: number[] | null): string =>
-	points
-		.slice(1)
-		.map((point, index) => (slopes ? curveTo(points[index], point, slopes[index], slopes[index + 1]) : `L${short(point[0])},${short(point[1])}`))
-		.join("");
+	for (let index = 1; index < xs.length; index++) {
+		const [x, y] = [xs[index], ys[index]];
+
+		if (!slopes) {
+			path += `L${short(x)},${short(y)}`;
+			continue;
+		}
+
+		// The two controls are a third of the way along, on the slopes at both ends, as curveTo has them.
+		const third = (x - xs[index - 1]) / 3;
+		const first = `${short(xs[index - 1] + third)},${short(ys[index - 1] + slopes[index - 1] * third)}`;
+		path += `C${first} ${short(x - third)},${short(y - slopes[index] * third)} ${short(x)},${short(y)}`;
+	}
+
+	return path;
+};
 
 /** The rows of each piece without a gap. */
 const piecesOf = (run: Run): number[][] => {
@@ -28,17 +38,43 @@ const piecesOf = (run: Run): number[][] => {
 	return pieces.filter((piece) => piece.length > 1);
 };
 
+// At most this many points per pixel across: more cannot be seen, and each one makes every frame slower.
+const PER_PIXEL = 2;
+
+/** The rows of a piece, one per half pixel across, with its first and last; by place alone, so stacked areas keep the same rows. */
+const thinRows = (rows: number[], xs: number[]): number[] => {
+	if (rows.length <= 2) return rows;
+
+	const kept = [rows[0]];
+	let last = Math.round(xs[rows[0]] * PER_PIXEL);
+
+	for (let index = 1; index < rows.length - 1; index++) {
+		const place = Math.round(xs[rows[index]] * PER_PIXEL);
+		if (place === last) continue;
+		kept.push(rows[index]);
+		last = place;
+	}
+
+	kept.push(rows[rows.length - 1]);
+	return kept;
+};
+
+const pieceOf = (run: Run, allRows: number[]): string => {
+	const rows = thinRows(allRows, run.xs);
+	const xs = rows.map((row) => run.xs[row]);
+	const tops = rows.map((row) => run.tops[row]);
+	const line = `M${short(xs[0])},${short(tops[0])}${through(xs, tops, run.smooth)}`;
+	if (!run.bottoms) return line;
+
+	// Back along the bottom, from right to left.
+	const backXs = xs.slice().reverse();
+	const bottoms = rows.map((row) => run.bottoms?.[row] ?? 0).reverse();
+	return `${line}L${short(backXs[0])},${short(bottoms[0])}${through(backXs, bottoms, run.smooth)}Z`;
+};
+
 export const runPath = (run: Run): string =>
 	piecesOf(run)
-		.map((rows) => {
-			const top: Point[] = rows.map((row) => [run.xs[row], run.tops[row]]);
-			const line = `M${short(top[0][0])},${short(top[0][1])}${through(top, slopesOf(top, run.smooth))}`;
-			if (!run.bottoms) return line;
-
-			// Back along the bottom, from right to left.
-			const bottom: Point[] = rows.map((row): Point => [run.xs[row], run.bottoms?.[row] ?? 0]).reverse();
-			return `${line}L${short(bottom[0][0])},${short(bottom[0][1])}${through(bottom, slopesOf(bottom, run.smooth))}Z`;
-		})
+		.map((rows) => pieceOf(run, rows))
 		.join("");
 
 // ---------------------------------------------------------------------------------------------------------------------------------

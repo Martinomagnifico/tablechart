@@ -19,11 +19,11 @@ const tagOf = (mark: Mark): string => (mark.kind === "point" && mark.shape !== "
 const elements = new WeakMap<SVGSVGElement, Map<string, Element>>();
 const written = new WeakMap<Element, Mark>();
 
-const make = (mark: Mark): Element => {
-	const element = mark.kind === "text" ? document.createElement("div") : document.createElementNS(SVG, tagOf(mark));
-	element.setAttribute("style", mark.style);
-	return element;
-};
+// The style of a mark as written, so a new one, such as names that get smaller, replaces it.
+const styles = new WeakMap<Element, string>();
+
+const make = (mark: Mark): Element =>
+	mark.kind === "text" ? document.createElement("div") : document.createElementNS(SVG, tagOf(mark));
 
 const set = (element: Element, values: Record<string, number | string>): void => {
 	for (const [name, value] of Object.entries(values)) element.setAttribute(name, typeof value === "number" ? String(Math.round(value * 100) / 100) : value);
@@ -38,6 +38,12 @@ const writePoint = (element: Element, { x, y, size, shape }: Point): void => {
 
 const write = (element: Element, mark: Mark): void => {
 	if (element.getAttribute("class") !== mark.class) element.setAttribute("class", mark.class);
+
+	if (styles.get(element) !== mark.style) {
+		element.setAttribute("style", mark.style);
+		styles.set(element, mark.style);
+	}
+
 	const style = (element as HTMLElement | SVGElement).style;
 	style.opacity = String(mark.opacity);
 	style.visibility = mark.opacity > 0 ? "" : "hidden";
@@ -49,6 +55,8 @@ const write = (element: Element, mark: Mark): void => {
 	else if (mark.kind === "point") writePoint(element, mark);
 	else {
 		if (element.textContent !== mark.text) element.textContent = mark.text;
+		if (mark.fit) style.setProperty("--tf-fit", String(mark.fit));
+		else style.removeProperty("--tf-fit");
 		style.transform = `translate(${mark.x}px, ${mark.y}px) translate(-50%, -50%)`;
 	}
 };
@@ -69,6 +77,9 @@ export const paint = (canvas: Canvas, scene: Scene): void => {
 	for (const mark of scene.marks) {
 		keys.add(mark.key);
 		let element = made.get(mark.key);
+
+		// A mark that cannot be seen and has no element yet does not get one, such as a name that is left out.
+		if (!element && !mark.opacity) continue;
 
 		if (!element) {
 			element = make(mark);

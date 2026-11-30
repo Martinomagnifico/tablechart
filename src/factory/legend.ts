@@ -1,4 +1,5 @@
 // The legend with toggles: a button per series; the last series that is on cannot be turned off.
+import { inkOf } from "./charts/common";
 
 export const makeLegend = (names: string[], press: (series: number) => void): HTMLElement => {
 	const legend = document.createElement("div");
@@ -9,7 +10,7 @@ export const makeLegend = (names: string[], press: (series: number) => void): HT
 		button.type = "button";
 		button.textContent = name;
 		button.setAttribute("aria-pressed", "true");
-		button.style.cssText = `--n:${series}; --tf-ink: var(--tablechart-color-${series + 1}, var(--tf-range));`;
+		button.style.cssText = inkOf(series);
 		button.addEventListener("click", () => press(series));
 		legend.append(button);
 	});

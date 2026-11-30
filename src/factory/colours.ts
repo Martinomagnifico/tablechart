@@ -1,0 +1,41 @@
+// A switch between light and dark changes the background behind the charts, so it is measured again; the rest follows in CSS.
+import { measureSurface } from "../js/colour/colour";
+
+const CHARTS = "figure[data-factory]";
+
+let following = false;
+
+/** Measures the background of every chart again after a switch: by the system, or by a class or attribute around the charts. */
+export const followScheme = (): void => {
+	if (following || typeof matchMedia !== "function") return;
+	following = true;
+	let waiting = false;
+
+	// Once per frame, after the change.
+	const later = () => {
+		if (waiting) return;
+		waiting = true;
+
+		requestAnimationFrame(() => {
+			waiting = false;
+			for (const figure of document.querySelectorAll<HTMLElement>(CHARTS)) measureSurface(figure);
+		});
+	};
+
+	// An element around a chart, but not a chart itself, which changes its own attributes all the time.
+	const around = (node: Node): boolean =>
+		node === document.documentElement || node === document.body || (node instanceof Element && !node.closest(CHARTS) && !!node.querySelector(CHARTS));
+
+	matchMedia("(prefers-color-scheme: dark)").addEventListener("change", later);
+
+	const watch = new MutationObserver((records) => {
+		if (records.some((record) => around(record.target))) later();
+	});
+
+	for (const root of [document.documentElement, document.body]) watch.observe(root, { attributes: true });
+	watch.observe(document.documentElement, { attributes: true, attributeFilter: ["class"], subtree: true });
+
+	document.addEventListener("transitionend", (event) => {
+		if (event.target instanceof Node && around(event.target)) later();
+	});
+};

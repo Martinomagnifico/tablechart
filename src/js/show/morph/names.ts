@@ -4,6 +4,17 @@ import type { ChartState } from "../../types";
 import { drift, fadeIn, fadeOut } from "./animate";
 import type { Snapshot } from "./snapshot";
 
+/** A copy of a name that goes is out of the grid of names, at its old place, so the names that stay keep one line. */
+const atOldPlace =
+	(box: DOMRect, container: HTMLElement) =>
+	(ghost: Element): void => {
+		const holder = getComputedStyle(container).position === "static" ? (container.offsetParent as HTMLElement | null) : container;
+		const frame = holder?.getBoundingClientRect() ?? new DOMRect();
+		const left = box.left - frame.left - (holder?.clientLeft ?? 0);
+		const top = box.top - frame.top - (holder?.clientTop ?? 0);
+		Object.assign((ghost as HTMLElement).style, { position: "absolute", left: `${left}px`, top: `${top}px`, width: `${box.width}px`, margin: "0", transform: "none", translate: "none" });
+	};
+
 const shownOn = (name: HTMLElement): boolean => !name.hidden && !name.hasAttribute("data-left-out") && name.dataset.place !== "none";
 
 /** Moves each name of a row from where it was in `before`. A name whose row left the chart, such as of a group turned off, fades out. */
@@ -12,7 +23,7 @@ export const morphNames = (before: Snapshot, state: ChartState, duration: number
 	const container = state.categories[0]?.parentElement;
 
 	for (const [index, was] of before.nameElements.entries()) {
-		if (!rows.includes(before.nameRows[index]) && shownOn(was) && container) fadeOut(was, container, duration);
+		if (!rows.includes(before.nameRows[index]) && shownOn(was) && container) fadeOut(was, container, duration, { place: atOldPlace(before.names[index], container) });
 	}
 
 	for (const [index, name] of state.categories.entries()) {
@@ -35,7 +46,7 @@ export const morphNames = (before: Snapshot, state: ChartState, duration: number
 		}
 
 		if (wasShown && !isShown) {
-			if (name.parentElement) fadeOut(was, name.parentElement, duration);
+			if (name.parentElement) fadeOut(was, name.parentElement, duration, { place: atOldPlace(old, name.parentElement) });
 			continue;
 		}
 

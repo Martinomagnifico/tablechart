@@ -1,22 +1,30 @@
 // Lines and areas, side by side or stacked: per series an area, a line along its top, a point per row and its number.
 import { markerOf } from "../../js/draw/markers";
 import { type Ask, type Data, levelsOf } from "../data";
-import { upright } from "../frame";
+import { textHeight, textWidth, upright } from "../frame";
+import { leaveOut, POINTS_APART } from "../fit";
 import type { Mark, Point, Run, Scene, Text } from "../scene";
-import { inkOf, namesUnder, numberText, textMark } from "./common";
+import { inkOf, namesUnder, textMark } from "./common";
+import { axesOf } from "./axes";
+import { written } from "../format";
+import { compactRuns, lineGroupSizeOf } from "./compact";
 
 // The radius of a point, in pixels.
 const POINT = 4;
 
-export const lineScene = (data: Data, ask: Ask, layer: Element, area: boolean): Scene => {
+export const lineScene = (table: Data, ask: Ask, layer: Element, area: boolean): Scene => {
+	const data = compactRuns(table, ask, lineGroupSizeOf(table.names.length, ask.width));
 	const frame = upright(data, ask, layer);
-	const band = frame.width / data.names.length;
-	const xs = data.names.map((_name, row) => (row + 0.5) * band);
+	const band = (frame.right - frame.left) / data.names.length;
+	const xs = data.names.map((_name, row) => frame.left + (row + 0.5) * band);
 	const levels = levelsOf(data, ask, frame.low);
 	const areas: Run[] = [];
 	const lines: Run[] = [];
 	const points: Point[] = [];
 	const texts: Text[] = [];
+
+	// Rows too close together for their points have none.
+	const roomy = band >= POINT * POINTS_APART;
 
 	data.values.forEach((values, series) => {
 		const off = ask.off.has(series);
@@ -38,14 +46,16 @@ export const lineScene = (data: Data, ask: Ask, layer: Element, area: boolean): 
 		values.forEach((value, row) => {
 			const shown = value !== null && !off && !ask.empty;
 			const shape = marker.shape === "none" ? "circle" : marker.shape;
-			const opacity = shown && marker.shape !== "none" ? 1 : 0;
+			const opacity = shown && roomy && marker.shape !== "none" ? 1 : 0;
 			points.push({ kind: "point", key: `point|${series}|${row}`, class: marker.open ? "tf-point tf-open" : "tf-point", style, row, x: xs[row], y: tops[row], shape, open: marker.open, size: POINT, opacity, stay });
 
-			// Side by side, each point has its number above it; in a stack, the numbers would say the same as the gaps.
-			if (!ask.stacked) texts.push({ ...textMark(`value|${series}|${row}`, row, xs[row], tops[row] - frame.line * 0.8, numberText(value ?? 0), shown ? 1 : 0), stay });
+			// Side by side, a point has its number above it if there is room for points; in a stack, the gaps say the same.
+			if (!ask.stacked) texts.push({ ...textMark(`value|${series}|${row}`, row, xs[row], tops[row] - frame.line * 0.8, written(value ?? 0, data.formats[series]), shown && roomy ? 1 : 0), stay });
 		});
 	});
 
-	const marks: Mark[] = [...areas, ...lines, ...points, ...texts, ...namesUnder(data, ask, band, frame.height, frame.line)];
-	return { width: frame.width, height: frame.height, marks };
+	const axes = axesOf(frame, ask, layer, false);
+	const names = namesUnder(data, ask, band, frame.height, frame.line, layer, frame.left);
+	const marks: Mark[] = [...axes.under, ...areas, ...lines, ...axes.over, ...points, ...texts, ...axes.texts, ...names];
+	return leaveOut({ width: frame.width, height: frame.height, marks }, (text) => textWidth(text.text, layer, text.class), textHeight(layer, "tf-value"));
 };

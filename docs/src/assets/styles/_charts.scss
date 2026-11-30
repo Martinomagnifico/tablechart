@@ -114,7 +114,7 @@
 	--chart-ink: light-dark(var(--color-tint-600), var(--color-tint-400));
 }
 
-:where(.tablechart, [data-chart]) {
+:where(.tablechart, [data-chart], [data-factory]) {
 	--tablechart-bar-color: var(--chart-ink);
 	--tablechart-slice-color: var(--chart-ink);
 	--tablechart-series-fade: 15%;

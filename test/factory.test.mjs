@@ -21,8 +21,13 @@ const vite = await createServer({ configFile: false, logLevel: "error", server: 
 const { blend, sameMark } = await vite.ssrLoadModule("/src/factory/engine/blend.ts");
 const { mover } = await vite.ssrLoadModule("/src/factory/engine/mover.ts");
 const { stagger } = await vite.ssrLoadModule("/src/factory/engine/stagger.ts");
+const { buildStart, resizeStart } = await vite.ssrLoadModule("/src/factory/engine/starts.ts");
 const { levelsOf, reachOf } = await vite.ssrLoadModule("/src/factory/data.ts");
 const { runPath, arcPath } = await vite.ssrLoadModule("/src/factory/render/paths.ts");
+const { fitOf, leaveOut, thinNames } = await vite.ssrLoadModule("/src/factory/fit.ts");
+const { niceScale, clearTicks } = await vite.ssrLoadModule("/src/factory/scale.ts");
+const { formatOf, written } = await vite.ssrLoadModule("/src/factory/format.ts");
+const { compact, compactRuns, groupSizeOf, lineGroupSizeOf, MOST_BOXES } = await vite.ssrLoadModule("/src/factory/charts/compact.ts");
 
 const base = { class: "", style: "", row: 0, opacity: 1 };
 const box = (key, y, height, more = {}) => ({ ...base, kind: "box", key, x: 0, y, width: 10, height, ...more });
@@ -41,6 +46,40 @@ const recorded = () => {
 };
 
 const tests = {
+	"no text moves at a build or rebuild: values, names and new texts fade where they end": () => {
+		const empty = scene(box("bar", 100, 0), text("value", 5, 95, { opacity: 0 }), text("name", 5, 120, { opacity: 0, frame: true }));
+		const target = scene(box("bar", 40, 60), text("value", 5, 30), text("name", 5, 110, { frame: true }), text("new", 50, 50));
+		const shown = scene(box("bar", 60, 40), text("value", 5, 50, { opacity: 0.4 }), text("name", 5, 115, { opacity: 0.8, frame: true }));
+		const { driver, painted } = recorded();
+		driver.go(target, buildStart(empty, shown, target), { duration: 100 });
+		tick(0);
+		tick(50);
+		tick(90);
+		const places = (key) => new Set(painted.map((one) => one.marks.find((mark) => mark.key === key)).filter(Boolean).map((mark) => `${mark.x},${mark.y}`));
+		for (const key of ["value", "name", "new"]) assert.equal(places(key).size, 1, `${key} moved`);
+		assert.equal(painted[0].marks.find((mark) => mark.key === "name").opacity, 0.8);
+		assert.equal(painted[0].marks.find((mark) => mark.key === "bar").height, 0);
+	},
+	"a resize on every frame keeps the clock of its fade, so a number that no longer fits is gone in time": () => {
+		const { driver, mark } = recorded();
+		const at = (width) => scene(text("value", width / 2, 10, { opacity: width > 50 ? 1 : 0 }));
+		driver.go(at(100));
+		let now = 0;
+		for (const width of [90, 80, 70, 60, 50, 45, 40, 35, 30, 25, 20, 15]) {
+			driver.go(at(width), resizeStart(driver.shown(), at(width)), { duration: 100, keepClock: true });
+			tick((now += 10));
+		}
+		assert.equal(mark("value").opacity, 0);
+		assert.equal(mark("value").x, 7.5);
+	},
+	"a resize puts every mark at its new place at once, and only fades what comes or goes": () => {
+		const shown = scene(box("bar", 40, 60), text("kept", 5, 30), text("going", 20, 30), text("coming", 35, 30, { opacity: 0 }));
+		const target = scene(box("bar", 20, 80), text("kept", 8, 15), text("going", 30, 15, { opacity: 0 }), text("coming", 50, 15));
+		const start = resizeStart(shown, target);
+		const of = (key) => start.marks.find((mark) => mark.key === key);
+		assert.deepEqual([of("bar").y, of("bar").height, of("kept").x, of("going").x, of("coming").x], [20, 80, 8, 30, 50]);
+		assert.deepEqual([of("kept").opacity, of("going").opacity, of("coming").opacity], [1, 1, 0]);
+	},
 	// Blending.
 	"a box halfway is halfway": () => assert.deepEqual(blend(box("a", 0, 10), box("a", 20, 30), 0.5).y, 10),
 	"at the end, a mark is the mark of the new scene itself": () => {
@@ -190,6 +229,98 @@ const tests = {
 		driver.go(target, null, { duration: 100 });
 		driver.finish();
 		assert.equal(last(), target);
+	},
+	"a path has at most two points per pixel across, from its first row to its last": () => {
+		const tops = Array.from({ length: 1000 }, (_top, index) => 50 + 40 * Math.sin(index));
+		const path = runPath(run("a", tops, { xs: tops.map((_top, index) => index / 10) }));
+		const points = path.match(/[ML][^MLZ]+/g);
+		assert.ok(points.length <= 2 * 100 + 2, `${points.length} points`);
+		assert.equal(points[0], `M0,${Math.round(tops[0] * 100) / 100}`);
+		assert.ok(points.at(-1).startsWith("L99.9,"));
+	},
+	"a thinned area keeps the rows of the one under it": () => {
+		const xs = Array.from({ length: 500 }, (_x, index) => index / 7);
+		const lower = xs.map((_x, index) => 60 + 10 * Math.sin(index));
+		const upper = lower.map((top, index) => top - 5 - (index % 3));
+		const under = runPath(run("under", lower, { xs, bottoms: xs.map(() => 100) }));
+		const over = runPath(run("over", upper, { xs, bottoms: lower }));
+		const pairs = (path) => path.replace("Z", "").split(/[ML]/).filter(Boolean);
+		const top = pairs(under).slice(0, pairs(under).length / 2);
+		const bottom = pairs(over).slice(pairs(over).length / 2).reverse();
+		assert.deepEqual(bottom, top);
+	},
+	"a number that covers a point or an earlier number is left out; one inside a stack part stays": () => {
+		const number = (key, x, more = {}) => ({ ...base, kind: "text", class: "tf-value", key, x, y: 50, text: "10", ...more });
+		const point = { ...base, kind: "point", key: "point|0|0", x: 200, y: 50, size: 4, shape: "circle" };
+		const kept = leaveOut(scene(number("value|0|0", 20), number("value|1|0", 25), number("value|0|1", 200), number("value|1|1", 205, { style: "--tf-inside: 1;" }), point), () => 16, 12);
+		const shown = kept.marks.filter((mark) => mark.kind === "text" && mark.opacity).map((mark) => mark.key);
+		assert.deepEqual(shown, ["value|0|0", "value|1|1"]);
+	},
+	"texts get smaller together, down to a least share, or do not fit": () => {
+		assert.equal(fitOf([40, 50], 50, 0.7), 1);
+		assert.equal(fitOf([40, 60], 48, 0.7), 0.8);
+		assert.equal(fitOf([40, 90], 50, 0.7), 0);
+		assert.equal(fitOf([40, 90], 50, 0.5), 50 / 90);
+	},
+	"names that would touch are thinned to every second, third or more, from the first": () => {
+		const names = Array.from({ length: 10 }, (_name, index) => ({ ...base, kind: "text", key: `name|${index}`, x: index * 20, y: 90, text: "name" }));
+		const shown = thinNames(names, () => 30, 12).map((name) => name.opacity);
+		assert.deepEqual(shown, [1, 0, 1, 0, 1, 0, 1, 0, 1, 0]);
+	},
+	"a text moves with its mark, fades in once its mark has nearly settled and out over the first part of the move": () => {
+		const coming = (progress, time) => blend(text("t", 0, 100, { opacity: 0 }), text("t", 0, 0), progress, time);
+		const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} is not ${expected}`);
+		near(coming(0.5, 0.2).y, 50);
+		near(coming(0.875, 0.5).opacity, 0);
+		near(coming(0.95, 0.675).opacity, 0.5);
+		near(coming(0.99, 0.85).opacity, 1);
+		const waiting = blend(text("t", 0, 100, { opacity: 0, stay: true }), text("t", 0, 0), 0.95, 0.675);
+		near(waiting.y, 0);
+		near(waiting.opacity, 0.5);
+		const going = (progress) => blend(text("t", 0, 0), text("t", 0, 0, { opacity: 0 }), progress);
+		near(going(0.15).opacity, 0.5);
+		near(going(0.3).opacity, 0);
+	},
+	"a scale ends on whole steps, also below zero": () => {
+		const scale = niceScale(-9, 15, 210, 48);
+		assert.deepEqual([scale.min, scale.max, scale.step], [-10, 15, 5]);
+		assert.deepEqual(scale.ticks, [-10, -5, 0, 5, 10, 15]);
+	},
+	"ticks that would touch go to the next step of 1, 2 or 5: after 20 comes 50": () => {
+		const scale = { min: 0, max: 140, step: 20, ticks: [0, 20, 40, 60, 80, 100, 120, 140] };
+		assert.deepEqual(clearTicks(scale, 150, () => 25), [0, 50, 100]);
+		assert.deepEqual(clearTicks(scale, 600, () => 25), scale.ticks);
+	},
+	"a number is written as the table writes it, in the language of the page": () => {
+		globalThis.document = { documentElement: { lang: "nl" } };
+		const cells = [{ number: "4.5", prefix: "", suffix: "%", missing: false }, { number: "3.25", prefix: "", suffix: "%", missing: false }, { number: "", prefix: "", suffix: "", missing: true }];
+		const format = formatOf(cells);
+		assert.deepEqual(format, { prefix: "", suffix: "%", decimals: 2 });
+		assert.equal(written(4.5, format), "4,50%");
+		assert.equal(written(5, format, 0), "5%");
+		delete globalThis.document;
+	},
+	"columns and bars never have more boxes than the most, and columns are at least 2 pixels apart": () => {
+		assert.equal(groupSizeOf(100, 2, 1000), 1);
+		assert.ok(Math.ceil(100_000 / groupSizeOf(100_000, 2, null)) * 2 <= MOST_BOXES);
+		assert.ok(Math.ceil(10_000 / groupSizeOf(10_000, 1, 390)) <= 195);
+	},
+	"a group shows its tallest value side by side, and its largest stack whole": () => {
+		const table = { names: ["a", "b", "c", "d"], series: [{}, {}], values: [[1, -9, 3, 4], [8, 1, 1, null]] };
+		const beside = compact(table, ask({ stacked: false }), 2);
+		assert.deepEqual(beside.names, ["a", "c"]);
+		assert.deepEqual(beside.values, [[-9, 4], [8, 1]]);
+		assert.deepEqual(compact(table, ask(), 2).values, [[-9, 3], [1, 1]]);
+		assert.deepEqual(compact(table, ask({ off: new Set([0]) }), 2).values, [[1, 3], [8, 1]]);
+	},
+	"a group of a line keeps its lowest and highest row in order, and a stack keeps the same rows for every series": () => {
+		assert.equal(lineGroupSizeOf(600, 300), 1);
+		assert.equal(lineGroupSizeOf(3000, 300), 10);
+		const table = { names: ["a", "b", "c", "d", "e", "f"], series: [{}, {}], values: [[5, 9, 1, 2, 2, null], [1, 1, 1, null, null, null]] };
+		const beside = compactRuns(table, ask({ stacked: false }), 3);
+		assert.deepEqual(beside.names, ["a", "c", "d", "f"]);
+		assert.deepEqual(beside.values, [[9, 1, 2, 2], [1, 1, null, null]]);
+		assert.deepEqual(compactRuns(table, ask(), 3).values, [[9, 1, 2, null], [1, 1, null, null]]);
 	},
 };
 

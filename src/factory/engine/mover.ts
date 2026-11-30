@@ -36,7 +36,9 @@ const pairsOf = (start: Scene, target: Scene): Pair[] => {
 
 	const moves = target.marks.map((to): Pair => {
 		const from = before.get(to.key) ?? { ...to, opacity: 0 };
-		return { from, to, still: sameMark(from, to), delays: delaysOf(to) };
+		// A mark that cannot be seen at either end, such as a left-out number, has nothing to show on the way.
+		const hidden = !from.opacity && !to.opacity;
+		return { from, to, still: hidden || sameMark(from, to), delays: delaysOf(to) };
 	});
 
 	// What goes starts at once, whatever its delay was.
@@ -54,6 +56,10 @@ export const mover = (paint: (scene: Scene) => void): Mover => {
 	let goal: Scene | null = null;
 	let frame = 0;
 
+	// When the move that runs now began, or null if none runs, and the time of the last frame.
+	let began: number | null = null;
+	let latest = 0;
+
 	const show = (scene: Scene) => {
 		shown = scene;
 		paint(scene);
@@ -61,6 +67,7 @@ export const mover = (paint: (scene: Scene) => void): Mover => {
 
 	const finish = () => {
 		cancelAnimationFrame(frame);
+		began = null;
 		if (goal && goal !== shown) show(goal);
 	};
 
@@ -68,38 +75,47 @@ export const mover = (paint: (scene: Scene) => void): Mover => {
 		cancelAnimationFrame(frame);
 		goal = target;
 		const start = from ?? shown;
+		if (!timing?.keepClock) began = null;
 
 		if (!timing || !start) {
+			began = null;
 			show(target);
 			return;
 		}
 
 		const pairs = pairsOf(start, target);
-		const end = 1 + Math.max(0, ...pairs.flatMap(({ delays }) => delays));
+		const end = 1 + pairs.reduce((latest, { delays }) => delays.reduce((most, delay) => Math.max(most, delay), latest), 0);
 
 		const at = (elapsed: number): Scene => ({
 			...target,
 			marks: pairs.map(({ from, to, still, delays }) => {
 				if (still) return to;
-				const progress = (row: number) => easeOut(clamp(elapsed - delays[to.kind === "run" ? row : 0]));
-				return blend(from, to, to.kind === "run" ? progress : progress(0));
+				if (to.kind !== "run") {
+					const time = clamp(elapsed - delays[0]);
+					return blend(from, to, easeOut(time), time);
+				}
+
+				// Once per row and frame, as a line or area asks for each row several times.
+				const rows = delays.map((delay) => easeOut(clamp(elapsed - delay)));
+				return blend(from, to, (row) => rows[row]);
 			}),
 		});
 
 		// The clock starts on the first frame, where the moves of the browser start too. At the end, what is gone is left out.
-		let began: number | null = null;
-
 		const step = (now: number) => {
+			latest = now;
 			began ??= now;
 			const elapsed = (now - began) / timing.duration;
-			if (elapsed >= end) show(target);
-			else {
+			if (elapsed >= end) {
+				began = null;
+				show(target);
+			} else {
 				show(at(elapsed));
 				frame = requestAnimationFrame(step);
 			}
 		};
 
-		show(at(0));
+		show(at(began === null ? 0 : (latest - began) / timing.duration));
 		frame = requestAnimationFrame(step);
 	};
 

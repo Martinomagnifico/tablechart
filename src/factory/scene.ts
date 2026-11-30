@@ -19,6 +19,9 @@ interface Base {
 
 	/** How much later than the others it starts, as a share of the time of a move. */
 	delay?: number;
+
+	/** Part of the frame of the chart, such as a name: a rebuild leaves it as it is. */
+	frame?: boolean;
 }
 
 /** A bar, a part of a stack. */
@@ -81,6 +84,9 @@ export interface Text extends Base {
 
 	/** The middle it turns around when it moves, such as the middle of a ring, so it goes round rather than across. */
 	around?: [number, number];
+
+	/** A share of its font size, for texts that get smaller together to fit. */
+	fit?: number;
 }
 
 export type Mark = Box | Run | Point | Segment | Arc | Text;
@@ -94,4 +100,7 @@ export interface Scene {
 /** How long a move takes, in milliseconds. */
 export interface Timing {
 	duration: number;
+
+	/** Keeps the clock of a move that is running, so a resize on every frame does not start its fades again and again. */
+	keepClock?: boolean;
 }
