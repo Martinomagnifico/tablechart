@@ -2,3 +2,4 @@
 import "./factory.css";
 
 export { factory, initFactory, replayFactory } from "./chart";
+export { usePatterns } from "./patterns";

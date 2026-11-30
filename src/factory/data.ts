@@ -37,6 +37,10 @@ export interface Ask {
 
 	/** The series with `data-axis="right"`: a value axis of their own, on the right. */
 	right?: ReadonlySet<number>;
+
+	/** Per series, the id of its pattern, or null; and whether a number inside a patterned part gets an edge in its colour. */
+	patterns?: (string | null)[];
+	halos?: boolean;
 }
 
 export interface Level {

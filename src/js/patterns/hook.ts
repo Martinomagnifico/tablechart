@@ -8,6 +8,10 @@ export interface Patterns {
 
 	/** Puts the patterns on the marks, the legend and the numbers, after each layout and when colours change. */
 	apply: (figure: HTMLElement, svg?: SVGSVGElement | null) => void;
+
+	/** For the factory: the tile of a pattern over a fill, and one shape of it for a legend square, with the figure's sizes. */
+	tile?: (figure: HTMLElement, pattern: string, fill: string, id: string, loaded: () => void) => { size: number; markup: string } | null;
+	square?: (figure: HTMLElement, pattern: string, fill: string, id: string, loaded: () => void) => string | null;
 }
 
 let patterns: Patterns | null = null;

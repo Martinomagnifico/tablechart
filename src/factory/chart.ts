@@ -7,11 +7,14 @@ import { cssMover } from "./engine/css-mover";
 import { stagger } from "./engine/stagger";
 import { buildStart, resizeStart } from "./engine/starts";
 import { makeLegend, markLegend } from "./legend";
+import { legendOf } from "./legend-of";
+import { insidePlacer, type Placer } from "./legend-inside";
 import { paint } from "./render/draw";
 import { turnedOn } from "../js/shared/settings";
-import { measureSurface } from "../js/colour/colour";
+import { adjusts, measureSurface } from "../js/colour/colour";
 import { followScheme, onScheme } from "./colours";
 import { insideInks } from "./ink";
+import { paintPatterns, patternId, patternsOf } from "./patterns";
 import type { Scene, Timing } from "./scene";
 import { risingTime, settingsOf, staggeredTime, sweepTime } from "./timing";
 import { sweepOf } from "./engine/sweep";
@@ -72,6 +75,10 @@ export const factory = (figure: HTMLElement): void => {
 	const right = rightSeriesOf(data, kind);
 	const stacked = figure.hasAttribute("data-chart-stack") && !right.size;
 
+	// Patterns from the separate import, on columns and bars: per series the id of its `<pattern>`.
+	const patterns = patternsOf(figure, data, kind);
+	const patternIds = patterns?.map((pattern, series) => (pattern === "none" ? null : patternId(figure, series)));
+
 	const ask = (empty = false): Ask => ({
 		off,
 		empty,
@@ -83,10 +90,15 @@ export const factory = (figure: HTMLElement): void => {
 		axis: axisOf(figure),
 		grid: turnedOn(figure, "data-chart-grid", false),
 		inks,
+		patterns: patternIds,
+		halos: adjusts(figure, "texthalos"),
 	});
 
-	const sceneOf = (empty = false): Scene =>
-		kind === "line" || kind === "area" ? lineScene(data, ask(empty), layer, kind === "area") : barScene(data, ask(empty), layer, kind === "bar");
+	// A legend inside the plot finds its corner at a build and a resize (`search`), and keeps it at a toggle.
+	let placeLegend: Placer = (scene) => scene;
+
+	const sceneOf = (empty = false, search = false): Scene =>
+		placeLegend(kind === "line" || kind === "area" ? lineScene(data, ask(empty), layer, kind === "area") : barScene(data, ask(empty), layer, kind === "bar"), search && !empty);
 
 	// `data-factory-driver="css"` on the figure or around it moves the marks with CSS transitions, to compare the two drivers.
 	const css = figure.closest("[data-factory-driver]")?.getAttribute("data-factory-driver") === "css";
@@ -101,7 +113,7 @@ export const factory = (figure: HTMLElement): void => {
 
 	// A build goes to the chart with columns and bars one row after the other; no text moves.
 	const rebuild = () => {
-		const scene = sceneOf();
+		const scene = sceneOf(false, true);
 		const settings = settingsOf(figure);
 		const count = scene.marks.reduce((most, mark) => Math.max(most, mark.row + 1), 1);
 		const start = buildStart(sceneOf(true), move.shown(), scene);
@@ -127,19 +139,32 @@ export const factory = (figure: HTMLElement): void => {
 		move.go(target, null, timing(target));
 	};
 
-	const legend = data.series.length > 1 ? makeLegend(data.series.map((one) => one.name), toggle) : null;
+	const choice = legendOf(figure, data, kind);
+	const legend = choice && makeLegend({ names: data.series.map((one) => one.name), samples: choice.samples, toggles: choice.toggles, press: toggle });
 	figure.querySelector(":scope > table")?.before(plot);
 
 	// The colours of the numbers inside stack parts, chosen again after a switch between light and dark.
 	let inks = insideInks(figure, layer, data.series.length);
 
 	onScheme(() => {
+		if (patterns) paintPatterns(figure, svg, layer, legend, patterns);
 		const chosen = insideInks(figure, layer, data.series.length);
 		if (chosen.join() === inks.join()) return;
 		inks = chosen;
 		move.go(sceneOf(waiting));
 	});
-	if (legend) plot.after(legend);
+	// Below the chart, at the top between the title and the plot, or inside the plot in a free corner.
+	if (legend && choice?.place === "top") {
+		legend.dataset.place = "top";
+		plot.before(legend);
+	} else if (legend) plot.after(legend);
+
+	if (patterns) paintPatterns(figure, svg, layer, legend, patterns);
+
+	if (legend && choice?.place === "inside") {
+		placeLegend = insidePlacer(figure, plot, legend, layer);
+		sceneOf(false, true);
+	}
 
 	// Waiting in the empty scene; the build moves from there, as a toggle does from the scene before it.
 	let waiting = true;
@@ -176,7 +201,7 @@ export const factory = (figure: HTMLElement): void => {
 	new ResizeObserver(() => {
 		if (plot.clientWidth === width) return;
 		width = plot.clientWidth;
-		const target = sceneOf(waiting);
+		const target = sceneOf(waiting, true);
 		const moving = timing(target);
 		move.go(target, resizeStart(move.shown(), target), moving && { ...moving, keepClock: true });
 	}).observe(plot);

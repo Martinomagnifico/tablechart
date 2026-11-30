@@ -69,5 +69,6 @@ export const lineScene = (table: Data, ask: Ask, layer: Element, area: boolean):
 	const axes = axesOf(frame, ask, layer, false);
 	const names = namesUnder(data, ask, band, frame.height, frame.line, layer, frame.left);
 	const marks: Mark[] = [...axes.under, ...areas, ...lines, ...axes.over, ...points, ...texts, ...axes.texts, ...names];
-	return leaveOut({ width: frame.width, height: frame.height, marks }, (text) => textWidth(text.text, layer, text.class), textHeight(layer, "tf-value"));
+	const plot = { left: frame.left, top: frame.top, right: frame.right, bottom: frame.bottom };
+	return leaveOut({ width: frame.width, height: frame.height, marks, plot }, (text) => textWidth(text.text, layer, text.class), textHeight(layer, "tf-value"));
 };

@@ -29,6 +29,13 @@ const pastEnd = (across: boolean, at: (value: number) => number, end: number, be
 	return across ? [at(end) + (6 + width / 2) * outward, middle] : [middle, at(end) - (VALUE_GAP + height / 2) * outward];
 };
 
+/** A number inside a stack part: the colour chosen for it, and an edge in the colour of the part if the part has a pattern. */
+const insideStyle = (series: number, ask: Ask): string => {
+	const ink = ask.inks?.[series] ? ` --_ink: ${ask.inks[series]};` : "";
+	const halo = ask.patterns?.[series] && ask.halos ? " --tf-on-pattern: 1;" : "";
+	return `--tf-inside: 1; ${inkOf(series)}${ink}${halo}`;
+};
+
 export const barScene = (table: Data, ask: Ask, layer: Element, across: boolean): Scene => {
 	const data = compact(table, ask, groupSizeOf(table.names.length, table.series.length, across ? null : ask.width));
 	const gutter = across ? data.names.reduce((widest, name) => Math.max(widest, textWidth(name, layer, "tf-name")), 0) + 12 : 0;
@@ -72,7 +79,9 @@ export const barScene = (table: Data, ask: Ask, layer: Element, across: boolean)
 			// Side by side, a bar that is off also fades as it sinks; in a stack, a part lies on the one under it.
 			const opacity = off && !ask.stacked ? 0 : 1;
 			const cut = stackGap && covered(series, row) ? stackGap : 0;
-			boxes.push({ kind: "box", key: `bar|${series}|${row}`, class: "tf-box", style: inkOf(series), row, opacity, ...boxOf(across, at, from, to, place, size, cut) });
+			const pattern = ask.patterns?.[series];
+			const style = pattern ? `${inkOf(series)} --tf-pattern: url(#${pattern});` : inkOf(series);
+			boxes.push({ kind: "box", key: `bar|${series}|${row}`, class: "tf-box", style, row, opacity, ...boxOf(across, at, from, to, place, size, cut) });
 
 			// Side by side, each number is at the end of its bar; in a stack, inside its part, if it fits as in the published library.
 			const text = written(value ?? 0, data.formats[series]);
@@ -84,7 +93,7 @@ export const barScene = (table: Data, ask: Ask, layer: Element, across: boolean)
 			const fits = !ask.stacked || (across ? length >= wide * 1.5 && high <= size : length >= high * 1.6 && wide <= size - 4);
 			const shown = value !== null && !off && !ask.empty && fits && fit > 0;
 			const [x, y] = ask.stacked ? (across ? [at((from + to) / 2), middle] : [middle, at((from + to) / 2)]) : pastEnd(across, at, to, (value ?? 0) < 0, middle, width, valueHeight * (fit || 1));
-			const mark = textMark(`value|${series}|${row}`, row, x, y, text, shown ? 1 : 0, ask.stacked ? `--tf-inside: 1; ${inkOf(series)}${ask.inks?.[series] ? ` --_ink: ${ask.inks[series]};` : ""}` : "");
+			const mark = textMark(`value|${series}|${row}`, row, x, y, text, shown ? 1 : 0, ask.stacked ? insideStyle(series, ask) : "");
 			texts.push(fit > 0 && fit < 1 ? { ...mark, fit } : mark);
 		})
 	);
@@ -103,5 +112,6 @@ export const barScene = (table: Data, ask: Ask, layer: Element, across: boolean)
 	const names = across ? namesBefore(data, ask, band, gutter, layer) : namesUnder(data, ask, band, frame.height, frame.line, layer, frame.left);
 	const axes = axesOf(frame, ask, layer, across);
 	const marks: Mark[] = [...axes.under, ...boxes, ...axes.over, ...texts, ...axes.texts, ...names];
-	return leaveOut({ width: frame.width, height: frame.height, marks }, (text) => textWidth(text.text, layer, text.class) * (text.fit ?? 1), textHeight(layer, "tf-value") * (fit || 1));
+	const plot = { left: frame.left, top: frame.top, right: frame.right, bottom: frame.bottom };
+	return leaveOut({ width: frame.width, height: frame.height, marks, plot }, (text) => textWidth(text.text, layer, text.class) * (text.fit ?? 1), textHeight(layer, "tf-value") * (fit || 1));
 };

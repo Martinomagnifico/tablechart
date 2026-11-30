@@ -108,6 +108,9 @@ export interface Scene {
 	width: number;
 	height: number;
 	marks: Mark[];
+
+	/** Where the marks go, inside the room for the names and the axis, such as for a legend inside the plot. */
+	plot?: { left: number; top: number; right: number; bottom: number };
 }
 
 /** How long a move takes, in milliseconds. */

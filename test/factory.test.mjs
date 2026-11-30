@@ -24,6 +24,7 @@ const { stagger } = await vite.ssrLoadModule("/src/factory/engine/stagger.ts");
 const { pathBetween } = await vite.ssrLoadModule("/src/factory/render/smil.ts");
 const { staggeredTime, risingTime, sweepTime } = await vite.ssrLoadModule("/src/factory/timing.ts");
 const { sweepOf } = await vite.ssrLoadModule("/src/factory/engine/sweep.ts");
+const { spotOf, clearFor, CORNERS } = await vite.ssrLoadModule("/src/factory/legend-corner.ts");
 const { easingOf } = await vite.ssrLoadModule("/src/factory/engine/ease.ts");
 const { buildStart, resizeStart } = await vite.ssrLoadModule("/src/factory/engine/starts.ts");
 const { levelsOf, reachOf } = await vite.ssrLoadModule("/src/factory/data.ts");
@@ -51,6 +52,19 @@ const recorded = () => {
 };
 
 const tests = {
+	"a legend inside goes in the first free corner, and the gridlines stop at it": () => {
+		const plot = { left: 0, top: 0, right: 200, bottom: 100 };
+		const tall = box("bar", 0, 100, { x: 0, width: 30 });
+		const grid = { ...base, kind: "segment", key: "grid|20", class: "tf-grid", x1: 0, y1: 20, x2: 200, y2: 20, span: true };
+		const chart = { width: 200, height: 100, plot, marks: [tall, grid] };
+		const spot = spotOf(chart, [40, 20], 8, CORNERS, () => [10, 10]);
+		assert.equal(spot.corner, "top right");
+		assert.deepEqual(spot.box, [152, 8, 40, 20]);
+		const cleared = clearFor(chart, spot).marks.find((mark) => mark.key === "grid|20");
+		assert.deepEqual([cleared.x1, cleared.x2], [0, 144]);
+		const full = { ...chart, marks: [tall, box("wide", 0, 100, { x: 30, width: 170 })] };
+		assert.equal(spotOf(full, [40, 20], 8, CORNERS, () => [10, 10]), null);
+	},
 	"a line that sweeps in is cut where it is shown, also exactly on a curve": () => {
 		const line = { ...base, kind: "run", key: "line", xs: [0, 10, 20], tops: [0, 10, 0], bottoms: null, gaps: [false, false, false], smooth: false };
 		assert.equal(runPath({ ...line, reveal: 0.75 }), "M0,0L10,10L15,5");

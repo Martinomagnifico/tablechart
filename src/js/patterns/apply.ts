@@ -164,3 +164,15 @@ export const applyPatterns = (figure: HTMLElement, svg: SVGSVGElement | null = f
 		value.style.setProperty("--_under", plain);
 	}
 };
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+
+/** For the factory: the tile of `pattern` over `fill`, with the size and strength of the figure's variables. */
+export const tileFor = (figure: HTMLElement, pattern: string, fill: string, id: string, loaded: () => void): { size: number; markup: string } | null =>
+	tileOf(pattern, fill, { ...stylesOf(figure).marks, ink: inkOn(fill, methodOf(figure)) }, id, loaded);
+
+/** For the factory: one shape of `pattern` for a square in the legend, as a CSS image. */
+export const squareFor = (figure: HTMLElement, pattern: string, fill: string, id: string, loaded: () => void): string | null => {
+	const styles = stylesOf(figure);
+	return shapeOf(pattern, fill, { ...styles.marks, opacity: styles.squares, ink: inkOn(fill, methodOf(figure)) }, id, loaded);
+};

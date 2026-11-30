@@ -52,8 +52,24 @@ figure[data-factory][data-series-range] [style*="--n"] {
 	--_series-range: color-mix(in oklab, var(--tf-base) calc(100% - var(--n) / max(var(--_series-count, 2) - 1, 1) * 100%), var(--tablechart-series-color-end));
 }
 
+/* With a pattern, `--tf-pattern` is its `url(#…)`, over the colour of the series. */
 .tf-box {
-	fill: var(--tf-ink);
+	fill: var(--tf-pattern, var(--tf-ink));
+}
+
+/* A number on a pattern gets an edge in the colour of its part, so the pattern stops around its digits. */
+.tf-value[style*="--tf-on-pattern"] {
+	-webkit-text-stroke: calc(2 * var(--tablechart-halo-width, 2.5px)) var(--tf-ink);
+	paint-order: stroke fill;
+	stroke-linejoin: round;
+}
+
+/* A legend square with a pattern: one shape of it, in the colour of the series, a little larger. */
+.tf-legend [data-box][data-pattern]::before {
+	width: 1em;
+	height: 1em;
+	background-image: var(--tf-square);
+	background-size: 100% 100%;
 }
 
 /* A fill opacity, not an opacity: a fade writes the opacity. */
@@ -142,37 +158,107 @@ figure[data-factory][data-series-range] [style*="--n"] {
 	line-height: var(--tablechart-line-height, 1.25);
 }
 
+/* The box of the legend, as in the published library: none by default. */
+.tf-legend {
+	width: fit-content;
+	max-width: 100%;
+	margin-inline: auto;
+	box-sizing: border-box;
+	padding: var(--tablechart-legend-padding, 0);
+	border: var(--tablechart-legend-border, none);
+	border-radius: var(--tablechart-legend-radius, 0);
+	background: var(--tablechart-legend-surface, none);
+}
+
+/* Inside the plot, in a free corner, as a list; with room around the names, for a border of your own. */
+.tf-legend[data-place="inside"] {
+	position: absolute;
+	z-index: 1;
+	flex-direction: column;
+	align-items: flex-start;
+	margin: 0;
+	padding: var(--tablechart-legend-padding, 0.4em 0.6em);
+}
+
+/* At the top, between the title and the plot: the gap is under it. */
+.tf-legend[data-place="top"] {
+	margin-top: 0;
+	margin-bottom: var(--tablechart-legend-gap, 1em);
+}
+
+.tf-legend > * {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4em;
+}
+
+/* A name that can be clicked is underlined, as a link; the sample is not. */
+/* `manipulation`: two quick taps are two clicks, not a zoom, on a phone. */
 .tf-legend button {
 	all: unset;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4em;
 	cursor: pointer;
+	touch-action: manipulation;
 	text-decoration: underline 1px color-mix(in oklab, currentColor 45%, transparent);
 	text-underline-offset: 0.2em;
 }
 
-.tf-legend button::before {
+.tf-legend button:hover {
+	text-decoration-color: currentColor;
+}
+
+/* A square for columns, bars and areas; a line with its point for lines. */
+.tf-legend [data-box]::before {
 	content: "";
-	display: inline-block;
 	width: 0.7em;
 	height: 0.7em;
-	margin-right: 0.4em;
 	border-radius: 0.15em;
 	background: var(--tf-ink);
 }
 
+.tf-sample {
+	width: 36px;
+	height: 12px;
+	overflow: visible;
+}
+
+.tf-sample-line {
+	fill: none;
+	stroke: var(--tf-ink);
+	stroke-width: 1.6px;
+	stroke-linecap: round;
+}
+
+.tf-sample-point {
+	fill: var(--tablechart-marker-color, var(--tablechart-point-color, var(--tf-ink)));
+	stroke: var(--tablechart-marker-color, var(--tablechart-point-color, var(--tf-ink)));
+	stroke-width: 2px;
+}
+
+.tf-sample-point.tf-open {
+	fill: var(--tf-surface);
+}
+
+/* Off, a line through the name instead of the underline, and a faint sample. */
 .tf-legend button[aria-pressed="false"] {
 	text-decoration-line: line-through;
+	text-decoration-color: currentColor;
 }
 
-.tf-legend button[aria-pressed="false"]::before {
-	opacity: 0.3;
+.tf-legend button[aria-pressed="false"]::before,
+.tf-legend button[aria-pressed="false"] .tf-sample {
+	opacity: var(--tablechart-legend-off-opacity, 0.3);
 }
 
+/* The last series that is on cannot be turned off, so its name does not look like it can be clicked. */
 .tf-legend button[disabled] {
 	cursor: default;
 	text-decoration-line: none;
 }
 
 .tf-legend button:focus-visible {
-	outline: 2px solid currentColor;
-	outline-offset: 2px;
+	outline: var(--tablechart-legend-focus-width, 2px) solid var(--tablechart-legend-focus-color, currentColor);
+	outline-offset: var(--tablechart-legend-focus-offset, 2px);
 }
