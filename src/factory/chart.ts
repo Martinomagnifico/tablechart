@@ -19,13 +19,17 @@ const SVG = "http://www.w3.org/2000/svg";
 const SPREAD = 0.6;
 const STEP = 0.08;
 
+// Without `--tablechart-animation-element-duration`, in milliseconds: a toggle or resize is quicker than the build, as in the published library.
+const BUILD_TIME = 600;
+const CHANGE_TIME = 400;
+
 /** How long a move takes: `--tablechart-animation-element-duration` at `--tablechart-animation-speed`. */
-const moveTime = (figure: HTMLElement): number => {
+const moveTime = (figure: HTMLElement, fallback: number): number => {
 	const style = getComputedStyle(figure);
 	const speed = Number.parseFloat(style.getPropertyValue("--tablechart-animation-speed")) || 1;
 	const time = style.getPropertyValue("--tablechart-animation-element-duration").trim();
 	const value = Number.parseFloat(time);
-	return (Number.isFinite(value) ? (time.endsWith("ms") ? value : value * 1000) : 600) / speed;
+	return (Number.isFinite(value) ? (time.endsWith("ms") ? value : value * 1000) : fallback) / speed;
 };
 
 /** `data-chart-axis`: the numbers along the value axis, on the left unless it says `right`. */
@@ -80,12 +84,13 @@ export const factory = (figure: HTMLElement): void => {
 		kind === "line" || kind === "area" ? lineScene(data, ask(empty), layer, kind === "area") : barScene(data, ask(empty), layer, kind === "bar");
 
 	const move = mover((scene) => paint({ svg, layer }, scene));
-	const timing = (target: Scene): Timing | null => (still() || shownCount(target) > MOST_MOVING ? null : { duration: moveTime(figure) });
+	const timing = (target: Scene, fallback = CHANGE_TIME): Timing | null =>
+		still() || shownCount(target) > MOST_MOVING ? null : { duration: moveTime(figure, fallback) };
 
 	// A build goes to the chart with columns and bars one row after the other; no text moves.
 	const rebuild = () => {
 		const target = staggered ? stagger(sceneOf(), Math.min(STEP, SPREAD / data.names.length)) : sceneOf();
-		move.go(target, buildStart(sceneOf(true), move.shown(), target), timing(target));
+		move.go(target, buildStart(sceneOf(true), move.shown(), target), timing(target, BUILD_TIME));
 	};
 
 	const toggle = (series: number) => {

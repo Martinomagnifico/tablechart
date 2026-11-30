@@ -25,7 +25,7 @@ const { buildStart, resizeStart } = await vite.ssrLoadModule("/src/factory/engin
 const { levelsOf, reachOf } = await vite.ssrLoadModule("/src/factory/data.ts");
 const { runPath, arcPath } = await vite.ssrLoadModule("/src/factory/render/paths.ts");
 const { fitOf, leaveOut, thinNames } = await vite.ssrLoadModule("/src/factory/fit.ts");
-const { niceScale, clearTicks } = await vite.ssrLoadModule("/src/factory/scale.ts");
+const { niceScale, clearTicks, clearScale } = await vite.ssrLoadModule("/src/factory/scale.ts");
 const { formatOf, written } = await vite.ssrLoadModule("/src/factory/format.ts");
 const { compact, compactRuns, groupSizeOf, lineGroupSizeOf, MOST_BOXES } = await vite.ssrLoadModule("/src/factory/charts/compact.ts");
 
@@ -46,6 +46,12 @@ const recorded = () => {
 };
 
 const tests = {
+	"a point that comes grows from nothing, and one that goes shrinks to nothing": () => {
+		const point = (opacity, size = 4) => ({ ...base, kind: "point", key: "p", x: 10, y: 10, shape: "circle", size, opacity });
+		assert.equal(blend(point(0), point(1), 0.5).size, 2);
+		assert.equal(blend(point(1), point(0), 0.25).size, 3);
+		assert.equal(blend(point(1, 2), point(1, 6), 0.5).size, 4);
+	},
 	"no text moves at a build or rebuild: values, names and new texts fade where they end": () => {
 		const empty = scene(box("bar", 100, 0), text("value", 5, 95, { opacity: 0 }), text("name", 5, 120, { opacity: 0, frame: true }));
 		const target = scene(box("bar", 40, 60), text("value", 5, 30), text("name", 5, 110, { frame: true }), text("new", 50, 50));
@@ -285,6 +291,10 @@ const tests = {
 		const scale = niceScale(-9, 15, 210, 48);
 		assert.deepEqual([scale.min, scale.max, scale.step], [-10, 15, 5]);
 		assert.deepEqual(scale.ticks, [-10, -5, 0, 5, 10, 15]);
+	},
+	"with fewer numbers, the scale ends on one of them, above the highest value": () => {
+		const scale = clearScale(0, 138, { min: 0, max: 140, step: 20, ticks: [0, 20, 40, 60, 80, 100, 120, 140] }, 150, () => 25);
+		assert.deepEqual([scale.max, scale.step, scale.ticks], [150, 50, [0, 50, 100, 150]]);
 	},
 	"ticks that would touch go to the next step of 1, 2 or 5: after 20 comes 50": () => {
 		const scale = { min: 0, max: 140, step: 20, ticks: [0, 20, 40, 60, 80, 100, 120, 140] };

@@ -65,6 +65,12 @@ export const blend = (from: Mark, to: Mark, timing: Progress, time = typeof timi
 	const opacity = between(from.opacity, to.opacity, progress);
 	const at = (start: number, end: number) => between(start, end, progress);
 
+	// A point that comes grows from nothing, and one that goes shrinks to nothing.
+	if (to.kind === "point" && from.kind === "point") {
+		const [x, y] = to.stay && !to.opacity ? [from.x, from.y] : from.stay && !from.opacity ? [to.x, to.y] : [at(from.x, to.x), at(from.y, to.y)];
+		return { ...to, opacity, x, y, size: at(from.opacity ? from.size : 0, to.opacity ? to.size : 0) };
+	}
+
 	// A mark that fades where it is does not move: it goes from the place it had, and comes at its new place.
 	if (to.stay && !to.opacity) return { ...from, opacity };
 	if (from.stay && !from.opacity) return { ...to, opacity };
@@ -83,7 +89,6 @@ export const blend = (from: Mark, to: Mark, timing: Progress, time = typeof timi
 		};
 	}
 
-	if (to.kind === "point" && from.kind === "point") return { ...to, opacity, x: at(from.x, to.x), y: at(from.y, to.y), size: at(from.size, to.size) };
 
 	if (to.kind === "segment" && from.kind === "segment") {
 		return { ...to, opacity, x1: at(from.x1, to.x1), y1: at(from.y1, to.y1), x2: at(from.x2, to.x2), y2: at(from.y2, to.y2) };

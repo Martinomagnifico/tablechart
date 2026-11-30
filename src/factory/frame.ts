@@ -2,7 +2,7 @@
 import type { Ask, Data } from "./data";
 import { reachOf } from "./data";
 import { written } from "./format";
-import { clearTicks, niceScale } from "./scale";
+import { clearScale, niceScale } from "./scale";
 import { decimalsIn } from "../js/shared/format";
 import { heightRange } from "../js/shared/settings";
 
@@ -137,8 +137,10 @@ export const upright = (data: Data, ask: Ask, layer: Element): Frame => {
 	// Below zero, a column has its number under it, inside the plot.
 	const under = !ask.floats && low < 0 ? textHeight(layer, "tf-value") + 4 : 0;
 	const [start, end] = [plot - FLOOR - under, line * 1.4];
-	const scale = niceScale(low, high, height, line * STEP_UP);
-	const ticks = clearTicks(scale, start - end, () => line * 1.2);
+	// With numbers along the axis or gridlines, the scale ends on a number that is shown.
+	const nice = niceScale(low, high, height, line * STEP_UP);
+	const scale = ask.axis || ask.grid ? clearScale(low, high, nice, start - end, () => line * 1.2) : nice;
+	const { ticks } = scale;
 	const tickText = tickTextOf(data, ticks);
 	const room = ask.axis ? ticks.reduce((widest, value) => Math.max(widest, textWidth(tickText(value), layer, "tf-tick")), 0) + TICK_GAP : 0;
 	const [left, right] = ask.axis === "right" ? [0, ask.width - room] : [room, ask.width];
@@ -155,9 +157,10 @@ export const sideways = (data: Data, ask: Ask, layer: Element, gutter: number): 
 	const [low, high] = reachOf(data, ask);
 	const roomAfter = textWidth(written(high, data.formats[0] ?? { prefix: "", suffix: "", decimals: 0 }), layer, "tf-value") + line;
 	const [start, end] = [gutter, ask.width - roomAfter];
-	const scale = niceScale(low, high, ask.width, line * STEP_ACROSS);
-	const tickText = tickTextOf(data, scale.ticks);
-	const ticks = clearTicks(scale, end - start, (value) => textWidth(tickText(value), layer, "tf-tick") + TICK_GAP);
+	const nice = niceScale(low, high, ask.width, line * STEP_ACROSS);
+	const tickText = tickTextOf(data, nice.ticks);
+	const scale = ask.axis || ask.grid ? clearScale(low, high, nice, end - start, (value) => textWidth(tickText(value), layer, "tf-tick") + TICK_GAP) : nice;
+	const { ticks } = scale;
 	const per = (end - start) / (scale.max - scale.min);
 	const at = (value: number) => start + (value - scale.min) * per;
 	return { width: ask.width, height, line, start, end, low: scale.min, high: scale.max, at, left: start, right: end, top: 0, bottom, ticks, tickText };
