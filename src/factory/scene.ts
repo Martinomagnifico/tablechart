@@ -62,6 +62,9 @@ export interface Segment extends Base {
 	y1: number;
 	x2: number;
 	y2: number;
+
+	/** Across the whole plot, as a gridline: one that comes or goes has the ends of the others. */
+	span?: boolean;
 }
 
 /** A slice of a ring or pie: angles in radians, clockwise from the top. */
@@ -87,6 +90,9 @@ export interface Text extends Base {
 
 	/** A share of its font size, for texts that get smaller together to fit. */
 	fit?: number;
+
+	/** At the start of a build: the value fades in once its mark has nearly settled, rather than with it. */
+	late?: boolean;
 }
 
 export type Mark = Box | Run | Point | Segment | Arc | Text;

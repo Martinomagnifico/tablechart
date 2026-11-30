@@ -1,5 +1,5 @@
 // The JavaScript driver: one clock for every mark of a move. What is on the screen is always known, so a new move starts from there.
-import type { Mark, Scene, Timing } from "../scene";
+import type { Mark, Scene, Segment, Timing } from "../scene";
 import { blend, sameMark } from "./blend";
 
 const easeOut = (progress: number): number => 1 - (1 - progress) ** 3;
@@ -28,14 +28,36 @@ interface Pair {
 	delays: number[];
 }
 
+// A gridline has the ends of the other gridlines across the plot: one that comes starts with the ends they had, one that goes ends with theirs.
+const across = (line: Segment): boolean => line.y1 === line.y2;
+
+const endsOf = (scene: Scene): Map<string, Segment> => {
+	const ends = new Map<string, Segment>();
+
+	for (const mark of scene.marks) {
+		if (mark.kind === "segment" && mark.span && mark.opacity > 0 && !ends.has(`${mark.class}|${across(mark)}`)) ends.set(`${mark.class}|${across(mark)}`, mark);
+	}
+
+	return ends;
+};
+
+/** `line` with the ends of a line of its kind in `ends`, along its own height (or its own place, for an upright line). */
+const withEndsOf = (line: Segment, ends: Map<string, Segment>): Segment => {
+	const other = ends.get(`${line.class}|${across(line)}`);
+	if (!other) return line;
+	return across(line) ? { ...line, x1: other.x1, x2: other.x2 } : { ...line, y1: other.y1, y2: other.y2 };
+};
+
 /** What moves from where to where: a mark that is new fades in at its place, one that is gone fades out where it is. */
 const pairsOf = (start: Scene, target: Scene): Pair[] => {
 	const before = new Map(start.marks.map((mark): [string, Mark] => [mark.key, mark]));
+	const [endsBefore, endsAfter] = [endsOf(start), endsOf(target)];
+	const faded = (mark: Mark, ends: Map<string, Segment>): Mark => (mark.kind === "segment" && mark.span ? withEndsOf({ ...mark, opacity: 0 }, ends) : { ...mark, opacity: 0 });
 	const keys = new Set(target.marks.map((mark) => mark.key));
 	const delaysOf = (mark: Mark) => (mark.kind === "run" ? mark.xs.map((_x, row) => mark.rowDelays?.[row] ?? mark.delay ?? 0) : [mark.delay ?? 0]);
 
 	const moves = target.marks.map((to): Pair => {
-		const from = before.get(to.key) ?? { ...to, opacity: 0 };
+		const from = before.get(to.key) ?? faded(to, endsBefore);
 		// A mark that cannot be seen at either end, such as a left-out number, has nothing to show on the way.
 		const hidden = !from.opacity && !to.opacity;
 		return { from, to, still: hidden || sameMark(from, to), delays: delaysOf(to) };
@@ -44,7 +66,7 @@ const pairsOf = (start: Scene, target: Scene): Pair[] => {
 	// What goes starts at once, whatever its delay was.
 	const gone = start.marks
 		.filter((mark) => !keys.has(mark.key))
-		.map((from): Pair => ({ from, to: { ...from, opacity: 0 }, still: !from.opacity, delays: delaysOf(from).map(() => 0) }));
+		.map((from): Pair => ({ from, to: faded(from, endsAfter), still: !from.opacity, delays: delaysOf(from).map(() => 0) }));
 
 	return [...moves, ...gone];
 };

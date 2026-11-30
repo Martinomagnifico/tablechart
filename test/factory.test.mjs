@@ -47,6 +47,27 @@ const recorded = () => {
 };
 
 const tests = {
+	"a gridline that comes starts with the ends the other gridlines had, and one that goes ends with their new ends": () => {
+		const grid = (key, y, x1, opacity = 1) => ({ ...base, kind: "segment", key, class: "tf-grid", x1, y1: y, x2: 100, y2: y, opacity, span: true });
+		const { driver, mark } = recorded();
+		driver.go(scene(grid("grid|0", 90, 0), grid("grid|50", 50, 0)));
+		driver.go(scene(grid("grid|0", 90, 30), grid("grid|25", 70, 30)), null, { duration: 100 });
+		tick(0);
+		assert.deepEqual([mark("grid|25").x1, mark("grid|25").y1, mark("grid|50").x1], [0, 70, 0]);
+		tick(50);
+		assert.ok(mark("grid|50").x1 > 0 && mark("grid|50").x1 < 30 && mark("grid|50").y1 === 50);
+		tick(100);
+		tick(200);
+		assert.equal(mark("grid|25").x1, 30);
+	},
+	"a short mark of an axis that comes fades in at its own place, not at the ends of another mark": () => {
+		const axisMark = (key, x1, opacity = 1) => ({ ...base, kind: "segment", key, class: "tf-axis", x1, y1: 50, x2: x1 + 4, y2: 50, opacity });
+		const { driver, mark } = recorded();
+		driver.go(scene(axisMark("mark|20", 30)));
+		driver.go(scene(axisMark("mark|20", 30), axisMark("mark|right|20", 400)), null, { duration: 100 });
+		tick(0);
+		assert.deepEqual([mark("mark|right|20").x1, mark("mark|right|20").opacity], [400, 0]);
+	},
 	"a point that comes grows from nothing, and one that goes shrinks to nothing": () => {
 		const point = (opacity, size = 4) => ({ ...base, kind: "point", key: "p", x: 10, y: 10, shape: "circle", size, opacity });
 		assert.equal(blend(point(0), point(1), 0.5).size, 2);
@@ -274,19 +295,29 @@ const tests = {
 		const shown = thinNames(names, () => 30, 12).map((name) => name.opacity);
 		assert.deepEqual(shown, [1, 0, 1, 0, 1, 0, 1, 0, 1, 0]);
 	},
-	"a text moves with its mark, fades in once its mark has nearly settled and out over the first part of the move": () => {
-		const coming = (progress, time) => blend(text("t", 0, 100, { opacity: 0 }), text("t", 0, 0), progress, time);
+	"at the build a value fades in once its mark has nearly settled; at a toggle it fades in and out with its mark": () => {
+		const coming = (progress, time) => blend(text("t", 0, 100, { opacity: 0, late: true }), text("t", 0, 0), progress, time);
 		const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} is not ${expected}`);
 		near(coming(0.5, 0.2).y, 50);
 		near(coming(0.875, 0.5).opacity, 0);
 		near(coming(0.95, 0.675).opacity, 0.5);
 		near(coming(0.99, 0.85).opacity, 1);
-		const waiting = blend(text("t", 0, 100, { opacity: 0, stay: true }), text("t", 0, 0), 0.95, 0.675);
+		near(blend(text("t", 0, 100, { opacity: 0 }), text("t", 0, 0), 0.4, 0.2).opacity, 0.4);
+		const waiting = blend(text("t", 0, 100, { opacity: 0, stay: true, late: true }), text("t", 0, 0), 0.95, 0.675);
 		near(waiting.y, 0);
 		near(waiting.opacity, 0.5);
 		const going = (progress) => blend(text("t", 0, 0), text("t", 0, 0, { opacity: 0 }), progress);
-		near(going(0.15).opacity, 0.5);
-		near(going(0.3).opacity, 0);
+		near(going(0.4).opacity, 0.6);
+		near(going(0.4).opacity, blend(box("b", 0, 10), box("b", 0, 10, { opacity: 0 }), 0.4).opacity);
+	},
+	"numbers of the axis cross-fade: the old ones go over the first 60% of the time, the new ones come over the last 60%": () => {
+		const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} is not ${expected}`);
+		const old = (time) => blend(text("tick|20", 0, 0, { frame: true }), text("tick|20", 0, 0, { frame: true, opacity: 0 }), 0.5, time).opacity;
+		const fresh = (time) => blend(text("tick|75", 0, 0, { frame: true, opacity: 0 }), text("tick|75", 0, 0, { frame: true }), 0.5, time).opacity;
+		near(old(0.3), 0.5);
+		near(fresh(0.4), 0);
+		near(fresh(0.7), 0.5);
+		near(old(0.5) + fresh(0.5), 1 / 6 + 1 / 6);
 	},
 	"a scale ends on whole steps, also below zero": () => {
 		const scale = niceScale(-9, 15, 210, 48);

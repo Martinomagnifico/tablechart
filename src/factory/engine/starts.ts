@@ -3,10 +3,10 @@ import type { Mark, Scene } from "../scene";
 
 const byKey = (scene: Scene | null): Map<string, Mark> => new Map((scene?.marks ?? []).map((mark): [string, Mark] => [mark.key, mark]));
 
-/** A text at the place it has in `ends`, so it fades in or out where it is and does not move. */
+/** A text at the place it has in `ends`, so it fades in or out where it is and does not move; a value waits for its mark. */
 const placedAsIn = (ends: Map<string, Mark>, mark: Mark): Mark => {
 	const end = ends.get(mark.key);
-	return mark.kind === "text" && end?.kind === "text" ? { ...mark, x: end.x, y: end.y, around: end.around } : mark;
+	return mark.kind === "text" && end?.kind === "text" ? { ...mark, x: end.x, y: end.y, around: end.around, late: !mark.frame } : mark;
 };
 
 /** A build or rebuild starts with the values where they rest, the frame (such as the names) as it is on the screen, and every text at its end. */

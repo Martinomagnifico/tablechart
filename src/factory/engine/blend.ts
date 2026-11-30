@@ -1,5 +1,5 @@
 // A mark between two scenes: every number goes from where it was to where it goes, the rest is as in the new scene.
-import type { Mark, Text } from "../scene";
+import type { Mark, Point, Text } from "../scene";
 
 /** How far a mark is; a line or area can be further along at one row than at another. */
 export type Progress = number | ((row: number) => number);
@@ -18,14 +18,19 @@ const slowest = (count: number, progress: (row: number) => number): number => {
 
 const TURN = 2 * Math.PI;
 
-// A text that comes fades in over this part of the time of its move, once its mark has nearly settled; one that goes fades out over the first part.
+// At the build, a value fades in over this part of the time of its move, once its mark has nearly settled; else it fades with its mark.
 const TEXT_IN = [0.5, 0.85];
-const TEXT_OUT = 0.3;
 
-const textOpacity = (from: number, to: number, progress: number, time: number): number => {
+// A number of the axis or a title fades out over the first part of the time and in over the last, so the old and new overlap.
+const FRAME_FADE = 0.6;
+
+const share = (time: number, start: number, end: number): number => Math.min(Math.max((time - start) / (end - start), 0), 1);
+
+const textOpacity = (from: Text, to: Text, progress: number, time: number): number => {
+	const coming = to.opacity > from.opacity;
 	const [start, end] = TEXT_IN;
-	const share = to > from ? Math.min(Math.max((time - start) / (end - start), 0), 1) : Math.min(progress / TEXT_OUT, 1);
-	return between(from, to, share);
+	if (to.frame) return between(from.opacity, to.opacity, coming ? share(time, 1 - FRAME_FADE, 1) : share(time, 0, FRAME_FADE));
+	return between(from.opacity, to.opacity, coming && from.late ? share(time, start, end) : progress);
 };
 
 /** Round its middle, the short way, while the middle moves too; else straight. */
@@ -42,11 +47,11 @@ const placeBetween = (from: Text, to: Text, progress: number): [number, number] 
 	return [between(fromX, toX, progress) + Math.cos(angle) * distance, between(fromY, toY, progress) + Math.sin(angle) * distance];
 };
 
-/** A text that fades where it is does not move; else it moves with its mark. */
-const textPlace = (from: Text, to: Text, progress: number): [number, number] => {
+/** A text or point that fades where it is does not move; else it moves with its mark. */
+const placeOf = (from: Text | Point, to: Text | Point, progress: number): [number, number] => {
 	if (to.stay && !to.opacity) return [from.x, from.y];
 	if (from.stay && !from.opacity) return [to.x, to.y];
-	return placeBetween(from, to, progress);
+	return from.kind === "text" && to.kind === "text" ? placeBetween(from, to, progress) : [between(from.x, to.x, progress), between(from.y, to.y, progress)];
 };
 
 /** `to` at `timing` of the way from `from`, after `time` of the move; marks of another kind do not blend, and are `to` at once. */
@@ -58,8 +63,8 @@ export const blend = (from: Mark, to: Mark, timing: Progress, time = typeof timi
 	if (progress >= 1 || from.kind !== to.kind) return to;
 
 	if (to.kind === "text" && from.kind === "text") {
-		const [x, y] = textPlace(from, to, progress);
-		return { ...to, opacity: textOpacity(from.opacity, to.opacity, progress, time), x, y };
+		const [x, y] = placeOf(from, to, progress);
+		return { ...to, opacity: textOpacity(from, to, progress, time), x, y };
 	}
 
 	const opacity = between(from.opacity, to.opacity, progress);
@@ -67,7 +72,7 @@ export const blend = (from: Mark, to: Mark, timing: Progress, time = typeof timi
 
 	// A point that comes grows from nothing, and one that goes shrinks to nothing.
 	if (to.kind === "point" && from.kind === "point") {
-		const [x, y] = to.stay && !to.opacity ? [from.x, from.y] : from.stay && !from.opacity ? [to.x, to.y] : [at(from.x, to.x), at(from.y, to.y)];
+		const [x, y] = placeOf(from, to, progress);
 		return { ...to, opacity, x, y, size: at(from.opacity ? from.size : 0, to.opacity ? to.size : 0) };
 	}
 
@@ -88,7 +93,6 @@ export const blend = (from: Mark, to: Mark, timing: Progress, time = typeof timi
 			bottoms: to.bottoms && rowsBetween(from.bottoms ?? to.bottoms, to.bottoms, atRow),
 		};
 	}
-
 
 	if (to.kind === "segment" && from.kind === "segment") {
 		return { ...to, opacity, x1: at(from.x1, to.x1), y1: at(from.y1, to.y1), x2: at(from.x2, to.x2), y2: at(from.y2, to.y2) };

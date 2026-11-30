@@ -72,7 +72,7 @@ export const axesOf = (frame: Frame, ask: Ask, layer: Element, across: boolean):
 	const along = (key: string, className: string, place: number): Segment =>
 		across ? line(key, className, place, top, place, bottom, opacity) : line(key, className, left, place, right, place, opacity);
 
-	const under = ask.grid ? ticks.map((value) => along(`grid|${value}`, "tf-grid", at(value))) : [];
+	const under = ask.grid ? ticks.map((value): Segment => ({ ...along(`grid|${value}`, "tf-grid", at(value)), span: true })) : [];
 	const over: Mark[] = [along("rule", "tf-rule", base)];
 	const texts: Text[] = [];
 	if (!frame.axis) return { under, over, texts };
