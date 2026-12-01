@@ -1,12 +1,7 @@
 // The JavaScript driver: one clock for every mark of a move. What is on the screen is always known, so a new move starts from there.
 import type { Scene, Timing } from "../scene";
-import { blend } from "./blend";
 import { pairsOf } from "./pairs";
-import { easingOf } from "./ease";
-
-const easeOut = (progress: number): number => 1 - (1 - progress) ** 3;
-
-const clamp = (value: number): number => Math.min(Math.max(value, 0), 1);
+import { sceneAt } from "./scene-at";
 
 export interface Mover {
 	/** Moves to `target`, from `from` or else from what is on the screen; without `timing` it is there at once. */
@@ -56,23 +51,7 @@ export const mover = (paint: (scene: Scene) => void): Mover => {
 		const pairs = pairsOf(start, target);
 		const end = pairs.reduce((latest, { delays, length }) => delays.reduce((most, delay) => Math.max(most, delay + length), latest), 1);
 
-		const eased = timing.ease ? easingOf(timing.ease) : easeOut;
-
-		const at = (elapsed: number): Scene => ({
-			...target,
-			marks: pairs.map(({ from, to, still, delays, length, ease: own }) => {
-				const ease = own ? easingOf(own) : eased;
-				if (still) return to;
-				if (to.kind !== "run") {
-					const time = clamp((elapsed - delays[0]) / length);
-					return blend(from, to, ease(time), time);
-				}
-
-				// Once per row and frame, as a line or area asks for each row several times.
-				const rows = delays.map((delay) => ease(clamp((elapsed - delay) / length)));
-				return blend(from, to, (row) => rows[row]);
-			}),
-		});
+		const at = (elapsed: number): Scene => sceneAt(pairs, target, timing, elapsed);
 
 		// The clock starts on the first frame, where the moves of the browser start too. At the end, what is gone is left out.
 		const step = (now: number) => {

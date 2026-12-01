@@ -1,4 +1,6 @@
 // What a chart shows, as numbers: the names of the rows, the series, and where each value starts and ends, also in a stack.
+import type { EdgeInks } from "./edge-inks";
+import type { Snap } from "./snap";
 import { readSeries, readTable } from "../js/build/read-table";
 import { niceStep } from "../js/scale/axis";
 import type { Series } from "../js/types";
@@ -32,11 +34,33 @@ export interface Ask {
 	/** Gridlines at each number of the axis (`data-chart-grid`). */
 	grid: boolean;
 
+	/** A short mark above each name under a line or an area (`data-chart-ticks`, on by default). */
+	ticks?: boolean;
+
 	/** Per series, the colour of a number inside its bars, if the chart chooses it. */
 	inks?: string[];
 
+	/** The edges of columns and bars with too little contrast, and the style of a clearer baseline with them. */
+	edges?: EdgeInks;
+
+	/** Whole pixels of the screen, for columns and bars with edges. */
+	snap?: Snap;
+
 	/** The series with `data-axis="right"`: a value axis of their own, on the right. */
 	right?: ReadonlySet<number>;
+
+	/** Names at the ends of the lines, without a legend; per series their colour if it is not that of the line. */
+	endNames?: boolean;
+	nameInks?: string[];
+
+	/** Room on the right of the plot, such as for the names at the ends of the lines. */
+	endRoom?: number;
+
+	/** Room above the plot for a number over its mark, if a chart needs more than a line and a half of text, such as lines. */
+	headroom?: number;
+
+	/** Room under the baseline, such as for the numbers under the lower of two lines. */
+	footroom?: number;
 
 	/** Per series, the id of its pattern, or null; and whether a number inside a patterned part gets an edge in its colour. */
 	patterns?: (string | null)[];

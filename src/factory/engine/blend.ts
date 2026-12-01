@@ -51,6 +51,8 @@ const placeBetween = (from: Text, to: Text, progress: number): [number, number] 
 const placeOf = (from: Text | Point, to: Text | Point, progress: number): [number, number] => {
 	if (to.stay && !to.opacity) return [from.x, from.y];
 	if (from.stay && !from.opacity) return [to.x, to.y];
+	// A number that could not be seen comes at its new place; it moves only if it was seen at the old one.
+	if (from.kind === "text" && !from.opacity && !from.late && !to.frame) return [to.x, to.y];
 	return from.kind === "text" && to.kind === "text" ? placeBetween(from, to, progress) : [between(from.x, to.x, progress), between(from.y, to.y, progress)];
 };
 
@@ -67,7 +69,7 @@ export const blend = (from: Mark, to: Mark, timing: Progress, time = typeof timi
 		return { ...to, opacity: textOpacity(from, to, progress, time), x, y };
 	}
 
-	const opacity = between(from.opacity, to.opacity, progress);
+	const opacity = to.sharp ? (to.opacity > from.opacity ? to.opacity : from.opacity) : between(from.opacity, to.opacity, progress);
 	const at = (start: number, end: number) => between(start, end, progress);
 
 	// A point that comes grows from nothing, and one that goes shrinks to nothing.
@@ -96,7 +98,8 @@ export const blend = (from: Mark, to: Mark, timing: Progress, time = typeof timi
 	}
 
 	if (to.kind === "segment" && from.kind === "segment") {
-		return { ...to, opacity, x1: at(from.x1, to.x1), y1: at(from.y1, to.y1), x2: at(from.x2, to.x2), y2: at(from.y2, to.y2) };
+		const ink = from.ink && to.ink ? to.ink.map((value, channel) => at(from.ink?.[channel] ?? (channel === 3 ? 1 : value), value)) : to.ink;
+		return { ...to, opacity, ink, x1: at(from.x1, to.x1), y1: at(from.y1, to.y1), x2: at(from.x2, to.x2), y2: at(from.y2, to.y2) };
 	}
 
 	if (to.kind === "arc" && from.kind === "arc") {

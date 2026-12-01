@@ -8,7 +8,8 @@ import type { Scale } from "../js/scale/axis";
 import { decimalsIn } from "../js/shared/format";
 import { heightRange } from "../js/shared/settings";
 
-const context = document.createElement("canvas").getContext("2d");
+// Made when first measured, so the module also loads where there is no page, such as in the tests.
+let context: CanvasRenderingContext2D | null | undefined;
 
 // The font of an element, read once per layout: reading the style for each of thousands of names is slow on a phone.
 const fonts = new WeakMap<Element, string>();
@@ -54,6 +55,7 @@ const widths = new Map<string, number>();
 
 /** How wide a text of `className`, such as `tf-name`, is in the layer of the texts, without putting it on the page. */
 export const textWidth = (text: string, layer: Element, className: string): number => {
+	context ??= document.createElement("canvas").getContext("2d");
 	if (!context) return text.length * 8;
 	const font = fontOf(probeOf(layer, className));
 	const key = `${font}|${text}`;
@@ -128,15 +130,15 @@ export interface Second {
 const ASPECT = 0.38;
 
 // Between the plot and its names, and under the lowest value, in pixels.
-const NAMES_GAP = 7;
+export const NAMES_GAP = 7;
 const FLOOR = 2;
 
 /** The height of the plot, and the height its share of the width asks for before the minimum, which sets the steps of two axes. */
-const plotHeightOf = (layer: Element, width: number): [number, number] => {
+const plotHeightOf = (layer: Element, width: number, aspect = ASPECT): [number, number] => {
 	const figure = layer.closest("figure");
-	if (!(figure instanceof HTMLElement)) return [Math.max(width * ASPECT, 200), width * ASPECT];
+	if (!(figure instanceof HTMLElement)) return [Math.max(width * aspect, 200), width * aspect];
 
-	const share = Number.parseFloat(getComputedStyle(figure).getPropertyValue("--_room")) || ASPECT;
+	const share = Number.parseFloat(getComputedStyle(figure).getPropertyValue("--_room")) || aspect;
 	const [least, most] = heightRange(figure, 1);
 	const shaped = least === most ? most : Math.min(width * share, most);
 	return [Math.min(Math.max(width * share, least), most), shaped];
@@ -169,8 +171,15 @@ const heightOf = (scale: Scale, start: number, end: number): ((value: number) =>
 };
 
 /** The scale of one axis; with numbers along it or gridlines, it ends on a number that is shown. */
+/**
+ * Without numbers along the axis or gridlines, a scale that reaches zero ends at the values, as in the published library: a
+ * little past them for columns (`room`), at them for bars, which have their numbers after them.
+ */
+const bareScale = (low: number, high: number, room: number): Scale => ({ min: low * room, max: high * room || 1, step: 0, ticks: [] });
+
 const oneScale = (data: Data, ask: Ask, numbers: boolean, height: number, length: number, line: number): Scale => {
 	const [low, high] = reachOf(data, ask);
+	if (!numbers && !ask.grid && !ask.floats) return bareScale(low, high, 1.02);
 	const nice = niceScale(low, high, height, line * STEP_UP);
 	return numbers || ask.grid ? clearScale(low, high, nice, length, () => line * 1.2) : nice;
 };
@@ -200,7 +209,7 @@ export const upright = (data: Data, ask: Ask, layer: Element): Frame => {
 	// Below zero, a column has its number under it, inside the plot. With two axes, their titles go above the plot.
 	const under = !ask.floats && reachOf(data, ask)[0] < 0 ? textHeight(layer, "tf-value") + 4 : 0;
 	const titles = both ? textHeight(layer, "tf-axis-title") + 4 : 0;
-	const [start, end] = [plot - FLOOR - under, line * 1.4 + titles];
+	const [start, end] = [plot - FLOOR - under - (ask.footroom ?? 0), Math.max(line * 1.4, ask.headroom ?? 0) + titles];
 
 	// Two axes take their steps from the height that the width asks for, as in the published library.
 	const sides = both ? bothScales(data, ask, Math.max(shaped / (line * STEP_UP), 2), start - end, () => line * 1.2) : null;
@@ -211,23 +220,49 @@ export const upright = (data: Data, ask: Ask, layer: Element): Frame => {
 	const second = sides && secondOf(data, ask, sides, start, end, layer);
 
 	const room = axis ? roomOf(ticks, tickText, numbered, layer) : 0;
-	const [left, right] = axis === "right" ? [0, ask.width - room] : [room, ask.width - (second?.room ?? 0)];
+	const [left, right] = axis === "right" ? [0, ask.width - room] : [room, ask.width - (second?.room ?? ask.endRoom ?? 0)];
 	const at = heightOf(scale, start, end);
 	const atOf = (series: number) => (second && onRight(ask, series) ? second.at : at);
-	return { width: ask.width, height, line, start, end, low: scale.min, high: scale.max, at, left, right, top: end, bottom: start, ticks, tickText, axis, numbered, atOf, second };
+	return { width: ask.width, height, line, start, end, low: scale.min, high: scale.max, at, left, right, top: end, bottom: start + (ask.footroom ?? 0), ticks, tickText, axis, numbered, atOf, second };
 };
 
 /** Bars: the values go to the right, with the names before them, room after them for a number, and under them for the axis. */
+// Between the end of a bar and its number, in pixels.
+export const BAR_VALUE_GAP = 6;
+
+// A bar chart is half as high as it is wide, as in the published library, or as high as its rows need.
+const SIDEWAYS_ASPECT = 0.5;
+
+/**
+ * The height a row of bars needs, as in the published library: room for a number per bar, more for a group or a stack, which
+ * take only part of their row; and room for its name.
+ */
+const rowHeightOf = (data: Data, ask: Ask, layer: Element): number => {
+	const bar = textHeight(layer, "tf-value") * 1.1;
+	const count = data.series.length;
+	const band = count > 1 && !ask.stacked ? (bar * (count + 0.15 * (count - 1))) / 0.7 : ask.stacked ? bar / 0.58 : bar;
+	return Math.max(band, textHeight(layer, "tf-name") * 1.2);
+};
+
 export const sideways = (data: Data, ask: Ask, layer: Element, gutter: number): Frame => {
 	const line = lineOf(layer);
-	const bottom = data.names.length * line * 2.2;
+	const bottom = Math.max(plotHeightOf(layer, ask.width, SIDEWAYS_ASPECT)[0], data.names.length * rowHeightOf(data, ask, layer));
 	const height = bottom + (ask.axis ? line * 1.4 : 0);
 	const [low, high] = reachOf(data, ask);
-	const roomAfter = textWidth(written(high, data.formats[0] ?? { prefix: "", suffix: "", decimals: 0 }), layer, "tf-value") + line;
-	const [start, end] = [gutter, ask.width - roomAfter];
+	const format = data.formats[0] ?? { prefix: "", suffix: "", decimals: 0 };
+	const roomAfter = textWidth(written(high, format), layer, "tf-value") + line;
+	const end = ask.width - roomAfter;
 	const nice = niceScale(low, high, ask.width, line * STEP_ACROSS);
 	const tickText = tickTextOf(data, nice.ticks);
-	const scale = ask.axis || ask.grid ? clearScale(low, high, nice, end - start, (value) => textWidth(tickText(value), layer, "tf-tick") + TICK_GAP) : nice;
+	const scaleFor = (start: number) =>
+		ask.axis || ask.grid ? clearScale(low, high, nice, end - start, (value) => textWidth(tickText(value), layer, "tf-tick") + TICK_GAP) : bareScale(low, high, 1);
+
+	// Below zero, a bar has its number before its end, apart from the bar and the names; the plot starts later only as far as that needs.
+	const needed = low < 0 ? textWidth(written(low, format), layer, "tf-value") + 2 * BAR_VALUE_GAP : 0;
+	const share = (scale: Scale) => (low - scale.min) / (scale.max - scale.min);
+	const startFor = (scale: Scale) => Math.max(gutter, (needed + gutter - share(scale) * end) / (1 - share(scale)));
+	const start = startFor(scaleFor(gutter));
+	const scale = scaleFor(start);
 	const { ticks } = scale;
 	const per = (end - start) / (scale.max - scale.min);
 	const at = (value: number) => start + (value - scale.min) * per;

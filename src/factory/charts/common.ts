@@ -43,6 +43,9 @@ export const namesUnder = (data: Data, ask: Ask, band: number, height: number, l
 	return fit ? names : thinNames(names, (name) => textWidth(name.text, layer, "tf-name"), line);
 };
 
+// Between a name before the bars and the plot, in pixels.
+export const NAME_GAP = 8;
+
 /** The names before the bars, right-aligned against the gutter. */
 export const namesBefore = (data: Data, ask: Ask, band: number, gutter: number, layer: Element): Text[] =>
-	data.names.map((name, row) => textMark(`name|${row}`, row, gutter - 8 - textWidth(name, layer, "tf-name") / 2, (row + 0.5) * band, name, ask.empty ? 0 : 1));
+	data.names.map((name, row) => textMark(`name|${row}`, row, gutter - NAME_GAP - textWidth(name, layer, "tf-name") / 2, (row + 0.5) * band, name, ask.empty ? 0 : 1));

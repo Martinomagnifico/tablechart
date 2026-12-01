@@ -33,6 +33,9 @@ const set = (element: Element, values: Record<string, number | string>): void =>
 
 const rounded = (value: number): number => Math.round(value * 100) / 100;
 
+/** A colour of a mark as red, green, blue and maybe alpha, in CSS. */
+export const inkCss = ([red, green, blue, alpha = 1]: number[]): string => `rgb(${[red, green, blue].map(Math.round).join(" ")} / ${rounded(alpha)})`;
+
 /** A point as a circle, a square or a diamond of the same weight. */
 const pointGeometry = ({ x, y, size, shape }: Point): Record<string, number | string> => {
 	if (shape === "circle") return { cx: x, cy: y, r: size };
@@ -116,6 +119,7 @@ const write = (element: Element, mark: Mark, moving: Moving | null): void => {
 	if (motion) style.transition = transitionOf(mark, motion);
 	style.opacity = String(mark.opacity);
 	style.visibility = mark.opacity > 0 ? "" : "hidden";
+	if (mark.kind === "segment" && mark.ink) style.setProperty("--_edge", inkCss(mark.ink));
 
 	if (mark.kind !== "text") {
 		if (motion) writeStyled(element, mark, style, geometryOf(mark, true), motion);

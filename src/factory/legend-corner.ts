@@ -29,7 +29,9 @@ const heightAt = (xs: number[], ys: number[], x: number): number | null => {
 /** Whether a line or area touches the box: an area anywhere between its top and bottom, a line with its width. */
 const runTouches = (run: Run, box: Box, width: number): boolean => {
 	const [x, y, boxWidth, boxHeight] = box;
-	const across = Array.from({ length: 13 }, (_none, index) => x + (index / 12) * boxWidth);
+	// The points of the run count as well, so a peak between two samples still touches.
+	const samples = Array.from({ length: 13 }, (_none, index) => x + (index / 12) * boxWidth);
+	const across = [...samples, ...run.xs.filter((place) => place >= x && place <= x + boxWidth)];
 
 	return across.some((place) => {
 		const top = heightAt(run.xs, run.tops, place);

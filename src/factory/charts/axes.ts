@@ -16,7 +16,7 @@ export interface Axes {
 	texts: Text[];
 }
 
-const line = (key: string, className: string, x1: number, y1: number, x2: number, y2: number, opacity: number): Segment => ({
+export const line = (key: string, className: string, x1: number, y1: number, x2: number, y2: number, opacity: number): Segment => ({
 	kind: "segment",
 	key,
 	class: className,
@@ -39,9 +39,9 @@ interface Side {
 	numbered: (value: number) => boolean;
 }
 
-/** An upright axis at `edge`, with a short mark and a number at each of its numbers; `key` tells the two sides apart. */
-const uprightAxis = (side: Side, key: string, edge: number, outward: number, opacity: number, layer: Element, over: Mark[], texts: Text[]): void => {
-	over.push(line(`axis${key}`, "tf-axis", edge, side.at(side.low), edge, side.at(side.high), opacity));
+/** An upright axis at `edge`, down to `foot` if that is lower, with a short mark and a number at each of its numbers; `key` tells the two sides apart. */
+const uprightAxis = (side: Side, key: string, edge: number, foot: number, outward: number, opacity: number, layer: Element, over: Mark[], texts: Text[]): void => {
+	over.push(line(`axis${key}`, "tf-axis", edge, Math.max(foot, side.at(side.low)), edge, side.at(side.high), opacity));
 
 	for (const value of side.ticks.filter(side.numbered)) {
 		const place = side.at(value);
@@ -62,11 +62,18 @@ const titlesOf = (frame: Frame, opacity: number, layer: Element): Text[] => {
 	return [title("title|left", leftTitle, half(leftTitle)), title("title|right", rightTitle, frame.width - half(rightTitle))];
 };
 
-/** The baseline at zero, or at the foot of a scale without zero; gridlines and the axis if asked. `across` for a bar chart. */
+/** Zero, or the foot of a scale without zero; on an upright chart, of the room under zero if no value is below it. */
+export const baseOf = (frame: Frame, across: boolean): number =>
+	!across && frame.bottom > frame.start && frame.low >= 0 ? frame.bottom : frame.at(Math.min(Math.max(0, frame.low), frame.high));
+
+/**
+ * The baseline at zero, or at the foot of a scale without zero, or of the room under zero if no value is below it; gridlines and
+ * the axis if asked. `across` for a bar chart.
+ */
 export const axesOf = (frame: Frame, ask: Ask, layer: Element, across: boolean): Axes => {
 	const { at, left, right, top, bottom, ticks } = frame;
 	const opacity = ask.empty ? 0 : 1;
-	const base = at(Math.min(Math.max(0, frame.low), frame.high));
+	const base = baseOf(frame, across);
 
 	// Along the plot at a place on the value axis: across it for columns and lines, down it for bars.
 	const along = (key: string, className: string, place: number): Segment =>
@@ -80,8 +87,8 @@ export const axesOf = (frame: Frame, ask: Ask, layer: Element, across: boolean):
 	if (!across) {
 		const onRight = frame.axis === "right";
 		// Keys by side, so an axis that changes sides at a toggle fades out on one side and in on the other.
-		uprightAxis(frame, onRight ? "|right" : "", onRight ? right : left, onRight ? 1 : -1, opacity, layer, over, texts);
-		if (frame.second) uprightAxis(frame.second, "|right", right, 1, opacity, layer, over, texts);
+		uprightAxis(frame, onRight ? "|right" : "", onRight ? right : left, base, onRight ? 1 : -1, opacity, layer, over, texts);
+		if (frame.second) uprightAxis(frame.second, "|right", right, base, 1, opacity, layer, over, texts);
 		return { under, over, texts: [...texts, ...titlesOf(frame, opacity, layer)] };
 	}
 
@@ -96,3 +103,4 @@ export const axesOf = (frame: Frame, ask: Ask, layer: Element, across: boolean):
 
 	return { under, over, texts };
 };
+

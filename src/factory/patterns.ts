@@ -18,10 +18,10 @@ export const usePatterns = (patterns: Patterns): void => {
 const prefixes = new WeakMap<HTMLElement, string>();
 let figures = 0;
 
-/** The pattern of each series, or null for a chart without patterns: `data-pattern` on a header, then `data-chart-patterns`. */
-export const patternsOf = (figure: HTMLElement, data: Data, kind: string): string[] | null => {
+/** The pattern of each series, or null for a chart without patterns: `data-pattern` on a header, then `data-chart-patterns`, then the `patterns` option. */
+export const patternsOf = (figure: HTMLElement, data: Data, kind: string, config: Config): string[] | null => {
 	if (!module?.tile || (kind !== "column" && kind !== "bar")) return null;
-	return module.order(figure, { patterns: false } as Config, data.series, kind, data.names.length);
+	return module.order(figure, config, data.series, kind, data.names.length);
 };
 
 /** The id of the `<pattern>` of a series, for `fill: url(#…)`. */

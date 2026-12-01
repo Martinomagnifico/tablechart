@@ -1,13 +1,17 @@
 // Columns and bars, side by side or stacked: a box per value, its number at its end, and the names of the rows.
 import { type Ask, type Data, levelsOf } from "../data";
-import { sideways, textHeight, textWidth, upright } from "../frame";
+import { BAR_VALUE_GAP, NAMES_GAP, sideways, textHeight, textWidth, upright } from "../frame";
 import type { Box, Mark, Scene, Text } from "../scene";
-import { inkOf, namesBefore, namesUnder, textMark } from "./common";
+import { inkOf, NAME_GAP, namesBefore, namesUnder, textMark } from "./common";
 import { axesOf } from "./axes";
+import { rowMarksOf } from "./row-marks";
 import { written } from "../format";
 import { fitOf, leaveOut } from "../fit";
 import { compact, groupSizeOf } from "./compact";
 import { barMaxOf, groupOf, stackGapOf } from "./group";
+import { edgesOf, type Part } from "./edges";
+import { edgeShade } from "../shade";
+import type { EdgeInks } from "../edge-inks";
 
 /** A box from one place on the value axis to another, at `place` across it; sideways for bars. `cut` is left off at the end of `to`. */
 const boxOf = (across: boolean, at: (value: number) => number, from: number, to: number, place: number, thickness: number, cut = 0) => {
@@ -26,7 +30,7 @@ const VALUE_GAP = 4;
 
 const pastEnd = (across: boolean, at: (value: number) => number, end: number, below: boolean, middle: number, width: number, height: number): [number, number] => {
 	const outward = below ? -1 : 1;
-	return across ? [at(end) + (6 + width / 2) * outward, middle] : [middle, at(end) - (VALUE_GAP + height / 2) * outward];
+	return across ? [at(end) + (BAR_VALUE_GAP + width / 2) * outward, middle] : [middle, at(end) - (VALUE_GAP + height / 2) * outward];
 };
 
 /** A number inside a stack part: the colour chosen for it, and an edge in the colour of the part if the part has a pattern. */
@@ -34,6 +38,32 @@ const insideStyle = (series: number, ask: Ask): string => {
 	const ink = ask.inks?.[series] ? ` --_ink: ${ask.inks[series]};` : "";
 	const halo = ask.patterns?.[series] && ask.halos ? " --tf-on-pattern: 1;" : "";
 	return `--tf-inside: 1; ${inkOf(series)}${ink}${halo}`;
+};
+
+type Place = { x: number; y: number; width: number; height: number };
+
+/** A box with its sides on whole pixels, along the value axis and across it. */
+const snapBox = (box: Place, across: boolean, snapValue: (value: number) => number, snapAcross: (value: number) => number): Place => {
+	const [snapX, snapY] = across ? [snapValue, snapAcross] : [snapAcross, snapValue];
+	const [left, top] = [snapX(box.x), snapY(box.y)];
+	return { x: left, y: top, width: Math.max(0, snapX(box.x + box.width) - left), height: Math.max(0, snapY(box.y + box.height) - top) };
+};
+
+/** A part for its edges, from its box: where it starts and ends along the value axis, and the cut at its end. */
+const partOf = (box: Place, series: number, row: number, from: number, to: number, across: boolean, opacity: number): Part => {
+	const [low, high] = across ? [box.x, box.x + box.width] : [box.y, box.y + box.height];
+	const end = to >= from ? high : low;
+	const [place, thickness] = across ? [box.y, box.height] : [box.x, box.width];
+	return { series, row, from, to, cut: Math.abs(to - end), place, thickness, opacity };
+};
+
+/** The outline of a stack in the mean hue of the series that are on, if one of them needs an edge; your own edge colour comes first. */
+const outlineOf = (edges: EdgeInks | undefined, on: number[], inks: (number[] | null)[]): number[] | null => {
+	const edged = on.filter((series) => inks[series]);
+	if (!edges?.method || !edged.length) return null;
+	const own = edged.find((series) => inks[series]?.length === 3);
+	if (own !== undefined) return inks[own];
+	return edgeShade(on.map((series) => edges.fills[series]), edges.text, edges.surface, edges.method);
 };
 
 export const barScene = (table: Data, ask: Ask, layer: Element, across: boolean): Scene => {
@@ -50,6 +80,12 @@ export const barScene = (table: Data, ask: Ask, layer: Element, across: boolean)
 	const thickness = group.size;
 	const stackGap = ask.stacked ? stackGapOf(figure) : 0;
 	const boxes: Box[] = [];
+	const parts: Part[] = [];
+
+	// Patterns have their own contrast, so a part with a pattern gets no edge; with edges, the sides of each box are on whole pixels.
+	const inks = (ask.edges?.inks ?? []).map((ink, series) => (ask.patterns?.[series] ? null : ink));
+	const snap = inks.some(Boolean) ? ask.snap : undefined;
+	const [snapValue, snapAcross] = snap ? (across ? [snap.x, snap.y] : [snap.y, snap.x]) : [(value: number) => value, (value: number) => value];
 	const texts: Text[] = [];
 
 	// Numbers side by side get smaller together, down to half, to fit at the ends of their bars; else all are left out.
@@ -81,7 +117,9 @@ export const barScene = (table: Data, ask: Ask, layer: Element, across: boolean)
 			const cut = stackGap && covered(series, row) ? stackGap : 0;
 			const pattern = ask.patterns?.[series];
 			const style = pattern ? `${inkOf(series)} --tf-pattern: url(#${pattern});` : inkOf(series);
-			boxes.push({ kind: "box", key: `bar|${series}|${row}`, class: "tf-box", style, row, opacity, ...boxOf(across, at, from, to, place, size, cut) });
+			const box = snapBox(boxOf(across, at, from, to, place, size, cut), across, snapValue, snapAcross);
+			boxes.push({ kind: "box", key: `bar|${series}|${row}`, class: "tf-box", style, row, opacity, ...box });
+			parts.push(partOf(box, series, row, snapValue(at(from)), snapValue(at(to)), across, opacity));
 
 			// Side by side, each number is at the end of its bar; in a stack, inside its part, if it fits as in the published library.
 			const text = written(value ?? 0, data.formats[series]);
@@ -111,7 +149,16 @@ export const barScene = (table: Data, ask: Ask, layer: Element, across: boolean)
 
 	const names = across ? namesBefore(data, ask, band, gutter, layer) : namesUnder(data, ask, band, frame.height, frame.line, layer, frame.left);
 	const axes = axesOf(frame, ask, layer, across);
-	const marks: Mark[] = [...axes.under, ...boxes, ...axes.over, ...texts, ...axes.texts, ...names];
+	const places = data.names.map((_name, row) => (across ? frame.top : frame.left) + (row + 0.5) * band);
+	const nameTop = frame.height - textHeight(layer, "tf-name");
+	const [foot, edge] = across ? [gutter, gutter - NAME_GAP] : [nameTop - NAMES_GAP, nameTop];
+	const rowMarks = ask.ticks === false ? [] : rowMarksOf(frame, names, { places, foot, edge, across, opacity: ask.empty ? 0 : 1 });
+	// A stack has one outline round the parts that are on, with enough contrast over each of them.
+	const stack = ask.stacked ? { outline: outlineOf(ask.edges, on, inks), dividers: ask.edges?.dividers } : {};
+	const edges = edgesOf(parts, { across, inks, width: ask.edges?.width ?? 1, ...stack });
+	const rule = inks.some(Boolean) && ask.edges?.rule ? ask.edges.rule : "";
+	const over = rule ? axes.over.map((mark) => (mark.key === "rule" ? { ...mark, style: `${mark.style} ${rule}`.trim() } : mark)) : axes.over;
+	const marks: Mark[] = [...axes.under, ...rowMarks, ...boxes, ...edges, ...over, ...texts, ...axes.texts, ...names];
 	const plot = { left: frame.left, top: frame.top, right: frame.right, bottom: frame.bottom };
 	return leaveOut({ width: frame.width, height: frame.height, marks, plot }, (text) => textWidth(text.text, layer, text.class) * (text.fit ?? 1), textHeight(layer, "tf-value") * (fit || 1));
 };

@@ -24,6 +24,15 @@ const { stagger } = await vite.ssrLoadModule("/src/factory/engine/stagger.ts");
 const { pathBetween } = await vite.ssrLoadModule("/src/factory/render/smil.ts");
 const { staggeredTime, risingTime, sweepTime } = await vite.ssrLoadModule("/src/factory/timing.ts");
 const { sweepOf } = await vite.ssrLoadModule("/src/factory/engine/sweep.ts");
+const { withLineStyles } = await vite.ssrLoadModule("/src/factory/line-styles.ts");
+const { numberPlaces } = await vite.ssrLoadModule("/src/factory/charts/line-numbers.ts");
+const { rowMarksOf } = await vite.ssrLoadModule("/src/factory/charts/row-marks.ts");
+const { middleOf } = await vite.ssrLoadModule("/src/factory/charts/stack-numbers.ts");
+const { edgesOf } = await vite.ssrLoadModule("/src/factory/charts/edges.ts");
+const { edgeShade, dividerShade } = await vite.ssrLoadModule("/src/factory/shade.ts");
+const { contrastOf, WCAG } = await vite.ssrLoadModule("/src/js/colour/core/methods.ts");
+const { over } = await vite.ssrLoadModule("/src/js/colour/core/rgb.ts");
+const { endNamesOf } = await vite.ssrLoadModule("/src/factory/charts/end-names.ts");
 const { spotOf, clearFor, CORNERS } = await vite.ssrLoadModule("/src/factory/legend-corner.ts");
 const { easingOf } = await vite.ssrLoadModule("/src/factory/engine/ease.ts");
 const { buildStart, resizeStart } = await vite.ssrLoadModule("/src/factory/engine/starts.ts");
@@ -52,6 +61,28 @@ const recorded = () => {
 };
 
 const tests = {
+	"names at the ends of lines start past the last numbers, and are pushed apart where lines end close together": () => {
+		const data = { names: ["a", "b"], series: [{ name: "North" }, { name: "South" }], values: [[1, 2], [1, null]], formats: [] };
+		const asked = { off: new Set(), stacked: false, empty: false };
+		const names = endNamesOf(data, asked, { xs: [10, 50], tops: (series) => (series === 0 ? [40, 30] : [32, 0]), bottoms: () => [90, 90], nameWidth: () => 40, numberWidth: () => 20, nameHeight: 20 });
+		assert.deepEqual(names.map((name) => [name.text, name.x, name.y]), [["North", 86, 21], ["South", 46, 41]]);
+	},
+	"numbers on lines: one line away from its dips, of two the higher above, with more each where it has room": () => {
+		const ask = (lines) => ({ xs: [20, 60, 100], lines, height: 20, gap: 7, frame: [0, 0, 120, 200], area: false, baseline: 200 });
+		const line = (series, ys, values = [1, 1, 1]) => ({ series, ys, values, widths: [16, 16, 16] });
+		assert.deepEqual(numberPlaces(ask([line(0, [100, 160, 100])])), [["above", "below", "above"]]);
+		assert.deepEqual(numberPlaces(ask([line(0, [50, 150, 150]), line(1, [100, 100, 100], [1, null, 1])])), [["above", "below", "below"], ["below", null, "above"]]);
+		const crowded = numberPlaces(ask([line(0, [80, 80, 80], [5, 5, 5]), line(1, [100, 100, 100], [4, 4, 4]), line(2, [120, 120, 120], [3, 3, 3])]));
+		assert.deepEqual(crowded.map((places) => places[0]), ["above", null, "below"]);
+	},
+	"each line gets its look: its header first, then data-chart-lines, or else six solid, six dashed, six dotted": () => {
+		const series = (count, own = {}) => Array.from({ length: count }, (_none, index) => ({ name: String(index), line: own[index] ?? null, marker: null }));
+		const figure = (asked) => ({ closest: () => (asked ? { getAttribute: () => asked } : null) });
+		const plain = withLineStyles(figure(null), series(14, { 1: "dotted" })).map((one) => one.line);
+		assert.deepEqual(plain, [null, "dotted", null, null, null, null, "dashed", "dashed", "dashed", "dashed", "dashed", "dashed", "dotted", "dotted"]);
+		const ordered = withLineStyles(figure('[{"line":"solid"},{"line":"dashed","marker":"square","open":true}]'), series(3));
+		assert.deepEqual(ordered.map((one) => [one.line, one.marker]), [[null, null], ["dashed", "square open"], [null, null]]);
+	},
 	"a legend inside goes in the first free corner, and the gridlines stop at it": () => {
 		const plot = { left: 0, top: 0, right: 200, bottom: 100 };
 		const tall = box("bar", 0, 100, { x: 0, width: 30 });
@@ -450,6 +481,78 @@ const tests = {
 		assert.deepEqual(beside.names, ["a", "c", "d", "f"]);
 		assert.deepEqual(beside.values, [[9, 1, 2, 2], [1, 1, null, null]]);
 		assert.deepEqual(compactRuns(table, ask(), 3).values, [[9, 1, 2, null], [1, 1, null, null]]);
+	},
+
+	"a number in a stack is in the middle of its band, moved inwards at the ends, and left out where it has no room": () => {
+		const ask = { xs: [50, 150, 250], band: 100, height: 20, point: 4, tops: [[80, 80, 80], [20, 75, 20]], bottoms: [[100, 100, 100], [80, 80, 80]], values: [[5, 5, 5], [15, 1, -2]], on: [0, 1] };
+		assert.deepEqual(middleOf(ask, 1, 0, 30), { x: 69, y: 50, room: true });
+		assert.equal(middleOf(ask, 0, 2, 30).x, 231);
+		assert.equal(middleOf(ask, 0, 1, 30).room, false);
+		assert.equal(middleOf(ask, 1, 1, 30).room, false);
+		assert.equal(middleOf(ask, 1, 2, 30).room, false);
+		assert.equal(middleOf(ask, 1, 0, 97).room, false);
+	},
+
+	"side by side, an edge is a closed line inside a bar apart from its base; a stack has one outline and one line in each gap": () => {
+		const [red, black, white] = [[255, 0, 0], [0, 0, 0], [255, 255, 255]];
+		const part = (series, from, to, cut, place = 10) => ({ series, row: 0, from, to, cut, place, thickness: 20, opacity: 1 });
+		const byKey = (marks) => Object.fromEntries(marks.map((mark) => [mark.key.split("|").slice(3).join("|"), mark]));
+		const bar = byKey(edgesOf([part(0, 0, 50, 0)], { across: true, inks: [red], width: 2 }));
+		assert.deepEqual([bar.tip.x1, bar.tip.y1, bar.start.y1, bar.base.opacity, bar.tip.ink], [49, 12, 11, 0, red]);
+		const parts = [part(0, 100, 60, 2), part(1, 60, 20, 0)];
+		const dividers = [[white, black], [black, white]];
+		const marks = edgesOf(parts, { across: false, inks: [red, null], width: 1, outline: red, dividers });
+		const [lower, upper] = [byKey(marks.filter((mark) => mark.key.startsWith("edge|0"))), byKey(marks.filter((mark) => mark.key.startsWith("edge|1")))];
+		assert.deepEqual([lower.start.y1, lower.start.y2, lower.tip.opacity, upper.start.y2, upper.tip.opacity, upper.tip.y1], [100, 60, 0, 20, 1, 20.5]);
+		assert.deepEqual([upper.start.ink, upper.divider.ink], [red, black]);
+		assert.deepEqual([upper.divider.y1, upper.divider.x1, upper.divider.x2, upper.divider.opacity, upper.base.opacity], [61, 11, 29, 1, 0]);
+		const plain = byKey(edgesOf(parts, { across: false, inks: [null, null], width: 1, outline: null, dividers: [[white, white], [white, white]] }).filter((mark) => mark.key.startsWith("edge|1")));
+		assert.deepEqual([Object.keys(plain), plain.divider.ink], [["divider"], white]);
+		const flat = [part(0, 100, 60, 0), part(1, 60, 60, 0)];
+		const top = byKey(edgesOf(flat, { across: false, inks: [red, red], width: 1, outline: red, dividers }).filter((mark) => mark.key.startsWith("edge|1")));
+		const under = byKey(edgesOf(flat, { across: false, inks: [red, red], width: 1, outline: red, dividers }).filter((mark) => mark.key.startsWith("edge|0")));
+		assert.deepEqual([top.tip.opacity, top.start.opacity, under.tip.opacity], [1, 1, 0], "a flat part at the top keeps the end line");
+		assert.equal(top.divider.opacity, 0, "nothing on above a flat top part: its gap line fades");
+		const lowest = byKey(edgesOf([part(0, 100, 100, 0), part(1, 100, 60, 0)], { across: false, inks: [red, red], width: 1, outline: red, dividers }).filter((mark) => mark.key.startsWith("edge|1")));
+		assert.deepEqual([lowest.divider.y1, lowest.divider.opacity, lowest.divider.ink], [100, 1, black], "the gap line goes down onto the baseline with a flat lowest part");
+		const middle = edgesOf([part(0, 100, 60, 2), part(1, 60, 60, 0), part(2, 60, 20, 0)], { across: false, inks: [red, red, red], width: 1, outline: red, dividers: [[white, black, black], [black, white, black], [black, black, white]] });
+		const lines = middle.filter((mark) => mark.key.endsWith("divider") && mark.opacity > 0);
+		assert.deepEqual(lines.map((mark) => [mark.key, mark.y1]), [["edge|2|0|divider", 61]], "a flat middle part hands its gap line over: one is left");
+	},
+
+	"an edge is a darker shade of the hue of its parts, as transparent as its contrast allows; a divider is the background where that is enough": () => {
+		const [white, black] = [[255, 255, 255], [20, 20, 20]];
+		const light = [143, 211, 200];
+		const ratio = (first, second) => contrastOf(WCAG, first, second);
+		const edge = edgeShade([light], black, white, WCAG);
+		assert.ok(edge[3] < 1 && ratio(over(edge, light), white) >= 3, String(edge));
+		assert.ok(edge[1] > edge[0], "keeps a green-blue hue");
+		assert.deepEqual(dividerShade([0, 90, 80], [20, 60, 120], white, black, WCAG), white);
+		const divider = dividerShade(light, [200, 235, 228], white, black, WCAG);
+		assert.ok(ratio(divider, light) >= 3 && ratio(divider, [200, 235, 228]) >= 3 && divider[1] > divider[0], String(divider));
+		const [yellow, blue] = [[244, 201, 93], [158, 203, 240]];
+		const across = dividerShade(yellow, blue, white, black, WCAG);
+		assert.ok(ratio(across, yellow) >= 3 && ratio(across, blue) >= 3 && across[2] > across[0], `the hue of the darker part, blue: ${across}`);
+	},
+
+	"a sharp line shows during the whole move: it goes at once at its end and comes at once at its start": () => {
+		const line = (opacity) => ({ kind: "segment", key: "edge|1|0|divider", class: "tf-edge", style: "", row: 0, opacity, x1: 0, y1: 0, x2: 10, y2: 0, sharp: true });
+		assert.deepEqual([blend(line(1), line(0), 0.9).opacity, blend(line(1), line(0), 1).opacity, blend(line(0), line(1), 0.1).opacity], [1, 0, 1]);
+	},
+
+	"a line in a stack changes its colour with the move": () => {
+		const line = (ink, opacity = 1) => ({ kind: "segment", key: "edge|1|0|divider", class: "tf-edge", style: "", row: 0, opacity, x1: 0, y1: 0, x2: 10, y2: 0, ink });
+		assert.deepEqual(blend(line([255, 255, 255]), line([100, 50, 0]), 0.5).ink, [177.5, 152.5, 127.5]);
+	},
+
+	"a mark at each name that is shown, from the baseline near the foot, else from a line of its own at the foot": () => {
+		const frameOf = (low, bottom) => ({ start: 90, bottom, top: 0, left: 0, right: 50, low, high: 10, at: (value) => 90 - value * 8 });
+		const names = [text("name|0", 10, 110, { row: 0 }), text("name|1", 20, 110, { row: 1, opacity: 0 })];
+		const ask = { places: [10, 20], foot: 102, edge: 109, across: false, opacity: 1 };
+		const marks = rowMarksOf(frameOf(0, 100), names, ask);
+		assert.deepEqual(marks.map(({ x1, y1, y2, opacity }) => [x1, y1, y2, opacity]), [[10, 100, 109, 1], [20, 100, 109, 0]]);
+		const [foot, mark] = rowMarksOf(frameOf(-5, 90), names, ask);
+		assert.deepEqual([foot.key, foot.y1, foot.x2, mark.y1], ["foot", 102, 50, 102]);
 	},
 };
 

@@ -4,6 +4,7 @@ import type { Mark, Scene, Timing } from "../scene";
 import { FRAME_FADE, TEXT_IN } from "./blend";
 import type { Mover } from "./mover";
 import { type Pair, pairsOf } from "./pairs";
+import { sceneAt } from "./scene-at";
 
 // The ease of the JavaScript driver, 1 - (1 - t)³, as a curve.
 const EASE_OUT = "cubic-bezier(0.33, 1, 0.68, 1)";
@@ -13,6 +14,8 @@ const endsOf = ({ from, to }: Pair): [Mark, Mark] => {
 	let [start, end] = [from, to];
 	if (to.stay && !to.opacity) end = { ...from, opacity: 0 };
 	if (from.stay && !from.opacity) start = { ...to, opacity: 0 };
+	// A number that could not be seen comes at its new place; it moves only if it was seen at the old one.
+	if (from.kind === "text" && to.kind === "text" && !from.opacity && !from.late && !to.frame) start = { ...from, x: to.x, y: to.y, around: to.around };
 	if (start.kind === "point" && !start.opacity) start = { ...start, size: 0 };
 	if (end.kind === "point" && !end.opacity) end = { ...end, size: 0 };
 	return [start, end];
@@ -35,6 +38,11 @@ const motionOf = (pair: Pair, timing: Timing): Motion => {
 	const curve = pair.ease ?? timing.ease ?? EASE_OUT;
 	const ease = `${duration}ms ${curve} ${delay}ms`;
 	if (timing.keepClock) return { transition: `opacity ${ease}, visibility ${ease}`, duration: 0, delay: 0 };
+	if (pair.to.sharp && pair.to.opacity !== pair.from.opacity) {
+		const at = pair.to.opacity > pair.from.opacity ? delay : delay + duration;
+		return { transition: `all ${ease}, opacity 0s ${at}ms, visibility 0s ${at}ms`, duration, delay };
+	}
+
 	if (pair.to.kind !== "text") return { transition: `all ${ease}`, duration, delay };
 	const fade = textFade(pair.from, pair.to, duration, delay, curve);
 	return { transition: `transform ${ease}, opacity ${fade}, visibility ${fade}`, duration, delay };
@@ -47,21 +55,28 @@ export const cssMover = (paint: (scene: Scene, moving: Moving, coming?: Readonly
 	// What was written last: during a move its ends, such as a point that shrinks to nothing, else the goal.
 	let written: Scene | null = null;
 	let moving = false;
+
+	// The move that runs: its pairs, its timing and when it began, to know where each mark is now.
+	let running: { pairs: Pair[]; target: Scene; timing: Timing; began: number } | null = null;
 	const still: Moving = () => ({ transition: "none", duration: 0, delay: 0 });
 
 	// A copy of each mark is written again, also one that is the same, so a transition that runs ends at once.
 	const finish = () => {
 		clearTimeout(timer);
 		moving = false;
+		running = null;
 		written = goal;
 		if (goal) paint({ ...goal, marks: goal.marks.map((mark) => ({ ...mark })) }, still);
 	};
 
 	const go = (target: Scene, from: Scene | null = null, timing: Timing | null = null) => {
 		clearTimeout(timer);
-		const start = from ?? written;
-		const running = moving && !from ? new Set(written?.marks) : null;
+		// A move that interrupts another starts from where each mark is now, written without a transition: else the browser
+		// shortens a transition that goes back, for one size of a part and not the next, and gaps open in a stack.
+		const now = moving && !from && running ? sceneAt(running.pairs, running.target, running.timing, (performance.now() - running.began) / running.timing.duration) : null;
+		const start = from ?? now ?? written;
 		goal = target;
+		running = null;
 		written = target;
 		moving = false;
 
@@ -72,11 +87,7 @@ export const cssMover = (paint: (scene: Scene, moving: Moving, coming?: Readonly
 
 		// Where each mark starts is written at once, then where it goes with its transition; what goes is left out at the end.
 		const pairs = pairsOf(start, target);
-		// A mark that is on its way keeps going from where the browser has it, so a quick second click moves everything alike.
-		const ends = pairs.map((pair): [Mark, Mark] => {
-			const [first, last] = endsOf(pair);
-			return [running?.has(pair.from) ? pair.from : first, last];
-		});
+		const ends = pairs.map((pair): [Mark, Mark] => endsOf(pair));
 
 		const byKey = new Map(pairs.map((pair): [string, Pair] => [pair.to.key, pair]));
 		const coming = new Set(ends.flatMap(([, last]) => (last.opacity ? [last.key] : [])));
@@ -85,11 +96,13 @@ export const cssMover = (paint: (scene: Scene, moving: Moving, coming?: Readonly
 		written = { ...target, marks: ends.map(([, last]) => last) };
 		paint(written, (mark) => motionOf(byKey.get(mark.key) as Pair, timing));
 		moving = true;
+		running = { pairs, target, timing, began: performance.now() };
 
 		const last = pairs.reduce((latest, { delays, length }) => Math.max(latest, (delays[0] ?? 0) + length), 1);
 
 		timer = window.setTimeout(() => {
 			moving = false;
+			running = null;
 			written = target;
 			paint(target, still);
 		}, last * timing.duration);

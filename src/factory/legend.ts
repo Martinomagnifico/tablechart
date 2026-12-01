@@ -4,8 +4,11 @@ import { inkOf } from "./charts/common";
 
 const SVG = "http://www.w3.org/2000/svg";
 
-/** A square, as for columns, bars and areas, or a line with the point of its series. */
-export type Sample = "box" | Marker;
+/** A square, as for columns, bars and areas, or a line with the point and the dashes of its series. */
+export type Sample = "box" | (Marker & { line?: string | null });
+
+// The dashes of a sample, shorter than on the chart, as in the published library.
+const SAMPLE_DASHES: Record<string, string> = { dashed: "4 2.5", dotted: "0 3", "dash-dot": "4 4 0 4" };
 
 export interface LegendAsk {
 	names: string[];
@@ -27,12 +30,13 @@ const pointOf = (marker: Marker): string => {
 };
 
 /** A line with its point, the point filled or open, as on the chart. */
-const lineSample = (marker: Marker): SVGSVGElement => {
+const lineSample = (marker: Marker & { line?: string | null }): SVGSVGElement => {
 	const svg = document.createElementNS(SVG, "svg");
 	svg.setAttribute("class", "tf-sample");
 	svg.setAttribute("viewBox", "0 0 36 12");
 	svg.setAttribute("aria-hidden", "true");
-	svg.innerHTML = `<path class="tf-sample-line" d="M0 6H36"/>${pointOf(marker)}`;
+	const dashes = marker.line && SAMPLE_DASHES[marker.line] ? ` stroke-dasharray="${SAMPLE_DASHES[marker.line]}"${marker.line === "dash-dot" ? ' stroke-dashoffset="2"' : ""}` : "";
+	svg.innerHTML = `<path class="tf-sample-line" d="M0 6H36"${dashes}/>${pointOf(marker)}`;
 	return svg;
 };
 

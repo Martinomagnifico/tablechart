@@ -26,6 +26,9 @@ interface Base {
 
 	/** Part of the frame of the chart, such as a name: a rebuild leaves it as it is. */
 	frame?: boolean;
+
+	/** It does not fade: it comes at once at the start of a move and goes at once at its end, as the line of a part that flattens. */
+	sharp?: boolean;
 }
 
 /** A bar, a part of a stack. */
@@ -72,6 +75,9 @@ export interface Segment extends Base {
 
 	/** Across the whole plot, as a gridline: one that comes or goes has the ends of the others. */
 	span?: boolean;
+
+	/** A colour that changes with a move, as red, green and blue, such as of an edge or of the line in a gap of a stack. */
+	ink?: number[];
 }
 
 /** A slice of a ring or pie: angles in radians, clockwise from the top. */

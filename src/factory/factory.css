@@ -78,11 +78,14 @@ figure[data-factory][data-series-range] [style*="--n"] {
 	fill-opacity: var(--tablechart-area-opacity, 0.5);
 }
 
+/* Dashed, dotted or dash-dot from `--tf-dash`; round ends, so a dotted line has dots. */
 .tf-line {
 	fill: none;
 	stroke: var(--tf-ink);
 	stroke-width: var(--tablechart-series-width, 2px);
 	stroke-linejoin: round;
+	stroke-linecap: round;
+	stroke-dasharray: var(--tf-dash, none);
 }
 
 .tf-point {
@@ -136,10 +139,32 @@ figure[data-factory][data-series-range] [style*="--n"] {
 	stroke-opacity: var(--tablechart-grid-opacity, 0.09);
 }
 
+/* The short mark above each name under a line or an area, a little stronger than a gridline, as it is short. */
+.tf-row-mark {
+	stroke: var(
+		--tablechart-tick-color,
+		color-mix(in oklab, var(--tablechart-grid-color, currentColor) calc(var(--tablechart-tick-opacity, 0.22) * 100%), transparent)
+	);
+	stroke-width: var(--tablechart-tick-width, var(--tablechart-grid-width, 1px));
+}
+
+/* The edge of a column or bar with too little contrast, inside it; it grows with a chart that is scaled up. */
+.tf-edge {
+	stroke: var(--_edge);
+	stroke-width: var(--_edge-width);
+}
+
 .tf-rule,
 .tf-axis,
-.tf-grid {
+.tf-grid,
+.tf-row-mark {
 	vector-effect: non-scaling-stroke;
+}
+
+/* A name at the end of its line, in its colour, or a step towards the text colour if that has too little contrast. */
+.tf-end-name {
+	color: var(--_ink, var(--tf-ink));
+	font-size: var(--tablechart-name-size, 0.95em);
 }
 
 .tf-tick,
@@ -216,6 +241,7 @@ figure[data-factory][data-series-range] [style*="--n"] {
 	height: 0.7em;
 	border-radius: 0.15em;
 	background: var(--tf-ink);
+	box-shadow: inset 0 0 0 var(--tablechart-bar-border-width, var(--tablechart-bar-edge-width, 1px)) var(--_edge, transparent);
 }
 
 .tf-sample {
