@@ -4,8 +4,8 @@ import type { Mark, Scene } from "../scene";
 import type { SweepTime } from "../timing";
 
 // A point and a number follow their row this share of the element time later, so they come just after the line.
-const POINT_LAG = 0.048;
-const NUMBER_LAG = 0.096;
+export const POINT_LAG = 0.048;
+export const NUMBER_LAG = 0.096;
 
 const kindOf = (mark: Mark): "line" | "area" | "point" | "number" | null => {
 	if (mark.kind === "run") return mark.bottoms ? "area" : "line";

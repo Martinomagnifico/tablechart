@@ -1,7 +1,7 @@
 // Puts a scene on the page: each mark has one element, found again by its key, and only what changed is written.
-import type { Mark, Point, Scene } from "../scene";
+import type { Mark, Point, Scene, Text } from "../scene";
 import { arcPath, runPath } from "./paths";
-import { animateValue } from "./smil";
+import { animateValue, stopAnimations } from "./smil";
 
 const SVG = "http://www.w3.org/2000/svg";
 
@@ -32,6 +32,13 @@ const set = (element: Element, values: Record<string, number | string>): void =>
 };
 
 const rounded = (value: number): number => Math.round(value * 100) / 100;
+
+/** Where a text is cut off: its clip box as an inset of its own box, which is centred on its place. */
+const clipOf = ({ x, y, clip, size }: Text): string => {
+	const [[left, top, width, height], [own, high]] = [clip ?? [0, 0, 0, 0], size ?? [0, 0]];
+	const inset = [top - (y - high / 2), x + own / 2 - (left + width), y + high / 2 - (top + height), left - (x - own / 2)];
+	return `inset(${inset.map((value) => `${rounded(value)}px`).join(" ")})`;
+};
 
 /** A colour of a mark as red, green, blue and maybe alpha, in CSS. */
 export const inkCss = ([red, green, blue, alpha = 1]: number[]): string => `rgb(${[red, green, blue].map(Math.round).join(" ")} / ${rounded(alpha)})`;
@@ -65,13 +72,15 @@ const takesCss = (name: string, value: string): boolean => {
 const PATH = 'path("M0 0")';
 
 /**
- * With the CSS driver, a line that sweeps in is whole, under a clip that a transition opens from left to right, as in the
- * published library: from none of it to all of it and a little room around, for its width. Once clipped, it keeps a clip.
+ * With the CSS driver a line that sweeps in, and an area on a chart that steps, is whole under a clip that opens from left to
+ * right, as in the published library. Part of the way, it ends at the point it reaches; none or all of it has a little room
+ * around, for its width. Once clipped, it keeps a clip.
  */
 const writeReveal = (style: CSSStyleDeclaration, reveal: number | undefined): void => {
 	if (reveal === undefined && !style.clipPath) return;
-	const hidden = 1 - (reveal ?? 1);
-	style.clipPath = `inset(-10px calc(${rounded(hidden * 100)}% + ${rounded(hidden * 20 - 10)}px) -10px -10px)`;
+	const shown = reveal ?? 1;
+	const room = shown <= 0 ? 10 : shown >= 1 ? -10 : 0;
+	style.clipPath = `inset(-10px calc(${rounded((1 - shown) * 100)}% + ${room}px) -10px -10px)`;
 };
 
 /** Whether a mark moves with an `<animate>`: a point, where its line has to. */
@@ -92,7 +101,7 @@ const writeStyled = (element: Element, mark: Mark, style: CSSStyleDeclaration, g
 		const css = typeof value === "number" ? `${rounded(value)}px` : `path("${value}")`;
 		const text = typeof value === "number" ? String(rounded(value)) : value;
 		if (!viaAnimate && takesCss(name, css)) style.setProperty(name, css);
-		else animateValue(element, name, text, motion.duration, motion.delay);
+		else animateValue(element, name, text, motion.duration, motion.delay, motion.curve);
 	}
 };
 
@@ -101,6 +110,9 @@ export interface Motion {
 	transition: string;
 	duration: number;
 	delay: number;
+
+	/** The CSS ease of the move, so a path that moves with an `<animate>` eases alike. */
+	curve?: string;
 }
 
 export type Moving = (mark: Mark) => Motion;
@@ -123,13 +135,21 @@ const write = (element: Element, mark: Mark, moving: Moving | null): void => {
 
 	if (mark.kind !== "text") {
 		if (motion) writeStyled(element, mark, style, geometryOf(mark, true), motion);
-		else set(element, geometryOf(mark));
-		if (motion && mark.kind === "run") writeReveal(style, mark.reveal);
+		else {
+			// A frozen `<animate>` would still show where the last move ended, and be taken as the start of the next one.
+			stopAnimations(element);
+			set(element, geometryOf(mark));
+		}
+		// The JavaScript driver cuts a line short; an area, which also has a bottom, gets the clip.
+		if (mark.kind === "run" && (motion || mark.bottoms)) writeReveal(style, mark.reveal);
 	} else {
 		if (element.textContent !== mark.text) element.textContent = mark.text;
 		if (mark.fit) style.setProperty("--tf-fit", String(mark.fit));
 		else style.removeProperty("--tf-fit");
+		// A halo that went keeps a strength of 0, so a transition can bring it back.
+		if (mark.halo !== undefined || style.getPropertyValue("--tf-halo")) style.setProperty("--tf-halo", String(rounded(mark.halo ?? 0)));
 		style.transform = `translate(${mark.x}px, ${mark.y}px) translate(-50%, -50%)`;
+		style.clipPath = mark.clip && mark.size ? clipOf(mark) : "";
 	}
 };
 

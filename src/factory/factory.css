@@ -88,6 +88,20 @@ figure[data-factory][data-series-range] [style*="--n"] {
 	stroke-dasharray: var(--tf-dash, none);
 }
 
+/* Over columns, an edge in the background colour behind a line and its points, as in the published library. */
+.tf-halo {
+	fill: none;
+	stroke: var(--tf-surface);
+	stroke-width: calc(var(--tablechart-series-width, 2px) + 1.2 * var(--tablechart-halo-width, 2.5px));
+	stroke-linejoin: round;
+	stroke-linecap: round;
+}
+
+.tf-halo-point {
+	fill: var(--tf-surface);
+	stroke-width: calc(2px + 1.2 * var(--tablechart-halo-width, 2.5px));
+}
+
 .tf-point {
 	fill: var(--tablechart-marker-color, var(--tablechart-point-color, var(--tf-ink)));
 	stroke: var(--tablechart-marker-color, var(--tablechart-point-color, var(--tf-ink)));
@@ -113,6 +127,24 @@ figure[data-factory][data-series-range] [style*="--n"] {
    contrast, so one of them always has at least 4.5:1 with the part. */
 .tf-value[style*="--tf-inside"] {
 	color: var(--_ink, oklch(from var(--tf-ink) clamp(0, (0.564 - l) * 1000, 1) 0 0));
+}
+
+/* Registered, so a transition fades a halo too. */
+@property --tf-halo {
+	syntax: "<number>";
+	inherits: false;
+	initial-value: 0;
+}
+
+/* A number of a line over columns: inside a column, the colour of a number there; reaching one, a halo in the background colour. */
+.tf-value[style*="--tf-over"] {
+	color: var(--_ink);
+}
+
+.tf-value[style*="--tf-halo"] {
+	-webkit-text-stroke: calc(2 * var(--tablechart-halo-width, 2.5px)) color-mix(in oklab, var(--tf-surface) calc(var(--tf-halo) * 100%), transparent);
+	paint-order: stroke fill;
+	stroke-linejoin: round;
 }
 
 /* Names that do not fit get smaller together, by `--tf-fit`. */
@@ -287,4 +319,74 @@ figure[data-factory][data-series-range] [style*="--n"] {
 .tf-legend button:focus-visible {
 	outline: var(--tablechart-legend-focus-width, 2px) solid var(--tablechart-legend-focus-color, currentColor);
 	outline-offset: var(--tablechart-legend-focus-offset, 2px);
+}
+
+/* On a chart that steps, a name in the legend comes with the first step of its series. */
+.tf-legend > * {
+	transition:
+		opacity calc(0.4s / var(--tablechart-animation-speed, 1)),
+		visibility calc(0.4s / var(--tablechart-animation-speed, 1));
+}
+
+.tf-legend > [data-waiting] {
+	opacity: 0;
+	visibility: hidden;
+}
+
+/* The Previous and Next buttons under a chart that steps, one at each end, as in the published library. */
+.tablechart-controls {
+	display: flex;
+	justify-content: var(--tablechart-control-justify, space-between);
+	align-items: center;
+	gap: 0.5em;
+	margin-top: var(--tablechart-control-gap, 0.75em);
+	user-select: none;
+}
+
+.tablechart-controls button {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35em;
+	padding: var(--tablechart-control-padding, 0.3em 0.7em);
+	border: var(--tablechart-control-border, 1px solid color-mix(in oklab, currentColor 30%, transparent));
+	border-radius: var(--tablechart-control-radius, 0.4em);
+	background: var(--tablechart-control-surface, none);
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+	touch-action: manipulation;
+}
+
+.tablechart-controls button:disabled {
+	opacity: 0.35;
+	cursor: default;
+}
+
+.tablechart-control-icon svg {
+	display: block;
+	width: 0.8em;
+	height: 0.8em;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+/* Read by screen readers only. */
+.tablechart-sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	clip-path: inset(50%);
+}
+
+@media print {
+	.tablechart-controls {
+		display: none;
+	}
 }

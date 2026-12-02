@@ -4,6 +4,7 @@ import { css, resolve } from "../js/colour/core/rgb";
 import type { Patterns } from "../js/patterns/hook";
 import { inkOf } from "./charts/common";
 import type { Data } from "./data";
+import type { FactoryType } from "./types/registry";
 
 const SVG = "http://www.w3.org/2000/svg";
 
@@ -19,9 +20,9 @@ const prefixes = new WeakMap<HTMLElement, string>();
 let figures = 0;
 
 /** The pattern of each series, or null for a chart without patterns: `data-pattern` on a header, then `data-chart-patterns`, then the `patterns` option. */
-export const patternsOf = (figure: HTMLElement, data: Data, kind: string, config: Config): string[] | null => {
-	if (!module?.tile || (kind !== "column" && kind !== "bar")) return null;
-	return module.order(figure, config, data.series, kind, data.names.length);
+export const patternsOf = (figure: HTMLElement, data: Data, type: FactoryType, config: Config): string[] | null => {
+	if (!module?.tile || !type.boxes) return null;
+	return module.order(figure, config, data.series, type.boxes, data.names.length);
 };
 
 /** The id of the `<pattern>` of a series, for `fill: url(#…)`. */

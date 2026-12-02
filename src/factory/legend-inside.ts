@@ -1,7 +1,7 @@
 // Puts the legend inside the plot, in a free corner, or below the chart when none is free. A toggle keeps it where it is.
 import { cssLength } from "../js/shared/settings";
-import { textHeight, textWidth } from "./frame";
-import { CORNERS, clearFor, type Spot, spotOf } from "./legend-corner";
+import { textHeight, textWidth } from "./measure";
+import { CORNERS, clearFor, type Spot, spotOf } from "./place/legend-corner";
 import type { Scene, Text } from "./scene";
 
 /** A function that places the legend for a scene, and gives the scene with its gridlines cleared around it. */

@@ -1,20 +1,10 @@
 // A mark between two scenes: every number goes from where it was to where it goes, the rest is as in the new scene.
 import type { Mark, Point, Text } from "../scene";
-
-/** How far a mark is; a line or area can be further along at one row than at another. */
-export type Progress = number | ((row: number) => number);
+import { anchoredEnds } from "./anchored";
 
 export const between = (from: number, to: number, progress: number): number => from + (to - from) * progress;
 
-const rowsBetween = (from: number[], to: number[], progress: (row: number) => number): number[] =>
-	to.map((value, index) => between(from[index] ?? value, value, progress(index)));
-
-// A loop, not Math.min(...rows): thousands of arguments on every frame.
-const slowest = (count: number, progress: (row: number) => number): number => {
-	let lowest = progress(0);
-	for (let row = 1; row < count; row++) lowest = Math.min(lowest, progress(row));
-	return lowest;
-};
+const rowsBetween = (from: number[], to: number[], progress: number): number[] => to.map((value, index) => between(from[index] ?? value, value, progress));
 
 const TURN = 2 * Math.PI;
 
@@ -25,6 +15,13 @@ export const TEXT_IN = [0.5, 0.85];
 export const FRAME_FADE = 0.6;
 
 const share = (time: number, start: number, end: number): number => Math.min(Math.max((time - start) / (end - start), 0), 1);
+
+// A halo that comes is there before the marks under it reach its number.
+export const HALO_IN = 0.2;
+
+/** A halo that goes stays while the marks under it go, and fades over the last part of the time; one that comes, over the first. */
+export const haloAt = (from: number, to: number, time: number): number =>
+	between(from, to, to > from ? share(time, 0, HALO_IN) : share(time, 1 - FRAME_FADE, 1));
 
 const textOpacity = (from: Text, to: Text, progress: number, time: number): number => {
 	const coming = to.opacity > from.opacity;
@@ -51,25 +48,23 @@ const placeBetween = (from: Text, to: Text, progress: number): [number, number] 
 const placeOf = (from: Text | Point, to: Text | Point, progress: number): [number, number] => {
 	if (to.stay && !to.opacity) return [from.x, from.y];
 	if (from.stay && !from.opacity) return [to.x, to.y];
-	// A number that could not be seen comes at its new place; it moves only if it was seen at the old one.
-	if (from.kind === "text" && !from.opacity && !from.late && !to.frame) return [to.x, to.y];
-	return from.kind === "text" && to.kind === "text" ? placeBetween(from, to, progress) : [between(from.x, to.x, progress), between(from.y, to.y, progress)];
+	if (from.kind !== "text" || to.kind !== "text") return [between(from.x, to.x, progress), between(from.y, to.y, progress)];
+	const [start, end] = anchoredEnds(from, to);
+	return placeBetween(start, end, progress);
 };
 
-/** `to` at `timing` of the way from `from`, after `time` of the move; marks of another kind do not blend, and are `to` at once. */
-export const blend = (from: Mark, to: Mark, timing: Progress, time = typeof timing === "number" ? timing : 1): Mark => {
-	const atRow = typeof timing === "number" ? () => timing : timing;
-
-	// A line or area is done, and as visible as it gets, when its last row is.
-	const progress = typeof timing === "number" ? timing : slowest(to.kind === "run" ? to.xs.length : 1, timing);
+/** `to` at `progress` of the way from `from`, after `time` of the move; marks of another kind do not blend, and are `to` at once. */
+export const blend = (from: Mark, to: Mark, progress: number, time = progress): Mark => {
 	if (progress >= 1 || from.kind !== to.kind) return to;
 
 	if (to.kind === "text" && from.kind === "text") {
 		const [x, y] = placeOf(from, to, progress);
-		return { ...to, opacity: textOpacity(from, to, progress, time), x, y };
+		const clip = from.clip && to.clip ? (to.clip.map((value, index) => between(from.clip?.[index] ?? value, value, progress)) as Text["clip"]) : to.clip;
+		const halo = from.halo === undefined && to.halo === undefined ? undefined : haloAt(from.halo ?? 0, to.halo ?? 0, time);
+		return { ...to, opacity: textOpacity(from, to, progress, time), x, y, clip, halo };
 	}
 
-	const opacity = to.sharp ? (to.opacity > from.opacity ? to.opacity : from.opacity) : between(from.opacity, to.opacity, progress);
+	const opacity = between(from.opacity, to.opacity, progress);
 	const at = (start: number, end: number) => between(start, end, progress);
 
 	// A point that comes grows from nothing, and one that goes shrinks to nothing.
@@ -90,9 +85,9 @@ export const blend = (from: Mark, to: Mark, timing: Progress, time = typeof timi
 		return {
 			...to,
 			opacity,
-			xs: rowsBetween(from.xs, to.xs, atRow),
-			tops: rowsBetween(from.tops, to.tops, atRow),
-			bottoms: to.bottoms && rowsBetween(from.bottoms ?? to.bottoms, to.bottoms, atRow),
+			xs: rowsBetween(from.xs, to.xs, progress),
+			tops: rowsBetween(from.tops, to.tops, progress),
+			bottoms: to.bottoms && rowsBetween(from.bottoms ?? to.bottoms, to.bottoms, progress),
 			reveal: from.reveal === undefined && to.reveal === undefined ? undefined : between(from.reveal ?? 1, to.reveal ?? 1, progress),
 		};
 	}
@@ -126,5 +121,5 @@ const sameValue = (first: unknown, second: unknown): boolean =>
 /** Whether a mark is the same in both scenes, apart from its timing, so it does not move and is not written again. */
 export const sameMark = (first: Mark, second: Mark): boolean => {
 	const names = new Set([...Object.keys(first), ...Object.keys(second)]);
-	return [...names].every((name) => name === "delay" || name === "rowDelays" || sameValue(first[name as keyof Mark], second[name as keyof Mark]));
+	return [...names].every((name) => name === "delay" || sameValue(first[name as keyof Mark], second[name as keyof Mark]));
 };

@@ -26,9 +26,6 @@ interface Base {
 
 	/** Part of the frame of the chart, such as a name: a rebuild leaves it as it is. */
 	frame?: boolean;
-
-	/** It does not fade: it comes at once at the start of a move and goes at once at its end, as the line of a part that flattens. */
-	sharp?: boolean;
 }
 
 /** A bar, a part of a stack. */
@@ -48,9 +45,6 @@ export interface Run extends Base {
 	bottoms: number[] | null;
 	gaps: boolean[];
 	smooth: boolean;
-
-	/** A delay per row, so each point of a line moves with the line there. */
-	rowDelays?: number[];
 
 	/** How much of it is shown, from its first row to its last, as when a line sweeps in from the left; all of it without. */
 	reveal?: number;
@@ -106,6 +100,36 @@ export interface Text extends Base {
 
 	/** At the start of a build: the value fades in once its mark has nearly settled, rather than with it. */
 	late?: boolean;
+
+	/** The place of what it belongs to, such as the point of a line or the end of a bar: where it cannot be seen, it stays as near to it. */
+	anchor?: [number, number];
+
+	/** The box it is cut off at, such as its part of a stack, and its own size, so it is cut off as the part gets smaller. */
+	clip?: [number, number, number, number];
+	size?: [number, number];
+
+	/** Where a number can go, in order, if it has a choice; numbers with the same `lineUp` take the same place where they can. */
+	places?: Place[];
+	lineUp?: string;
+
+	/** Numbers of a lower rank are placed first; without one, those with a single place come before those with a choice. */
+	rank?: number;
+
+	/** How strong its halo in the background colour is, from 0 to 1, so it fades with a move. */
+	halo?: number;
+}
+
+/** A place for a text, and the place of what it belongs to there, such as the foot of a column for a number at its foot. */
+export interface Place {
+	x: number;
+	y: number;
+	anchor?: [number, number];
+
+	/** A place to the side of a point, which keeps more room from numbers beside it. */
+	aside?: boolean;
+
+	/** Straight above or below its point. */
+	straight?: boolean;
 }
 
 export type Mark = Box | Run | Point | Segment | Arc | Text;

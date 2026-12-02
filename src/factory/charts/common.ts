@@ -1,8 +1,8 @@
 // What the layouts share: the colour of a series, the numbers as text, and the names of the rows.
 import type { Ask, Data } from "../data";
 import type { Text } from "../scene";
-import { textHeight, textSize, textWidth } from "../frame";
-import { fitOf, thinNames } from "../fit";
+import { textHeight, textSize, textWidth } from "../measure";
+import { fitOf, thinNames } from "../place/fit";
 
 /** The colour of series `series`: `--tablechart-color-n`, or else a step of the range of the chart. */
 export const inkOf = (series: number): string => `--n:${series}; --palette: var(--tablechart-color-${series + 1});`;

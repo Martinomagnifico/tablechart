@@ -26,14 +26,20 @@ const NAMED: Record<string, [number, number, number, number]> = {
 
 const known = new Map<string, (time: number) => number>();
 
+/** The four numbers of a CSS ease, as for an SVG `<animate>`; null for `linear`. Anything unknown eases in and out. */
+export const pointsOf = (css: string): number[] | null => {
+	if (css.trim() === "linear") return null;
+	const numbers = /^cubic-bezier\(([^)]+)\)$/.exec(css.trim())?.[1].split(",").map(Number);
+	return numbers?.length === 4 && numbers.every(Number.isFinite) ? numbers : (NAMED[css.trim()] ?? NAMED["ease-in-out"]);
+};
+
 /** `linear`, a named ease or `cubic-bezier(…)`; anything else eases in and out. */
 export const easingOf = (css: string): ((time: number) => number) => {
 	const found = known.get(css);
 	if (found) return found;
 
-	const numbers = /^cubic-bezier\(([^)]+)\)$/.exec(css.trim())?.[1].split(",").map(Number);
-	const points = numbers?.length === 4 && numbers.every(Number.isFinite) ? numbers : (NAMED[css.trim()] ?? NAMED["ease-in-out"]);
-	const easing = css.trim() === "linear" ? (time: number) => time : curve(points[0], points[1], points[2], points[3]);
+	const points = pointsOf(css);
+	const easing = points ? curve(points[0], points[1], points[2], points[3]) : (time: number) => time;
 	known.set(css, easing);
 	return easing;
 };

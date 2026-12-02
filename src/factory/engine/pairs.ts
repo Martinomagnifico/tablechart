@@ -9,8 +9,7 @@ export interface Pair {
 	/** The same in both scenes: it stays the same object, so it is not written again. */
 	still: boolean;
 
-	/** By row for a line or area, else one. */
-	delays: number[];
+	delay: number;
 
 	/** How long it takes, as a share of the time of the move, and its own ease if it has one. */
 	length: number;
@@ -43,19 +42,18 @@ export const pairsOf = (start: Scene, target: Scene): Pair[] => {
 	const [endsBefore, endsAfter] = [endsOf(start), endsOf(target)];
 	const faded = (mark: Mark, ends: Map<string, Segment>): Mark => (mark.kind === "segment" && mark.span ? withEndsOf({ ...mark, opacity: 0 }, ends) : { ...mark, opacity: 0 });
 	const keys = new Set(target.marks.map((mark) => mark.key));
-	const delaysOf = (mark: Mark) => (mark.kind === "run" ? mark.xs.map((_x, row) => mark.rowDelays?.[row] ?? mark.delay ?? 0) : [mark.delay ?? 0]);
 
 	const moves = target.marks.map((to): Pair => {
 		const from = before.get(to.key) ?? faded(to, endsBefore);
 		// A mark that cannot be seen at either end, such as a left-out number, has nothing to show on the way.
 		const hidden = !from.opacity && !to.opacity;
-		return { from, to, still: hidden || sameMark(from, to), delays: delaysOf(to), length: to.length ?? 1, ease: to.ease };
+		return { from, to, still: hidden || sameMark(from, to), delay: to.delay ?? 0, length: to.length ?? 1, ease: to.ease };
 	});
 
 	// What goes starts at once, whatever its delay was.
 	const gone = start.marks
 		.filter((mark) => !keys.has(mark.key))
-		.map((from): Pair => ({ from, to: faded(from, endsAfter), still: !from.opacity, delays: delaysOf(from).map(() => 0), length: 1 }));
+		.map((from): Pair => ({ from, to: faded(from, endsAfter), still: !from.opacity, delay: 0, length: 1 }));
 
 	return [...moves, ...gone];
 };

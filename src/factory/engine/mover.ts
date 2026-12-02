@@ -49,7 +49,7 @@ export const mover = (paint: (scene: Scene) => void): Mover => {
 		}
 
 		const pairs = pairsOf(start, target);
-		const end = pairs.reduce((latest, { delays, length }) => delays.reduce((most, delay) => Math.max(most, delay + length), latest), 1);
+		const end = pairs.reduce((latest, { delay, length }) => Math.max(latest, delay + length), 1);
 
 		const at = (elapsed: number): Scene => sceneAt(pairs, target, timing, elapsed);
 

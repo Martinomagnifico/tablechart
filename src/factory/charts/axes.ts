@@ -1,6 +1,7 @@
 // The frame of a chart as marks: the baseline, the gridlines, the axis with its numbers. A new scale moves them with the rest.
 import type { Ask } from "../data";
-import { type Frame, TICK_GAP, textHeight, textWidth } from "../frame";
+import { type Frame, TICK_GAP } from "../frame";
+import { textHeight, textWidth } from "../measure";
 import type { Mark, Segment, Text } from "../scene";
 
 // The short mark at each number of the axis, in pixels.

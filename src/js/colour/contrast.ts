@@ -24,7 +24,7 @@ const WORDS_APCA = {
 };
 
 /** The method of a chart, with the words for its warnings. */
-const methodWithWords = (figure: HTMLElement) => {
+export const methodWithWords = (figure: HTMLElement) => {
 	const method = methodOf(figure);
 	return { ...method, ...(method === APCA ? WORDS_APCA : WORDS_WCAG) };
 };

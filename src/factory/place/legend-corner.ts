@@ -1,30 +1,15 @@
 // The legend inside the plot, as in the published library: in the first corner where it touches no mark, number or name.
-import type { Mark, Run, Scene, Text } from "./scene";
-
-/** Left, top, width and height, in pixels of the plot. */
-export type Box = [number, number, number, number];
+import { type Box, overlaps } from "../../js/layout/collision";
+import type { Mark, Run, Scene, Text } from "../scene";
+import { heightIn } from "../charts/line-shape";
 
 export const CORNERS = ["top left", "top right", "bottom left", "bottom right"];
-
-const overlaps = ([x, y, width, height]: Box, [ox, oy, oWidth, oHeight]: Box): boolean =>
-	x < ox + oWidth && ox < x + width && y < oy + oHeight && oy < y + height;
 
 const grown = ([x, y, width, height]: Box, by: number): Box => [x - by, y - by, width + 2 * by, height + 2 * by];
 
 const inside = (x: number, y: number, [bx, by, width, height]: Box): boolean => x >= bx && x <= bx + width && y >= by && y <= by + height;
 
 // ---------------------------------------------------------------------------------------------------------------------------------
-
-/** The height of a run at `x`, between two of its rows, or null outside it. */
-const heightAt = (xs: number[], ys: number[], x: number): number | null => {
-	for (let row = 1; row < xs.length; row++) {
-		if (x < xs[row - 1] || x > xs[row]) continue;
-		const share = xs[row] === xs[row - 1] ? 0 : (x - xs[row - 1]) / (xs[row] - xs[row - 1]);
-		return ys[row - 1] + (ys[row] - ys[row - 1]) * share;
-	}
-
-	return null;
-};
 
 /** Whether a line or area touches the box: an area anywhere between its top and bottom, a line with its width. */
 const runTouches = (run: Run, box: Box, width: number): boolean => {
@@ -34,10 +19,10 @@ const runTouches = (run: Run, box: Box, width: number): boolean => {
 	const across = [...samples, ...run.xs.filter((place) => place >= x && place <= x + boxWidth)];
 
 	return across.some((place) => {
-		const top = heightAt(run.xs, run.tops, place);
-		if (top === null) return false;
+		if (place < run.xs[0] || place > run.xs[run.xs.length - 1]) return false;
+		const top = heightIn(run, place);
 		if (!run.bottoms) return top >= y - width && top <= y + boxHeight + width;
-		const bottom = heightAt(run.xs, run.bottoms, place) ?? top;
+		const bottom = heightIn({ xs: run.xs, tops: run.bottoms }, place);
 		return Math.max(top, bottom) >= y && Math.min(top, bottom) <= y + boxHeight;
 	});
 };

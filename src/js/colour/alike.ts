@@ -18,7 +18,7 @@ const VISION_NAMES: Record<string, string> = {
 };
 
 
-interface Group {
+export interface Group {
 	name: string;
 	colour: Colour;
 	pattern: string;
@@ -82,7 +82,11 @@ const listed = (pairs: string[]): string =>
 export const checkAlike = (figure: HTMLElement): void => {
 	const svg = figure.querySelector("svg");
 	if (!svg || figure.dataset.chart === "waterfall") return;
-	const groups = groupsOf(figure, svg);
+	warnAlike(figure, groupsOf(figure, svg));
+};
+
+/** The warning about series that look nearly the same, for the colours, names and patterns of `groups`. */
+export const warnAlike = (figure: HTMLElement, groups: Group[]): void => {
 	const opacity = Number.parseFloat(getComputedStyle(figure).getPropertyValue("--tablechart-pattern-opacity")) || 0.2;
 
 	// Pairs without different patterns, and pairs whose patterns are too faint, with the strength they need.

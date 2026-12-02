@@ -14,17 +14,10 @@ export const sceneAt = (pairs: Pair[], target: Scene, timing: Timing, elapsed: n
 
 	return {
 		...target,
-		marks: pairs.map(({ from, to, still, delays, length, ease: own }) => {
-			const ease = own ? easingOf(own) : eased;
+		marks: pairs.map(({ from, to, still, delay, length, ease: own }) => {
 			if (still) return to;
-			if (to.kind !== "run") {
-				const time = clamp((elapsed - delays[0]) / length);
-				return blend(from, to, ease(time), time);
-			}
-
-			// Once per row and frame, as a line or area asks for each row several times.
-			const rows = delays.map((delay) => ease(clamp((elapsed - delay) / length)));
-			return blend(from, to, (row) => rows[row]);
+			const time = clamp((elapsed - delay) / length);
+			return blend(from, to, (own ? easingOf(own) : eased)(time), time);
 		}),
 	};
 };

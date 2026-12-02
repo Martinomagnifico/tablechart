@@ -16,6 +16,14 @@ export const buildStart = (empty: Scene, shown: Scene | null, target: Scene): Sc
 	return { ...empty, marks: empty.marks.map((mark) => placedAsIn(ends, (mark.frame && frame.get(mark.key)) || mark)) };
 };
 
+/** A step forward starts from the screen, with each number that arrives at its end, fading in once its mark has nearly settled. */
+export const stepStart = (shown: Scene | null, target: Scene): Scene | null => {
+	if (!shown) return null;
+	const ends = byKey(target);
+	const arrives = (mark: Mark) => mark.kind === "text" && !mark.frame && !mark.opacity && !!ends.get(mark.key)?.opacity;
+	return { ...shown, marks: shown.marks.map((mark) => (arrives(mark) ? placedAsIn(ends, mark) : mark)) };
+};
+
 /** A resize starts with every mark at its new place, as visible as it is on the screen: only what comes or goes fades. */
 export const resizeStart = (shown: Scene | null, target: Scene): Scene => {
 	const before = byKey(shown);

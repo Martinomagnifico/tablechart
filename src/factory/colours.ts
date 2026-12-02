@@ -37,12 +37,14 @@ export const followScheme = (): void => {
 
 	matchMedia("(prefers-color-scheme: dark)").addEventListener("change", later);
 
-	const watch = new MutationObserver((records) => {
+	const changed = (records: MutationRecord[]) => {
 		if (records.some((record) => around(record.target))) later();
-	});
+	};
 
-	for (const root of [document.documentElement, document.body]) watch.observe(root, { attributes: true });
-	watch.observe(document.documentElement, { attributes: true, attributeFilter: ["class"], subtree: true });
+	// Two observers: a second `observe` of the same element would replace the first, and then only a class on `<html>` counted.
+	const roots = new MutationObserver(changed);
+	for (const root of [document.documentElement, document.body]) roots.observe(root, { attributes: true });
+	new MutationObserver(changed).observe(document.documentElement, { attributes: true, attributeFilter: ["class"], subtree: true });
 
 	document.addEventListener("transitionend", (event) => {
 		if (event.target instanceof Node && around(event.target)) later();

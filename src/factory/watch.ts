@@ -1,0 +1,60 @@
+// What a chart follows on the page: whether it is in view, printing, a new width of its plot, and a new scale of the page.
+export interface Watchers {
+	/** Enough of the chart is in view to build it; or it went out of view, where a move is at its end at once. */
+	inView: () => void;
+	outOfView: () => void;
+
+	/** Before and after printing. */
+	print: (on: boolean) => void;
+
+	/** The plot has a new width; the window has a new size, such as a slide deck going fullscreen. */
+	resized: () => void;
+	scaled: () => void;
+}
+
+export interface Watch {
+	/** Watches the view again, so the chart builds again once it is in view. */
+	again: () => void;
+	stop: () => void;
+}
+
+export const watch = (figure: HTMLElement, plot: HTMLElement, on: Watchers): Watch => {
+	const view = new IntersectionObserver((entries) => {
+		if (!entries.some((entry) => entry.isIntersecting)) on.outOfView();
+		else on.inView();
+	}, { threshold: 0.3 });
+
+	// A chart taller than about three screens never has 30% of it in view, so it also builds once it reaches the middle of the screen.
+	const middle = new IntersectionObserver((entries) => entries.some((entry) => entry.isIntersecting) && on.inView(), { rootMargin: "-35% 0px -35% 0px" });
+
+	let width = plot.clientWidth;
+
+	const resizer = new ResizeObserver(() => {
+		if (plot.clientWidth === width) return;
+		width = plot.clientWidth;
+		on.resized();
+	});
+
+	const [beforePrint, afterPrint] = [() => on.print(true), () => on.print(false)];
+	const observers = [view, middle];
+	for (const observer of observers) observer.observe(figure);
+	resizer.observe(plot);
+	window.addEventListener("resize", on.scaled);
+	window.addEventListener("beforeprint", beforePrint);
+	window.addEventListener("afterprint", afterPrint);
+
+	return {
+		again: () => {
+			for (const observer of observers) {
+				observer.unobserve(figure);
+				observer.observe(figure);
+			}
+		},
+		stop: () => {
+			for (const observer of [...observers, resizer]) observer.disconnect();
+			window.removeEventListener("resize", on.scaled);
+			window.removeEventListener("beforeprint", beforePrint);
+			window.removeEventListener("afterprint", afterPrint);
+		},
+	};
+};

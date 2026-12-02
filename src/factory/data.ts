@@ -25,6 +25,16 @@ export interface Ask {
 	empty: boolean;
 	width: number;
 
+	/** The series with `data-chart="line"`: a line over the columns, on the same scale; and whether it and its points have a halo. */
+	lines?: ReadonlySet<number>;
+	lineHalos?: { line: boolean; point: boolean };
+
+	/** Where a number inside a column goes first, from `--tablechart-value-align`; at its end without. */
+	valueAlign?: "start" | "center";
+
+	/** On a chart that steps, whether a cell still waits for its step; it rests as if it were off. */
+	waiting?: (series: number, row: number) => boolean;
+
 	/** The scale fits the values, without zero, as on a line chart side by side. */
 	floats: boolean;
 
@@ -43,7 +53,7 @@ export interface Ask {
 	/** The edges of columns and bars with too little contrast, and the style of a clearer baseline with them. */
 	edges?: EdgeInks;
 
-	/** Whole pixels of the screen, for columns and bars with edges. */
+	/** Whole pixels of the screen, for the sides of columns and bars. */
 	snap?: Snap;
 
 	/** The series with `data-axis="right"`: a value axis of their own, on the right. */
@@ -89,7 +99,8 @@ export const levelsOf = (data: Data, ask: Ask, floor: number | ((series: number)
 
 	return data.values.map((row, series) =>
 		row.map((value, index) => {
-			const rests = ask.empty || ask.off.has(series);
+			// A line over the columns is no part of them.
+			const rests = ask.empty || ask.off.has(series) || !!ask.waiting?.(series, index) || !!ask.lines?.has(series);
 			const base = typeof floor === "number" ? floor : floor(series);
 
 			if (!ask.stacked) return { from: base, to: rests || value === null ? base : value };
@@ -101,14 +112,22 @@ export const levelsOf = (data: Data, ask: Ask, floor: number | ((series: number)
 	);
 };
 
+/** Whether every cell of a row still waits for its step. */
+export const rowWaits = (ask: Ask, count: number, row: number): boolean => {
+	const waiting = ask.waiting;
+	return !!waiting && Array.from({ length: count }, (_one, series) => waiting(series, row)).every(Boolean);
+};
+
 // About this many steps of a nice size cover a scale that floats.
 const STEPS = 4;
 
 /** The lowest and highest value the scale reaches: of the series that are on, and of the stacks they make, from zero unless it floats. */
 export const reachOf = (data: Data, ask: Ask): [number, number] => {
-	const levels = levelsOf(data, { ...ask, empty: false });
+	// The scale comes from all values, so it stays the same at each step.
+	const levels = levelsOf(data, { ...ask, empty: false, waiting: undefined });
 	const on = levels.filter((_levels, series) => !ask.off.has(series)).flat();
-	const ends = on.flatMap(({ from, to }) => (ask.floats ? [to] : [from, to]));
+	const overLines = [...(ask.lines ?? [])].filter((series) => !ask.off.has(series)).flatMap((series) => data.values[series].filter((value): value is number => value !== null));
+	const ends = [...on.flatMap(({ from, to }) => (ask.floats ? [to] : [from, to])), ...overLines];
 	// A reduce, not Math.min(...ends): a long table has more values than a call can take.
 	const [low, high] = [ends.reduce((lowest, end) => Math.min(lowest, end), Infinity), ends.reduce((highest, end) => Math.max(highest, end), -Infinity)];
 	if (!ask.floats) return [Math.min(0, low), Math.max(0, high)];

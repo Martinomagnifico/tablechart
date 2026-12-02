@@ -1,10 +1,11 @@
 // The CSS driver: each mark gets a transition to where it goes, and the browser moves it. The same rules as the JavaScript driver.
 import type { Motion, Moving } from "../render/draw";
 import type { Mark, Scene, Timing } from "../scene";
-import { FRAME_FADE, TEXT_IN } from "./blend";
+import { FRAME_FADE, HALO_IN, TEXT_IN } from "./blend";
 import type { Mover } from "./mover";
 import { type Pair, pairsOf } from "./pairs";
 import { sceneAt } from "./scene-at";
+import { anchoredEnds } from "./anchored";
 
 // The ease of the JavaScript driver, 1 - (1 - t)³, as a curve.
 const EASE_OUT = "cubic-bezier(0.33, 1, 0.68, 1)";
@@ -14,8 +15,7 @@ const endsOf = ({ from, to }: Pair): [Mark, Mark] => {
 	let [start, end] = [from, to];
 	if (to.stay && !to.opacity) end = { ...from, opacity: 0 };
 	if (from.stay && !from.opacity) start = { ...to, opacity: 0 };
-	// A number that could not be seen comes at its new place; it moves only if it was seen at the old one.
-	if (from.kind === "text" && to.kind === "text" && !from.opacity && !from.late && !to.frame) start = { ...from, x: to.x, y: to.y, around: to.around };
+	if (start.kind === "text" && end.kind === "text") [start, end] = anchoredEnds(start, end);
 	if (start.kind === "point" && !start.opacity) start = { ...start, size: 0 };
 	if (end.kind === "point" && !end.opacity) end = { ...end, size: 0 };
 	return [start, end];
@@ -31,21 +31,22 @@ const textFade = (from: Mark, to: Mark, duration: number, delay: number, ease: s
 	return `${duration}ms ${ease} ${delay}ms`;
 };
 
+/** A halo that comes fades in over the first part of the time, one that goes over the last, as with the JavaScript driver. */
+const haloFade = ({ from, to }: Pair, duration: number, delay: number): string => {
+	const coming = to.kind === "text" && from.kind === "text" && (to.halo ?? 0) > (from.halo ?? 0);
+	return coming ? `${duration * HALO_IN}ms linear ${delay}ms` : `${duration * FRAME_FADE}ms linear ${delay + duration * (1 - FRAME_FADE)}ms`;
+};
+
 /** How a mark of `pair` moves; a resize moves nothing and only fades. */
 const motionOf = (pair: Pair, timing: Timing): Motion => {
 	const duration = timing.duration * pair.length;
-	const delay = (pair.delays[0] ?? 0) * timing.duration;
+	const delay = pair.delay * timing.duration;
 	const curve = pair.ease ?? timing.ease ?? EASE_OUT;
 	const ease = `${duration}ms ${curve} ${delay}ms`;
 	if (timing.keepClock) return { transition: `opacity ${ease}, visibility ${ease}`, duration: 0, delay: 0 };
-	if (pair.to.sharp && pair.to.opacity !== pair.from.opacity) {
-		const at = pair.to.opacity > pair.from.opacity ? delay : delay + duration;
-		return { transition: `all ${ease}, opacity 0s ${at}ms, visibility 0s ${at}ms`, duration, delay };
-	}
-
-	if (pair.to.kind !== "text") return { transition: `all ${ease}`, duration, delay };
+	if (pair.to.kind !== "text") return { transition: `all ${ease}`, duration, delay, curve };
 	const fade = textFade(pair.from, pair.to, duration, delay, curve);
-	return { transition: `transform ${ease}, opacity ${fade}, visibility ${fade}`, duration, delay };
+	return { transition: `transform ${ease}, clip-path ${ease}, opacity ${fade}, visibility ${fade}, --tf-halo ${haloFade(pair, duration, delay)}`, duration, delay, curve };
 };
 
 export const cssMover = (paint: (scene: Scene, moving: Moving, coming?: ReadonlySet<string>) => void, flush: () => void): Mover => {
@@ -98,7 +99,7 @@ export const cssMover = (paint: (scene: Scene, moving: Moving, coming?: Readonly
 		moving = true;
 		running = { pairs, target, timing, began: performance.now() };
 
-		const last = pairs.reduce((latest, { delays, length }) => Math.max(latest, (delays[0] ?? 0) + length), 1);
+		const last = pairs.reduce((latest, { delay, length }) => Math.max(latest, delay + length), 1);
 
 		timer = window.setTimeout(() => {
 			moving = false;

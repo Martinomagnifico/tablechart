@@ -4,7 +4,7 @@ import { contrastOf, type Method, methodOf } from "../js/colour/core/methods";
 import { type Colour, css, over, resolve, rgbOf } from "../js/colour/core/rgb";
 import { towards } from "../js/colour/core/towards";
 import { inkOf } from "./charts/common";
-import { dividerShade, edgeShade } from "./shade";
+import { edgeShade } from "./shade";
 
 export interface EdgeInks {
 	/** Per series, the colour of its edge, or null where its colour has enough contrast. */
@@ -16,15 +16,12 @@ export interface EdgeInks {
 	surface: Colour;
 	method: Method | null;
 
-	/** Per pair of series, the colour of the line between their parts in a stack: the background where the gap itself has enough contrast. */
-	dividers: Colour[][];
-
 	/** The width of an edge in pixels, and the style of a baseline that is clearer than the edges. */
 	width: number;
 	rule: string;
 }
 
-const NONE: EdgeInks = { inks: [], fills: [], text: [], surface: [], method: null, dividers: [], width: 0, rule: "" };
+const NONE: EdgeInks = { inks: [], fills: [], text: [], surface: [], method: null, width: 0, rule: "" };
 
 /** `--tablechart-bar-border-color` comes first; else, with autocontrast, an edge only where the contrast is too low. */
 export const edgeInks = (figure: HTMLElement, layer: HTMLElement, svg: SVGSVGElement, count: number): EdgeInks => {
@@ -54,9 +51,8 @@ export const edgeInks = (figure: HTMLElement, layer: HTMLElement, svg: SVGSVGEle
 	});
 
 	probe.remove();
-	const dividers = fills.map((first) => fills.map((second) => (automatic ? dividerShade(first, second, surface, text, method) : surface)));
 	const width = Number.parseFloat(setting("-width")) || 1;
-	return { inks, fills, text, surface, method, dividers, width, rule: clearest && automatic ? ruleStyle(svg, surface, Math.max(clearest, method.text), width, figure) : "" };
+	return { inks, fills, text, surface, method, width, rule: clearest && automatic ? ruleStyle(svg, surface, Math.max(clearest, method.text), width, figure) : "" };
 };
 
 /** The baseline at 4.5:1 (or Lc 60), at least as clear as the clearest edge and as wide, measured on a rule in the drawing. */
