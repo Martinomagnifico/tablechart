@@ -23,10 +23,17 @@ export const axisOf = (figure: HTMLElement, config: Config): "left" | "right" | 
 	return asked === "right" ? "right" : "left";
 };
 
-/** `--tablechart-value-align` on the figure: `start` or `center`; `end`, the default, is none. */
+/** `--tablechart-value-align` on the figure: `start`, `center` or `end`. */
 export const valueAlignOf = (figure: HTMLElement): Ask["valueAlign"] => {
 	const align = getComputedStyle(figure).getPropertyValue("--tablechart-value-align").trim();
-	return align === "start" || align === "center" ? align : undefined;
+	return align === "start" || align === "center" || align === "end" ? align : undefined;
+};
+
+/** Where the numbers of columns and bars go, from `data-chart-labels` or the `labels` option; without, inside only under a line. */
+export const labelsOf = (figure: HTMLElement, config: Config): Ask["labels"] => {
+	const asked = figure.dataset.chartLabels;
+	if (asked === "inside" || asked === "outside") return asked;
+	return config.labels === "inside" ? "inside" : undefined;
 };
 
 /** Whether the reader asks for less motion. */

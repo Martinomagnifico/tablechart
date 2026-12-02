@@ -9,6 +9,7 @@ import type { Series } from "../js/types";
 import { type Format, formatOf } from "./format";
 
 export interface Data {
+	/** The name of each row in the chart: its short one (`data-short`), if it has one. */
 	names: string[];
 	series: Series[];
 
@@ -44,8 +45,11 @@ export interface Ask {
 	pick?: Pick;
 	ordered?: boolean;
 
-	/** Where a number inside a column goes first, from `--tablechart-value-align`; at its end without. */
-	valueAlign?: "start" | "center";
+	/** Where a number inside a column goes first, from `--tablechart-value-align`: at its end without, or in the middle in a stack. */
+	valueAlign?: "start" | "center" | "end";
+
+	/** The numbers of columns and bars inside them, if they fit, or never inside, also under a line (`data-chart-labels`). */
+	labels?: "inside" | "outside";
 
 	/** On a chart that steps, whether a cell still waits for its step; it rests as if it were off. */
 	waiting?: (series: number, row: number) => boolean;
@@ -108,7 +112,7 @@ export const readData = (figure: HTMLElement): Data => {
 	const series = readSeries(figure, rows, false);
 	const values = series.map((_one, index) => rows.map((row) => (row.cells[index] && !row.cells[index].missing ? row.cells[index].value : null)));
 	const formats = series.map((_one, index) => formatOf(rows.flatMap((row) => (row.cells[index] ? [row.cells[index]] : []))));
-	return { names: rows.map((row) => row.label), series, values, formats, classes: rows.map((row) => row.classes), pinned: rows.map((row) => row.pinned) };
+	return { names: rows.map((row) => row.short ?? row.label), series, values, formats, classes: rows.map((row) => row.classes), pinned: rows.map((row) => row.pinned) };
 };
 
 /**

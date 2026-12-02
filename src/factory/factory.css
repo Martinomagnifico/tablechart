@@ -7,6 +7,19 @@ figure[data-factory] {
 	position: relative;
 }
 
+/* With no weight, so a site's own rules win. */
+:where(figure[data-factory]) {
+	margin: var(--tablechart-margin, 0);
+	color: var(--tablechart-color, currentColor);
+	font-size: var(--tablechart-font-size, 1em);
+	line-height: var(--tablechart-line-height, 1.25);
+}
+
+:where([data-factory] > figcaption) {
+	margin-bottom: var(--tablechart-caption-gap, 0.5em);
+	text-align: var(--tablechart-caption-align, left);
+}
+
 /* The table and the summary stay for screen readers: clipped, not hidden, so VoiceOver shows where it reads. From the bottom up, so a
    long table does not make the page higher. */
 [data-factory] > :where(table, .chart-summary) {

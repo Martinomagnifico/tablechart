@@ -54,6 +54,8 @@ const { leavesOut } = await vite.ssrLoadModule("/src/factory/readers/table.ts");
 const { pickOf } = await vite.ssrLoadModule("/src/factory/values/pick.ts");
 const { lineImportance, sizeImportance } = await vite.ssrLoadModule("/src/factory/values/importance.ts");
 const { stackNumbers } = await vite.ssrLoadModule("/src/factory/values/stack.ts");
+const { insideAt } = await vite.ssrLoadModule("/src/factory/charts/bar-numbers.ts");
+const { runsOf } = await vite.ssrLoadModule("/src/factory/charts/common.ts");
 const { throughOf } = await vite.ssrLoadModule("/src/factory/ink.ts");
 const { overColumns } = await vite.ssrLoadModule("/src/factory/charts/over-columns.ts");
 const { lineSeriesOf } = await vite.ssrLoadModule("/src/factory/mixed.ts");
@@ -721,6 +723,19 @@ const tests = {
 		assert.deepEqual(placed([row(0, 2), row(1, 1), row(2, 0), row(3, 3)]), [0, 0, 1, 0]);
 		const spot = (index, importance) => row(index, importance, { anchor: [20 + index * 8, 30], places: [{ x: 20 + index * 8, y: 20 }, { x: 20 + index * 8, y: 45 }] });
 		assert.deepEqual(placed([spot(0, 0), spot(1, null), spot(2, null), spot(3, 1)]), [1, 0, 0, 1]);
+	},
+
+	"a number inside its bar: as far from its end or start as from the sides, or in the middle": () => {
+		const column = { across: false, foot: 200, end: 100, thickness: 40, width: 20, height: 25, widest: 20 };
+		assert.deepEqual([insideAt(column), insideAt({ ...column, align: "center" }), insideAt({ ...column, align: "start" })], [117, 150, 183]);
+		const below = { ...column, foot: 100, end: 200 };
+		assert.deepEqual([insideAt(below), insideAt({ ...below, align: "start" })], [183, 117]);
+		const bar = { across: true, foot: 0, end: 100, thickness: 30, width: 20, height: 14, widest: 20 };
+		assert.deepEqual([insideAt(bar), insideAt({ ...bar, align: "start" })], [82, 18]);
+	},
+
+	"rows next to each other with the same name are one run": () => {
+		assert.deepEqual(runsOf(["a", "a", "b", "", "", "a"]).map(({ row, length }) => [row, length]), [[0, 2], [2, 1], [3, 1], [4, 1], [5, 1]]);
 	},
 
 	"numbers that line up go to their second place together once one cannot have its first": () => {

@@ -20,6 +20,9 @@ const GROUP_LEAST = 0.5;
 const widthsOf = (data: Data, series: number[], layer: Element): number[] =>
 	series.flatMap((one) => data.values[one].flatMap((value) => (value === null ? [] : [textWidth(written(value, data.formats[one]), layer, "tablechart-value")])));
 
+/** The width of the widest number of `series`, in its own size. */
+export const widestOf = (data: Data, series: number[], layer: Element): number => Math.max(0, ...widthsOf(data, series, layer));
+
 /** Numbers side by side get smaller together, down to half, to fit at the ends of their bars in `room`; 0 if they do not. */
 export const sideBySideFit = (data: Data, on: number[], layer: Element, across: boolean, height: number, room: number): number => {
 	const sizes = across ? widthsOf(data, on, layer).map(() => height) : widthsOf(data, on, layer);
@@ -56,10 +59,47 @@ const insidePlaces = (x: number, foot: number, end: number, height: number, alig
 };
 
 /** Under a line, a number in a part of a stack: in its middle, else near its end or its foot, where the line leaves room. */
-const partPlaces = (x: number, foot: number, end: number, height: number): Place[] =>
-	insidePlaces(x, foot, end, height, "center").map((place) => ({ ...place, anchor: [place.x, place.y] }));
+const partPlaces = (x: number, foot: number, end: number, height: number, align: Ask["valueAlign"] = "center"): Place[] =>
+	insidePlaces(x, foot, end, height, align).map((place) => ({ ...place, anchor: [place.x, place.y] }));
+
+// The share of the height of a line of text that its digits take.
+const DIGITS = 0.56;
+
+// The least room between a number inside its bar and the end of the bar, across and up, in pixels.
+const [INSIDE_ACROSS, INSIDE_UP] = [6, 8];
+
+export interface InsideAsk {
+	across: boolean;
+
+	/** The ends of the bar along the value axis on the page, and its thickness. */
+	foot: number;
+	end: number;
+	thickness: number;
+
+	/** The size of the number, and the width of the widest one, which says how far the number is from the end. */
+	width: number;
+	height: number;
+	widest: number;
+	align: Ask["valueAlign"];
+}
+
+/** The middle of a number inside its bar along the value axis: as far from the end, or start, as the widest number is from the sides. */
+export const insideAt = ({ across, foot, end, thickness, width, height, widest, align }: InsideAsk): number => {
+	if (align === "center") return (foot + end) / 2;
+	const along = across ? width : height * DIGITS;
+	const least = across ? INSIDE_ACROSS : INSIDE_UP;
+	const side = across ? (thickness - height) / 2 : (thickness - widest) / 2;
+	const room = Math.max((Math.abs(end - foot) - along) / 2, 0);
+	const pad = Math.min(Math.max(side, least), room);
+	const inwards = pad + along / 2;
+	return align === "start" ? foot + Math.sign(end - foot) * inwards : end - Math.sign(end - foot) * inwards;
+};
 
 export interface NumberAsk {
+	/** Every number inside its bar, if it fits there (`data-chart-labels`), and the widest of them. */
+	within: boolean;
+	widest: number;
+
 	/** Which numbers a stack shows, and per series how important each number is. */
 	shows: StackNumbers;
 	important: (Map<number, number> | null)[];
@@ -92,28 +132,31 @@ export interface Cell {
 }
 
 /** The number of one box: side by side past its end, in a stack inside its part if it fits, under a line inside its column. */
-export const barNumber = ({ shows, important, data, ask, layer, across, height, fit, inside, underLine }: NumberAsk, { series, row, value, from, to, at, box, middle, size }: Cell): Text => {
+export const barNumber = ({ within, widest, shows, important, data, ask, layer, across, height, fit, inside, underLine }: NumberAsk, { series, row, value, from, to, at, box, middle, size }: Cell): Text => {
 	const text = written(value ?? 0, data.formats[series]);
 	const width = textWidth(text, layer, "tablechart-value") * (fit || 1);
 	const length = Math.abs(at(to) - at(from));
 
 	// In whole pixels, as the published library measures a text.
 	const [wide, high] = [Math.round(width), Math.round(height)];
+	const held = within && !ask.stacked && !inside && value !== null && (across ? length >= wide * 1.5 && high <= size : length >= high * 1.6 && wide <= size - 4);
 	const fits = !ask.stacked || (across ? length >= wide * 1.5 && high <= size : length >= high * 1.6 && wide <= size - 4);
 	const shown = value !== null && !ask.off.has(series) && !ask.empty && !ask.waiting?.(series, row) && fits && fit > 0 && shows.parts(row);
-	const places = inside ? insidePlaces(middle, at(from), at(to), height, ask.valueAlign) : ask.stacked && underLine ? partPlaces(middle, at(from), at(to), height) : undefined;
-	const stackMiddle = across ? [at((from + to) / 2), middle] : [middle, at((from + to) / 2)];
-	const [x, y] = ask.stacked ? stackMiddle : places ? [places[0].x, places[0].y] : pastEnd(across, at, to, (value ?? 0) < 0, middle, width, height * (fit || 1));
+	const places = inside ? insidePlaces(middle, at(from), at(to), height, ask.valueAlign) : ask.stacked && underLine ? partPlaces(middle, at(from), at(to), height, ask.valueAlign) : undefined;
+	const own = { across, foot: at(from), end: at(to), thickness: size, width, height: height * (fit || 1), widest, align: ask.stacked ? (ask.valueAlign ?? "center") : ask.valueAlign };
+	const along = insideAt(own);
+	const insideBar = across ? [along, middle] : [middle, along];
+	const [x, y] = ask.stacked || held ? insideBar : places ? [places[0].x, places[0].y] : pastEnd(across, at, to, (value ?? 0) < 0, middle, width, height * (fit || 1));
 
 	// Its anchor: the middle of its part in a stack, else the end of its bar. Under a line, numbers at the end of the default line up.
-	const anchor: [number, number] = ask.stacked ? [x, y] : across ? [at(to), middle] : (places?.[0].anchor ?? [middle, at(to)]);
+	const anchor: [number, number] = ask.stacked || held ? [x, y] : across ? [at(to), middle] : (places?.[0].anchor ?? [middle, at(to)]);
 	// Under a line, after the numbers of the line, which keep their places.
-	const choice = places ? { places, rank: 2, ...(inside && !ask.valueAlign ? { lineUp: "inside" } : {}) } : {};
-	const look = ask.stacked || inside ? insideLook(series, row, ask) : {};
-	const mark: Text = { ...textMark(`value|${series}|${row}`, row, x, y, text, shown ? 1 : 0), ...look, anchor, source: { series, row }, ...choice, importance: places ? undefined : important[series]?.get(row) };
+	const choice = places ? { places, rank: 2, ...(inside && (!ask.valueAlign || ask.valueAlign === "end") ? { lineUp: "inside" } : {}) } : {};
+	const look = ask.stacked || inside || held ? insideLook(series, row, ask) : {};
+	const mark: Text = { ...textMark(`value|${series}|${row}`, row, x, y, text, shown ? 1 : 0), ...look, anchor, source: { series, row }, ...choice, importance: places || held ? undefined : important[series]?.get(row) };
 
 	// Inside a part, a number that comes or goes fades, and is also cut off by its part where the part gets smaller than the number.
-	const clipped = ask.stacked || inside ? { clip: [box.x, box.y, box.width, box.height] as Text["clip"], size: [width, height] as Text["size"] } : {};
+	const clipped = ask.stacked || inside || held ? { clip: [box.x, box.y, box.width, box.height] as Text["clip"], size: [width, height] as Text["size"] } : {};
 	return { ...mark, ...clipped, ...(fit > 0 && fit < 1 ? { fit } : {}) };
 };
 

@@ -24,20 +24,50 @@ export const textMark = (key: string, row: number, x: number, y: number, text: s
 const NAME_PADDING = 0.2;
 const NAMES_LEAST = 0.7;
 
+// Between the place of the first row of a run and its name, in em.
+const RUN_PADDING = 0.3;
+
+interface Run {
+	row: number;
+	length: number;
+}
+
+/** Rows next to each other with the same name, such as the year of each month: one run, with its name once. */
+export const runsOf = (names: string[]): Run[] => {
+	const runs: Run[] = [];
+
+	names.forEach((name, row) => {
+		const last = runs.at(-1);
+		if (last && name && names[last.row] === name) last.length++;
+		else runs.push({ row, length: 1 });
+	});
+
+	return runs;
+};
+
+/** A run cut short at an end, such as the last days of a month, has no name if it is less than half of the longest. */
+const withoutCutEnds = (runs: Run[]): Run[] => {
+	const longest = runs.reduce((most, { length }) => Math.max(most, length), 1);
+	if (runs.length <= 2) return runs;
+	return runs.filter(({ length }, index) => (index > 0 && index < runs.length - 1) || length >= longest / 2);
+};
+
 /** The names under the columns or points, smaller or thinned out if they do not fit; they show once the chart is built. */
 export const namesUnder = (data: Data, ask: Ask, band: number, height: number, line: number, layer: Element, left = 0): Text[] => {
 	const y = height - textHeight(layer, "tablechart-name") / 2;
 	const right = left + band * data.names.length;
-	const widths = data.names.map((name) => textWidth(name, layer, "tablechart-name"));
-	const padding = textSize(layer, "tablechart-name") * NAME_PADDING;
-	const fit = fitOf(widths.map((width) => width + padding), band, NAMES_LEAST);
+	const runs = withoutCutEnds(runsOf(data.names));
+	const size = textSize(layer, "tablechart-name");
+	const widths = runs.map(({ row }) => textWidth(data.names[row], layer, "tablechart-name"));
+	const fit = fitOf(runs.map(({ length }, index) => (widths[index] + size * NAME_PADDING) / length), band, NAMES_LEAST);
 	const scale = fit || 1;
 
-	// A name at an end stays inside the chart, rather than centred under its row past the edge.
-	const names = data.names.map((name, row) => {
-		const half = (widths[row] * scale) / 2;
-		const x = Math.min(Math.max(left + (row + 0.5) * band, left + half), right - half);
-		return { ...textMark(`name|${row}`, row, x, y, name, ask.empty ? 0 : 1), fit: scale < 1 ? scale : undefined, source: { row } };
+	// A name at an end stays inside the chart, rather than centred under its row past the edge. The name of a run starts at its first row.
+	const names = runs.map(({ row, length }, index) => {
+		const half = (widths[index] * scale) / 2;
+		const middle = left + (row + 0.5) * band + (length > 1 ? size * RUN_PADDING + half : 0);
+		const x = Math.min(Math.max(middle, left + half), right - half);
+		return { ...textMark(`name|${row}`, row, x, y, data.names[row], ask.empty ? 0 : 1), fit: scale < 1 ? scale : undefined, source: { row } };
 	});
 
 	return fit ? names : thinNames(names, (name) => textWidth(name.text, layer, "tablechart-name"), line);

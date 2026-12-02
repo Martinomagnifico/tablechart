@@ -18,7 +18,7 @@ import { adjusts, measureSurface } from "../js/colour/colour";
 import { debug } from "../js/shared/debug";
 import { followScheme, onScheme } from "./colours";
 import { type Colours, markLegendEdges, measureColours, sameColours } from "./chart-colours";
-import { axisOf, rightSeriesOf, still, valueAlignOf } from "./chart-settings";
+import { axisOf, labelsOf, rightSeriesOf, still, valueAlignOf } from "./chart-settings";
 import { startChecks } from "./checks/run";
 import { snapOf } from "./snap";
 import { paintPatterns, patternId, patternsOf } from "./patterns";
@@ -129,6 +129,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 		lines,
 		lineHalos: { line: adjusts(figure, "linehalos"), point: adjusts(figure, "markerhalos") },
 		valueAlign: valueAlignOf(figure),
+		labels: labelsOf(figure, config),
 		pick,
 		ordered: figure.hasAttribute("data-chart-ordered"),
 		snap: boxes ? snapOf(svg) : undefined,
