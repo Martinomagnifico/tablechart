@@ -1,2 +1,7 @@
-// While developing: the stylesheet of Tablechart's source, linked in the head. The build links lib/tablechart.css.
-@use "../../../../src/style/tablechart";
+// While developing, and on the factory lab: the stylesheet of Tablechart's source, linked in the head. The build links lib/tablechart.css.
+// It skips the charts of the factory, which have the same class names.
+@use "sass:meta";
+
+@scope (:root) to ([data-factory]) {
+	@include meta.load-css("../../../../src/style/tablechart");
+}

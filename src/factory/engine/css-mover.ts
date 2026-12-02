@@ -1,7 +1,8 @@
 // The CSS driver: each mark gets a transition to where it goes, and the browser moves it. The same rules as the JavaScript driver.
-import type { Motion, Moving } from "../render/draw";
-import type { Mark, Scene, Timing } from "../scene";
-import { FRAME_FADE, HALO_IN, TEXT_IN } from "./blend";
+// The transitions are in factory.css; a move writes its time and ease on the plot, and on a mark only what it has of its own.
+import type { Motion, Moving, writeRunning } from "../render/draw";
+import type { Mark, Scene, Text, Timing } from "../scene";
+import { haloEarly, overEnds } from "./blend";
 import type { Mover } from "./mover";
 import { type Pair, pairsOf } from "./pairs";
 import { sceneAt } from "./scene-at";
@@ -15,41 +16,41 @@ const endsOf = ({ from, to }: Pair): [Mark, Mark] => {
 	let [start, end] = [from, to];
 	if (to.stay && !to.opacity) end = { ...from, opacity: 0 };
 	if (from.stay && !from.opacity) start = { ...to, opacity: 0 };
-	if (start.kind === "text" && end.kind === "text") [start, end] = anchoredEnds(start, end);
+	if (start.kind === "text" && end.kind === "text") [start, end] = overEnds(...anchoredEnds(start, end));
 	if (start.kind === "point" && !start.opacity) start = { ...start, size: 0 };
 	if (end.kind === "point" && !end.opacity) end = { ...end, size: 0 };
 	return [start, end];
 };
 
-/** The opacity of a text: at the build a value comes once its mark has nearly settled; numbers of an axis and names cross-fade. */
-const textFade = (from: Mark, to: Mark, duration: number, delay: number, ease: string): string => {
+/** The ease of a move: its own, or the ease of a toggle. */
+const easeOf = (timing: Timing): string => timing.ease ?? EASE_OUT;
+
+/** How a text fades, if not with its move: at the build a value comes once its mark has nearly settled; names of the frame cross-fade. */
+const fadeOf = ({ from, to }: Pair): Motion["fade"] => {
 	const coming = to.opacity > from.opacity;
-	const [start, end] = TEXT_IN;
-	const fade = (share: number, wait: number) => `${duration * share}ms linear ${delay + duration * wait}ms`;
-	if (to.frame) return coming ? fade(FRAME_FADE, 1 - FRAME_FADE) : fade(FRAME_FADE, 0);
-	if (coming && from.kind === "text" && from.late) return fade(end - start, start);
-	return `${duration}ms ${ease} ${delay}ms`;
+	if (to.frame) return coming ? "in" : "out";
+	return coming && from.kind === "text" && from.late ? "late" : undefined;
 };
 
-/** A halo that comes fades in over the first part of the time, one that goes over the last, as with the JavaScript driver. */
-const haloFade = ({ from, to }: Pair, duration: number, delay: number): string => {
-	const coming = to.kind === "text" && from.kind === "text" && (to.halo ?? 0) > (from.halo ?? 0);
-	return coming ? `${duration * HALO_IN}ms linear ${delay}ms` : `${duration * FRAME_FADE}ms linear ${delay + duration * (1 - FRAME_FADE)}ms`;
-};
-
-/** How a mark of `pair` moves; a resize moves nothing and only fades. */
+/** How a mark of `pair` moves: its own delay, time and ease, as shares of the move, and how a text and its halo fade. */
 const motionOf = (pair: Pair, timing: Timing): Motion => {
-	const duration = timing.duration * pair.length;
-	const delay = pair.delay * timing.duration;
-	const curve = pair.ease ?? timing.ease ?? EASE_OUT;
-	const ease = `${duration}ms ${curve} ${delay}ms`;
-	if (timing.keepClock) return { transition: `opacity ${ease}, visibility ${ease}`, duration: 0, delay: 0 };
-	if (pair.to.kind !== "text") return { transition: `all ${ease}`, duration, delay, curve };
-	const fade = textFade(pair.from, pair.to, duration, delay, curve);
-	return { transition: `transform ${ease}, clip-path ${ease}, opacity ${fade}, visibility ${fade}, --tf-halo ${haloFade(pair, duration, delay)}`, duration, delay, curve };
+	const own = {
+		...(pair.delay ? { "--_delay": String(Math.round(pair.delay * 1000) / 1000) } : {}),
+		...(pair.length !== 1 ? { "--_length": String(Math.round(pair.length * 1000) / 1000) } : {}),
+		...(pair.ease ? { "--_ease": pair.ease } : {}),
+	};
+	if (timing.keepClock) return { own, duration: 0, delay: 0 };
+
+	const [duration, delay, curve] = [timing.duration * pair.length, pair.delay * timing.duration, pair.ease ?? easeOf(timing)];
+	const text = pair.from.kind === "text" && pair.to.kind === "text";
+	return { own, fade: text ? fadeOf(pair) : undefined, earlyHalo: text ? haloEarly(pair.from as Text, pair.to as Text) : 0, duration, delay, curve };
 };
 
-export const cssMover = (paint: (scene: Scene, moving: Moving, coming?: ReadonlySet<string>) => void, flush: () => void): Mover => {
+
+/** The move that runs, on the plot, for factory.css: its time and ease, and whether it only fades; null at rest. */
+export type Running = Parameters<typeof writeRunning>[1];
+
+export const cssMover = (paint: (scene: Scene, moving: Moving, coming?: ReadonlySet<string>) => void, flush: () => void, run: (move: Running) => void): Mover => {
 	let goal: Scene | null = null;
 	let timer = 0;
 
@@ -59,14 +60,16 @@ export const cssMover = (paint: (scene: Scene, moving: Moving, coming?: Readonly
 
 	// The move that runs: its pairs, its timing and when it began, to know where each mark is now.
 	let running: { pairs: Pair[]; target: Scene; timing: Timing; began: number } | null = null;
-	const still: Moving = () => ({ transition: "none", duration: 0, delay: 0 });
+	const still: Moving = () => ({ duration: 0, delay: 0 });
 
-	// A copy of each mark is written again, also one that is the same, so a transition that runs ends at once.
+	// Without a move on the plot, a transition that runs ends at once; a copy of each mark is written again, also one that is the
+	// same, so every element loses what it had of its own move.
 	const finish = () => {
 		clearTimeout(timer);
 		moving = false;
 		running = null;
 		written = goal;
+		run(null);
 		if (goal) paint({ ...goal, marks: goal.marks.map((mark) => ({ ...mark })) }, still);
 	};
 
@@ -81,6 +84,8 @@ export const cssMover = (paint: (scene: Scene, moving: Moving, coming?: Readonly
 		written = target;
 		moving = false;
 
+		run(null);
+
 		if (!timing || !start) {
 			paint(target, still);
 			return;
@@ -94,6 +99,7 @@ export const cssMover = (paint: (scene: Scene, moving: Moving, coming?: Readonly
 		const coming = new Set(ends.flatMap(([, last]) => (last.opacity ? [last.key] : [])));
 		paint({ ...target, marks: ends.map(([first]) => first) }, still, coming);
 		flush();
+		run({ duration: timing.duration, ease: easeOf(timing), fades: !!timing.keepClock });
 		written = { ...target, marks: ends.map(([, last]) => last) };
 		paint(written, (mark) => motionOf(byKey.get(mark.key) as Pair, timing));
 		moving = true;
@@ -101,12 +107,7 @@ export const cssMover = (paint: (scene: Scene, moving: Moving, coming?: Readonly
 
 		const last = pairs.reduce((latest, { delay, length }) => Math.max(latest, delay + length), 1);
 
-		timer = window.setTimeout(() => {
-			moving = false;
-			running = null;
-			written = target;
-			paint(target, still);
-		}, last * timing.duration);
+		timer = window.setTimeout(finish, last * timing.duration);
 	};
 
 	return { go, finish, shown: () => goal };

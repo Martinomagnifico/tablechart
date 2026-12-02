@@ -38,7 +38,7 @@ const fillsOf = (layer: HTMLElement, count: number): string[] => {
 
 	const fills = Array.from({ length: count }, (_one, series) => {
 		probe.setAttribute("style", inkOf(series));
-		return css(resolve(probe, "var(--tf-ink)"));
+		return css(resolve(probe, "var(--_color)"));
 	});
 
 	probe.remove();
@@ -72,7 +72,7 @@ export const paintPatterns = (figure: HTMLElement, svg: SVGSVGElement, layer: HT
 		// The square of the legend: one shape of the pattern, in the colour of the series.
 		const square = legend?.children[series] as HTMLElement | undefined;
 		const image = module?.square?.(figure, pattern, fills[series], `${id}-square`, again);
-		if (square && image) square.style.setProperty("--tf-square", image);
+		if (square && image) square.style.setProperty("--_square", image);
 		square?.toggleAttribute("data-pattern", !!image);
 	});
 };

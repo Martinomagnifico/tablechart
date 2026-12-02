@@ -24,7 +24,7 @@ export interface RowsAndAxes {
 export const rowsAndAxes = (frame: Frame, data: Data, ask: Ask, layer: Element, { across, band, gutter }: RowsAsk): RowsAndAxes => {
 	const names = across ? namesBefore(data, ask, band, gutter, layer) : namesUnder(data, ask, band, frame.height, frame.line, layer, frame.left);
 	const places = data.names.map((_name, row) => (across ? frame.top : frame.left) + (row + 0.5) * band);
-	const nameTop = frame.height - textHeight(layer, "tf-name");
+	const nameTop = frame.height - textHeight(layer, "tablechart-name");
 	const [foot, edge] = across ? [gutter, gutter - NAME_GAP] : [nameTop - NAMES_GAP, nameTop];
 	const rowMarks = ask.ticks === false ? [] : rowMarksOf(frame, names, { places, foot, edge, across, opacity: ask.empty ? 0 : 1 });
 	return { axes: axesOf(frame, ask, layer, across), names, rowMarks };

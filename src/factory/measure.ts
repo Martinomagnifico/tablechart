@@ -27,7 +27,7 @@ const probeOf = (layer: Element, className: string): Element => {
 
 	if (!probe) {
 		probe = document.createElement("span");
-		probe.className = `${className} tf-probe`;
+		probe.className = `${className} tablechart-probe`;
 		probe.setAttribute("aria-hidden", "true");
 		layer.append(probe);
 		made.set(className, probe);
@@ -45,7 +45,7 @@ export const textHeight = (layer: Element, className: string): number => textSiz
 // Widths measured before, by font and text: a layout measures the same names again on every resize and toggle.
 const widths = new Map<string, number>();
 
-/** How wide a text of `className`, such as `tf-name`, is in the layer of the texts, without putting it on the page. */
+/** How wide a text of `className`, such as `tablechart-name`, is in the layer of the texts, without putting it on the page. */
 export const textWidth = (text: string, layer: Element, className: string): number => {
 	context ??= document.createElement("canvas").getContext("2d");
 	if (!context) return text.length * 8;

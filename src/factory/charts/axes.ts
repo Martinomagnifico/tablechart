@@ -42,14 +42,14 @@ interface Side {
 
 /** An upright axis at `edge`, down to `foot` if that is lower, with a short mark and a number at each of its numbers; `key` tells the two sides apart. */
 const uprightAxis = (side: Side, key: string, edge: number, foot: number, outward: number, opacity: number, layer: Element, over: Mark[], texts: Text[]): void => {
-	over.push(line(`axis${key}`, "tf-axis", edge, Math.max(foot, side.at(side.low)), edge, side.at(side.high), opacity));
+	over.push(line(`axis${key}`, "tablechart-axis", edge, Math.max(foot, side.at(side.low)), edge, side.at(side.high), opacity));
 
 	for (const value of side.ticks.filter(side.numbered)) {
 		const place = side.at(value);
 		const text = side.tickText(value);
-		over.push(line(`mark${key}|${value}`, "tf-axis", edge, place, edge + MARK * outward, place, opacity));
-		const x = edge + (TICK_GAP + textWidth(text, layer, "tf-tick") / 2) * outward;
-		texts.push({ kind: "text", key: `tick${key}|${value}`, class: "tf-tick", style: "", row: 0, opacity, frame: true, x, y: place, text });
+		over.push(line(`mark${key}|${value}`, "tablechart-axis", edge, place, edge + MARK * outward, place, opacity));
+		const x = edge + (TICK_GAP + textWidth(text, layer, "tablechart-tick") / 2) * outward;
+		texts.push({ kind: "text", key: `tick${key}|${value}`, class: "tablechart-tick", style: "", row: 0, opacity, frame: true, x, y: place, text });
 	}
 };
 
@@ -57,9 +57,9 @@ const uprightAxis = (side: Side, key: string, edge: number, foot: number, outwar
 const titlesOf = (frame: Frame, opacity: number, layer: Element): Text[] => {
 	if (!frame.second) return [];
 	const [leftTitle, rightTitle] = frame.second.titles;
-	const y = 2 + textHeight(layer, "tf-axis-title") / 2;
-	const title = (key: string, text: string, x: number): Text => ({ kind: "text", key, class: "tf-axis-title", style: "", row: 0, opacity, frame: true, x, y, text });
-	const half = (text: string) => textWidth(text, layer, "tf-axis-title") / 2;
+	const y = 2 + textHeight(layer, "tablechart-axis-title") / 2;
+	const title = (key: string, text: string, x: number): Text => ({ kind: "text", key, class: "tablechart-axis-title", style: "", row: 0, opacity, frame: true, x, y, text });
+	const half = (text: string) => textWidth(text, layer, "tablechart-axis-title") / 2;
 	return [title("title|left", leftTitle, half(leftTitle)), title("title|right", rightTitle, frame.width - half(rightTitle))];
 };
 
@@ -80,8 +80,8 @@ export const axesOf = (frame: Frame, ask: Ask, layer: Element, across: boolean):
 	const along = (key: string, className: string, place: number): Segment =>
 		across ? line(key, className, place, top, place, bottom, opacity) : line(key, className, left, place, right, place, opacity);
 
-	const under = ask.grid ? ticks.map((value): Segment => ({ ...along(`grid|${value}`, "tf-grid", at(value)), span: true })) : [];
-	const over: Mark[] = [along("rule", "tf-rule", base)];
+	const under = ask.grid ? ticks.map((value): Segment => ({ ...along(`grid|${value}`, "tablechart-grid", at(value)), span: true })) : [];
+	const over: Mark[] = [along("rule", "tablechart-rule", base)];
 	const texts: Text[] = [];
 	if (!frame.axis) return { under, over, texts };
 
@@ -93,13 +93,13 @@ export const axesOf = (frame: Frame, ask: Ask, layer: Element, across: boolean):
 		return { under, over, texts: [...texts, ...titlesOf(frame, opacity, layer)] };
 	}
 
-	over.push(line("axis", "tf-axis", at(frame.low), bottom, at(frame.high), bottom, opacity));
+	over.push(line("axis", "tablechart-axis", at(frame.low), bottom, at(frame.high), bottom, opacity));
 
 	for (const value of ticks) {
 		const place = at(value);
 		const text = frame.tickText(value);
-		over.push(line(`mark|${value}`, "tf-axis", place, bottom, place, bottom + MARK, opacity));
-		texts.push({ kind: "text", key: `tick|${value}`, class: "tf-tick", style: "", row: 0, opacity, frame: true, x: place, y: bottom + TICK_GAP + frame.line * 0.4, text });
+		over.push(line(`mark|${value}`, "tablechart-axis", place, bottom, place, bottom + MARK, opacity));
+		texts.push({ kind: "text", key: `tick|${value}`, class: "tablechart-tick", style: "", row: 0, opacity, frame: true, x: place, y: bottom + TICK_GAP + frame.line * 0.4, text });
 	}
 
 	return { under, over, texts };

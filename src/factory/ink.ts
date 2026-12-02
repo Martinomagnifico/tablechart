@@ -4,9 +4,47 @@ import { contrastOf, methodOf } from "../js/colour/core/methods";
 import { css, resolve, rgbOf } from "../js/colour/core/rgb";
 import { towards } from "../js/colour/core/towards";
 import { inkOf } from "./charts/common";
+import { fromOklab, toOklab } from "./oklab";
+import type { OverInk } from "./scene";
 
-/** Per series, the colour of a number inside its bars; none if `data-autocontrast` leaves text colours out, so the CSS chooses. */
-export const insideInks = (figure: HTMLElement, layer: HTMLElement, count: number): string[] => {
+/** The colour halfway from `text` to `ink`: that of the column if its lightness is between theirs, else their middle. */
+export const throughOf = (text: number[], column: number[], ink: number[]): number[] => {
+	const [from, between, to] = [text, column, ink].map((colour) => toOklab(colour));
+	if ((from[0] - between[0]) * (to[0] - between[0]) < 0) return column;
+	return fromOklab(from.map((value, channel) => (value + to[channel]) / 2));
+};
+
+/** The inside colours for a number of a line over the columns, with the colour each one passes on its way from the text colour. */
+export const overInks = (layer: HTMLElement, inks: string[][], classes: string[][]): OverInk[][] => {
+	const probe = document.createElement("div");
+	probe.className = "tablechart-value";
+	layer.append(probe);
+	const text = resolve(probe, "currentColor").slice(0, 3);
+	const measured = new Map<string, OverInk>();
+
+	const found = inks.map((own, series) =>
+		own.map((ink, row) => {
+			const key = `${series}|${classes[row].join(" ")}`;
+			if (!measured.has(key)) {
+				probe.className = classes[row].join(" ");
+				probe.setAttribute("style", inkOf(series));
+				const column = resolve(probe, "var(--_color)").slice(0, 3);
+				const colour = rgbOf(ink).slice(0, 3);
+				measured.set(key, { ink: colour, through: throughOf(text, column, colour) });
+			}
+			return measured.get(key) as OverInk;
+		})
+	);
+
+	probe.remove();
+	return found;
+};
+
+/**
+ * Per series and row, the colour of a number inside its bar; none if `data-autocontrast` leaves text colours out, so the CSS
+ * chooses. A row with classes, which can give its bars their own colour, is measured with them; the others share one colour.
+ */
+export const insideInks = (figure: HTMLElement, layer: HTMLElement, count: number, classes: string[][]): string[][] => {
 	if (!adjusts(figure, "textcolor")) return [];
 	const ink = inkerOf(figure);
 	const probe = document.createElement("span");
@@ -14,7 +52,16 @@ export const insideInks = (figure: HTMLElement, layer: HTMLElement, count: numbe
 
 	const inks = Array.from({ length: count }, (_one, series) => {
 		probe.setAttribute("style", inkOf(series));
-		return ink(resolve(probe, "var(--tf-ink)"));
+		const measured = new Map<string, string>();
+
+		return classes.map((own) => {
+			const key = own.join(" ");
+			if (!measured.has(key)) {
+				probe.className = key;
+				measured.set(key, ink(resolve(probe, "var(--_color)")));
+			}
+			return measured.get(key) as string;
+		});
 	});
 
 	probe.remove();
@@ -35,7 +82,7 @@ export const endNameInks = (figure: HTMLElement, layer: HTMLElement, count: numb
 
 	const inks = Array.from({ length: count }, (_one, series) => {
 		probe.setAttribute("style", inkOf(series));
-		const own = resolve(probe, "var(--tf-ink)").slice(0, 3);
+		const own = resolve(probe, "var(--_color)").slice(0, 3);
 		return contrastOf(method, own, surface) < method.goal ? css(towards(own, text, surface, method.goal, method)) : "";
 	});
 

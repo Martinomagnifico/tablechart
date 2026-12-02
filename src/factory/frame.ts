@@ -101,7 +101,7 @@ const lineOf = (layer: Element): number => Number.parseFloat(getComputedStyle(la
 
 /** The room for the numbers of an axis: the widest one that is shown, and the gap to the axis. */
 const roomOf = (ticks: number[], tickText: (value: number) => string, numbered: (value: number) => boolean, layer: Element): number =>
-	ticks.filter(numbered).reduce((widest, value) => Math.max(widest, textWidth(tickText(value), layer, "tf-tick")), 0) + TICK_GAP;
+	ticks.filter(numbered).reduce((widest, value) => Math.max(widest, textWidth(tickText(value), layer, "tablechart-tick")), 0) + TICK_GAP;
 
 /** From a value to its height, with the scale from `start` (its lowest) to `end` (its highest). */
 const heightOf = (scale: Scale, start: number, end: number): ((value: number) => number) => {
@@ -137,7 +137,7 @@ const secondOf = (data: Data, ask: Ask, sides: BothScales, start: number, end: n
 export const upright = (data: Data, ask: Ask, layer: Element): Frame => {
 	const line = lineOf(layer);
 	const [plot, shaped] = plotHeightOf(layer, ask.width);
-	const height = plot + NAMES_GAP + textHeight(layer, "tf-name");
+	const height = plot + NAMES_GAP + textHeight(layer, "tablechart-name");
 
 	// With series on the right, the numbers are on both sides; with the series of one side all off, on the side that is on.
 	const twoSided = (ask.right?.size ?? 0) > 0;
@@ -146,8 +146,8 @@ export const upright = (data: Data, ask: Ask, layer: Element): Frame => {
 	const axis = twoSided ? (leftOn.length || !rightOn.length ? "left" : "right") : ask.axis;
 
 	// Below zero, a column has its number under it, inside the plot. With two axes, their titles go above the plot.
-	const under = !ask.floats && reachOf(data, ask)[0] < 0 ? textHeight(layer, "tf-value") + 4 : 0;
-	const titles = both ? textHeight(layer, "tf-axis-title") + 4 : 0;
+	const under = !ask.floats && reachOf(data, ask)[0] < 0 ? textHeight(layer, "tablechart-value") + 4 : 0;
+	const titles = both ? textHeight(layer, "tablechart-axis-title") + 4 : 0;
 	const [start, end] = [plot - FLOOR - under - (ask.footroom ?? 0), Math.max(line * 1.4, ask.headroom ?? 0) + titles];
 
 	// Two axes take their steps from the height that the width asks for, as in the published library.
@@ -177,10 +177,10 @@ const SIDEWAYS_ASPECT = 0.5;
  * take only part of their row; and room for its name.
  */
 const rowHeightOf = (data: Data, ask: Ask, layer: Element): number => {
-	const bar = textHeight(layer, "tf-value") * 1.1;
+	const bar = textHeight(layer, "tablechart-value") * 1.1;
 	const count = data.series.length;
 	const band = count > 1 && !ask.stacked ? (bar * (count + 0.15 * (count - 1))) / 0.7 : ask.stacked ? bar / 0.58 : bar;
-	return Math.max(band, textHeight(layer, "tf-name") * 1.2);
+	return Math.max(band, textHeight(layer, "tablechart-name") * 1.2);
 };
 
 export const sideways = (data: Data, ask: Ask, layer: Element, gutter: number): Frame => {
@@ -189,15 +189,15 @@ export const sideways = (data: Data, ask: Ask, layer: Element, gutter: number): 
 	const height = bottom + (ask.axis ? line * 1.4 : 0);
 	const [low, high] = reachOf(data, ask);
 	const format = data.formats[0] ?? { prefix: "", suffix: "", decimals: 0 };
-	const roomAfter = textWidth(written(high, format), layer, "tf-value") + line;
+	const roomAfter = textWidth(written(high, format), layer, "tablechart-value") + line;
 	const end = ask.width - roomAfter;
 	const nice = niceScale(low, high, ask.width, line * STEP_ACROSS);
 	const tickText = tickTextOf(data, nice.ticks);
 	const scaleFor = (start: number) =>
-		ask.axis || ask.grid ? clearScale(low, high, nice, end - start, (value) => textWidth(tickText(value), layer, "tf-tick") + TICK_GAP) : bareScale(low, high, 1);
+		ask.axis || ask.grid ? clearScale(low, high, nice, end - start, (value) => textWidth(tickText(value), layer, "tablechart-tick") + TICK_GAP) : bareScale(low, high, 1);
 
 	// Below zero, a bar has its number before its end, apart from the bar and the names; the plot starts later only as far as that needs.
-	const needed = low < 0 ? textWidth(written(low, format), layer, "tf-value") + 2 * BAR_VALUE_GAP : 0;
+	const needed = low < 0 ? textWidth(written(low, format), layer, "tablechart-value") + 2 * BAR_VALUE_GAP : 0;
 	const share = (scale: Scale) => (low - scale.min) / (scale.max - scale.min);
 	const startFor = (scale: Scale) => Math.max(gutter, (needed + gutter - share(scale) * end) / (1 - share(scale)));
 	const start = startFor(scaleFor(gutter));

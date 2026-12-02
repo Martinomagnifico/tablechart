@@ -134,6 +134,8 @@ export default defineConfig(({ mode }) => {
 			// project's own library: its source while developing, its build otherwise.
 			// Exact names, so the additional types do not resolve inside the main entry.
 			alias: [
+				// The source imports its own stylesheet; the docs have a copy that skips the charts of the factory.
+				...(isDev ? [{ find: /^\.\.\/\.\.\/style\/tablechart\.scss$/, replacement: resolve(import.meta.dirname, 'src/assets/styles/_tablechart-source.scss') }] : []),
 				{
 					find: /^@martinomagnifico\/tablechart\/summary$/,
 					replacement: isDev

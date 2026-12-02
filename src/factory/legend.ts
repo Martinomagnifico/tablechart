@@ -21,7 +21,7 @@ export interface LegendAsk {
 
 /** The point of a sample, as large as on the chart, in the middle of the 36 by 12 sample. */
 const pointOf = (marker: Marker): string => {
-	const kind = `class="tf-sample-point${marker.open ? " tf-open" : ""}"`;
+	const kind = `class="tablechart-sample-point"${marker.open ? " data-open" : ""}`;
 	const corner = 3 * 1.2;
 	if (marker.shape === "none") return "";
 	if (marker.shape === "square") return `<rect ${kind} x="15.36" y="3.36" width="5.28" height="5.28"/>`;
@@ -32,17 +32,17 @@ const pointOf = (marker: Marker): string => {
 /** A line with its point, the point filled or open, as on the chart. */
 const lineSample = (marker: Marker & { line?: string | null }): SVGSVGElement => {
 	const svg = document.createElementNS(SVG, "svg");
-	svg.setAttribute("class", "tf-sample");
+	svg.setAttribute("class", "tablechart-sample");
 	svg.setAttribute("viewBox", "0 0 36 12");
 	svg.setAttribute("aria-hidden", "true");
 	const dashes = marker.line && SAMPLE_DASHES[marker.line] ? ` stroke-dasharray="${SAMPLE_DASHES[marker.line]}"${marker.line === "dash-dot" ? ' stroke-dashoffset="2"' : ""}` : "";
-	svg.innerHTML = `<path class="tf-sample-line" d="M0 6H36"${dashes}/>${pointOf(marker)}`;
+	svg.innerHTML = `<path class="tablechart-sample-line" d="M0 6H36"${dashes}/>${pointOf(marker)}`;
 	return svg;
 };
 
 export const makeLegend = ({ names, samples, toggles, press }: LegendAsk): HTMLElement => {
 	const legend = document.createElement("div");
-	legend.className = "tf-legend";
+	legend.className = "tablechart-legend";
 
 	if (!toggles) {
 		legend.setAttribute("aria-hidden", "true");

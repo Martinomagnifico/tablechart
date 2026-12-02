@@ -26,7 +26,7 @@ const NAMED: Record<string, [number, number, number, number]> = {
 
 const known = new Map<string, (time: number) => number>();
 
-/** The four numbers of a CSS ease, as for an SVG `<animate>`; null for `linear`. Anything unknown eases in and out. */
+/** The four numbers of a CSS ease; null for `linear`. Anything unknown eases in and out. */
 export const pointsOf = (css: string): number[] | null => {
 	if (css.trim() === "linear") return null;
 	const numbers = /^cubic-bezier\(([^)]+)\)$/.exec(css.trim())?.[1].split(",").map(Number);

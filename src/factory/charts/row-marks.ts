@@ -28,10 +28,10 @@ export const rowMarksOf = (frame: Frame, names: Text[], ask: RowMarksAsk): Segme
 	const marks = names.map((name): Segment => {
 		const place = ask.places[name.row];
 		const [x1, y1, x2, y2] = ask.across ? [from, place, ask.edge, place] : [place, from, place, ask.edge];
-		return { ...line(`row-mark|${name.row}`, "tf-row-mark", x1, y1, x2, y2, name.opacity), row: name.row };
+		return { ...line(`row-mark|${name.row}`, "tablechart-row-mark", x1, y1, x2, y2, name.opacity), row: name.row };
 	});
 
 	if (near) return marks;
-	const foot = ask.across ? line("foot", "tf-rule", from, frame.top, from, frame.bottom, ask.opacity) : line("foot", "tf-rule", frame.left, from, frame.right, from, ask.opacity);
+	const foot = ask.across ? line("foot", "tablechart-rule", from, frame.top, from, frame.bottom, ask.opacity) : line("foot", "tablechart-rule", frame.left, from, frame.right, from, ask.opacity);
 	return [foot, ...marks];
 };

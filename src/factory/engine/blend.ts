@@ -1,5 +1,5 @@
 // A mark between two scenes: every number goes from where it was to where it goes, the rest is as in the new scene.
-import type { Mark, Point, Text } from "../scene";
+import type { Mark, OverInk, Point, Text } from "../scene";
 import { anchoredEnds } from "./anchored";
 
 export const between = (from: number, to: number, progress: number): number => from + (to - from) * progress;
@@ -19,9 +19,34 @@ const share = (time: number, start: number, end: number): number => Math.min(Mat
 // A halo that comes is there before the marks under it reach its number.
 export const HALO_IN = 0.2;
 
-/** A halo that goes stays while the marks under it go, and fades over the last part of the time; one that comes, over the first. */
-export const haloAt = (from: number, to: number, time: number): number =>
-	between(from, to, to > from ? share(time, 0, HALO_IN) : share(time, 1 - FRAME_FADE, 1));
+// A number that goes onto a column or off it changes its colour over this first part of the time, and its halo with it.
+export const TURN_IN = 0.4;
+
+/** Whether a number that is seen at both ends goes onto a column or off it. */
+export const turns = (from: Text, to: Text): boolean => !!from.opacity && !!to.opacity && (from.over ?? 0) !== (to.over ?? 0);
+
+/** A halo that comes changes early, and so does one of a number that changes its colour over a column: over this first part of the time. */
+export const haloEarly = (from: Text, to: Text): number => (turns(from, to) ? TURN_IN : (to.halo ?? 0) > (from.halo ?? 0) ? HALO_IN : 0);
+
+/** A halo that goes stays while the marks under it go, and fades over the last part of the time; an early one, over the first. */
+export const haloAt = (from: number, to: number, time: number, early = to > from ? HALO_IN : 0): number =>
+	between(from, to, early ? share(time, 0, early) : share(time, 1 - FRAME_FADE, 1));
+
+/** Both ends with the colours over a column, if one has them; a number that comes or goes has the colour of the end where it is seen. */
+export const overEnds = (from: Text, to: Text): [Text, Text] => {
+	if (from.over === undefined && to.over === undefined) return [from, to];
+	const strength = (own: Text, other: Text): number => (own.opacity ? own : other).over ?? 0;
+	const inkOf = (own: Text, other: Text): OverInk | undefined => (own.over ? own.overInk : (other.overInk ?? own.overInk));
+	return [{ ...from, over: strength(from, to), overInk: inkOf(from, to) }, { ...to, over: strength(to, from), overInk: inkOf(to, from) }];
+};
+
+const overAt = (from: Text, to: Text, time: number): Pick<Text, "over" | "overInk"> => {
+	const [start, end] = overEnds(from, to);
+	if (end.over === undefined) return {};
+	const progress = share(time, 0, TURN_IN);
+	const mix = (name: keyof OverInk): number[] => (end.overInk?.[name] ?? []).map((value, channel) => between(start.overInk?.[name][channel] ?? value, value, progress));
+	return { over: between(start.over ?? 0, end.over, progress), overInk: end.overInk && { ink: mix("ink"), through: mix("through") } };
+};
 
 const textOpacity = (from: Text, to: Text, progress: number, time: number): number => {
 	const coming = to.opacity > from.opacity;
@@ -60,8 +85,8 @@ export const blend = (from: Mark, to: Mark, progress: number, time = progress): 
 	if (to.kind === "text" && from.kind === "text") {
 		const [x, y] = placeOf(from, to, progress);
 		const clip = from.clip && to.clip ? (to.clip.map((value, index) => between(from.clip?.[index] ?? value, value, progress)) as Text["clip"]) : to.clip;
-		const halo = from.halo === undefined && to.halo === undefined ? undefined : haloAt(from.halo ?? 0, to.halo ?? 0, time);
-		return { ...to, opacity: textOpacity(from, to, progress, time), x, y, clip, halo };
+		const halo = from.halo === undefined && to.halo === undefined ? undefined : haloAt(from.halo ?? 0, to.halo ?? 0, time, haloEarly(from, to));
+		return { ...to, opacity: textOpacity(from, to, progress, time), x, y, clip, halo, ...overAt(from, to, time) };
 	}
 
 	const opacity = between(from.opacity, to.opacity, progress);

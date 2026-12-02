@@ -42,7 +42,7 @@ export const edgeInks = (figure: HTMLElement, layer: HTMLElement, svg: SVGSVGEle
 	const inks = Array.from({ length: count }, (_one, series): Colour | null => {
 		probe.setAttribute("style", inkOf(series));
 		const own = getComputedStyle(probe).getPropertyValue("--tablechart-bar-border-color").trim();
-		const fill = over(resolve(probe, "var(--tf-ink)"), surface).slice(0, 3);
+		const fill = over(resolve(probe, "var(--_color)"), surface).slice(0, 3);
 		fills.push(fill);
 		const needed = automatic && contrastOf(method, fill, surface) < method.part;
 		const colour = own ? resolve(probe, own).slice(0, 3) : needed ? edgeShade([fill], text, surface, method) : null;
@@ -58,7 +58,7 @@ export const edgeInks = (figure: HTMLElement, layer: HTMLElement, svg: SVGSVGEle
 /** The baseline at 4.5:1 (or Lc 60), at least as clear as the clearest edge and as wide, measured on a rule in the drawing. */
 const ruleStyle = (svg: SVGSVGElement, surface: number[], least: number, width: number, figure: HTMLElement): string => {
 	const rule = document.createElementNS("http://www.w3.org/2000/svg", "line");
-	rule.setAttribute("class", "tf-rule");
+	rule.setAttribute("class", "tablechart-rule");
 	svg.append(rule);
 	const style = getComputedStyle(rule);
 	const opacity = Number.parseFloat(style.strokeOpacity) * Number.parseFloat(style.opacity);

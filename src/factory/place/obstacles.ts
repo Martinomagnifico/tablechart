@@ -1,7 +1,7 @@
 // What a number must not cover: the points and bars that can be seen, and the lines over columns as small pieces along them.
 import type { Box } from "../../js/layout/collision";
 import { overlaps } from "../../js/layout/collision";
-import type { Point, Scene, Text } from "../scene";
+import { isInside, type Point, type Scene, type Text } from "../scene";
 import { boxAt } from "./fit";
 
 /** Where a line goes: a height per row, the rows without a value, and its series. */
@@ -48,11 +48,12 @@ const piecesOf = (line: LinePath, room: number): Box[] => {
 export const crossesLines = (box: Box, lines: LinePath[], own?: number): boolean =>
 	lines.some((line) => piecesOf(line, line.series !== undefined && line.series === own ? OWN_ROOM : ROOM).some((piece) => overlaps(piece, box)));
 
-/** Points and bars; over columns, the numbers inside them that do not move instead of the bars. */
+/** Points, bars and names at the ends of lines; over columns, the numbers inside them that do not move instead of the bars. */
 export const obstaclesOf = (scene: Scene, overColumns: boolean, widthOf: (text: Text) => number, line: number, leading = 0): Box[] =>
 	scene.marks.flatMap((mark): Box[] => {
 		if (!mark.opacity) return [];
 		if (mark.kind === "point") return [pointBox(mark, leading)];
-		if (mark.kind === "text" && overColumns && mark.style.includes("--tf-inside") && !mark.places) return [boxAt(mark.x, mark.y, widthOf(mark), line)];
+		if (mark.kind === "text" && overColumns && isInside(mark) && !mark.places) return [boxAt(mark.x, mark.y, widthOf(mark), line)];
+		if (mark.kind === "text" && mark.class.startsWith("tablechart-end-name")) return [boxAt(mark.x, mark.y, widthOf(mark), line)];
 		return mark.kind === "box" && !overColumns && mark.width > 0 && mark.height > 0 ? [[mark.x, mark.y, mark.width, mark.height]] : [];
 	});

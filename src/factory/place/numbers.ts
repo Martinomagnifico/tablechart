@@ -1,7 +1,7 @@
 // Where each number goes, for every chart type: the first of its places that covers no point, bar or number placed before it.
 // A number with no such place is left out.
 import { avoidCollisions, type Box } from "../../js/layout/collision";
-import type { Mark, Place, Scene, Text } from "../scene";
+import { isInside, type Mark, type Place, type Scene, type Text } from "../scene";
 import { boxAt, GAP, leftOut, stepOf } from "./fit";
 import { crossesLines, type LinePath, obstaclesOf } from "./obstacles";
 
@@ -14,6 +14,9 @@ export interface PlaceAsk {
 
 	/** The lines that a number with a choice keeps clear of; its own line only where its digits would touch it. */
 	lines?: LinePath[];
+
+	/** The scene of the whole chart: a number with a choice tries its place beside its point from there first. */
+	whole?: Scene | null;
 }
 
 // The share of the height of a line of text that its digits take, in the middle.
@@ -23,10 +26,31 @@ const DIGITS = 0.7;
 const NOWHERE: Box = [Number.NEGATIVE_INFINITY, 0, 0, 0];
 
 // A number inside a part of a stack is already only there if it fits; one under a line has its places.
-const inside = (text: Text): boolean => text.style.includes("--tf-inside");
-const decided = (text: Text): boolean => inside(text) && !text.places;
+const decided = (text: Text): boolean => isInside(text) && !text.places;
 
 const placesOf = (text: Text): Place[] => text.places ?? [{ x: text.x, y: text.y }];
+
+/**
+ * The places of numbers with a choice, with the place each had beside its point in `whole` first, if it differs: a number that
+ * reads well there does not move sideways because the marks around it changed. Not for numbers that line up, which move together.
+ */
+const keptPlaces = (numbers: Text[], whole: Scene | null | undefined): Text[] => {
+	const offsets = new Map<string, [number, number]>();
+
+	for (const mark of whole?.marks ?? []) {
+		if (mark.kind === "text" && mark.places && mark.anchor && mark.opacity > 0) offsets.set(mark.key, [mark.x - mark.anchor[0], mark.y - mark.anchor[1]]);
+	}
+
+	return numbers.map((text) => {
+		const offset = offsets.get(text.key);
+		if (!offset || !text.places || !text.anchor || text.lineUp) return text;
+		const kept: Place = { x: text.anchor[0] + offset[0], y: text.anchor[1] + offset[1] };
+		const same = (place: Place) => Math.abs(place.x - kept.x) < 0.5 && Math.abs(place.y - kept.y) < 0.5;
+		const at = text.places.findIndex(same);
+		if (at === 0) return text;
+		return { ...text, places: [at > 0 ? text.places[at] : kept, ...text.places.filter((_place, index) => index !== at)] };
+	});
+};
 
 // The series of a number, from its key such as `value|1|4`; the totals of stacks are a group of their own.
 const seriesOf = (mark: Mark): string => (mark.key.startsWith("total|") ? "total" : mark.key.split("|")[1]);
@@ -65,8 +89,10 @@ const thinned = (numbers: Text[], boxOf: (text: Text, place: Place) => Box): Set
  * together, where they can, once one of them cannot have its first.
  */
 export const placeNumbers = (scene: Scene, ask: PlaceAsk): Scene => {
-	const numbers = scene.marks.filter((mark): mark is Text => mark.kind === "text" && mark.class === "tf-value" && mark.opacity > 0 && !decided(mark));
-	if (!numbers.length) return scene;
+	const shown = scene.marks.filter((mark): mark is Text => mark.kind === "text" && mark.class === "tablechart-value" && mark.opacity > 0 && !decided(mark));
+	if (!shown.length) return scene;
+	const numbers = keptPlaces(shown, ask.whole);
+	const numberOf = new Map<Mark, Text>(shown.map((text, index) => [text, numbers[index]]));
 
 	const boxOf = (text: Text, place: Place): Box => boxAt(place.x, place.y, ask.widthOf(text), ask.line);
 	const out = thinned(numbers, boxOf);
@@ -121,9 +147,10 @@ export const placeNumbers = (scene: Scene, ask: PlaceAsk): Scene => {
 	return {
 		...scene,
 		marks: scene.marks.map((mark): Mark => {
-			if (mark.kind !== "text" || (!out.has(mark) && !places.has(mark))) return mark;
-			const place = places.get(mark);
-			return place ? { ...mark, x: place.x, y: place.y, anchor: place.anchor ?? mark.anchor } : leftOut(mark);
+			const text = numberOf.get(mark);
+			if (!text || (!out.has(text) && !places.has(text))) return mark;
+			const place = places.get(text);
+			return place ? { ...text, x: place.x, y: place.y, anchor: place.anchor ?? text.anchor } : leftOut(text);
 		}),
 	};
 };

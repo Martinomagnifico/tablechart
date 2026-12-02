@@ -11,7 +11,7 @@ export const checkAlike = (figure: HTMLElement, layer: HTMLElement, names: strin
 	const groups = names.map((name, series) => {
 		probe.setAttribute("style", inkOf(series));
 		const pattern = patterns?.[series] ?? "none";
-		return { name, colour: resolve(probe, "var(--tf-ink)"), pattern, patterned: pattern !== "none" };
+		return { name, colour: resolve(probe, "var(--_color)"), pattern, patterned: pattern !== "none" };
 	});
 
 	probe.remove();

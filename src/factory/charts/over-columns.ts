@@ -1,7 +1,7 @@
 // A number of a line over columns: the colour of the numbers inside the column it is in, or a halo where it reaches one.
-import type { Text } from "../scene";
+import type { OverInk, Text } from "../scene";
 
-type Rect = { x: number; y: number; width: number; height: number; series: number };
+type Rect = { x: number; y: number; width: number; height: number; series: number; row: number };
 
 /** The column a box at `x` and `y` is fully inside, if any, and whether it reaches a column at all. */
 const columnAt = (x: number, y: number, [width, height]: [number, number], columns: Rect[]): { holder?: Rect; reaches: boolean } => {
@@ -15,12 +15,12 @@ const columnAt = (x: number, y: number, [width, height]: [number, number], colum
  * A number of a line over a column, as in the published library: one inside a column, off the line, gets the colour of a number
  * inside that column (with `textcolor`); one that reaches a column, or without that colour, gets a halo in the background colour.
  */
-export const overColumns = (texts: Text[], columns: Rect[], inks: string[] | undefined, halos: boolean, size: (text: Text) => [number, number]): Text[] =>
+export const overColumns = (texts: Text[], columns: Rect[], inks: OverInk[][] | undefined, halos: boolean, size: (text: Text) => [number, number]): Text[] =>
 	texts.map((text) => {
 		if (!text.opacity) return text;
 		const { holder, reaches } = columnAt(text.x, text.y, size(text), columns);
-		const ink = holder && inks?.[holder.series];
-		if (ink) return { ...text, style: `${text.style} --tf-over: 1; --_ink: ${ink};` };
+		const overInk = holder && inks?.[holder.series]?.[holder.row];
+		if (overInk) return { ...text, over: 1, overInk, data: { place: "over" } };
 		return reaches && halos ? { ...text, halo: 1 } : text;
 	});
 

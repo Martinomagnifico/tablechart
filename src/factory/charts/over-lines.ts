@@ -58,7 +58,7 @@ export const overLines = (data: Data, ask: Ask, over: OverAsk, layer: Element): 
 
 		const drawn = drawnLine(look, ask.smooth);
 		if (!off && !ask.empty) marks.paths.push(...drawn);
-		marks.halos.push({ ...line, key: `halo|${one}`, class: "tf-halo", style: look.style, opacity: off || !halos.line ? 0 : 1 });
+		marks.halos.push({ ...line, key: `halo|${one}`, class: "tablechart-halo", data: { kind: "line" }, style: look.style, opacity: off || !halos.line ? 0 : 1 });
 		marks.lines.push(line);
 
 		// The first line has the first marker, as on a line chart.
@@ -67,14 +67,14 @@ export const overLines = (data: Data, ask: Ask, over: OverAsk, layer: Element): 
 		values.forEach((value, row) => {
 			const shown = value !== null && !off && !ask.empty && !ask.waiting?.(one, row);
 			const point = pointOf(look, row, marker, radius, shown ? 1 : 0);
-			marks.halos.push({ ...point, key: `point-halo|${one}|${row}`, class: "tf-halo tf-halo-point", opacity: halos.point ? point.opacity : 0 });
+			marks.halos.push({ ...point, key: `point-halo|${one}|${row}`, class: "tablechart-halo", data: { kind: "point" }, opacity: halos.point ? point.opacity : 0 });
 			marks.lines.push(point);
 
 			// Its number above its point, or below it where that is taken, as on a line chart with several lines; before the numbers inside the columns.
 			const sides: Side[] = (value ?? 0) < 0 ? ["below", "above"] : ["above", "below"];
 			const text = written(value ?? 0, data.formats[one]);
 			const turn = turnAt(values, row);
-			const number = { text, sides, gap, width: textWidth(text, layer, "tf-value"), height: over.numberHeight, opacity: shown ? 1 : 0, turn, drawn, lowest: over.baseline };
+			const number = { text, sides, gap, width: textWidth(text, layer, "tablechart-value"), height: over.numberHeight, opacity: shown ? 1 : 0, turn, drawn, lowest: over.baseline };
 			marks.texts.push({ ...pointNumberOf(look, row, number), rank: turn ? 0.5 : 1 });
 		});
 	}

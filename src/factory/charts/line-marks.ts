@@ -45,8 +45,9 @@ export interface LineLook {
 export const lineOf = (look: LineLook, dash: string, opacity: number): Run => ({
 	kind: "run",
 	key: `line|${look.series}`,
-	class: "tf-line",
+	class: "tablechart-series",
 	row: 0,
+	source: { series: look.series },
 	xs: look.xs,
 	tops: look.tops,
 	bottoms: null,
@@ -62,7 +63,9 @@ export const lineOf = (look: LineLook, dash: string, opacity: number): Run => ({
 export const pointOf = (look: LineLook, row: number, marker: Marker, radius: number, opacity: number): Point => ({
 	kind: "point",
 	key: `point|${look.series}|${row}`,
-	class: marker.open ? "tf-point tf-open" : "tf-point",
+	source: { series: look.series, row },
+	class: "tablechart-point",
+	data: marker.open ? { open: "" } : undefined,
 	style: look.style,
 	row,
 	x: look.xs[row],
@@ -109,5 +112,5 @@ export const pointNumberOf = (look: LineLook, row: number, number: PointNumber):
 	const all = anglePlaces({ ...number, ...around, point: [x, top] });
 	const places = all.filter((place) => place.y + number.height / 2 <= number.lowest);
 	const [y, choice] = [places[0]?.y ?? top, places.length > 1 ? { places, rank: number.turn ? 0.5 : 1 } : {}];
-	return { ...textMark(`value|${look.series}|${row}`, row, x, y, number.text, number.opacity), stay: look.stay, anchor: [x, top], ...choice };
+	return { ...textMark(`value|${look.series}|${row}`, row, x, y, number.text, number.opacity), stay: look.stay, anchor: [x, top], source: { series: look.series, row }, ...choice };
 };

@@ -15,8 +15,8 @@ import { rowsAndAxes, sceneIn } from "./rows-and-axes";
 
 export const barScene = (table: Data, ask: Ask, layer: Element, across: boolean): Scene => {
 	const data = compact(table, ask, groupSizeOf(table.names.length, table.series.length, across ? null : ask.width));
-	const gutter = across ? data.names.reduce((widest, name) => Math.max(widest, textWidth(name, layer, "tf-name")), 0) + 12 : 0;
-	const height = textHeight(layer, "tf-value");
+	const gutter = across ? data.names.reduce((widest, name) => Math.max(widest, textWidth(name, layer, "tablechart-name")), 0) + 12 : 0;
+	const height = textHeight(layer, "tablechart-value");
 
 	// A line over the columns has its numbers above its points, with room for them above the plot.
 	const headroom = ask.lines?.size ? { headroom: overHeadroom(height) } : {};
@@ -74,9 +74,9 @@ export const barScene = (table: Data, ask: Ask, layer: Element, across: boolean)
 			const size = gone ? 0 : thickness;
 			const cut = stackGap && covered(series, row) ? stackGap : 0;
 			const pattern = ask.patterns?.[series];
-			const style = pattern ? `${inkOf(series)} --tf-pattern: url(#${pattern});` : inkOf(series);
+			const style = pattern ? `${inkOf(series)} --_pattern: url(#${pattern});` : inkOf(series);
 			const box = snapBox(boxOf(across, at, from, to, place, size, cut), across, snapValue, snapAcross);
-			boxes.push({ kind: "box", key: `bar|${series}|${row}`, class: "tf-box", style, row, opacity: gone ? 0 : 1, ...box });
+			boxes.push({ kind: "box", key: `bar|${series}|${row}`, class: "tablechart-bar", style, row, source: { series, row }, opacity: gone ? 0 : 1, ...box });
 
 			// Before the build, or the step of its row, no edge shows, also not the end line of a flat stack; it comes as its part grows.
 			const waits = ask.empty || rowWaits(ask, data.series.length, row);
@@ -96,17 +96,17 @@ export const barScene = (table: Data, ask: Ask, layer: Element, across: boolean)
 	const over = rule ? axes.over.map((mark) => (mark.key === "rule" ? { ...mark, style: `${mark.style} ${rule}`.trim() } : mark)) : axes.over;
 
 	// A number of a line over the columns takes its other side only inside one column or clear of them.
-	const columns = boxes.flatMap((box) => (box.opacity > 0 && box.height > 0 ? [{ ...box, series: Number(box.key.split("|")[1]) }] : []));
+	const columns = boxes.flatMap((box) => (box.opacity > 0 && box.height > 0 ? [{ ...box, series: box.source?.series ?? 0, row: box.row }] : []));
 	const size = (text: Text): [number, number] => [textWidth(text.text, layer, text.class), height];
 	const lineTexts = lined ? placesOverColumns(lines.texts, columns, size) : lines.texts;
 
 	const marks: Mark[] = [...axes.under, ...rowMarks, ...boxes, ...edges, ...over, ...lines.halos, ...lines.lines, ...texts, ...lineTexts, ...axes.texts, ...names];
 	const widthOf = (text: Text) => textWidth(text.text, layer, text.class) * (text.fit ?? 1);
-	const scene = sceneIn(frame, marks, { widthOf, line: height * (fit || 1), overColumns: lined, lines: lines.paths });
+	const scene = sceneIn(frame, marks, { widthOf, line: height * (fit || 1), overColumns: lined, lines: lines.paths, whole: ask.whole });
 	if (!lined) return scene;
 
 	// Once placed, a number of a line over the columns gets the colour of the numbers inside the column it is in, or a halo.
 	const ofLines = new Set(lines.texts.map((text) => text.key));
-	const placed = new Map(overColumns(scene.marks.filter((mark): mark is Text => ofLines.has(mark.key)), columns, ask.inks, ask.halos ?? true, size).map((text) => [text.key, text]));
+	const placed = new Map(overColumns(scene.marks.filter((mark): mark is Text => ofLines.has(mark.key)), columns, ask.overInks, ask.halos ?? true, size).map((text) => [text.key, text]));
 	return { ...scene, marks: scene.marks.map((mark) => placed.get(mark.key) ?? mark) };
 };

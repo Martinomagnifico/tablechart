@@ -49,7 +49,7 @@ const shown = (part: Part | undefined): part is Part => !!part && part.opacity >
 
 const segment = (key: string, ink: number[], width: number, row: number, opacity: number, across: boolean, [v1, c1, v2, c2]: Line): Segment => {
 	const [x1, y1, x2, y2] = across ? [v1, c1, v2, c2] : [c1, v1, c2, v2];
-	return { kind: "segment", key, class: "tf-edge", style: `--_edge-width: ${width}px;`, ink, row, opacity, x1, y1, x2, y2 };
+	return { kind: "segment", key, class: "tablechart-edge", style: `--_edge-width: ${width}px;`, ink, row, opacity, x1, y1, x2, y2 };
 };
 
 /**

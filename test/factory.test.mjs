@@ -2,6 +2,7 @@
 //
 //   node test/factory.test.mjs
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { createServer } from "vite";
 
 // A clock that moves only when the test says so.
@@ -18,10 +19,11 @@ const tick = (now) => {
 };
 
 const vite = await createServer({ configFile: false, logLevel: "error", server: { middlewareMode: true }, appType: "custom" });
-const { blend, haloAt, sameMark } = await vite.ssrLoadModule("/src/factory/engine/blend.ts");
+const { blend, FRAME_FADE, HALO_IN, haloAt, haloEarly, sameMark, TEXT_IN, TURN_IN } = await vite.ssrLoadModule("/src/factory/engine/blend.ts");
 const { mover } = await vite.ssrLoadModule("/src/factory/engine/mover.ts");
+const { withRowClasses } = await vite.ssrLoadModule("/src/factory/scene.ts");
 const { stagger } = await vite.ssrLoadModule("/src/factory/engine/stagger.ts");
-const { pathBetween } = await vite.ssrLoadModule("/src/factory/render/smil.ts");
+const { pathBetween } = await vite.ssrLoadModule("/src/factory/render/path-moves.ts");
 const { staggeredTime, risingTime, sweepTime } = await vite.ssrLoadModule("/src/factory/timing.ts");
 const { sweepOf } = await vite.ssrLoadModule("/src/factory/engine/sweep.ts");
 const { withLineStyles } = await vite.ssrLoadModule("/src/factory/line-styles.ts");
@@ -48,6 +50,7 @@ const { bothScales, numberedFor, askOf } = await vite.ssrLoadModule("/src/factor
 const { formatOf, written } = await vite.ssrLoadModule("/src/factory/format.ts");
 const { cellSlot, waitingAt, legendWaits } = await vite.ssrLoadModule("/src/factory/steps/plan.ts");
 const { stepBars, stepLines } = await vite.ssrLoadModule("/src/factory/engine/step-move.ts");
+const { throughOf } = await vite.ssrLoadModule("/src/factory/ink.ts");
 const { overColumns } = await vite.ssrLoadModule("/src/factory/charts/over-columns.ts");
 const { lineSeriesOf } = await vite.ssrLoadModule("/src/factory/mixed.ts");
 const { compact, compactRuns, groupSizeOf, lineGroupSizeOf, MOST_BOXES } = await vite.ssrLoadModule("/src/factory/charts/compact.ts");
@@ -115,7 +118,7 @@ const tests = {
 	},
 
 	"numbers with a choice place per row, the highest first, on the other side where the first is taken": () => {
-		const number = (series, top) => ({ ...text(`value|${series}|0`, 50, top - 15, { class: "tf-value", anchor: [50, top] }), places: [{ x: 50, y: top - 15 }, { x: 50, y: top + 15 }] });
+		const number = (series, top) => ({ ...text(`value|${series}|0`, 50, top - 15, { class: "tablechart-value", anchor: [50, top] }), places: [{ x: 50, y: top - 15 }, { x: 50, y: top + 15 }] });
 		const placed = placeNumbers({ ...scene(number(1, 48), number(0, 40), number(2, 56)), width: 200, height: 200 }, { widthOf: () => 10, line: 10 });
 		assert.deepEqual(placed.marks.map((mark) => (mark.opacity ? mark.y : null)), [63, 25, 41]);
 	},
@@ -130,7 +133,7 @@ const tests = {
 	"a legend inside goes in the first free corner, and the gridlines stop at it": () => {
 		const plot = { left: 0, top: 0, right: 200, bottom: 100 };
 		const tall = box("bar", 0, 100, { x: 0, width: 30 });
-		const grid = { ...base, kind: "segment", key: "grid|20", class: "tf-grid", x1: 0, y1: 20, x2: 200, y2: 20, span: true };
+		const grid = { ...base, kind: "segment", key: "grid|20", class: "tablechart-grid", x1: 0, y1: 20, x2: 200, y2: 20, span: true };
 		const chart = { width: 200, height: 100, plot, marks: [tall, grid] };
 		const spot = spotOf(chart, [40, 20], 8, CORNERS, () => [10, 10]);
 		assert.equal(spot.corner, "top right");
@@ -194,7 +197,7 @@ const tests = {
 		assert.equal(pathBetween("M0,100L50,100", "M0,20L50,60L90,10", 0.4), "M0,100L50,100");
 	},
 	"a gridline that comes starts with the ends the other gridlines had, and one that goes ends with their new ends": () => {
-		const grid = (key, y, x1, opacity = 1) => ({ ...base, kind: "segment", key, class: "tf-grid", x1, y1: y, x2: 100, y2: y, opacity, span: true });
+		const grid = (key, y, x1, opacity = 1) => ({ ...base, kind: "segment", key, class: "tablechart-grid", x1, y1: y, x2: 100, y2: y, opacity, span: true });
 		const { driver, mark } = recorded();
 		driver.go(scene(grid("grid|0", 90, 0), grid("grid|50", 50, 0)));
 		driver.go(scene(grid("grid|0", 90, 30), grid("grid|25", 70, 30)), null, { duration: 100 });
@@ -207,7 +210,7 @@ const tests = {
 		assert.equal(mark("grid|25").x1, 30);
 	},
 	"a short mark of an axis that comes fades in at its own place, not at the ends of another mark": () => {
-		const axisMark = (key, x1, opacity = 1) => ({ ...base, kind: "segment", key, class: "tf-axis", x1, y1: 50, x2: x1 + 4, y2: 50, opacity });
+		const axisMark = (key, x1, opacity = 1) => ({ ...base, kind: "segment", key, class: "tablechart-axis", x1, y1: 50, x2: x1 + 4, y2: 50, opacity });
 		const { driver, mark } = recorded();
 		driver.go(scene(axisMark("mark|20", 30)));
 		driver.go(scene(axisMark("mark|20", 30), axisMark("mark|right|20", 400)), null, { duration: 100 });
@@ -276,6 +279,34 @@ const tests = {
 		const at = (...ask) => Math.round(haloAt(...ask) * 100) / 100;
 		assert.deepEqual([at(1, 0, 0.3), at(1, 0, 0.7), at(1, 0, 1)], [1, 0.5, 0]);
 		assert.deepEqual([at(0, 1, 0.1), at(0, 1, 0.2)], [0.5, 1]);
+	},
+	"the class of a row of the table is on the marks of that row only": () => {
+		const marks = [{ class: "tablechart-bar", source: { series: 0, row: 1 } }, { class: "tablechart-series", source: { series: 0 } }];
+		const scene = withRowClasses({ marks }, [[], ["granny"]]);
+		assert.deepEqual(scene.marks.map((mark) => mark.class), ["tablechart-bar granny", "tablechart-series"]);
+	},
+	"the CSS driver fades texts and halos at the same shares of a move as the JavaScript driver": () => {
+		const css = readFileSync(new URL("../src/factory/factory.css", import.meta.url), "utf8");
+		const share = (value) => String(Math.round(value * 100) / 100);
+		const fade = (length, wait) => `calc(var(--_time) * ${share(length)}) linear ${wait ? `calc(var(--_wait) + var(--_time) * ${share(wait)})` : "var(--_wait)"}`;
+		const [start, end] = TEXT_IN;
+		for (const rule of [fade(end - start, start), fade(FRAME_FADE, 1 - FRAME_FADE), fade(FRAME_FADE, 0), fade(HALO_IN, 0), fade(TURN_IN, 0)]) assert.ok(css.includes(rule), rule);
+	},
+	"a halo goes early with a number that changes its colour, as over a column": () => {
+		const [halo, over] = [{ halo: 1, opacity: 1 }, { halo: 0, opacity: 1, over: 1 }];
+		assert.deepEqual([haloEarly(halo, over), haloEarly(over, halo), haloEarly(halo, { ...over, over: 0 })], [TURN_IN, TURN_IN, 0]);
+	},
+	"a number that goes onto a column moves to its colour and back, and one that comes there has it at once": () => {
+		const overInk = { ink: [255, 255, 255], through: [0, 80, 0] };
+		const [free, held] = [text("a", 0, 0), text("a", 0, 0, { over: 1, overInk })];
+		assert.deepEqual([blend(free, held, 0.5, TURN_IN / 2).over, blend(held, free, 0.5, TURN_IN / 2).over, blend(held, free, 0.9, TURN_IN).over], [0.5, 0.5, 0]);
+		assert.deepEqual(blend(held, free, 0.1).overInk, overInk);
+		assert.deepEqual([blend({ ...free, opacity: 0 }, held, 0.1).over, blend(held, { ...free, opacity: 0 }, 0.1).over], [1, 1]);
+	},
+	"a number passes the colour of its column only where that is between its two colours": () => {
+		const [black, white, green, yellow] = [[0, 0, 0], [255, 255, 255], [0, 90, 60], [255, 230, 120]];
+		assert.deepEqual([throughOf(black, green, white), throughOf(white, green, black)], [green, green]);
+		assert.notDeepEqual(throughOf([40, 40, 40], yellow, black), yellow);
 	},
 	"the bottom of an area blends with its top": () => {
 		const halfway = blend(run("a", [0, 0], { bottoms: [10, 10] }), run("a", [20, 20], { bottoms: [30, 30] }), 0.5);
@@ -425,9 +456,9 @@ const tests = {
 		assert.deepEqual(bottom, top);
 	},
 	"a number that covers a point or an earlier number is left out; one inside a stack part stays": () => {
-		const number = (key, x, more = {}) => ({ ...base, kind: "text", class: "tf-value", key, x, y: 50, text: "10", ...more });
+		const number = (key, x, more = {}) => ({ ...base, kind: "text", class: "tablechart-value", key, x, y: 50, text: "10", ...more });
 		const point = { ...base, kind: "point", key: "point|0|0", x: 200, y: 50, size: 4, shape: "circle" };
-		const kept = placeNumbers(scene(number("value|0|0", 20), number("value|1|0", 25), number("value|0|1", 200), number("value|1|1", 205, { style: "--tf-inside: 1;" }), point), { widthOf: () => 16, line: 12 });
+		const kept = placeNumbers(scene(number("value|0|0", 20), number("value|1|0", 25), number("value|0|1", 200), number("value|1|1", 205, { data: { place: "inside" } }), point), { widthOf: () => 16, line: 12 });
 		const shown = kept.marks.filter((mark) => mark.kind === "text" && mark.opacity).map((mark) => mark.key);
 		assert.deepEqual(shown, ["value|0|0", "value|1|1"]);
 	},
@@ -577,7 +608,7 @@ const tests = {
 	},
 
 	"an edge changes its colour with the move": () => {
-		const line = (ink, opacity = 1) => ({ kind: "segment", key: "edge|1|0|tip", class: "tf-edge", style: "", row: 0, opacity, x1: 0, y1: 0, x2: 10, y2: 0, ink });
+		const line = (ink, opacity = 1) => ({ kind: "segment", key: "edge|1|0|tip", class: "tablechart-edge", style: "", row: 0, opacity, x1: 0, y1: 0, x2: 10, y2: 0, ink });
 		assert.deepEqual(blend(line([255, 255, 255]), line([100, 50, 0]), 0.5).ink, [177.5, 152.5, 127.5]);
 	},
 
@@ -629,24 +660,32 @@ const tests = {
 
 	"a number inside a column takes its first free place, clear of lines and numbers, and is left out with none": () => {
 		const line = (y) => ({ xs: [0, 200], tops: [y, y], gaps: [false, false] });
-		const number = (key, x, more = {}) => ({ ...text(key, x, 20), class: "tf-value", style: "--tf-inside: 1;", places: [{ x, y: 20 }, { x, y: 80 }], ...more });
+		const number = (key, x, more = {}) => ({ ...text(key, x, 20), class: "tablechart-value", data: { place: "inside" }, places: [{ x, y: 20 }, { x, y: 80 }], ...more });
 		const placed = (marks, lines = []) => placeNumbers({ ...scene(...marks), width: 200, height: 100 }, { widthOf: () => 10, line: 10, lines }).marks.map((mark) => (mark.opacity ? mark.y : null));
 		assert.deepEqual(placed([number("value|0|0", 50)], [line(20)]), [80]);
-		assert.deepEqual(placed([text("value|1|0", 50, 20, { class: "tf-value" }), number("value|0|0", 50)]), [20, 80]);
+		assert.deepEqual(placed([text("value|1|0", 50, 20, { class: "tablechart-value" }), number("value|0|0", 50)]), [20, 80]);
 		assert.deepEqual(placed([number("value|0|0", 50)], [line(20), line(80)]), [null]);
 	},
 
+	"a number keeps its place beside its point from the whole chart, if it is free there": () => {
+		const number = (more) => text("value|0|0", 50, 20, { class: "tablechart-value", anchor: [50, 30], places: [{ x: 50, y: 20 }, { x: 50, y: 40 }], ...more });
+		const whole = scene(number({ y: 60, anchor: [50, 50] }));
+		const placed = (lines = []) => placeNumbers({ ...scene(number()), width: 200, height: 100 }, { widthOf: () => 10, line: 10, lines, whole }).marks[0].y;
+		assert.equal(placed(), 40);
+		assert.equal(placed([{ xs: [0, 200], tops: [40, 40], gaps: [false, false] }]), 20);
+	},
+
 	"numbers that line up go to their second place together once one cannot have its first": () => {
-		const number = (key, x) => ({ ...text(key, x, 20), class: "tf-value", style: "--tf-inside: 1;", places: [{ x, y: 20 }, { x, y: 80 }], lineUp: "inside" });
+		const number = (key, x) => ({ ...text(key, x, 20), class: "tablechart-value", data: { place: "inside" }, places: [{ x, y: 20 }, { x, y: 80 }], lineUp: "inside" });
 		const crossing = { xs: [0, 40], tops: [20, 20], gaps: [false, false] };
 		const kept = placeNumbers({ ...scene(number("value|0|0", 20), number("value|0|1", 120)), width: 200, height: 100 }, { widthOf: () => 10, line: 10, lines: [crossing] });
 		assert.deepEqual(kept.marks.map((mark) => mark.y), [80, 80]);
 	},
 
 	"a number of a line inside a column gets its inside colour; one that reaches a column a halo": () => {
-		const column = { x: 0, y: 50, width: 40, height: 50, series: 0 };
-		const [held, reaching, free] = overColumns([text("value|1|0", 20, 70), text("value|1|1", 20, 50), text("value|1|2", 80, 20)], [column], ["#fff"], true, () => [10, 10]);
-		assert.ok(held.style.includes("--_ink: #fff"));
+		const column = { x: 0, y: 50, width: 40, height: 50, series: 0, row: 0 };
+		const [held, reaching, free] = overColumns([text("value|1|0", 20, 70), text("value|1|1", 20, 50), text("value|1|2", 80, 20)], [column], [[{ ink: [255, 255, 255], through: [0, 80, 0] }]], true, () => [10, 10]);
+		assert.deepEqual([held.over, held.overInk.ink, held.data.place], [1, [255, 255, 255], "over"]);
 		assert.equal(reaching.halo, 1);
 		assert.equal(free.style, "");
 	},

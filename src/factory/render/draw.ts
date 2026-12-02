@@ -1,7 +1,8 @@
 // Puts a scene on the page: each mark has one element, found again by its key, and only what changed is written.
-import type { Mark, Point, Scene, Text } from "../scene";
+import { HALO_IN } from "../engine/blend";
+import type { Mark, Point, Run, Scene, Text } from "../scene";
 import { arcPath, runPath } from "./paths";
-import { animateValue, stopAnimations } from "./smil";
+import { moveValue, stopMoves } from "./path-moves";
 
 const SVG = "http://www.w3.org/2000/svg";
 
@@ -21,11 +22,21 @@ const tagOf = (mark: Mark): string => (mark.kind === "point" && mark.shape !== "
 const elements = new WeakMap<SVGSVGElement, Map<string, Element>>();
 const written = new WeakMap<Element, Mark>();
 
+// The gradient of each area that fades towards zero, and how many were made, for their ids.
+const fades = new WeakMap<Element, Element>();
+let fadeCount = 0;
+
 // The style of a mark as written, so a new one, such as names that get smaller, replaces it.
 const styles = new WeakMap<Element, string>();
 
-const make = (mark: Mark): Element =>
-	mark.kind === "text" ? document.createElement("div") : document.createElementNS(SVG, tagOf(mark));
+/** An element for `mark`, with the series and the row it shows, counted from 1 as in the published library. */
+const make = (mark: Mark): Element => {
+	const element = mark.kind === "text" ? document.createElement("div") : document.createElementNS(SVG, tagOf(mark));
+	const { series, row } = mark.source ?? {};
+	if (series !== undefined) element.setAttribute("data-series", String(series + 1));
+	if (row !== undefined) element.setAttribute("data-row", String(row + 1));
+	return element;
+};
 
 const set = (element: Element, values: Record<string, number | string>): void => {
 	for (const [name, value] of Object.entries(values)) element.setAttribute(name, typeof value === "number" ? String(Math.round(value * 100) / 100) : value);
@@ -68,7 +79,7 @@ const takesCss = (name: string, value: string): boolean => {
 	return inCss.get(name) as boolean;
 };
 
-// Without CSS paths, the points of a line move as their line does, with an `<animate>`, so both turn round alike.
+// Without CSS paths, the points of a line move as their line does, frame by frame, so both turn round alike.
 const PATH = 'path("M0 0")';
 
 /**
@@ -83,42 +94,107 @@ const writeReveal = (style: CSSStyleDeclaration, reveal: number | undefined): vo
 	style.clipPath = `inset(-10px calc(${rounded((1 - shown) * 100)}% + ${room}px) -10px -10px)`;
 };
 
-/** Whether a mark moves with an `<animate>`: a point, where its line has to. */
-const animated = (mark: Mark): boolean => mark.kind === "point" && !takesCss("d", PATH);
+/** Whether a mark moves frame by frame: a point, where its line has to. */
+const movesByFrame = (mark: Mark): boolean => mark.kind === "point" && !takesCss("d", PATH);
 
-/**
- * The transition of a mark. One that moves with an `<animate>` only fades in CSS: its geometry is also CSS in Safari, and a
- * transition would chase the animation, so the point lags behind its line.
- */
-const transitionOf = (mark: Mark, motion: Motion): string =>
-	animated(mark) ? motion.transition.replace(/^all (.*)$/, "opacity $1, visibility $1") : motion.transition;
-
-/** The geometry as CSS properties, which a transition can move: lengths in pixels, a path as `path()`, or else an `<animate>`. */
+/** The geometry as CSS properties, which a transition can move: lengths in pixels, a path as `path()`; else it moves frame by frame. */
 const writeStyled = (element: Element, mark: Mark, style: CSSStyleDeclaration, geometry: Record<string, number | string>, motion: Motion): void => {
-	const viaAnimate = animated(mark);
+	const byFrame = movesByFrame(mark);
 
 	for (const [name, value] of Object.entries(geometry)) {
 		const css = typeof value === "number" ? `${rounded(value)}px` : `path("${value}")`;
 		const text = typeof value === "number" ? String(rounded(value)) : value;
-		if (!viaAnimate && takesCss(name, css)) style.setProperty(name, css);
-		else animateValue(element, name, text, motion.duration, motion.delay, motion.curve);
+		if (!byFrame && takesCss(name, css)) style.setProperty(name, css);
+		else moveValue(element, name, text, motion.duration, motion.delay, motion.curve);
 	}
 };
 
-/** How a mark moves to its new place with the CSS driver: the `transition` of its element, and the time of a path that moves. */
+/**
+ * The fill of an area that fades towards zero: a gradient in the box of the area, so it follows the area as it moves, with the
+ * style of its series for its colour. Its stops are full at the top and the bottom, and faded at zero.
+ */
+const writeFade = (svg: SVGSVGElement, element: Element, mark: Run, before: Mark | undefined): void => {
+	if (mark.fade === undefined) return;
+	let gradient = fades.get(element);
+
+	if (!gradient) {
+		gradient = document.createElementNS(SVG, "linearGradient");
+		set(gradient, { id: `tf-fade-${++fadeCount}`, x1: 0, x2: 0, y1: 0, y2: 1 });
+		svg.prepend(gradient);
+		fades.set(element, gradient);
+	}
+
+	(element as SVGElement).style.fill = `url(#${gradient.id})`;
+	if (gradient.getAttribute("style") !== mark.style) gradient.setAttribute("style", mark.style);
+	if (before?.kind === "run" && before.fade === mark.fade && gradient.firstChild) return;
+
+	const stops: [number, boolean][] = [...(mark.fade > 0 ? [[0, false] as [number, boolean]] : []), [mark.fade, true], ...(mark.fade < 1 ? [[1, false] as [number, boolean]] : [])];
+	gradient.innerHTML = stops.map(([offset, faded]) => `<stop class="tablechart-area-stop" offset="${rounded(offset)}"${faded ? " data-faded" : ""}/>`).join("");
+};
+
+/**
+ * How a mark moves to its new place with the CSS driver. factory.css has the transitions; a mark has only what it has of its own:
+ * a delay and a time as shares of the move, an ease, how a text fades and whether its halo changes early.
+ */
 export interface Motion {
-	transition: string;
+	own?: { "--_delay"?: string; "--_length"?: string; "--_ease"?: string };
+	fade?: "late" | "in" | "out";
+	earlyHalo?: number;
+
+	/** The time of a path that moves frame by frame, in milliseconds, and its ease, as the transitions have them. */
 	duration: number;
 	delay: number;
-
-	/** The CSS ease of the move, so a path that moves with an `<animate>` eases alike. */
 	curve?: string;
 }
 
 export type Moving = (mark: Mark) => Motion;
 
-const write = (element: Element, mark: Mark, moving: Moving | null): void => {
+const OWN = ["--_delay", "--_length", "--_ease"] as const;
+
+/** What a mark has of its own move, as variables and attributes for factory.css; none at rest. */
+const writeMotion = (element: Element, style: CSSStyleDeclaration, { own, fade, earlyHalo }: Motion): void => {
+	for (const name of OWN) {
+		if (own?.[name]) style.setProperty(name, own[name]);
+		else style.removeProperty(name);
+	}
+
+	if (fade) element.setAttribute("data-fade", fade);
+	else element.removeAttribute("data-fade");
+	if (earlyHalo) element.setAttribute("data-early-halo", earlyHalo > HALO_IN ? "turn" : "");
+	else element.removeAttribute("data-early-halo");
+};
+
+/** With the CSS driver, the move that runs on `plot`, which the transitions in factory.css read; none at rest. */
+export const writeRunning = (plot: HTMLElement, move: { duration: number; ease: string; fades: boolean } | null): void => {
+	if (move) {
+		plot.setAttribute("data-moving", move.fades ? "fade" : "");
+		plot.style.setProperty("--_duration", `${rounded(move.duration)}ms`);
+		plot.style.setProperty("--_ease", move.ease);
+	} else {
+		plot.removeAttribute("data-moving");
+		plot.style.removeProperty("--_duration");
+		plot.style.removeProperty("--_ease");
+	}
+};
+
+/** A number that goes onto a column: how far it has the colour it gets there, and its colours; off it, it keeps a share of 0. */
+const writeOver = (style: CSSStyleDeclaration, { over, overInk }: Text): void => {
+	if (over === undefined && !style.getPropertyValue("--_over")) return;
+	style.setProperty("--_over", String(rounded(over ?? 0)));
+	if (!overInk) return;
+	style.setProperty("--_over-ink", inkCss(overInk.ink));
+	style.setProperty("--_over-through", inkCss(overInk.through));
+};
+
+/** The `data-` attributes of `mark`, without those of `before` that it does not have. */
+const writeData = (element: Element, mark: Mark, before: Mark | undefined): void => {
+	for (const name of Object.keys(before?.data ?? {})) if (mark.data?.[name] === undefined) element.removeAttribute(`data-${name}`);
+	for (const [name, value] of Object.entries(mark.data ?? {})) if (element.getAttribute(`data-${name}`) !== value) element.setAttribute(`data-${name}`, value);
+};
+
+const write = (svg: SVGSVGElement, element: Element, mark: Mark, moving: Moving | null): void => {
 	if (element.getAttribute("class") !== mark.class) element.setAttribute("class", mark.class);
+	writeData(element, mark, written.get(element));
 
 	if (styles.get(element) !== mark.style) {
 		element.setAttribute("style", mark.style);
@@ -128,28 +204,42 @@ const write = (element: Element, mark: Mark, moving: Moving | null): void => {
 	// After the style attribute, which would replace it.
 	const style = (element as HTMLElement | SVGElement).style;
 	const motion = moving?.(mark);
-	if (motion) style.transition = transitionOf(mark, motion);
+	if (motion) writeMotion(element, style, motion);
 	style.opacity = String(mark.opacity);
 	style.visibility = mark.opacity > 0 ? "" : "hidden";
 	if (mark.kind === "segment" && mark.ink) style.setProperty("--_edge", inkCss(mark.ink));
+	if (mark.kind === "run") writeFade(svg, element, mark, written.get(element));
 
 	if (mark.kind !== "text") {
 		if (motion) writeStyled(element, mark, style, geometryOf(mark, true), motion);
 		else {
-			// A frozen `<animate>` would still show where the last move ended, and be taken as the start of the next one.
-			stopAnimations(element);
+			stopMoves(element);
 			set(element, geometryOf(mark));
 		}
 		// The JavaScript driver cuts a line short; an area, which also has a bottom, gets the clip.
 		if (mark.kind === "run" && (motion || mark.bottoms)) writeReveal(style, mark.reveal);
 	} else {
 		if (element.textContent !== mark.text) element.textContent = mark.text;
-		if (mark.fit) style.setProperty("--tf-fit", String(mark.fit));
-		else style.removeProperty("--tf-fit");
+		if (mark.fit) style.setProperty("--_fit", String(mark.fit));
+		else style.removeProperty("--_fit");
 		// A halo that went keeps a strength of 0, so a transition can bring it back.
-		if (mark.halo !== undefined || style.getPropertyValue("--tf-halo")) style.setProperty("--tf-halo", String(rounded(mark.halo ?? 0)));
-		style.transform = `translate(${mark.x}px, ${mark.y}px) translate(-50%, -50%)`;
+		if (mark.halo !== undefined || style.getPropertyValue("--_halo")) style.setProperty("--_halo", String(rounded(mark.halo ?? 0)));
+		writeOver(style, mark);
+		style.setProperty("--_x", `${rounded(mark.x)}px`);
+		style.setProperty("--_y", `${rounded(mark.y)}px`);
 		style.clipPath = mark.clip && mark.size ? clipOf(mark) : "";
+	}
+};
+
+/** Puts the elements of `marks` in order, at the end of `parent`. One in its place stays there, as moving it ends its transition. */
+const order = (parent: Element, marks: Mark[], made: Map<string, Element>): void => {
+	let next: Element | null = null;
+
+	for (const mark of [...marks].reverse()) {
+		const element = made.get(mark.key);
+		if (!element) continue;
+		if (element.parentNode !== parent || element.nextSibling !== next) parent.insertBefore(element, next);
+		next = element;
 	}
 };
 
@@ -184,7 +274,7 @@ export const paint = (canvas: Canvas, scene: Scene, moving: Moving | null = null
 		}
 
 		if (written.get(element) === mark) continue;
-		write(element, mark, moving);
+		write(canvas.svg, element, mark, moving);
 		written.set(element, mark);
 	}
 
@@ -192,13 +282,12 @@ export const paint = (canvas: Canvas, scene: Scene, moving: Moving | null = null
 	for (const [key, element] of made) {
 		if (keys.has(key)) continue;
 		element.remove();
+		fades.get(element)?.remove();
 		made.delete(key);
 	}
 
 	if (!added) return;
 
-	for (const mark of scene.marks) {
-		const element = made.get(mark.key);
-		if (element) (mark.kind === "text" ? canvas.layer : canvas.svg).append(element);
-	}
+	order(canvas.layer, scene.marks.filter((mark) => mark.kind === "text"), made);
+	order(canvas.svg, scene.marks.filter((mark) => mark.kind !== "text"), made);
 };

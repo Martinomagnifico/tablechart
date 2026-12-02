@@ -20,14 +20,21 @@ import { endNamesOf, lastOf, NAME_ROOM } from "./end-names";
 const POINTS_APART = 3;
 
 
+/** Where zero is in an area side by side, as a share of its height from its top: 1 if all of it is above zero. */
+const fadeOf = (tops: number[], gaps: boolean[], baseline: number): number => {
+	const ys = [baseline, ...tops.filter((_top, row) => !gaps[row])];
+	const [top, bottom] = [Math.min(...ys), Math.max(...ys)];
+	return bottom > top ? (baseline - top) / (bottom - top) : 1;
+};
+
 export const lineScene = (table: Data, ask: Ask, layer: Element, area: boolean): Scene => {
 	const data = compactRuns(table, ask, lineGroupSizeOf(table.names.length, ask.width));
 	// Room above the plot for a number over the highest point, as in the published library.
 	const radius = radiusOf(layer);
-	const numberHeight = textHeight(layer, "tf-value");
+	const numberHeight = textHeight(layer, "tablechart-value");
 	const gap = NUMBER_GAP + radius - 3;
 	// Without a legend, the names go at the ends of the lines, with room for the widest on the right of the plot.
-	const nameWidth = (series: number) => textWidth(data.series[series].name, layer, "tf-end-name");
+	const nameWidth = (series: number) => textWidth(data.series[series].name, layer, "tablechart-end-name");
 	const endRoom = ask.endNames ? data.series.reduce((widest, _one, series) => Math.max(widest, nameWidth(series)), 0) + NAME_ROOM : 0;
 	// The lower of two lines has its numbers under it, with room under the baseline, as in the published library.
 	const footroom = !area && !ask.stacked && data.series.length === 2 ? numberHeight + NUMBER_GAP : 0;
@@ -40,7 +47,9 @@ export const lineScene = (table: Data, ask: Ask, layer: Element, area: boolean):
 	const waiting = data === table ? ask.waiting : undefined;
 	const second = frame.second;
 	const floorOf = (series: number) => (second && frame.atOf(series) === second.at ? baseOf(second.low, second.high) : baseOf(frame.low, frame.high));
-	const levels = levelsOf(data, { ...ask, waiting: undefined }, floorOf);
+	// A series that rises at its step rests until then, on the one under it or on the baseline.
+	const risesAt = (series: number) => !!ask.grows && data.names.every((_name, row) => !!waiting?.(series, row));
+	const levels = levelsOf(data, { ...ask, waiting: (series) => risesAt(series) }, floorOf);
 	const areas: Run[] = [];
 	const lines: Run[] = [];
 	const points: Point[] = [];
@@ -52,7 +61,7 @@ export const lineScene = (table: Data, ask: Ask, layer: Element, area: boolean):
 	const topsOf = (series: number) => levels[series].map(({ to }) => frame.atOf(series)(to));
 	const bottomsOf = (series: number) => levels[series].map(({ from }) => frame.atOf(series)(from));
 	const numberOf = (series: number, value: number | null) => written(value ?? 0, data.formats[series]);
-	const widthOf = (series: number, value: number | null) => textWidth(numberOf(series, value), layer, "tf-value");
+	const widthOf = (series: number, value: number | null) => textWidth(numberOf(series, value), layer, "tablechart-value");
 
 	// Side by side, each number goes above its point or below it, as in the published library.
 	const on = data.series.flatMap((_one, series) => (ask.off.has(series) || ask.stacked ? [] : [series]));
@@ -80,14 +89,16 @@ export const lineScene = (table: Data, ask: Ask, layer: Element, area: boolean):
 
 		const gaps = values.map((value) => !ask.stacked && value === null);
 		const tops = topsOf(series);
-		const reveal = revealOf(values.length, (row) => !!waiting?.(series, row));
+		// A series that waits as a whole and rises at its step lies unseen on what is under it; else it is revealed up to where it waits.
+		const rises = risesAt(series);
+		const reveal = rises ? undefined : revealOf(values.length, (row) => !!waiting?.(series, row));
 		const look: LineLook = { series, xs, tops, gaps, smooth: ask.smooth, style, stay, reveal };
-		const line = lineOf(look, dashOf(data.series[series].line), off ? 0 : 1);
+		const line = lineOf(look, dashOf(data.series[series].line), off || rises ? 0 : 1);
 
-		if (area) areas.push({ ...line, key: `area|${series}`, class: "tf-area", style, bottoms: bottomsOf(series), opacity: stay ? 0 : 1 });
+		if (area) areas.push({ ...line, key: `area|${series}`, class: "tablechart-area", style, bottoms: bottomsOf(series), opacity: stay ? 0 : 1, fade: ask.stacked ? undefined : fadeOf(tops, gaps, baseline) });
 		lines.push(line);
 		const drawn = drawnLine(look, ask.smooth);
-		if (!off) paths.push(...drawn);
+		if (!off && !rises) paths.push(...drawn);
 
 		const marker = markerOf(data.series, series);
 
@@ -99,7 +110,7 @@ export const lineScene = (table: Data, ask: Ask, layer: Element, area: boolean):
 			const text = numberOf(series, value);
 			if (ask.stacked) {
 				const middle = middleOf(middles, series, row, widthOf(series, value));
-				texts.push({ ...textMark(`value|${series}|${row}`, row, middle.x, middle.y, text, shown && middle.room ? 1 : 0), anchor: [xs[row], middle.y] });
+				texts.push({ ...textMark(`value|${series}|${row}`, row, middle.x, middle.y, text, shown && middle.room ? 1 : 0), anchor: [xs[row], middle.y], source: { series, row } });
 				return;
 			}
 
@@ -114,11 +125,11 @@ export const lineScene = (table: Data, ask: Ask, layer: Element, area: boolean):
 			const last = lastOf(data.values[series]);
 			return last < 0 ? 0 : widthOf(series, data.values[series][last]);
 		};
-		const nameHeight = textHeight(layer, "tf-end-name");
+		const nameHeight = textHeight(layer, "tablechart-end-name");
 		texts.push(...endNamesOf(data, ask, { xs, tops: topsOf, bottoms: bottomsOf, nameWidth, numberWidth: lastWidth, nameHeight }));
 	}
 
 	const { axes, names, rowMarks } = rowsAndAxes(frame, data, ask, layer, { across: false, band, gutter: 0 });
 	const marks: Mark[] = [...axes.under, ...rowMarks, ...areas, ...lines, ...axes.over, ...points, ...texts, ...axes.texts, ...names];
-	return sceneIn(frame, marks, { widthOf: (text) => textWidth(text.text, layer, text.class), line: numberHeight, lines: paths });
+	return sceneIn(frame, marks, { widthOf: (text) => textWidth(text.text, layer, text.class), line: numberHeight, lines: paths, whole: ask.whole });
 };

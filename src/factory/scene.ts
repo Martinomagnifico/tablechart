@@ -12,6 +12,12 @@ interface Base {
 	/** The row of the table, from 0, for a stagger. */
 	row: number;
 
+	/** The series and the row of the table that it shows, from 0, for `data-series` and `data-row`. */
+	source?: { series?: number; row?: number };
+
+	/** More `data-` attributes, as in the published library, such as `place: "inside"`; "" for one without a value. */
+	data?: Record<string, string>;
+
 	opacity: number;
 
 	/** When it goes, it fades where it is on the screen; when it comes, it fades in at its new place. */
@@ -48,6 +54,9 @@ export interface Run extends Base {
 
 	/** How much of it is shown, from its first row to its last, as when a line sweeps in from the left; all of it without. */
 	reveal?: number;
+
+	/** An area that fades towards zero, as in the published library: where zero is, as a share of its height from its top. */
+	fade?: number;
 }
 
 export interface Point extends Base {
@@ -117,6 +126,16 @@ export interface Text extends Base {
 
 	/** How strong its halo in the background colour is, from 0 to 1, so it fades with a move. */
 	halo?: number;
+
+	/** How far it has the colour of a number inside a column, from 0 to 1, as for a number of a line that goes onto one; and its colours. */
+	over?: number;
+	overInk?: OverInk;
+}
+
+/** The colour of a number over a column, and the one it passes on the way there: that of the column, if it is between the two. */
+export interface OverInk {
+	ink: number[];
+	through: number[];
 }
 
 /** A place for a text, and the place of what it belongs to there, such as the foot of a column for a number at its foot. */
@@ -153,3 +172,19 @@ export interface Timing {
 	/** Keeps the clock of a move that is running, so a resize on every frame does not start its fades again and again. */
 	keepClock?: boolean;
 }
+
+/** Whether a number is inside its bar or part of a stack. */
+export const isInside = (mark: Mark): boolean => mark.data?.place === "inside";
+
+/** The classes of a row of the table on every mark of that row, such as its bar, its value and its name. */
+export const withRowClasses = (scene: Scene, classes: string[][]): Scene => {
+	if (!classes.some((own) => own.length)) return scene;
+
+	return {
+		...scene,
+		marks: scene.marks.map((mark) => {
+			const own = classes[mark.source?.row ?? -1] ?? [];
+			return own.length ? { ...mark, class: `${mark.class} ${own.join(" ")}` } : mark;
+		}),
+	};
+};

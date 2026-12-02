@@ -1,5 +1,6 @@
 // What a chart shows, as numbers: the names of the rows, the series, and where each value starts and ends, also in a stack.
 import type { EdgeInks } from "./edge-inks";
+import type { OverInk, Scene } from "./scene";
 import type { Snap } from "./snap";
 import { readSeries, readTable } from "../js/build/read-table";
 import { niceStep } from "../js/scale/axis";
@@ -15,11 +16,17 @@ export interface Data {
 
 	/** How each series writes its numbers. */
 	formats: Format[];
+
+	/** By row, the classes of its `tr`, which its marks get too. */
+	classes: string[][];
 }
 
 /** What a layout is asked for: which series are off, and the empty scene that a build starts from. */
 export interface Ask {
 	off: ReadonlySet<number>;
+
+	/** The scene of the whole chart, if series are off or wait: a number keeps its place beside its point from there where it can. */
+	whole?: Scene | null;
 	stacked: boolean;
 	smooth: boolean;
 	empty: boolean;
@@ -35,6 +42,9 @@ export interface Ask {
 	/** On a chart that steps, whether a cell still waits for its step; it rests as if it were off. */
 	waiting?: (series: number, row: number) => boolean;
 
+	/** Lines and areas rise as a whole (`data-chart-animate="grow"`), at the build and at the step of a series. */
+	grows?: boolean;
+
 	/** The scale fits the values, without zero, as on a line chart side by side. */
 	floats: boolean;
 
@@ -48,7 +58,10 @@ export interface Ask {
 	ticks?: boolean;
 
 	/** Per series, the colour of a number inside its bars, if the chart chooses it. */
-	inks?: string[];
+	inks?: string[][];
+
+	/** The same for the numbers of lines over the columns, which move to their colour. */
+	overInks?: OverInk[][];
 
 	/** The edges of columns and bars with too little contrast, and the style of a clearer baseline with them. */
 	edges?: EdgeInks;
@@ -87,7 +100,7 @@ export const readData = (figure: HTMLElement): Data => {
 	const series = readSeries(figure, rows, false);
 	const values = series.map((_one, index) => rows.map((row) => (row.cells[index] && !row.cells[index].missing ? row.cells[index].value : null)));
 	const formats = series.map((_one, index) => formatOf(rows.flatMap((row) => (row.cells[index] ? [row.cells[index]] : []))));
-	return { names: rows.map((row) => row.label), series, values, formats };
+	return { names: rows.map((row) => row.label), series, values, formats, classes: rows.map((row) => row.classes) };
 };
 
 /**

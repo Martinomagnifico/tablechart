@@ -28,7 +28,7 @@ export const checkContrast = (figure: HTMLElement, layer: HTMLElement, ask: Chec
 
 	const fills = ask.names.map((_name, series) => {
 		probe.setAttribute("style", inkOf(series));
-		return over(resolve(probe, "var(--tf-ink)"), surface).slice(0, 3);
+		return over(resolve(probe, "var(--_color)"), surface).slice(0, 3);
 	});
 
 	probe.remove();

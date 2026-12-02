@@ -42,6 +42,6 @@ export const endNamesOf = (data: Data, ask: Ask, end: EndAsk): Text[] => {
 		const opacity = ask.off.has(series) || ask.empty || ask.waiting?.(series, row) ? 0 : 1;
 		const x = end.xs[row] + gap + end.nameWidth(series) / 2;
 		const stay = ask.off.has(series) && !ask.stacked;
-		return { ...textMark(`name|end|${series}`, row, x, y, data.series[series].name, opacity, `${inkOf(series)}${ink}`), class: "tf-end-name", stay };
+		return { ...textMark(`name|end|${series}`, row, x, y, data.series[series].name, opacity, `${inkOf(series)}${ink}`), class: "tablechart-end-name", stay, source: { series } };
 	});
 };

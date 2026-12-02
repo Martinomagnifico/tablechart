@@ -4,7 +4,7 @@ import { surfaceOf } from "../../js/colour/colour";
 import { methodWithWords } from "../../js/colour/contrast";
 import { over, resolve, rgbOf } from "../../js/colour/core/rgb";
 import { inkOf } from "../charts/common";
-import type { Scene, Text } from "../scene";
+import { isInside, type Scene } from "../scene";
 
 export interface TextAsk {
 	names: string[];
@@ -15,7 +15,6 @@ export interface TextAsk {
 	patterned: boolean[];
 }
 
-const insideOf = (text: Text): boolean => text.style.includes("--tf-inside");
 
 /** Warns once per colour, from the texts that show in `scene`: each is measured as the page draws it, in a probe of its class and style. */
 export const checkTextContrast = (figure: HTMLElement, layer: HTMLElement, scene: Scene, ask: TextAsk): void => {
@@ -30,16 +29,18 @@ export const checkTextContrast = (figure: HTMLElement, layer: HTMLElement, scene
 		if (text.kind !== "text" || !text.opacity || !text.text.trim()) continue;
 		probe.className = text.class;
 		probe.setAttribute("style", text.style);
+		probe.toggleAttribute("data-place", false);
+		if (text.data?.place) probe.setAttribute("data-place", text.data.place);
 		probe.textContent = text.text;
 		const style = getComputedStyle(probe);
 		const colour = rgbOf(style.color);
 		const needed = method.isLarge(Number.parseFloat(style.fontSize), Number(style.fontWeight)) ? method.large : method.text;
 		const series = Number(text.key.split("|")[1]);
 
-		if (insideOf(text)) {
+		if (isInside(text)) {
 			if (ask.patterned[series]) continue;
 			probe.setAttribute("style", inkOf(series));
-			const fill = over(resolve(probe, "var(--tf-ink)"), surface);
+			const fill = over(resolve(probe, "var(--_color)"), surface);
 			const contrast = method.measure(over(colour, fill), fill);
 			if (Math.abs(contrast) >= needed) continue;
 			const entry = inside.get(`${style.color}|${fill}`) ?? { names: [], contrast, needed };

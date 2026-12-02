@@ -11,7 +11,7 @@ import { makeLegend, markLegend } from "./legend";
 import { legendOf } from "./legend-of";
 import { lineSeriesOf, withLooks } from "./mixed";
 import { insidePlacer, type Placer } from "./legend-inside";
-import { paint } from "./render/draw";
+import { paint, writeRunning } from "./render/draw";
 import { turnedOn } from "../js/shared/settings";
 import { type Config, defaultConfig } from "../js/config";
 import { adjusts, measureSurface } from "../js/colour/colour";
@@ -22,7 +22,7 @@ import { axisOf, rightSeriesOf, still, valueAlignOf } from "./chart-settings";
 import { startChecks } from "./checks/run";
 import { snapOf } from "./snap";
 import { paintPatterns, patternId, patternsOf } from "./patterns";
-import type { Scene, Timing } from "./scene";
+import { type Scene, type Timing, withRowClasses } from "./scene";
 import { risingTime, settingsOf, staggeredTime, sweepTime } from "./timing";
 import { type Stepper, stepperOf } from "./steps/stepper";
 import { stepForward } from "./steps/move";
@@ -55,6 +55,8 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 
 	// Columns and bars build one row after the other; lines and areas sweep in, or rise with all their points at once.
 	const staggered = type.build === "rows";
+	// Lines and areas rise as a whole with `data-chart-animate="grow"`, at the build and at each step; else they sweep in from the left.
+	const grows = !staggered && figure.getAttribute("data-chart-animate") === "grow";
 	const boxes = !!type.boxes;
 
 	// Lines, also over columns, have the look of each line from the headers or `data-chart-lines`.
@@ -64,11 +66,13 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 	const off = new Set<number>();
 
 	const plot = document.createElement("div");
-	plot.className = "tf-plot";
+	plot.className = "tablechart-plot";
 	const svg = document.createElementNS(SVG, "svg");
 	const layer = document.createElement("div");
-	layer.className = "tf-layer";
+	layer.className = "tablechart-values";
 	plot.append(svg, layer);
+	// Screen readers read the table, so the plot does not repeat its numbers.
+	plot.setAttribute("aria-hidden", "true");
 	figure.style.setProperty("--_series-count", String(data.series.length));
 	measureSurface(figure);
 
@@ -94,6 +98,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 
 	const ask = (empty = false): Ask => ({
 		off,
+		grows,
 		empty,
 		waiting: stepper?.waiting(),
 		stacked,
@@ -106,6 +111,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 		grid: turnedOn(figure, "data-chart-grid", config.grid),
 		ticks: turnedOn(figure, "data-chart-ticks", config.ticks),
 		inks: colours.inks,
+		overInks: colours.over,
 		edges: colours.edges,
 		patterns: patternIds,
 		endNames,
@@ -120,14 +126,32 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 	// A legend inside the plot finds its corner at a build and a resize (`search`), and keeps it at a toggle.
 	let placeLegend: Placer = (scene) => scene;
 
-	const sceneOf = (empty = false, search = false): Scene => placeLegend(type.scene(data, ask(empty), layer), search && !empty);
+	// While series are off or wait for their step, a number keeps its place from the whole chart where it can, whatever came before.
+	// The scene of the whole chart is kept for that, until the width changes or the chart is refreshed.
+	let whole: { scene: Scene; width: number } | null = null;
+
+	const isWhole = (): boolean => !off.size && (!stepper?.waiting() || stepper.step === stepper.count);
+
+	const wholeScene = (): Scene => {
+		const width = plot.clientWidth;
+		if (whole?.width !== width) whole = { scene: type.scene(data, { ...ask(), off: new Set(), waiting: undefined }, layer), width };
+		return whole.scene;
+	};
+
+	const sceneOf = (empty = false, search = false): Scene => {
+		const partly = !empty && !isWhole();
+		const asked = { ...ask(empty), whole: partly ? wholeScene() : null };
+		const scene = type.scene(data, asked, layer);
+		if (!empty && !partly) whole = { scene, width: asked.width };
+		return withRowClasses(placeLegend(scene, search && !empty), data.classes);
+	};
 
 	// `data-factory-driver="css"` on the figure or around it moves the marks with CSS transitions, to compare the two drivers.
 	const css = figure.closest("[data-factory-driver]")?.getAttribute("data-factory-driver") === "css";
 	const canvas = { svg, layer };
 
 	const move = css
-		? cssMover((scene, moving, coming) => paint(canvas, scene, moving, coming), () => void svg.getBoundingClientRect())
+		? cssMover((scene, moving, coming) => paint(canvas, scene, moving, coming), () => void svg.getBoundingClientRect(), (running) => writeRunning(plot, running))
 		: mover((scene) => paint(canvas, scene));
 
 	// A toggle or resize takes the element time, with the ease of a toggle; the build its own time and ease.
@@ -143,7 +167,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 		const start = buildStart(sceneOf(true), move.shown(), scene);
 
 		// Lines and areas sweep in from the left, or with `data-chart-animate="grow"` rise as a whole.
-		if (!staggered && figure.getAttribute("data-chart-animate") !== "grow") {
+		if (!staggered && !grows) {
 			const time = sweepTime(settings, rows);
 			const [from, target] = sweepOf(start, scene, time);
 			move.go(target, from, timing(target, { duration: time.duration, ease: settings.ease }));
@@ -167,7 +191,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 	figure.querySelector(":scope > table")?.before(plot);
 
 	// Columns and bars with too little contrast get edges, and the squares of the legend with them.
-	colours = measureColours(figure, layer, svg, { count, boxes, endNames });
+	colours = measureColours(figure, layer, svg, { count, classes: data.classes, boxes, lined: boxes && lines.size > 0, endNames });
 	const edged = (series: number) => !patternIds?.[series] && !lines.has(series);
 	markLegendEdges(legend || null, colours.edges, edged);
 
@@ -186,7 +210,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 	// After a switch between light and dark, the patterns and colours again; the marks move only if their colours changed.
 	onScheme(() => {
 		if (patterns) paintPatterns(figure, svg, layer, legend, patterns);
-		const measured = measureColours(figure, layer, svg, { count, boxes, endNames });
+		const measured = measureColours(figure, layer, svg, { count, classes: data.classes, boxes, lined: boxes && lines.size > 0, endNames });
 		const same = sameColours(measured, colours);
 		colours = measured;
 		if (same) return;
@@ -216,7 +240,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 		if (waiting || !stepper) return;
 		const target = sceneOf();
 		if (stepper.step < from) return move.go(target, null, timing(target));
-		const [timed, time] = stepForward(target, stepper.arriving(from), data, staggered, settingsOf(figure));
+		const [timed, time] = stepForward(target, stepper.arriving(from), data, staggered, grows, settingsOf(figure));
 		move.go(timed, stepStart(move.shown(), timed), timing(timed, time));
 	});
 
@@ -261,7 +285,10 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 	replays.set(figure, replay);
 
 	figure.tablechart = chartOf(figure, stepper, {
-		refresh: () => move.go(sceneOf(waiting)),
+		refresh: () => {
+			whole = null;
+			move.go(sceneOf(waiting));
+		},
 		replay,
 		// Back to the empty scene, to build again once it is in view.
 		reset: () => {

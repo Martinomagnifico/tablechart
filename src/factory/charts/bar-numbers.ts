@@ -16,7 +16,7 @@ const GROUP_LEAST = 0.5;
 
 /** The widths of the numbers of `series`, in their own size. */
 const widthsOf = (data: Data, series: number[], layer: Element): number[] =>
-	series.flatMap((one) => data.values[one].flatMap((value) => (value === null ? [] : [textWidth(written(value, data.formats[one]), layer, "tf-value")])));
+	series.flatMap((one) => data.values[one].flatMap((value) => (value === null ? [] : [textWidth(written(value, data.formats[one]), layer, "tablechart-value")])));
 
 /** Numbers side by side get smaller together, down to half, to fit at the ends of their bars in `room`; 0 if they do not. */
 export const sideBySideFit = (data: Data, on: number[], layer: Element, across: boolean, height: number, room: number): number => {
@@ -35,11 +35,10 @@ export const pastEnd = (across: boolean, at: (value: number) => number, end: num
 };
 
 /** A number inside a part: the colour chosen for it, and an edge in the colour of the part if the part has a pattern. */
-const insideStyle = (series: number, ask: Ask): string => {
-	const ink = ask.inks?.[series] ? ` --_ink: ${ask.inks[series]};` : "";
-	const halo = ask.patterns?.[series] && ask.halos ? " --tf-on-pattern: 1;" : "";
-	return `--tf-inside: 1; ${inkOf(series)}${ink}${halo}`;
-};
+const insideLook = (series: number, row: number, ask: Ask): Pick<Text, "style" | "data"> => ({
+	style: `${inkOf(series)}${ask.inks?.[series]?.[row] ? ` --_ink: ${ask.inks[series][row]};` : ""}`,
+	data: ask.patterns?.[series] && ask.halos ? { place: "inside", "on-pattern": "" } : { place: "inside" },
+});
 
 /**
  * Where a number inside a column can go, the place of `--tablechart-value-align` first; in the middle of a column too short for
@@ -90,7 +89,7 @@ export interface Cell {
 /** The number of one box: side by side past its end, in a stack inside its part if it fits, under a line inside its column. */
 export const barNumber = ({ data, ask, layer, across, height, fit, inside, underLine }: NumberAsk, { series, row, value, from, to, at, box, middle, size }: Cell): Text => {
 	const text = written(value ?? 0, data.formats[series]);
-	const width = textWidth(text, layer, "tf-value") * (fit || 1);
+	const width = textWidth(text, layer, "tablechart-value") * (fit || 1);
 	const length = Math.abs(at(to) - at(from));
 
 	// In whole pixels, as the published library measures a text.
@@ -105,8 +104,8 @@ export const barNumber = ({ data, ask, layer, across, height, fit, inside, under
 	const anchor: [number, number] = ask.stacked ? [x, y] : across ? [at(to), middle] : (places?.[0].anchor ?? [middle, at(to)]);
 	// Under a line, after the numbers of the line, which keep their places.
 	const choice = places ? { places, rank: 2, ...(inside && !ask.valueAlign ? { lineUp: "inside" } : {}) } : {};
-	const style = ask.stacked || inside ? insideStyle(series, ask) : "";
-	const mark: Text = { ...textMark(`value|${series}|${row}`, row, x, y, text, shown ? 1 : 0, style), anchor, ...choice };
+	const look = ask.stacked || inside ? insideLook(series, row, ask) : {};
+	const mark: Text = { ...textMark(`value|${series}|${row}`, row, x, y, text, shown ? 1 : 0), ...look, anchor, source: { series, row }, ...choice };
 
 	// Inside a part, a number that comes or goes fades, and is also cut off by its part where the part gets smaller than the number.
 	const clipped = ask.stacked || inside ? { clip: [box.x, box.y, box.width, box.height] as Text["clip"], size: [width, height] as Text["size"] } : {};
@@ -129,8 +128,8 @@ export const totalsOf = ({ data, ask, layer, across, height }: NumberAsk, { on, 
 		const decimals = on.reduce((most, series) => Math.max(most, data.formats[series].decimals), 0);
 		const text = written(on.reduce((sum, series) => sum + (data.values[series][row] ?? 0), 0), data.formats[on[0] ?? 0], decimals);
 		const middle = middleOf(row);
-		const [x, y] = pastEnd(across, at, total, total < 0, middle, textWidth(text, layer, "tf-value"), height);
+		const [x, y] = pastEnd(across, at, total, total < 0, middle, textWidth(text, layer, "tablechart-value"), height);
 		const anchor: [number, number] = across ? [at(total), middle] : [middle, at(total)];
 		const waits = on.some((series) => ask.waiting?.(series, row));
-		return { ...textMark(`total|${row}`, row, x, y, text, ask.empty || waits ? 0 : 1), anchor };
+		return { ...textMark(`total|${row}`, row, x, y, text, ask.empty || waits ? 0 : 1), anchor, source: { row } };
 	});
