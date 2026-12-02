@@ -39,7 +39,9 @@ const { spotOf, clearFor, CORNERS } = await vite.ssrLoadModule("/src/factory/pla
 const { easingOf } = await vite.ssrLoadModule("/src/factory/engine/ease.ts");
 const { buildStart, resizeStart, stepStart } = await vite.ssrLoadModule("/src/factory/engine/starts.ts");
 const { levelsOf, reachOf } = await vite.ssrLoadModule("/src/factory/data.ts");
-const { runPath, arcPath } = await vite.ssrLoadModule("/src/factory/render/paths.ts");
+const { stretchesOf } = await vite.ssrLoadModule("/src/factory/place/obstacles.ts");
+const { clearFit } = await vite.ssrLoadModule("/src/factory/place/clear-fit.ts");
+const { runPath, arcPath, widthShown } = await vite.ssrLoadModule("/src/factory/render/paths.ts");
 const { fitOf, thinNames } = await vite.ssrLoadModule("/src/factory/place/fit.ts");
 const { placeNumbers } = await vite.ssrLoadModule("/src/factory/place/numbers.ts");
 const { turnAt } = await vite.ssrLoadModule("/src/factory/charts/line-marks.ts");
@@ -56,7 +58,8 @@ const { lineImportance, sizeImportance } = await vite.ssrLoadModule("/src/factor
 const { stackNumbers } = await vite.ssrLoadModule("/src/factory/values/stack.ts");
 const { insideAt } = await vite.ssrLoadModule("/src/factory/charts/bar-numbers.ts");
 const { flattened, levelsIn } = await vite.ssrLoadModule("/src/factory/charts/flat.ts");
-const { runsOf, isMuted } = await vite.ssrLoadModule("/src/factory/charts/common.ts");
+const { askedOf, mutedBy, seriesOf } = await vite.ssrLoadModule("/src/factory/highlight.ts");
+const { runsOf } = await vite.ssrLoadModule("/src/factory/charts/common.ts");
 const { throughOf } = await vite.ssrLoadModule("/src/factory/ink.ts");
 const { overColumns } = await vite.ssrLoadModule("/src/factory/charts/over-columns.ts");
 const { lineSeriesOf } = await vite.ssrLoadModule("/src/factory/mixed.ts");
@@ -742,10 +745,54 @@ const tests = {
 		assert.deepEqual(levelsIn([4, 4, null, null, 4, 2]), [[0, 1], [0, 1], [2, 2], [3, 3], [4, 4], [5, 5]]);
 	},
 
-	"with a series in focus, the others are out of focus": () => {
-		const table = (focus) => ({ series: focus.map((one) => ({ focus: one })) });
-		assert.deepEqual([0, 1].map((series) => isMuted(table([true, false]), series)), [false, true]);
-		assert.deepEqual([0, 1].map((series) => isMuted(table([false, false]), series)), [false, false]);
+	"a step line goes up or down to a row before it goes across it, and shows nothing of a row that waits": () => {
+		const flat = (reveal) => flattened(run("line|0", [5, 9], { reveal }), 10);
+		assert.equal(runPath(flat(0.5)), "M-5,5L5,5");
+		assert.equal(runPath(flat(0.5 + 0.0875)), "M-5,5L5,5L5,7");
+		assert.equal(runPath(flat(0.5 + 0.3375)), "M-5,5L5,5L5,9L10,9");
+		assert.equal(runPath(flat(1)), "M-5,5L5,5L5,9L15,9");
+		assert.deepEqual([0.5, 0.5 + 0.0875, 1].map((reveal) => widthShown(flat(reveal))), [0.5, 0.5, 1]);
+	},
+
+	"how many stretches of a line a box is over": () => {
+		const dip = { xs: [0, 10, 20], tops: [0, 40, 0], gaps: [false, false, false] };
+		assert.deepEqual([stretchesOf([0, 10, 20, 5], [dip]), stretchesOf([0, 10, 8, 5], [dip]), stretchesOf([0, 60, 20, 5], [dip])], [2, 1, 0]);
+	},
+
+	"numbers side by side are as large as they can be without touching a bar or each other": () => {
+		const at = (x, y, width) => (size) => [x - (width * size) / 2, y - 10 * size, width * size, 20 * size];
+		const both = (...makers) => (size) => makers.map((make) => make(size));
+		const frame = [0, 0, 400, 200];
+		assert.equal(clearFit(both(at(100, 50, 80), at(300, 50, 80)), [], frame), 1);
+		assert.equal(clearFit(both(at(100, 50, 80), at(160, 50, 80)), [], frame), 0.75);
+		assert.equal(clearFit(both(at(100, 50, 80)), [[130, 0, 20, 200]], frame), 0.75);
+		assert.equal(clearFit(both(at(100, 50, 80), at(120, 50, 80)), [], frame), null);
+	},
+
+	"the size of the numbers moves with them, and those that come or go have the same size as the others": () => {
+		const [small, large] = [text("a", 0, 0, { fit: 0.6 }), text("a", 0, 0)];
+		assert.equal(blend(small, large, 0.5).fit, 0.8);
+		assert.equal(blend(small, { ...large, opacity: 0 }, 0.5).fit, 0.8);
+		assert.equal(blend({ ...small, opacity: 0 }, large, 0.5).fit, 0.8);
+		assert.equal(blend(large, large, 0.5).fit, undefined);
+	},
+
+	"a number that goes keeps its text, and one that comes has its new text": () => {
+		const [total, none] = [text("total|0", 0, 0, { text: "70" }), text("total|0", 0, 0, { text: "0", opacity: 0 })];
+		assert.deepEqual([blend(total, none, 0.5).text, blend(none, total, 0.5).text, blend(total, { ...total, text: "80" }, 0.5).text], ["70", "70", "80"]);
+	},
+
+	"a highlight: a name, a number or a JSON list; a name first, then a translation key, then a number": () => {
+		assert.deepEqual([askedOf("North"), askedOf(' ["North", 2] '), askedOf(""), askedOf("Wheat, winter")], [["North"], ["North", "2"], [], ["Wheat, winter"]]);
+		const series = [{ name: "North", key: "n" }, { name: "3", key: null }, { name: "East", key: "n-2" }];
+		assert.deepEqual(["North", "3", "n-2", "2", "4", "West"].map((one) => seriesOf(one, series)), [0, 1, 2, 1, -1, -1]);
+	},
+
+	"with a highlight, the other series are fainter, as long as one that stands out is on": () => {
+		assert.deepEqual([...mutedBy(new Set([1]), new Set(), 3)], [0, 2]);
+		assert.deepEqual([...mutedBy(new Set([1]), new Set([1]), 3)], []);
+		assert.deepEqual([...mutedBy(new Set([0, 1]), new Set([1]), 3)], [2]);
+		assert.deepEqual([...mutedBy(new Set(), new Set(), 3)], []);
 	},
 
 	"a number on a step line stands for the rows up to its last": () => {

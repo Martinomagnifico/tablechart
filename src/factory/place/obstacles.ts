@@ -48,6 +48,13 @@ const piecesOf = (line: LinePath, room: number): Box[] => {
 export const crossesLines = (box: Box, lines: LinePath[], own?: number): boolean =>
 	lines.some((line) => piecesOf(line, line.series !== undefined && line.series === own ? OWN_ROOM : ROOM).some((piece) => overlaps(piece, box)));
 
+/** How many separate stretches of `lines` a box is over, as two where a line goes down and up again through it. */
+export const stretchesOf = (box: Box, lines: LinePath[]): number =>
+	lines.reduce((count, line) => {
+		const over = piecesOf(line, OWN_ROOM).map((piece) => overlaps(piece, box));
+		return count + over.filter((one, index) => one && !over[index - 1]).length;
+	}, 0);
+
 /** Points, bars and names at the ends of lines; over columns, the numbers inside them that do not move instead of the bars. */
 export const obstaclesOf = (scene: Scene, overColumns: boolean, widthOf: (text: Text) => number, line: number, leading = 0): Box[] =>
 	scene.marks.flatMap((mark): Box[] => {

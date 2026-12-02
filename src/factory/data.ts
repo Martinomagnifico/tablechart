@@ -30,6 +30,9 @@ export interface Data {
 export interface Ask {
 	off: ReadonlySet<number>;
 
+	/** The series that are fainter, as others stand out; on lines and areas, without numbers. */
+	muted?: ReadonlySet<number>;
+
 	/** The scene of the whole chart, if series are off or wait: a number keeps its place beside its point from there where it can. */
 	whole?: Scene | null;
 	stacked: boolean;

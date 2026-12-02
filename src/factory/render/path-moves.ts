@@ -16,8 +16,8 @@ export const pathBetween = (from: string, to: string, share: number): string => 
 };
 
 interface Running {
-	from: string;
-	to: string;
+	/** Writes the element at a share of its way. */
+	write: (share: number) => void;
 	duration: number;
 	delay: number;
 	ease: (time: number) => number;
@@ -50,7 +50,7 @@ const step = () => {
 		for (const [name, move] of moves) {
 			move.start ??= start(element);
 			const share = Math.min(Math.max((now - move.start - move.delay) / move.duration, 0), 1);
-			element.setAttribute(name, share < 1 ? pathBetween(move.from, move.to, move.ease(share)) : move.to);
+			move.write(share < 1 ? move.ease(share) : 1);
 			if (share === 1) moves.delete(name);
 		}
 		if (!moves.size || !element.isConnected) running.delete(element);
@@ -64,18 +64,20 @@ export const stopMoves = (element: Element): void => {
 	running.delete(element);
 };
 
+/** Moves `name` of `element` by `write`, in `duration` milliseconds after `delay`; without a duration, at once. */
+export const moveBy = (element: Element, name: string, write: (share: number) => void, duration: number, delay: number, curve = EASE_OUT): void => {
+	const moves = running.get(element) ?? new Map<string, Running>();
+	moves.delete(name);
+	write(duration ? 0 : 1);
+	if (!duration) return;
+	moves.set(name, { write, duration, delay, ease: easingOf(curve), start: null });
+	running.set(element, moves);
+	frame ||= requestAnimationFrame(step);
+};
+
 /** Moves attribute `name` of `element` to `value` in `duration` milliseconds after `delay`, from where it is now; without a duration, at once. */
 export const moveValue = (element: Element, name: string, value: string, duration: number, delay: number, curve = EASE_OUT): void => {
 	const from = element.getAttribute(name);
-	const moves = running.get(element) ?? new Map<string, Running>();
-	moves.delete(name);
-
-	if (!duration || !from || from === value) {
-		element.setAttribute(name, value);
-		return;
-	}
-
-	moves.set(name, { from, to: value, duration, delay, ease: easingOf(curve), start: null });
-	running.set(element, moves);
-	frame ||= requestAnimationFrame(step);
+	const write = (share: number) => element.setAttribute(name, share < 1 && from ? pathBetween(from, value, share) : value);
+	moveBy(element, name, write, from && from !== value ? duration : 0, delay, curve);
 };

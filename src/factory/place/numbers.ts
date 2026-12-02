@@ -2,8 +2,9 @@
 // A number with no such place is left out.
 import { avoidCollisions, type Box } from "../../js/layout/collision";
 import { isInside, type Mark, type Place, type Scene, type Text } from "../scene";
-import { boxAt, GAP, leftOut, stepOf } from "./fit";
-import { crossesLines, type LinePath, obstaclesOf } from "./obstacles";
+import { boxAt, GAP, leftOut, SMALL_GAP, stepOf } from "./fit";
+import { NOT_KEY } from "../values/importance";
+import { crossesLines, type LinePath, obstaclesOf, stretchesOf } from "./obstacles";
 
 export interface PlaceAsk {
 	widthOf: (text: Text) => number;
@@ -15,8 +16,8 @@ export interface PlaceAsk {
 	/** The lines that a number with a choice keeps clear of; its own line only where its digits would touch it. */
 	lines?: LinePath[];
 
-	/** Only the important numbers are asked for, so they go in the order of their importance. */
-	onlyKeys?: boolean;
+	/** The numbers go in the order of their importance, also where they would fit. */
+	inOrder?: boolean;
 
 	/** The scene of the whole chart: a number with a choice tries its place beside its point from there first. */
 	whole?: Scene | null;
@@ -30,6 +31,11 @@ const NOWHERE: Box = [Number.NEGATIVE_INFINITY, 0, 0, 0];
 
 // A number inside a part of a stack is already only there if it fits; one under a line has its places.
 const decided = (text: Text): boolean => isInside(text) && !text.places;
+
+// The rank of a number that keeps its place from the whole chart.
+const KEPT_RANK = 0.25;
+
+const rankOf = (text: Text): number => text.rank ?? (text.places ? 1 : 0);
 
 const placesOf = (text: Text): Place[] => text.places ?? [{ x: text.x, y: text.y }];
 
@@ -50,15 +56,16 @@ const keptPlaces = (numbers: Text[], whole: Scene | null | undefined): Text[] =>
 		const kept: Place = { x: text.anchor[0] + offset[0], y: text.anchor[1] + offset[1] };
 		const same = (place: Place) => Math.abs(place.x - kept.x) < 0.5 && Math.abs(place.y - kept.y) < 0.5;
 		const at = text.places.findIndex(same);
-		if (at === 0) return text;
-		return { ...text, places: [at > 0 ? text.places[at] : kept, ...text.places.filter((_place, index) => index !== at)] };
+		// Placed before the others of its kind, so none of them takes its place.
+		const rank = Math.min(rankOf(text), rankOf(text) > 1 ? rankOf(text) : KEPT_RANK);
+		if (at === 0) return { ...text, rank };
+		return { ...text, rank, places: [at > 0 ? text.places[at] : kept, ...text.places.filter((_place, index) => index !== at)] };
 	});
 };
 
 // The series of a number, from its key such as `value|1|4`; the totals of stacks are a group of their own.
 const seriesOf = (mark: Mark): string => (mark.key.startsWith("total|") ? "total" : mark.key.split("|")[1]);
 
-const rankOf = (text: Text): number => text.rank ?? (text.places ? 1 : 0);
 
 /** Numbers with one place first, as they cannot move; then those with a choice by rank, per row, the highest on the page first. */
 const byChoice = (first: Text, second: Text): number => {
@@ -73,19 +80,42 @@ const MOST_TRIED = 120;
 // With `auto`, a series whose numbers are wider than their rows, and that has no room for more than this share, shows only the important ones.
 const MOST_LEFT_OUT = 0.25;
 
-/** A number of a crowded series: before the others of its kind, by its importance, moved inwards at the edges of the plot; last, over a line. */
-const inOrder = (text: Text, left: number, right: number, width: number): Text => {
-	const rank = (text.places ? 0.3 : 0) + (text.importance ?? 0) / 1000;
-	const inwards = (place: Place): Place => ({ ...place, x: Math.min(Math.max(place.x, left + GAP + width / 2), right - GAP - width / 2) });
+interface OrderAsk {
+	left: number;
+	right: number;
+
+	/** The foot of the plot, and the size of the number. */
+	foot: number;
+	width: number;
+	line: number;
+}
+
+/** Right and left of its point, at its height or just above the foot of the plot, as for a number at a deep dip. */
+const besidePlaces = (text: Text, { foot, width, line }: OrderAsk): Place[] => {
+	const straight = text.places?.find((place) => place.straight);
+	if (!straight || !text.anchor) return [];
+	const [x, y] = text.anchor;
+	const away = Math.abs(straight.y - y) - line / 2 + width / 2;
+	const height = Math.min(y, foot - (line * DIGITS) / 2);
+	return [{ x: x + away, y: height }, { x: x - away, y: height }];
+};
+
+/**
+ * A number of a crowded series, before the others of its kind, by its importance, and moved inwards at the edges of the plot. A key
+ * number can also go beside its point, and last over one line.
+ */
+const inOrder = (text: Text, ask: OrderAsk): Text => {
+	const importance = text.importance ?? 0;
+	const rank = (text.places ? 0.3 : 0) + importance / 1000;
+	const half = ask.width / 2 + GAP;
+	const inwards = (place: Place): Place => ({ ...place, x: Math.min(Math.max(place.x, ask.left + half), ask.right - half) });
 	const places = text.places?.map(inwards);
-	return { ...text, rank, places: places && [...places, ...places.filter((place) => place.straight).map((place) => ({ ...place, overLine: true }))] };
+	if (!places || importance >= NOT_KEY) return { ...text, rank, places };
+	return { ...text, rank, places: [...places, ...besidePlaces(text, ask), ...places.filter((place) => place.straight).map((place) => ({ ...place, overLine: true }))] };
 };
 
 // Numbers with a choice are thinned once more than half of them would touch the next one; the placer finds room for the rest.
 const CROWDED = 0.5;
-
-// Numbers of columns and bars have their own heights, so a little room is enough between two.
-const SMALL_GAP = 2;
 
 const bySeries = (numbers: Text[]): Map<string, Text[]> => {
 	const groups = new Map<string, Text[]>();
@@ -104,7 +134,10 @@ const isRanked = (group: Text[]): boolean => group.some((text) => text.importanc
 /** The numbers of a crowded series that are tried, those that are important; of a series without importance, every `stepIn` number. */
 const leftOutFirst = (group: Text[], crowded: boolean, step: number): Text[] => {
 	if (!isRanked(group)) return group.filter((_text, index) => index % step);
-	return crowded ? group.filter(({ importance }) => importance === null || importance === undefined || importance >= MOST_TRIED) : [];
+	if (!crowded) return [];
+	const ranked = group.filter(({ importance }) => typeof importance === "number").sort((first, second) => (first.importance ?? 0) - (second.importance ?? 0));
+	const tried = new Set(ranked.slice(0, MOST_TRIED));
+	return group.filter((text) => !tried.has(text));
 };
 
 /**
@@ -122,7 +155,7 @@ export const placeNumbers = (scene: Scene, ask: PlaceAsk): Scene => {
 	const steps = new Map([...groups].map(([series, group]): [string, number] => [series, stepIn(group, boxOf)]));
 
 	// A number with a choice keeps the room of the thinning from the numbers beside it, and that room from the axes too.
-	const plot = scene.plot ?? { left: 0, right: scene.width };
+	const plot = scene.plot ?? { left: 0, right: scene.width, bottom: scene.height };
 	const between = ([x, , width]: Box): boolean => x >= plot.left + GAP && x + width <= plot.right - GAP;
 	// A number reaches a point with its digits, not with the room above and below them in its line height.
 	const obstacles = obstaclesOf(scene, !!ask.overColumns, ask.widthOf, ask.line, (ask.line * (1 - DIGITS)) / 2);
@@ -133,7 +166,9 @@ export const placeNumbers = (scene: Scene, ask: PlaceAsk): Scene => {
 
 	const candidateOf = (text: Text, place: Place): Box => {
 		if (!text.places) return boxAt(place.x, place.y, ask.widthOf(text) + (text.importance === undefined ? 0 : SMALL_GAP), ask.line);
-		const crosses = !place.overLine && !!ask.lines?.length && crossesLines(digitsOf(text, place), ask.lines, Number(seriesOf(text)));
+		const lines = ask.lines ?? [];
+		const digits = digitsOf(text, place);
+		const crosses = place.overLine ? stretchesOf(digits, lines) > 1 : crossesLines(digits, lines, Number(seriesOf(text)));
 
 		// Moved to the side, it keeps more room from other numbers across, so it does not read as one of them, and its digits may come close to its point.
 		if (crosses || !between(boxOf(text, place))) return NOWHERE;
@@ -171,12 +206,12 @@ export const placeNumbers = (scene: Scene, ask: PlaceAsk): Scene => {
 	// The place of each number; those of a crowded series in the order of their importance. Null for one that is left out.
 	const attempt = (crowded: ReadonlySet<string>): Map<string, Place | null> => {
 		const out = new Set([...groups].flatMap(([series, group]) => leftOutFirst(group, crowded.has(series), steps.get(series) ?? 1)));
-		const ordered = (text: Text): Text => (crowded.has(seriesOf(text)) && isRanked(groups.get(seriesOf(text)) ?? []) ? inOrder(text, plot.left, plot.right, ask.widthOf(text)) : text);
+		const ordered = (text: Text): Text => (crowded.has(seriesOf(text)) && isRanked(groups.get(seriesOf(text)) ?? []) ? inOrder(text, { left: plot.left, right: plot.right, foot: plot.bottom, width: ask.widthOf(text), line: ask.line }) : text);
 		const found = new Map([...twice(numbers.filter((text) => !out.has(text)).map(ordered).sort(byChoice))].map(([text, place]): [string, Place | null] => [text.key, place]));
 		return new Map(numbers.map((text) => [text.key, found.get(text.key) ?? null]));
 	};
 
-	const crowded = new Set([...groups].flatMap(([series, group]) => ((steps.get(series) ?? 1) > 1 || (ask.onlyKeys && group.some((text) => text.places)) ? [series] : [])));
+	const crowded = new Set([...groups].flatMap(([series, group]) => ((steps.get(series) ?? 1) > 1 || (ask.inOrder && isRanked(group)) ? [series] : [])));
 	let places = attempt(crowded);
 	let keyed: ReadonlySet<string> = crowded;
 

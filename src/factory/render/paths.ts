@@ -100,9 +100,52 @@ const pieceOf = (run: Run, allRows: number[]): string => {
 	return `${line}L${short(backXs[0])},${short(bottoms[0])}${through(backXs, bottoms, run.smooth)}Z`;
 };
 
+// Of the time a step line takes for a row, this share is for going up or down to it; the rest for going across it.
+const RISE = 0.35;
+
+// So a whole number of rows does not show a bit of the next one.
+const EPSILON = 1e-6;
+
+/** How far a step line that shows `rows` rows is at row `row`, and how far up or down, and across it; both 0 if it is not there yet. */
+const progressAt = (rows: number, row: number, steps: boolean): { up: number; across: number } => {
+	const share = Math.min(rows - row, 1);
+	if (share <= EPSILON) return { up: 0, across: 0 };
+	if (!steps) return { up: 1, across: share };
+	return { up: Math.min(share / RISE, 1), across: Math.max((share - RISE) / (1 - RISE), 0) };
+};
+
+const rowsShown = (run: Run): number => (run.xs.length / 2) * Math.min(run.reveal ?? 1, 1);
+
+/** A step line, up to where it is shown: up or down to each row first, then across it. */
+const flatPiece = (run: Run, points: number[]): string => {
+	const shown = rowsShown(run);
+	let path = "";
+
+	for (let index = 0; index + 1 < points.length; index += 2) {
+		const [start, end] = [points[index], points[index + 1]];
+		const [top, before] = [run.tops[start], index ? run.tops[points[index - 1]] : run.tops[start]];
+		const { up, across } = progressAt(shown, start / 2, top !== before);
+		if (!up) break;
+		path += `${index ? "L" : "M"}${short(run.xs[start])},${short(at(before, top, up))}`;
+		if (!across) break;
+		path += `L${short(at(run.xs[start], run.xs[end], across))},${short(top)}`;
+	}
+
+	return path;
+};
+
+/** The share of its width that a step area shows, as its line goes: it waits while the line goes up or down. */
+export const widthShown = (run: Run): number | undefined => {
+	if (!run.flat || run.reveal === undefined || run.reveal >= 1) return run.reveal;
+	const shown = rowsShown(run);
+	const row = Math.floor(shown + EPSILON);
+	const steps = row > 0 && row < run.tops.length / 2 && run.tops[row * 2] !== run.tops[row * 2 - 1];
+	return (row + progressAt(shown, row, steps).across) / (run.xs.length / 2);
+};
+
 export const runPath = (run: Run): string =>
 	piecesOf(run)
-		.map((rows) => pieceOf(run, rows))
+		.map((rows) => (run.flat && !run.bottoms ? flatPiece(run, rows) : pieceOf(run, rows)))
 		.join("");
 
 // ---------------------------------------------------------------------------------------------------------------------------------

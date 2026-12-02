@@ -3,7 +3,8 @@ import { adjusts, inkerOf, surfaceOf } from "../js/colour/colour";
 import { contrastOf, methodOf } from "../js/colour/core/methods";
 import { css, resolve, rgbOf } from "../js/colour/core/rgb";
 import { towards } from "../js/colour/core/towards";
-import { inkOf, mutedOn } from "./charts/common";
+import { inkOf } from "./charts/common";
+import { isMuted } from "./highlight";
 import { fromOklab, toOklab } from "./oklab";
 import type { OverInk } from "./scene";
 
@@ -83,7 +84,7 @@ export const endNameInks = (figure: HTMLElement, layer: HTMLElement, count: numb
 	const inks = Array.from({ length: count }, (_one, series) => {
 		probe.setAttribute("style", inkOf(series));
 		const own = resolve(probe, "var(--_color)").slice(0, 3);
-		return !mutedOn(figure, series) && contrastOf(method, own, surface) < method.goal ? css(towards(own, text, surface, method.goal, method)) : "";
+		return !isMuted(figure, series) && contrastOf(method, own, surface) < method.goal ? css(towards(own, text, surface, method.goal, method)) : "";
 	});
 
 	probe.remove();

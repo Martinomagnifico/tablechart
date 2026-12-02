@@ -3,7 +3,8 @@ import { adjusts, surfaceOf } from "../js/colour/colour";
 import { contrastOf, type Method, methodOf } from "../js/colour/core/methods";
 import { type Colour, css, over, resolve, rgbOf } from "../js/colour/core/rgb";
 import { towards } from "../js/colour/core/towards";
-import { inkOf, mutedOn } from "./charts/common";
+import { inkOf } from "./charts/common";
+import { isMuted } from "./highlight";
 import { edgeShade } from "./shade";
 
 export interface EdgeInks {
@@ -44,7 +45,7 @@ export const edgeInks = (figure: HTMLElement, layer: HTMLElement, svg: SVGSVGEle
 		const own = getComputedStyle(probe).getPropertyValue("--tablechart-bar-border-color").trim();
 		const fill = over(resolve(probe, "var(--_color)"), surface).slice(0, 3);
 		fills.push(fill);
-		const needed = automatic && !mutedOn(figure, series) && contrastOf(method, fill, surface) < method.part;
+		const needed = automatic && !isMuted(figure, series) && contrastOf(method, fill, surface) < method.part;
 		const colour = own ? resolve(probe, own).slice(0, 3) : needed ? edgeShade([fill], text, surface, method) : null;
 		if (colour) clearest = Math.max(clearest, contrastOf(method, over(colour, fill), surface));
 		return colour;

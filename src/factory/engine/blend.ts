@@ -40,6 +40,10 @@ export const overEnds = (from: Text, to: Text): [Text, Text] => {
 	return [{ ...from, over: strength(from, to), overInk: inkOf(from, to) }, { ...to, over: strength(to, from), overInk: inkOf(to, from) }];
 };
 
+// All numbers of a chart have one size, also those that come or go, so they get larger or smaller together.
+const fitAt = (from: Text, to: Text, progress: number): Pick<Text, "fit"> =>
+	from.fit === undefined && to.fit === undefined ? {} : { fit: between(from.fit ?? 1, to.fit ?? 1, progress) };
+
 const overAt = (from: Text, to: Text, time: number): Pick<Text, "over" | "overInk"> => {
 	const [start, end] = overEnds(from, to);
 	if (end.over === undefined) return {};
@@ -86,7 +90,9 @@ export const blend = (from: Mark, to: Mark, progress: number, time = progress): 
 		const [x, y] = placeOf(from, to, progress);
 		const clip = from.clip && to.clip ? (to.clip.map((value, index) => between(from.clip?.[index] ?? value, value, progress)) as Text["clip"]) : to.clip;
 		const halo = from.halo === undefined && to.halo === undefined ? undefined : haloAt(from.halo ?? 0, to.halo ?? 0, time, haloEarly(from, to));
-		return { ...to, opacity: textOpacity(from, to, progress, time), x, y, clip, halo, ...overAt(from, to, time) };
+		// A number that goes keeps its own text, such as the total of a stack that gets empty.
+		const written = to.opacity ? to.text : from.text;
+		return { ...to, text: written, opacity: textOpacity(from, to, progress, time), x, y, clip, halo, ...fitAt(from, to, progress), ...overAt(from, to, time) };
 	}
 
 	const opacity = between(from.opacity, to.opacity, progress);

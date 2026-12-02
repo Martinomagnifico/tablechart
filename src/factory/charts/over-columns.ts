@@ -25,17 +25,16 @@ export const overColumns = (texts: Text[], columns: Rect[], inks: OverInk[][] | 
 	});
 
 /**
- * The places of a number of a line over columns. Over a column at least as wide as it, it is clearest straight above or below its
- * point, so those come first. It takes the other side of its point only inside one column or clear of all of them, not across
+ * The places of a number of a line over columns. If a column of the whole chart is at least as wide as it, it is clearest straight
+ * above or below its point, so those come first, also while the columns are off. It takes the other side of its point only inside one column or clear of all of them, not across
  * their edges; on its first side it may move as the first place may: across an edge, with a halo.
  */
-export const placesOverColumns = (texts: Text[], columns: Rect[], size: (text: Text) => [number, number]): Text[] =>
+export const placesOverColumns = (texts: Text[], columns: Rect[], thickness: number, size: (text: Text) => [number, number]): Text[] =>
 	texts.map((text) => {
 		if (!text.places || !text.anchor) return text;
 		const [width] = size(text);
-		const [x, point] = text.anchor;
-		const upright = columns.some((box) => x >= box.x && x <= box.x + box.width && width <= box.width);
-		const ordered = upright ? [...text.places.filter((place) => place.straight), ...text.places.filter((place) => !place.straight)] : text.places;
+		const [, point] = text.anchor;
+		const ordered = width <= thickness ? [...text.places.filter((place) => place.straight), ...text.places.filter((place) => !place.straight)] : text.places;
 		const firstAbove = ordered[0].y < point;
 
 		const places = ordered.filter((place, index) => {

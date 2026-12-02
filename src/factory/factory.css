@@ -110,6 +110,20 @@ figure[data-factory][data-series-range] [style*="--n"] {
 	--_series-range: color-mix(in oklab, var(--_base) calc(100% - var(--n) / max(var(--_series-count, 2) - 1, 1) * 100%), var(--tablechart-series-color-end));
 }
 
+/* How faint a series is, from 0 to 1, so it fades; a gradient hands it on to its stops. Not the probes, without a series. */
+@property --m {
+	syntax: "<number>";
+	inherits: true;
+	initial-value: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.tablechart-plot :is([data-series], linearGradient) {
+		--_fainter: calc(0.4s / var(--tablechart-animation-speed, 1));
+		transition: --m var(--_fainter);
+	}
+}
+
 /* With a pattern, `--_pattern` is its `url(#…)`, over the colour of the series. */
 .tablechart-bar {
 	fill: var(--_pattern, var(--_color));
@@ -191,7 +205,7 @@ figure[data-factory][data-series-range] [style*="--n"] {
 
 .tablechart-value {
 	color: var(--tablechart-value-color, currentColor);
-	font-size: calc(var(--tablechart-value-size, calc(var(--tablechart-name-size, 0.95em) * 1.3)) * var(--_fit, 1));
+	font-size: calc(var(--tablechart-value-size, calc(var(--tablechart-name-size, 0.95em) * 1.3)) * var(--_text-size, 1));
 }
 
 /* Inside a part of a stack: black on a light part, white on a dark one. They switch at the lightness where both have the same
@@ -223,6 +237,13 @@ figure[data-factory][data-series-range] [style*="--n"] {
 
 .tablechart-values > [style*="--_x"] {
 	transform: translate(var(--_x), var(--_y)) translate(-50%, -50%) rotate(var(--_turn, 0deg));
+}
+
+/* Registered, so numbers get larger and smaller with their move. */
+@property --_text-size {
+	syntax: "<number>";
+	inherits: false;
+	initial-value: 1;
 }
 
 /* Registered, so a transition fades a halo too. */
@@ -269,10 +290,10 @@ figure[data-factory][data-series-range] [style*="--n"] {
 	stroke-linejoin: round;
 }
 
-/* Names that do not fit get smaller together, by `--_fit`. */
+/* Names that do not fit get smaller together, by `--_text-size`. */
 .tablechart-name {
 	color: var(--tablechart-name-color, inherit);
-	font-size: calc(var(--tablechart-name-size, 0.95em) * var(--_fit, 1));
+	font-size: calc(var(--tablechart-name-size, 0.95em) * var(--_text-size, 1));
 }
 
 /* The frame, with the variables of the published library. Its opacity is a stroke-opacity: a fade writes the opacity. */
@@ -453,6 +474,7 @@ figure[data-factory][data-series-range] [style*="--n"] {
 /* On a chart that steps, a name in the legend comes with the first step of its series. */
 .tablechart-legend > * {
 	transition:
+		--m calc(0.4s / var(--tablechart-animation-speed, 1)),
 		opacity calc(0.4s / var(--tablechart-animation-speed, 1)),
 		visibility calc(0.4s / var(--tablechart-animation-speed, 1));
 }
@@ -577,10 +599,12 @@ figure[data-factory][data-series-range] [style*="--n"] {
 	transition:
 		--_x var(--_move),
 		--_y var(--_move),
+		--_text-size var(--_move),
 		clip-path var(--_move),
 		opacity var(--_fade),
 		visibility var(--_fade),
 		color var(--_recolour, 0s) linear,
+		--m var(--_fainter, 0s),
 		--_over var(--_turning),
 		--_over-ink var(--_turning),
 		--_over-through var(--_turning),
@@ -612,6 +636,14 @@ figure[data-factory][data-series-range] [style*="--n"] {
 	transition:
 		opacity var(--_move),
 		visibility var(--_move);
+}
+
+/* A step line is written on each frame, so its path has no transition of its own. */
+.tablechart-plot[data-moving] svg > [data-by-frame] {
+	transition:
+		opacity var(--_move),
+		visibility var(--_move),
+		--m var(--_fainter, 0s);
 }
 
 /* Without CSS paths (Safari), a point moves frame by frame, as its line does, and only fades here, so it does not lag behind. */

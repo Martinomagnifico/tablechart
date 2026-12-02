@@ -5,6 +5,9 @@ import type { Text } from "../scene";
 // The room between two texts side by side, in pixels.
 export const GAP = 4;
 
+// Numbers of columns and bars have their own heights, so a little room is enough between two.
+export const SMALL_GAP = 2;
+
 /** The box of a text centred on `x` and `y`. */
 export const boxAt = (x: number, y: number, width: number, line: number): Box => [x - width / 2, y - line / 2, width, line];
 

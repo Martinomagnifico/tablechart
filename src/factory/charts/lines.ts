@@ -4,7 +4,7 @@ import { type Ask, type Data, levelsOf } from "../data";
 import { upright } from "../frame";
 import { textHeight, textWidth } from "../measure";
 import type { Mark, Point, Run, Scene, Text } from "../scene";
-import { inkOf, isMuted, textMark } from "./common";
+import { inkOf, textMark } from "./common";
 import { flattened, levelsIn } from "./flat";
 import { type LineLook, lineOf, NUMBER_GAP, pointNumberOf, pointOf, radiusOf, revealOf, turnAt } from "./line-marks";
 import { rowsAndAxes, sceneIn } from "./rows-and-axes";
@@ -16,8 +16,11 @@ import { compactRuns, lineGroupSizeOf } from "./compact";
 import { dashOf } from "../line-styles";
 import { numberSides, type Side } from "./line-numbers";
 import { AUTO } from "../values/pick";
-import { lineImportance } from "../values/importance";
+import { lineImportance, NOT_KEY } from "../values/importance";
 import { endNamesOf, lastOf, NAME_ROOM } from "./end-names";
+
+// The room above a line without numbers, for its width.
+const NO_NUMBERS = 4;
 
 // Between the end of a step line and its name.
 const FLAT_GAP = 10;
@@ -55,11 +58,13 @@ export const lineScene = (table: Data, ask: Ask, layer: Element, area: boolean):
 	const nameWidth = (series: number) => textWidth(data.series[series].name, layer, "tablechart-end-name");
 	const endRoom = ask.endNames ? data.series.reduce((widest, _one, series) => Math.max(widest, nameWidth(series)), 0) + NAME_ROOM : 0;
 	// The lower of two lines has its numbers under it, with room under the baseline, as in the published library.
-	const focused = data.series.some((one) => one.focus);
-	const footroom = !area && !ask.stacked && !focused && data.series.length === 2 ? numberHeight + NUMBER_GAP : 0;
 	const pick = ask.pick ?? AUTO;
+	// Without numbers, the plot keeps no room for them.
+	const noNumbers = pick.mode === "set" && !pick.keys.length && !data.pinned?.includes(true);
+	const muted = ask.muted ?? new Set<number>();
+	const footroom = !noNumbers && !area && !ask.stacked && !muted.size && data.series.length === 2 ? numberHeight + NUMBER_GAP : 0;
 	const widest = data.values.reduce((most, values, series) => values.reduce((wide: number, value) => Math.max(wide, value === null ? 0 : textWidth(written(value, data.formats[series]), layer, "tablechart-value")), most), 0);
-	const frameFor = (room: number) => upright(data, { ...ask, headroom: numberHeight * 1.6 + 6, footroom, endRoom: room }, layer);
+	const frameFor = (room: number) => upright(data, { ...ask, headroom: noNumbers ? NO_NUMBERS : numberHeight * 1.6 + 6, footroom, endRoom: room }, layer);
 	const bandOf = ({ left, right }: { left: number; right: number }): number => (right - left) / data.names.length;
 
 	// Rows too close together for their points have none; the room counts half the stroke too. A larger point lifts its number.
@@ -95,7 +100,7 @@ export const lineScene = (table: Data, ask: Ask, layer: Element, area: boolean):
 	const widthOf = (series: number, value: number | null) => textWidth(numberOf(series, value), layer, "tablechart-value");
 
 	// Side by side, each number goes above its point or below it, as in the published library.
-	const on = data.series.flatMap((_one, series) => (ask.off.has(series) || ask.stacked || isMuted(data, series) ? [] : [series]));
+	const on = data.series.flatMap((_one, series) => (ask.off.has(series) || ask.stacked || muted.has(series) ? [] : [series]));
 	const baseline = frame.at(baseOf(frame.low, frame.high));
 	const sides = numberSides({ lines: on.map((series) => ({ ys: topsOf(series), values: data.values[series] })), area });
 	const sidesOf = (series: number, row: number): Side[] => (on.includes(series) ? sides[on.indexOf(series)][row] : ["above"]);
@@ -131,7 +136,7 @@ export const lineScene = (table: Data, ask: Ask, layer: Element, area: boolean):
 	data.values.forEach((values, series) => {
 		const off = ask.off.has(series);
 		const style = inkOf(series);
-		const keys = lineImportance(values, pick.keys, data.pinned);
+		const keys = lineImportance(values, pick.mode === "all" ? AUTO.keys : pick.keys, data.pinned);
 
 		// Side by side, a series that is off fades where it is; in a stack, it lies on the one under it.
 		const stay = off && !ask.stacked;
@@ -168,9 +173,11 @@ export const lineScene = (table: Data, ask: Ask, layer: Element, area: boolean):
 		values.forEach((value, row) => {
 			const shown = value !== null && !off && !ask.empty && !waiting?.(series, row);
 			const key = keyIn(row);
-			const picked = (!onlyKeys || key !== undefined) && !isMuted(data, series) && starts(row) && wideEnough(row, value);
-			const importance = pick.mode === "all" ? undefined : (key ?? null);
-			points.push(pointOf(look, row, marker, radius, shown && !ask.flat && (roomy || (onlyKeys && picked && !ask.stacked)) ? 1 : 0));
+			const picked = (!onlyKeys || key !== undefined) && !muted.has(series) && starts(row) && wideEnough(row, value);
+			const importance = key ?? (pick.mode === "all" ? NOT_KEY + row : null);
+			// A point goes with its number where only some are shown, such as with `data-chart-values`.
+			const pointed = pick.mode === "set" || (onlyKeys && !ask.stacked) ? key !== undefined : roomy;
+			points.push(pointOf(look, row, marker, radius, shown && !ask.flat && pointed ? 1 : 0));
 
 			// Side by side, a point has its number if there is room for points and for the number; in a stack, the gaps say the same.
 			const text = numberOf(series, value);
@@ -192,6 +199,6 @@ export const lineScene = (table: Data, ask: Ask, layer: Element, area: boolean):
 
 	const { axes, names, rowMarks } = rowsAndAxes(frame, data, ask, layer, { across: false, band, gutter: 0 });
 	const marks: Mark[] = [...axes.under, ...rowMarks, ...areas, ...lines, ...axes.over, ...points, ...texts, ...axes.texts, ...names];
-	const scene = sceneIn(frame, marks, { widthOf: (text) => textWidth(text.text, layer, text.class), line: numberHeight, lines: paths, onlyKeys, whole: ask.whole });
+	const scene = sceneIn(frame, marks, { widthOf: (text) => textWidth(text.text, layer, text.class), line: numberHeight, lines: paths, inOrder: onlyKeys || pick.mode === "all", whole: ask.whole });
 	return ask.stacked || pick.mode === "all" ? scene : withoutBarePoints(scene);
 };

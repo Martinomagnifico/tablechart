@@ -1,8 +1,8 @@
 // Puts a scene on the page: each mark has one element, found again by its key, and only what changed is written.
-import { HALO_IN } from "../engine/blend";
+import { blend, HALO_IN } from "../engine/blend";
 import type { Mark, Point, Run, Scene, Text } from "../scene";
-import { arcPath, runPath } from "./paths";
-import { moveValue, stopMoves } from "./path-moves";
+import { arcPath, runPath, widthShown } from "./paths";
+import { moveBy, moveValue, stopMoves } from "./path-moves";
 
 const SVG = "http://www.w3.org/2000/svg";
 
@@ -96,6 +96,18 @@ const writeReveal = (style: CSSStyleDeclaration, reveal: number | undefined): vo
 
 /** Whether a mark moves frame by frame: a point, where its line has to. */
 const movesByFrame = (mark: Mark): boolean => mark.kind === "point" && !takesCss("d", PATH);
+
+/** A step line or area at a moment: its path, and the clip of an area. */
+const writeFlat = (element: Element, style: CSSStyleDeclaration, run: Run): void => {
+	set(element, { d: runPath(run) || "M0,0" });
+	if (run.bottoms) writeReveal(style, widthShown(run));
+};
+
+/** With the CSS driver, a step line or area is drawn on each frame between `before` and `run`, so it goes up or down before it goes on. */
+const moveFlat = (element: Element, style: CSSStyleDeclaration, before: Mark | undefined, run: Run, motion: Motion): void => {
+	const write = (share: number) => writeFlat(element, style, share < 1 && before ? (blend(before, run, share) as Run) : run);
+	moveBy(element, "flat", write, before?.kind === "run" ? motion.duration : 0, motion.delay, motion.curve);
+};
 
 /** The geometry as CSS properties, which a transition can move: lengths in pixels, a path as `path()`; else it moves frame by frame. */
 const writeStyled = (element: Element, mark: Mark, style: CSSStyleDeclaration, geometry: Record<string, number | string>, motion: Motion): void => {
@@ -211,17 +223,20 @@ const write = (svg: SVGSVGElement, element: Element, mark: Mark, moving: Moving 
 	if (mark.kind === "run") writeFade(svg, element, mark, written.get(element));
 
 	if (mark.kind !== "text") {
-		if (motion) writeStyled(element, mark, style, geometryOf(mark, true), motion);
+		const flat = mark.kind === "run" && mark.flat;
+		element.toggleAttribute("data-by-frame", !!flat);
+		if (motion && flat) moveFlat(element, style, written.get(element), mark, motion);
+		else if (motion) writeStyled(element, mark, style, geometryOf(mark, true), motion);
 		else {
 			stopMoves(element);
 			set(element, geometryOf(mark));
 		}
 		// The JavaScript driver cuts a line short; an area, which also has a bottom, gets the clip.
-		if (mark.kind === "run" && (motion || mark.bottoms)) writeReveal(style, mark.reveal);
+		if (mark.kind === "run" && (motion ? !flat : mark.bottoms)) writeReveal(style, widthShown(mark));
 	} else {
 		if (element.textContent !== mark.text) element.textContent = mark.text;
-		if (mark.fit) style.setProperty("--_fit", String(mark.fit));
-		else style.removeProperty("--_fit");
+		if (mark.fit && mark.fit !== 1) style.setProperty("--_text-size", String(Math.round(mark.fit * 1000) / 1000));
+		else style.removeProperty("--_text-size");
 		// A halo that went keeps a strength of 0, so a transition can bring it back.
 		if (mark.halo !== undefined || style.getPropertyValue("--_halo")) style.setProperty("--_halo", String(rounded(mark.halo ?? 0)));
 		writeOver(style, mark);

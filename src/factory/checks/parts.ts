@@ -4,7 +4,8 @@ import { LIBRARY_NAME } from "../../js/config";
 import { surfaceOf } from "../../js/colour/colour";
 import { methodWithWords } from "../../js/colour/contrast";
 import { type Colour, over, resolve } from "../../js/colour/core/rgb";
-import { inkOf, mutedOn } from "../charts/common";
+import { inkOf } from "../charts/common";
+import { isMuted } from "../highlight";
 
 export interface CheckAsk {
 	names: string[];
@@ -37,7 +38,7 @@ export const checkContrast = (figure: HTMLElement, layer: HTMLElement, ask: Chec
 		console.warn(`[${LIBRARY_NAME}] ${what} a contrast of ${method.show(contrast)} with ${against}. It needs at least ${method.need(method.part, contrast)} (${method.partRule}).`, figure);
 
 	ask.names.forEach((name, series) => {
-		if (ask.patterned[series] || mutedOn(figure, series)) return;
+		if (ask.patterned[series] || isMuted(figure, series)) return;
 		const edge = ask.edges[series];
 		const contrast = method.measure(edge ? over(edge, fills[series]) : fills[series], surface);
 		if (!weak(contrast)) return;

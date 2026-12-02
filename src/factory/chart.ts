@@ -12,7 +12,7 @@ import { legendOf } from "./legend-of";
 import { lineSeriesOf, withLooks } from "./mixed";
 import { insidePlacer, type Placer } from "./legend-inside";
 import { paint, writeRunning } from "./render/draw";
-import { markFocus } from "./charts/common";
+import { highlightOf, markMuted, mutedBy } from "./highlight";
 import { shapeOf, turnedOn } from "../js/shared/settings";
 import { type Config, defaultConfig } from "../js/config";
 import { adjusts, measureSurface } from "../js/colour/colour";
@@ -85,7 +85,9 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 	svg.setAttribute("role", "presentation");
 	showTable(figure, data, config);
 	figure.style.setProperty("--_series-count", String(data.series.length));
-	markFocus(figure, data);
+	let highlighted = highlightOf(figure, config);
+	let muted = mutedBy(highlighted, off, data.series.length);
+	markMuted(figure, muted, data.series.length);
 	measureSurface(figure);
 
 	// With an end colour, the series take steps from the start colour to it, as in the published library.
@@ -96,7 +98,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 	const stacked = figure.hasAttribute("data-chart-stack") && !right.size;
 
 	// Without a legend, lines and areas have their names at the ends of the lines, in a colour with enough contrast.
-	const choice = legendOf(figure, data, type, right.size > 0, config);
+	const choice = legendOf(figure, data, type, right.size > 0, pick, config);
 	const endNames = !!type.lines && data.series.length > 1 && !choice;
 	const count = data.series.length;
 
@@ -110,6 +112,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 
 	const ask = (empty = false): Ask => ({
 		off,
+		muted,
 		grows,
 		empty,
 		waiting: stepper?.waiting(),
@@ -150,7 +153,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 
 	const wholeScene = (): Scene => {
 		const width = plot.clientWidth;
-		if (whole?.width !== width) whole = { scene: type.scene(data, { ...ask(), off: new Set(), waiting: undefined }, layer), width };
+		if (whole?.width !== width) whole = { scene: type.scene(data, { ...ask(), off: new Set(), muted: mutedBy(highlighted, new Set(), count), waiting: undefined }, layer), width };
 		return whole.scene;
 	};
 
@@ -200,6 +203,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 		if (off.has(series)) off.delete(series);
 		else if (count - off.size > 1) off.add(series);
 		if (legend) markLegend(legend, off);
+		highlight();
 		const target = sceneOf();
 		move.go(target, null, timing(target));
 	};
@@ -225,15 +229,28 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 	});
 
 	// After a switch between light and dark, the patterns and colours again; the marks move only if their colours changed.
-	onScheme(() => {
+	const recolour = (): boolean => {
 		if (patterns) paintPatterns(figure, svg, layer, legend, patterns);
 		const measured = measureColours(figure, layer, svg, { count, classes: data.classes, boxes, lined: boxes && lines.size > 0, endNames });
 		const same = sameColours(measured, colours);
 		colours = measured;
-		if (same) return;
-		markLegendEdges(legend || null, colours.edges, edged);
-		move.go(sceneOf(waiting));
+		if (!same) markLegendEdges(legend || null, colours.edges, edged);
+		return !same;
+	};
+
+	onScheme(() => {
+		if (recolour()) move.go(sceneOf(waiting));
 	});
+
+	// The series that stand out, with what is off now: whether it changed which ones are fainter.
+	const highlight = (): boolean => {
+		const now = mutedBy(highlighted, off, count);
+		if (now.size === muted.size && [...now].every((series) => muted.has(series))) return false;
+		muted = now;
+		markMuted(figure, muted, count);
+		recolour();
+		return true;
+	};
 
 	// Below the chart, at the top between the title and the plot, or inside the plot in a free corner.
 	if (legend && choice?.place === "top") {
@@ -307,7 +324,10 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 			whole = null;
 			showTable(figure, data, config);
 			pick = pickOf(figure, config);
-			move.go(sceneOf(waiting));
+			highlighted = highlightOf(figure, config);
+			const changed = highlight();
+			const target = sceneOf(waiting);
+			move.go(target, null, changed ? timing(target) : null);
 		},
 		replay,
 		// Back to the empty scene, to build again once it is in view.

@@ -75,7 +75,7 @@ export const overLines = (data: Data, ask: Ask, over: OverAsk, layer: Element): 
 
 		values.forEach((value, row) => {
 			const shown = value !== null && !off && !ask.empty && !ask.waiting?.(one, row);
-			const point = pointOf(look, row, marker, radius, shown && !ask.flat ? 1 : 0);
+			const point = pointOf(look, row, marker, radius, shown && !ask.flat && (pick.mode !== "set" || keys.has(row)) ? 1 : 0);
 			marks.halos.push({ ...point, key: `point-halo|${one}|${row}`, class: "tablechart-halo", data: { kind: "point" }, opacity: halos.point ? point.opacity : 0 });
 			marks.lines.push(point);
 

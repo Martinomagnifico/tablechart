@@ -16,7 +16,10 @@ const endsOf = ({ from, to }: Pair): [Mark, Mark] => {
 	let [start, end] = [from, to];
 	if (to.stay && !to.opacity) end = { ...from, opacity: 0 };
 	if (from.stay && !from.opacity) start = { ...to, opacity: 0 };
-	if (start.kind === "text" && end.kind === "text") [start, end] = overEnds(...anchoredEnds(start, end));
+	if (start.kind === "text" && end.kind === "text") {
+		[start, end] = overEnds(...anchoredEnds(start, end));
+		if (!end.opacity) end = { ...end, text: start.text };
+	}
 	if (start.kind === "point" && !start.opacity) start = { ...start, size: 0 };
 	if (end.kind === "point" && !end.opacity) end = { ...end, size: 0 };
 	return [start, end];

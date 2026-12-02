@@ -2,6 +2,9 @@
 import { trendOf } from "../../js/scale/trend";
 import type { Key } from "./pick";
 
+// From here on, the importance of a value that is not a key one, where all that fit are asked for.
+export const NOT_KEY = 1000;
+
 type Values = (number | null)[];
 
 const knownOf = (values: Values): number[] => values.flatMap((value, row) => (value === null ? [] : [row]));
