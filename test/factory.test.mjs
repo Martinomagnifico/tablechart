@@ -55,7 +55,8 @@ const { pickOf } = await vite.ssrLoadModule("/src/factory/values/pick.ts");
 const { lineImportance, sizeImportance } = await vite.ssrLoadModule("/src/factory/values/importance.ts");
 const { stackNumbers } = await vite.ssrLoadModule("/src/factory/values/stack.ts");
 const { insideAt } = await vite.ssrLoadModule("/src/factory/charts/bar-numbers.ts");
-const { runsOf } = await vite.ssrLoadModule("/src/factory/charts/common.ts");
+const { flattened, levelsIn } = await vite.ssrLoadModule("/src/factory/charts/flat.ts");
+const { runsOf, isMuted } = await vite.ssrLoadModule("/src/factory/charts/common.ts");
 const { throughOf } = await vite.ssrLoadModule("/src/factory/ink.ts");
 const { overColumns } = await vite.ssrLoadModule("/src/factory/charts/over-columns.ts");
 const { lineSeriesOf } = await vite.ssrLoadModule("/src/factory/mixed.ts");
@@ -732,6 +733,26 @@ const tests = {
 		assert.deepEqual([insideAt(below), insideAt({ ...below, align: "start" })], [183, 117]);
 		const bar = { across: true, foot: 0, end: 100, thickness: 30, width: 20, height: 14, widest: 20 };
 		assert.deepEqual([insideAt(bar), insideAt({ ...bar, align: "start" })], [82, 18]);
+	},
+
+	"a step line has two points per row, at its edges, and a number per level": () => {
+		const flat = flattened(run("line|0", [5, 5, 9], { bottoms: [1, 2, 3], gaps: [false, false, true] }), 10);
+		assert.deepEqual([flat.xs, flat.tops, flat.bottoms, flat.gaps], [[-5, 5, 5, 15, 15, 25], [5, 5, 5, 5, 9, 9], [1, 1, 2, 2, 3, 3], [false, false, false, false, true, true]]);
+		assert.equal(runPath({ ...flat, bottoms: null, gaps: flat.gaps.map(() => false) }), "M-5,5L5,5L5,5L15,5L15,9L25,9");
+		assert.deepEqual(levelsIn([4, 4, null, null, 4, 2]), [[0, 1], [0, 1], [2, 2], [3, 3], [4, 4], [5, 5]]);
+	},
+
+	"with a series in focus, the others are out of focus": () => {
+		const table = (focus) => ({ series: focus.map((one) => ({ focus: one })) });
+		assert.deepEqual([0, 1].map((series) => isMuted(table([true, false]), series)), [false, true]);
+		assert.deepEqual([0, 1].map((series) => isMuted(table([false, false]), series)), [false, false]);
+	},
+
+	"a number on a step line stands for the rows up to its last": () => {
+		const table = { values: [[4, 4, 7]] };
+		const shown = [text("value|0|0", 0, 0, { row: 0, until: 1, source: { series: 0, row: 0 } }), text("value|0|2", 0, 0, { row: 2 })];
+		assert.equal(leavesOut(scene(...shown), table, { off: new Set() }), false);
+		assert.equal(leavesOut(scene(shown[1]), table, { off: new Set() }), true);
 	},
 
 	"rows next to each other with the same name are one run": () => {

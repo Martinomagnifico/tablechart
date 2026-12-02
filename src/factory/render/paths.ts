@@ -86,7 +86,7 @@ const limitOf = (run: Run): number => {
 };
 
 const pieceOf = (run: Run, allRows: number[]): string => {
-	const rows = thinRows(allRows, run.xs);
+	const rows = run.flat ? allRows : thinRows(allRows, run.xs);
 	const xs = rows.map((row) => run.xs[row]);
 	const tops = rows.map((row) => run.tops[row]);
 	const limit = limitOf(run);

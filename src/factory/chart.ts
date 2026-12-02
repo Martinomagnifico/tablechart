@@ -12,7 +12,8 @@ import { legendOf } from "./legend-of";
 import { lineSeriesOf, withLooks } from "./mixed";
 import { insidePlacer, type Placer } from "./legend-inside";
 import { paint, writeRunning } from "./render/draw";
-import { turnedOn } from "../js/shared/settings";
+import { markFocus } from "./charts/common";
+import { shapeOf, turnedOn } from "../js/shared/settings";
 import { type Config, defaultConfig } from "../js/config";
 import { adjusts, measureSurface } from "../js/colour/colour";
 import { debug } from "../js/shared/debug";
@@ -70,6 +71,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 	const lines = lineSeriesOf(table, type, kind);
 	const data = withLooks(figure, table, type, lines, config);
 	const off = new Set<number>();
+	const shape = shapeOf(figure, config);
 	let pick = pickOf(figure, config);
 
 	const plot = document.createElement("div");
@@ -83,6 +85,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 	svg.setAttribute("role", "presentation");
 	showTable(figure, data, config);
 	figure.style.setProperty("--_series-count", String(data.series.length));
+	markFocus(figure, data);
 	measureSurface(figure);
 
 	// With an end colour, the series take steps from the start colour to it, as in the published library.
@@ -111,7 +114,8 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 		empty,
 		waiting: stepper?.waiting(),
 		stacked,
-		smooth: (figure.getAttribute("data-chart-shape") ?? config.shape) === "smooth",
+		smooth: shape === "smooth",
+		flat: shape === "step",
 		// Lines reach zero, as in the published library; only a type such as candlesticks will float.
 		floats: false,
 		right,

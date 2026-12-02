@@ -52,6 +52,9 @@ export interface Run extends Base {
 	gaps: boolean[];
 	smooth: boolean;
 
+	/** A step line: two points per row, one above the other where it steps, so none may be left out. */
+	flat?: boolean;
+
 	/** How much of it is shown, from its first row to its last, as when a line sweeps in from the left; all of it without. */
 	reveal?: number;
 
@@ -126,6 +129,9 @@ export interface Text extends Base {
 
 	/** Where not all numbers of its series fit: 0 for the first that gets room, null for one that is left out then. */
 	importance?: number | null;
+
+	/** The last row of those with the same value, which a number on a step line stands for. */
+	until?: number;
 
 	/** Its series shows only its important numbers. */
 	keyed?: boolean;

@@ -34,6 +34,9 @@ export interface Ask {
 	whole?: Scene | null;
 	stacked: boolean;
 	smooth: boolean;
+
+	/** Step lines: flat across each row. */
+	flat?: boolean;
 	empty: boolean;
 	width: number;
 

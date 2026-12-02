@@ -3,7 +3,7 @@ import { LIBRARY_NAME } from "../../js/config";
 import { surfaceOf } from "../../js/colour/colour";
 import { methodWithWords } from "../../js/colour/contrast";
 import { over, resolve, rgbOf } from "../../js/colour/core/rgb";
-import { inkOf } from "../charts/common";
+import { inkOf, mutedOn } from "../charts/common";
 import { isInside, type Scene } from "../scene";
 
 export interface TextAsk {
@@ -27,6 +27,7 @@ export const checkTextContrast = (figure: HTMLElement, layer: HTMLElement, scene
 
 	for (const text of scene.marks) {
 		if (text.kind !== "text" || !text.opacity || !text.text.trim()) continue;
+		if (text.source?.series !== undefined && mutedOn(figure, text.source.series)) continue;
 		probe.className = text.class;
 		probe.setAttribute("style", text.style);
 		probe.toggleAttribute("data-place", false);

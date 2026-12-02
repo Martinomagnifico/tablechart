@@ -4,7 +4,8 @@ import { type Ask, type Data, levelsOf } from "../data";
 import { upright } from "../frame";
 import { textHeight, textWidth } from "../measure";
 import type { Mark, Point, Run, Scene, Text } from "../scene";
-import { inkOf, textMark } from "./common";
+import { inkOf, isMuted, textMark } from "./common";
+import { flattened, levelsIn } from "./flat";
 import { type LineLook, lineOf, NUMBER_GAP, pointNumberOf, pointOf, radiusOf, revealOf, turnAt } from "./line-marks";
 import { rowsAndAxes, sceneIn } from "./rows-and-axes";
 import { drawnLine } from "./line-shape";
@@ -17,6 +18,9 @@ import { numberSides, type Side } from "./line-numbers";
 import { AUTO } from "../values/pick";
 import { lineImportance } from "../values/importance";
 import { endNamesOf, lastOf, NAME_ROOM } from "./end-names";
+
+// Between the end of a step line and its name.
+const FLAT_GAP = 10;
 
 // Between the last number of a line and its name.
 const END_GAP = 6;
@@ -51,7 +55,8 @@ export const lineScene = (table: Data, ask: Ask, layer: Element, area: boolean):
 	const nameWidth = (series: number) => textWidth(data.series[series].name, layer, "tablechart-end-name");
 	const endRoom = ask.endNames ? data.series.reduce((widest, _one, series) => Math.max(widest, nameWidth(series)), 0) + NAME_ROOM : 0;
 	// The lower of two lines has its numbers under it, with room under the baseline, as in the published library.
-	const footroom = !area && !ask.stacked && data.series.length === 2 ? numberHeight + NUMBER_GAP : 0;
+	const focused = data.series.some((one) => one.focus);
+	const footroom = !area && !ask.stacked && !focused && data.series.length === 2 ? numberHeight + NUMBER_GAP : 0;
 	const pick = ask.pick ?? AUTO;
 	const widest = data.values.reduce((most, values, series) => values.reduce((wide: number, value) => Math.max(wide, value === null ? 0 : textWidth(written(value, data.formats[series]), layer, "tablechart-value")), most), 0);
 	const frameFor = (room: number) => upright(data, { ...ask, headroom: numberHeight * 1.6 + 6, footroom, endRoom: room }, layer);
@@ -59,11 +64,11 @@ export const lineScene = (table: Data, ask: Ask, layer: Element, area: boolean):
 
 	// Rows too close together for their points have none; the room counts half the stroke too. A larger point lifts its number.
 	const isRoomy = (band: number): boolean => band >= (radius + 1) * POINTS_APART;
-	const isKeys = (band: number): boolean => pick.mode === "set" || (pick.mode === "auto" && (ask.stacked ? widest > band - 4 : !isRoomy(band)));
+	const isKeys = (band: number): boolean => pick.mode === "set" || (pick.mode === "auto" && !ask.flat && (ask.stacked ? widest > band - 4 : !isRoomy(band)));
 
 	// With names at the ends and only the important numbers, the last number goes between the end of its line and its name.
 	const plain = frameFor(endRoom);
-	const numbersAtEnd = !!ask.endNames && !ask.stacked && pick.keys.includes("last") && isKeys(bandOf(plain));
+	const numbersAtEnd = !!ask.endNames && !ask.stacked && !ask.flat && pick.keys.includes("last") && isKeys(bandOf(plain));
 	const endGap = gap + widest + END_GAP;
 	const frame = numbersAtEnd ? frameFor(endRoom + endGap) : plain;
 	const band = bandOf(frame);
@@ -90,7 +95,7 @@ export const lineScene = (table: Data, ask: Ask, layer: Element, area: boolean):
 	const widthOf = (series: number, value: number | null) => textWidth(numberOf(series, value), layer, "tablechart-value");
 
 	// Side by side, each number goes above its point or below it, as in the published library.
-	const on = data.series.flatMap((_one, series) => (ask.off.has(series) || ask.stacked ? [] : [series]));
+	const on = data.series.flatMap((_one, series) => (ask.off.has(series) || ask.stacked || isMuted(data, series) ? [] : [series]));
 	const baseline = frame.at(baseOf(frame.low, frame.high));
 	const sides = numberSides({ lines: on.map((series) => ({ ys: topsOf(series), values: data.values[series] })), area });
 	const sidesOf = (series: number, row: number): Side[] => (on.includes(series) ? sides[on.indexOf(series)][row] : ["above"]);
@@ -115,7 +120,7 @@ export const lineScene = (table: Data, ask: Ask, layer: Element, area: boolean):
 	};
 
 	const nameHeight = Math.max(textHeight(layer, "tablechart-end-name"), numbersAtEnd ? numberHeight : 0);
-	const endNames = ask.endNames ? endNamesOf(data, ask, { xs, tops: topsOf, bottoms: bottomsOf, nameWidth, numberWidth: lastWidth, nameHeight, numbers: numbersAtEnd ? endGap : undefined }) : [];
+	const endNames = ask.endNames ? endNamesOf(data, ask, { xs: ask.flat ? xs.map((x) => x + band / 2) : xs, tops: topsOf, bottoms: bottomsOf, nameWidth, numberWidth: lastWidth, nameHeight, numbers: numbersAtEnd ? endGap : ask.flat ? FLAT_GAP : undefined }) : [];
 
 	/** The number of the last row, next to the name of its line. */
 	const endNumber = (series: number, number: Text): Text => {
@@ -135,34 +140,50 @@ export const lineScene = (table: Data, ask: Ask, layer: Element, area: boolean):
 		const tops = topsOf(series);
 		// A series that waits as a whole and rises at its step lies unseen on what is under it; else it is revealed up to where it waits.
 		const rises = risesAt(series);
-		const reveal = rises ? undefined : revealOf(values.length, (row) => !!waiting?.(series, row));
+		const reveal = rises ? undefined : revealOf(values.length, (row) => !!waiting?.(series, row), ask.flat);
 		const look: LineLook = { series, xs, tops, gaps, smooth: ask.smooth, style, stay, reveal };
-		const line = lineOf(look, dashOf(data.series[series].line), off || rises ? 0 : 1);
+		const shaped = (run: Run): Run => (ask.flat ? flattened(run, band) : run);
+		const curve = lineOf(look, dashOf(data.series[series].line), off || rises ? 0 : 1);
+		const line = shaped(curve);
 
-		if (area) areas.push({ ...line, key: `area|${series}`, class: "tablechart-area", style, bottoms: bottomsOf(series), opacity: stay ? 0 : 1, fade: ask.stacked ? undefined : fadeOf(tops, gaps, baseline) });
+		if (area) areas.push(shaped({ ...curve, key: `area|${series}`, class: "tablechart-area", style, bottoms: bottomsOf(series), opacity: stay ? 0 : 1, fade: ask.stacked ? undefined : fadeOf(tops, gaps, baseline) }));
 		lines.push(line);
-		const drawn = drawnLine(look, ask.smooth);
+		const drawn = drawnLine(ask.flat ? { ...line, series } : look, ask.smooth && !ask.flat);
 		if (!off && !rises) paths.push(...drawn);
 
 		const marker = markerOf(data.series, series);
 
+		// A step line has a number only where its value changes, in the middle of the rows with that value, if they are wide enough.
+		const runs = ask.flat ? levelsIn(values) : null;
+		const centres = runs ? runs.map(([first, last]) => (xs[first] + xs[last]) / 2) : xs;
+		const starts = (row: number) => !runs || runs[row][0] === row;
+		const wideEnough = (row: number, value: number | null) => !runs || widthOf(series, value) <= (runs[row][1] - runs[row][0] + 1) * band - 4;
+		const keyIn = (row: number): number | undefined => {
+			if (!runs) return keys.get(row);
+			const found = [...keys].flatMap(([key, order]) => (key >= runs[row][0] && key <= runs[row][1] ? [order] : []));
+			return found.length ? Math.min(...found) : undefined;
+		};
+		const until = (row: number) => (runs ? { until: runs[row][1] } : {});
+
 		values.forEach((value, row) => {
 			const shown = value !== null && !off && !ask.empty && !waiting?.(series, row);
-			const picked = !onlyKeys || keys.has(row);
-			const importance = pick.mode === "all" ? undefined : (keys.get(row) ?? null);
-			points.push(pointOf(look, row, marker, radius, shown && (roomy || (onlyKeys && picked && !ask.stacked)) ? 1 : 0));
+			const key = keyIn(row);
+			const picked = (!onlyKeys || key !== undefined) && !isMuted(data, series) && starts(row) && wideEnough(row, value);
+			const importance = pick.mode === "all" ? undefined : (key ?? null);
+			points.push(pointOf(look, row, marker, radius, shown && !ask.flat && (roomy || (onlyKeys && picked && !ask.stacked)) ? 1 : 0));
 
 			// Side by side, a point has its number if there is room for points and for the number; in a stack, the gaps say the same.
 			const text = numberOf(series, value);
 			if (ask.stacked) {
-				const middle = middleOf(middles, series, row, widthOf(series, value), onlyKeys);
-				texts.push({ ...textMark(`value|${series}|${row}`, row, middle.x, middle.y, text, shown && picked && middle.room ? 1 : 0), anchor: [xs[row], middle.y], source: { series, row }, importance });
+				const middle = middleOf(middles, series, row, widthOf(series, value), onlyKeys || ask.flat);
+				const x = ask.flat ? centres[row] : middle.x;
+				texts.push({ ...textMark(`value|${series}|${row}`, row, x, middle.y, text, shown && picked && middle.room ? 1 : 0), anchor: [centres[row], middle.y], source: { series, row }, importance, ...until(row) });
 				return;
 			}
 
 			const lowest = area && (value ?? 0) >= 0 ? baseline : frame.bottom;
 			const number = { text, sides: sidesOf(series, row), gap, width: widthOf(series, value), height: numberHeight, opacity: shown && picked ? 1 : 0, turn: turnAt(values, row), drawn, lowest };
-			const placed = { ...pointNumberOf(look, row, number), importance };
+			const placed = { ...pointNumberOf({ ...look, xs: centres }, row, number), importance, ...until(row) };
 			texts.push(numbersAtEnd && row === lastOf(values) ? endNumber(series, placed) : placed);
 		});
 	});

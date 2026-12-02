@@ -1,7 +1,7 @@
 // Where the table and the summary of a chart are shown, on screen and on paper: attributes on the figure, as in the published library.
 import type { Config } from "../../js/config";
 import type { Data } from "../data";
-import type { Scene } from "../scene";
+import type { Scene, Text } from "../scene";
 
 const PLACES = ["never", "auto", "print", "always"];
 
@@ -28,7 +28,10 @@ export interface ShownAsk {
 
 /** Whether `scene` has no number for a value of a series that is on; the total of a stack with one part says the same as that part. */
 export const leavesOut = (scene: Scene, data: Data, { off, waiting }: ShownAsk): boolean => {
-	const shown = new Set(scene.marks.flatMap((mark) => (mark.kind === "text" && mark.opacity > 0 ? [mark.key] : [])));
+	// A number on a step line stands for all rows up to `until`.
+	const keysOf = ({ key, row, source, until }: Text): string[] =>
+		until === undefined ? [key] : Array.from({ length: until - row + 1 }, (_one, index) => `value|${source?.series}|${row + index}`);
+	const shown = new Set(scene.marks.flatMap((mark) => (mark.kind === "text" && mark.opacity > 0 ? keysOf(mark) : [])));
 	const isOn = (series: number, row: number): boolean => data.values[series][row] !== null && !off.has(series) && !waiting?.(series, row);
 	const isAlone = (series: number, row: number): boolean => data.values.every((values, other) => other === series || !isOn(other, row) || !values[row]);
 

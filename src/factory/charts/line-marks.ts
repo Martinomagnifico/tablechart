@@ -21,10 +21,11 @@ export const radiusOf = (layer: Element): number => {
 };
 
 /** How much of a line is shown on a chart that steps: up to the last point before the first that waits; all of it without. */
-export const revealOf = (count: number, waits: (row: number) => boolean): number | undefined => {
+export const revealOf = (count: number, waits: (row: number) => boolean, flat = false): number | undefined => {
 	let reached = -1;
 	while (reached < count - 1 && !waits(reached + 1)) reached++;
 	if (reached === count - 1) return undefined;
+	if (flat) return (reached + 1) / count;
 	return count > 1 ? Math.max(reached, 0) / (count - 1) : 0;
 };
 

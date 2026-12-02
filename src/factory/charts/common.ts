@@ -4,8 +4,20 @@ import type { Text } from "../scene";
 import { textHeight, textSize, textWidth } from "../measure";
 import { fitOf, thinNames } from "../place/fit";
 
-/** The colour of series `series`: `--tablechart-color-n`, or else a step of the range of the chart. */
-export const inkOf = (series: number): string => `--n:${series}; --palette: var(--tablechart-color-${series + 1});`;
+/** The colour of series `series`: `--tablechart-color-n`, or else a step of the range of the chart; fainter if it is out of focus. */
+export const inkOf = (series: number): string => `--n:${series}; --m: var(--_muted-${series + 1}, 0); --palette: var(--tablechart-color-${series + 1});`;
+
+/** With a series in focus (`data-kind="focus"`), the others are out of focus, on the figure for the colours. */
+export const markFocus = (figure: HTMLElement, data: Data): void => {
+	data.series.forEach((_one, series) => {
+		if (isMuted(data, series)) figure.style.setProperty(`--_muted-${series + 1}`, "1");
+	});
+};
+
+export const isMuted = (data: Data, series: number): boolean => data.series.some((one) => one.focus) && !data.series[series].focus;
+
+/** The same, for what only has the figure. */
+export const mutedOn = (figure: HTMLElement, series: number): boolean => figure.style.getPropertyValue(`--_muted-${series + 1}`) === "1";
 
 export const textMark = (key: string, row: number, x: number, y: number, text: string, opacity: number, style = ""): Text => ({
 	kind: "text",

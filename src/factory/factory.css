@@ -96,10 +96,14 @@ figure[data-factory] {
 }
 
 /* The colour of a series, as in the published library: its own colour, a colour of the palette, a step of the range to the end
-   colour, or else the base colour a step lighter per series, down to a minimum. Per mark, so a class of its row can change it. */
+   colour, or else the base colour a step lighter per series, down to a minimum; out of focus (`--m`), fainter. Per mark, so a class of its row can change it. */
 [style*="--n"] {
 	--_base: var(--tablechart-series-color, var(--tablechart-series-color-start, var(--tablechart-bar-color, currentColor)));
-	--_color: var(--tablechart-series-own-color, var(--palette, var(--_series-range, color-mix(in oklab, var(--_base) max(var(--_min), calc(100% - var(--n) * var(--_fade))), var(--_backdrop)))));
+	--_own: var(
+		--palette,
+		var(--_series-range, color-mix(in oklab, var(--_base) max(var(--_min), calc((100% - var(--n) * var(--_fade)) * (1 - var(--m, 0)) + var(--m, 0) * 100%)), var(--_backdrop)))
+	);
+	--_color: var(--tablechart-series-own-color, color-mix(in oklab, var(--_own) calc(100% - var(--m, 0) * (100% - var(--tablechart-series-muted-share, 45%))), var(--_backdrop)));
 }
 
 figure[data-factory][data-series-range] [style*="--n"] {
@@ -129,7 +133,7 @@ figure[data-factory][data-series-range] [style*="--n"] {
 /* A fill opacity, not an opacity: a fade writes the opacity. Side by side, an area fades towards zero, as in the published library. */
 .tablechart-area {
 	fill: var(--tablechart-area-color, var(--_color));
-	fill-opacity: var(--tablechart-area-opacity, 0.5);
+	fill-opacity: calc(var(--tablechart-area-opacity, 0.5) * (1 - var(--m, 0) / 2));
 }
 
 .tablechart-area[style*="url("] {
@@ -138,11 +142,11 @@ figure[data-factory][data-series-range] [style*="--n"] {
 
 .tablechart-area-stop {
 	stop-color: var(--tablechart-area-color, var(--_color));
-	stop-opacity: var(--tablechart-area-opacity, 0.4);
+	stop-opacity: calc(var(--tablechart-area-opacity, 0.4) * (1 - var(--m, 0) / 2));
 }
 
 .tablechart-area-stop[data-faded] {
-	stop-opacity: var(--tablechart-area-fade, 0.05);
+	stop-opacity: calc(var(--tablechart-area-fade, 0.05) * (1 - var(--m, 0) / 2));
 }
 
 /* Dashed, dotted or dash-dot from `--_dash`; round ends, so a dotted line has dots. */

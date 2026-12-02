@@ -1,6 +1,7 @@
 // Whether a chart has a legend, which kind, its samples and its place, from `data-chart-legend` and `data-chart-legend-place`.
 import { markerOf } from "../js/draw/markers";
 import type { Config } from "../js/config";
+import { shapeOf } from "../js/shared/settings";
 import type { Data } from "./data";
 import type { Sample } from "./legend";
 import type { FactoryType } from "./types/registry";
@@ -26,7 +27,9 @@ export const legendOf = (figure: HTMLElement, data: Data, type: FactoryType, two
 
 	// A line over columns has a line as its sample too, with its marker counted among the lines.
 	const lines = type.lines === "line" ? data.series : data.series.filter((one) => one.chart === "line");
-	const samples = data.series.map((one): Sample => (lines.includes(one) ? { ...markerOf(lines, lines.indexOf(one)), line: one.line } : "box"));
+	// A step line has no points.
+	const flat = shapeOf(figure, config) === "step";
+	const samples = data.series.map((one): Sample => (lines.includes(one) ? { ...markerOf(lines, lines.indexOf(one)), ...(flat ? { shape: "none" as const } : {}), line: one.line } : "box"));
 	const placeAsked = (figure.getAttribute("data-chart-legend-place") ?? config.legendPlace)?.trim();
 	const place = placeAsked === "top" || placeAsked === "inside" ? placeAsked : "below";
 	return { toggles: asked === "toggle", samples, place };

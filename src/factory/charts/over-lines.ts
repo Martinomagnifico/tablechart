@@ -9,6 +9,7 @@ import type { Mark, Text } from "../scene";
 import { textWidth } from "../measure";
 import { inkOf } from "./common";
 import { drawnLine } from "./line-shape";
+import { flattened, levelsIn } from "./flat";
 import { type LineLook, lineOf, NUMBER_GAP, pointNumberOf, pointOf, radiusOf, revealOf, turnAt } from "./line-marks";
 import type { Side } from "./line-numbers";
 import { AUTO } from "../values/pick";
@@ -56,11 +57,15 @@ export const overLines = (data: Data, ask: Ask, over: OverAsk, layer: Element): 
 		const pick = ask.pick ?? AUTO;
 		const keys = lineImportance(values, pick.keys, data.pinned);
 		const tops = levels[one].map(({ to }) => over.atOf(one)(to));
-		const reveal = ask.empty ? 0 : revealOf(values.length, (row) => !!ask.waiting?.(one, row));
+		const reveal = ask.empty ? 0 : revealOf(values.length, (row) => !!ask.waiting?.(one, row), ask.flat);
 		const look: LineLook = { series: one, xs: over.xs, tops, gaps: values.map((value) => value === null), smooth: ask.smooth, style: inkOf(one), stay: off, reveal };
-		const line = lineOf(look, dashOf(data.series[one].line), off ? 0 : 1);
+		const band = over.xs.length > 1 ? over.xs[1] - over.xs[0] : over.xs[0] * 2;
+		const curve = lineOf(look, dashOf(data.series[one].line), off ? 0 : 1);
+		const line = ask.flat ? flattened(curve, band) : curve;
+		const runs = ask.flat ? levelsIn(values) : null;
+		const centres = runs ? runs.map(([first, last]) => (over.xs[first] + over.xs[last]) / 2) : over.xs;
 
-		const drawn = drawnLine(look, ask.smooth);
+		const drawn = drawnLine(ask.flat ? { ...line, series: one } : look, ask.smooth && !ask.flat);
 		if (!off && !ask.empty) marks.paths.push(...drawn);
 		marks.halos.push({ ...line, key: `halo|${one}`, class: "tablechart-halo", data: { kind: "line" }, style: look.style, opacity: off || !halos.line ? 0 : 1 });
 		marks.lines.push(line);
@@ -70,7 +75,7 @@ export const overLines = (data: Data, ask: Ask, over: OverAsk, layer: Element): 
 
 		values.forEach((value, row) => {
 			const shown = value !== null && !off && !ask.empty && !ask.waiting?.(one, row);
-			const point = pointOf(look, row, marker, radius, shown ? 1 : 0);
+			const point = pointOf(look, row, marker, radius, shown && !ask.flat ? 1 : 0);
 			marks.halos.push({ ...point, key: `point-halo|${one}|${row}`, class: "tablechart-halo", data: { kind: "point" }, opacity: halos.point ? point.opacity : 0 });
 			marks.lines.push(point);
 
@@ -78,8 +83,8 @@ export const overLines = (data: Data, ask: Ask, over: OverAsk, layer: Element): 
 			const sides: Side[] = (value ?? 0) < 0 ? ["below", "above"] : ["above", "below"];
 			const text = written(value ?? 0, data.formats[one]);
 			const turn = turnAt(values, row);
-			const number = { text, sides, gap, width: textWidth(text, layer, "tablechart-value"), height: over.numberHeight, opacity: shown && (pick.mode !== "set" || keys.has(row)) ? 1 : 0, turn, drawn, lowest: over.baseline };
-			marks.texts.push({ ...pointNumberOf(look, row, number), rank: turn ? 0.5 : 1, importance: pick.mode === "all" ? undefined : (keys.get(row) ?? null) });
+			const number = { text, sides, gap, width: textWidth(text, layer, "tablechart-value"), height: over.numberHeight, opacity: shown && (pick.mode !== "set" || keys.has(row)) && (!runs || runs[row][0] === row) ? 1 : 0, turn, drawn, lowest: over.baseline };
+			marks.texts.push({ ...pointNumberOf({ ...look, xs: centres }, row, number), ...(runs ? { until: runs[row][1] } : {}), rank: turn ? 0.5 : 1, importance: pick.mode === "all" ? undefined : (keys.get(row) ?? null) });
 		});
 	}
 
