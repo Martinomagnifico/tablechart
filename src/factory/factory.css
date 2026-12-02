@@ -7,14 +7,55 @@ figure[data-factory] {
 	position: relative;
 }
 
-/* The table stays for screen readers. */
-figure[data-factory] > table {
+/* The table and the summary stay for screen readers: clipped, not hidden, so VoiceOver shows where it reads. From the bottom up, so a
+   long table does not make the page higher. */
+[data-factory] > :where(table, .chart-summary) {
 	position: absolute;
-	width: 1px;
-	height: 1px;
-	overflow: hidden;
+	inset-inline: 0;
+	bottom: 0;
+	margin: 0;
 	clip-path: inset(50%);
-	white-space: nowrap;
+}
+
+/* `data-chart-summary="always"` and `data-chart-table="always"`: also on screen. */
+[data-factory][data-summary="always"] > :where(.chart-summary) {
+	position: static;
+	clip-path: none;
+	margin-top: var(--tablechart-summary-gap, 1.5em);
+}
+
+[data-factory][data-table="always"] > :where(table) {
+	position: static;
+	clip-path: none;
+}
+
+/* A shown table has room between its cells, names on the left and numbers on the right; a site's own table styles win. */
+[data-factory][data-table] > :where(table),
+:where([data-factory] > .chart-summary table) {
+	margin-top: 0.75em;
+	border-collapse: collapse;
+}
+
+:where([data-factory][data-table] > table, [data-factory] > .chart-summary table) :where(th, td) {
+	padding: 0.2em 1.25em 0.2em 0;
+	text-align: start;
+}
+
+:where([data-factory][data-table] > table, [data-factory] > .chart-summary table) :where(td, thead th:not(:first-child)) {
+	text-align: end;
+	font-variant-numeric: tabular-nums;
+}
+
+/* Without scripts there is no chart, so the table is shown, and not the summary with its placeholders. */
+@media (scripting: none) {
+	[data-factory] > :where(table) {
+		position: static;
+		clip-path: none;
+	}
+
+	[data-factory] > :where(.chart-summary) {
+		display: none;
+	}
 }
 
 .tablechart-plot {
@@ -459,6 +500,46 @@ figure[data-factory][data-series-range] [style*="--n"] {
 @media print {
 	.tablechart-controls {
 		display: none;
+	}
+
+	/* A clipped table does not reach a PDF and would take empty pages. */
+	[data-factory] > :where(table) {
+		display: none;
+	}
+
+	/* The drawing stays whole, with its title above it and its names under it. */
+	[data-factory] > .tablechart-plot {
+		break-inside: avoid;
+		page-break-inside: avoid;
+	}
+
+	[data-factory] > :where(figcaption) {
+		break-after: avoid;
+		page-break-after: avoid;
+	}
+
+	[data-factory] > .tablechart-legend {
+		break-before: avoid;
+		page-break-before: avoid;
+	}
+
+	/* `data-chart-table`: the table in print, or only if the chart leaves numbers out and the table is not too long. */
+	[data-factory]:is([data-table="print"], [data-table="always"], [data-table="auto"][data-left-out]:not([data-long])) > :where(table) {
+		display: table;
+		position: static;
+		clip-path: none;
+	}
+
+	/* `data-chart-summary`: the summary in print, or only if the chart leaves numbers out and the table is not printed. */
+	[data-factory]:is(
+			[data-summary="print"],
+			[data-summary="always"],
+			[data-summary="auto"][data-left-out]:not([data-table="print"], [data-table="always"], [data-table="auto"]:not([data-long]))
+		)
+		> :where(.chart-summary) {
+		position: static;
+		clip-path: none;
+		margin-top: var(--tablechart-summary-gap, 1.5em);
 	}
 }
 

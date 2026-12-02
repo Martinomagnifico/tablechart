@@ -38,10 +38,10 @@ export const compact = (data: Data, ask: Ask, size: number): Data => {
 	if (ask.stacked) {
 		const stackOf = (row: number) => data.values.reduce((sum, values, series) => (ask.off.has(series) ? sum : sum + Math.abs(values[row] ?? 0)), 0);
 		const picked = groups.map((rows) => largest(rows, stackOf));
-		return { ...data, names, values: data.values.map((values) => picked.map((row) => values[row])) };
+		return { ...data, pinned: undefined, names, values: data.values.map((values) => picked.map((row) => values[row])) };
 	}
 
-	return { ...data, names, values: data.values.map((values) => groups.map((rows) => values[largest(rows, (row) => sizeOf(values[row]))])) };
+	return { ...data, pinned: undefined, names, values: data.values.map((values) => groups.map((rows) => values[largest(rows, (row) => sizeOf(values[row]))])) };
 };
 
 // ---------------------------------------------------------------------------------------------------------------------------------
@@ -76,8 +76,8 @@ export const compactRuns = (data: Data, ask: Ask, size: number): Data => {
 	if (ask.stacked) {
 		const stackOf = (row: number) => data.values.reduce((sum, values, series) => (ask.off.has(series) ? sum : sum + (values[row] ?? 0)), 0);
 		const picked = groups.flatMap((rows) => lowAndHigh(rows, stackOf));
-		return { ...data, names, values: data.values.map((values) => picked.map((row) => values[row])) };
+		return { ...data, pinned: undefined, names, values: data.values.map((values) => picked.map((row) => values[row])) };
 	}
 
-	return { ...data, names, values: data.values.map((values) => groups.flatMap((rows) => lowAndHigh(rows, (row) => values[row]).map((row) => values[row]))) };
+	return { ...data, pinned: undefined, names, values: data.values.map((values) => groups.flatMap((rows) => lowAndHigh(rows, (row) => values[row]).map((row) => values[row]))) };
 };

@@ -124,6 +124,12 @@ export interface Text extends Base {
 	/** Numbers of a lower rank are placed first; without one, those with a single place come before those with a choice. */
 	rank?: number;
 
+	/** Where not all numbers of its series fit: 0 for the first that gets room, null for one that is left out then. */
+	importance?: number | null;
+
+	/** Its series shows only its important numbers. */
+	keyed?: boolean;
+
 	/** How strong its halo in the background colour is, from 0 to 1, so it fades with a move. */
 	halo?: number;
 
@@ -149,6 +155,9 @@ export interface Place {
 
 	/** Straight above or below its point. */
 	straight?: boolean;
+
+	/** Over a line, with a halo, for an important number with no clear place. */
+	overLine?: boolean;
 }
 
 export type Mark = Box | Run | Point | Segment | Arc | Text;

@@ -1,7 +1,7 @@
 import { scaleOf, trendOf } from "../scale/trend";
 import { decimalsIn, readSeries, readTable, splitSign } from "../kit";
 import type { Cell, Row } from "../types";
-import { type Item, ORDERED, type Result, type Results, type SummaryConfig, type Value } from "./config";
+import { type Item, kindOf, ORDERED, type Result, type Results, type SummaryConfig, type Value } from "./config";
 import { groupsOf } from "./groups";
 import { rankOf } from "./rank";
 import { sumOf } from "./sum";
@@ -130,8 +130,7 @@ export const analyse = (figure: HTMLElement, seriesIndex: number, config: Summar
 	};
 
 	// Change, trend and outliers need rows in order, such as months.
-	const kind = figure.getAttribute("data-chart") || "column";
-	if (!ORDERED.includes(kind) && !figure.hasAttribute("data-chart-ordered")) return { chart, notes, extremes, range };
+	if (!ORDERED.includes(kindOf(figure)) && !figure.hasAttribute("data-chart-ordered")) return { chart, notes, extremes, range };
 	if (points.length < 2) return { chart, notes, extremes, range, change: null, trend: null, outliers: null, groups: null };
 
 	// An overview of a long table: the rows in groups, each with its lowest, average and highest value.

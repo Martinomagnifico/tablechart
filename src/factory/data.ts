@@ -1,6 +1,7 @@
 // What a chart shows, as numbers: the names of the rows, the series, and where each value starts and ends, also in a stack.
 import type { EdgeInks } from "./edge-inks";
 import type { OverInk, Scene } from "./scene";
+import type { Pick } from "./values/pick";
 import type { Snap } from "./snap";
 import { readSeries, readTable } from "../js/build/read-table";
 import { niceStep } from "../js/scale/axis";
@@ -19,6 +20,9 @@ export interface Data {
 
 	/** By row, the classes of its `tr`, which its marks get too. */
 	classes: string[][];
+
+	/** By row, whether it always shows its value (`data-value="show"`); not if rows are grouped. */
+	pinned?: boolean[];
 }
 
 /** What a layout is asked for: which series are off, and the empty scene that a build starts from. */
@@ -35,6 +39,10 @@ export interface Ask {
 	/** The series with `data-chart="line"`: a line over the columns, on the same scale; and whether it and its points have a halo. */
 	lines?: ReadonlySet<number>;
 	lineHalos?: { line: boolean; point: boolean };
+
+	/** Which values are shown, from `data-chart-values`; and whether the rows are in order (`data-chart-ordered`). */
+	pick?: Pick;
+	ordered?: boolean;
 
 	/** Where a number inside a column goes first, from `--tablechart-value-align`; at its end without. */
 	valueAlign?: "start" | "center";
@@ -100,7 +108,7 @@ export const readData = (figure: HTMLElement): Data => {
 	const series = readSeries(figure, rows, false);
 	const values = series.map((_one, index) => rows.map((row) => (row.cells[index] && !row.cells[index].missing ? row.cells[index].value : null)));
 	const formats = series.map((_one, index) => formatOf(rows.flatMap((row) => (row.cells[index] ? [row.cells[index]] : []))));
-	return { names: rows.map((row) => row.label), series, values, formats, classes: rows.map((row) => row.classes) };
+	return { names: rows.map((row) => row.label), series, values, formats, classes: rows.map((row) => row.classes), pinned: rows.map((row) => row.pinned) };
 };
 
 /**

@@ -11,6 +11,8 @@ import { inkOf } from "./common";
 import { drawnLine } from "./line-shape";
 import { type LineLook, lineOf, NUMBER_GAP, pointNumberOf, pointOf, radiusOf, revealOf, turnAt } from "./line-marks";
 import type { Side } from "./line-numbers";
+import { AUTO } from "../values/pick";
+import { lineImportance } from "../values/importance";
 
 export interface OverAsk {
 	/** The middle of each band, and the place of a value on the scale of a series. */
@@ -51,6 +53,8 @@ export const overLines = (data: Data, ask: Ask, over: OverAsk, layer: Element): 
 	for (const one of series) {
 		const off = ask.off.has(one);
 		const values = data.values[one];
+		const pick = ask.pick ?? AUTO;
+		const keys = lineImportance(values, pick.keys, data.pinned);
 		const tops = levels[one].map(({ to }) => over.atOf(one)(to));
 		const reveal = ask.empty ? 0 : revealOf(values.length, (row) => !!ask.waiting?.(one, row));
 		const look: LineLook = { series: one, xs: over.xs, tops, gaps: values.map((value) => value === null), smooth: ask.smooth, style: inkOf(one), stay: off, reveal };
@@ -74,8 +78,8 @@ export const overLines = (data: Data, ask: Ask, over: OverAsk, layer: Element): 
 			const sides: Side[] = (value ?? 0) < 0 ? ["below", "above"] : ["above", "below"];
 			const text = written(value ?? 0, data.formats[one]);
 			const turn = turnAt(values, row);
-			const number = { text, sides, gap, width: textWidth(text, layer, "tablechart-value"), height: over.numberHeight, opacity: shown ? 1 : 0, turn, drawn, lowest: over.baseline };
-			marks.texts.push({ ...pointNumberOf(look, row, number), rank: turn ? 0.5 : 1 });
+			const number = { text, sides, gap, width: textWidth(text, layer, "tablechart-value"), height: over.numberHeight, opacity: shown && (pick.mode !== "set" || keys.has(row)) ? 1 : 0, turn, drawn, lowest: over.baseline };
+			marks.texts.push({ ...pointNumberOf(look, row, number), rank: turn ? 0.5 : 1, importance: pick.mode === "all" ? undefined : (keys.get(row) ?? null) });
 		});
 	}
 

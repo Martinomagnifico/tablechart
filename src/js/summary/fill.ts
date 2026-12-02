@@ -1,5 +1,5 @@
 import { analyse } from "./analyse";
-import { ANALYSES, FILLED, FIRST_SERIES, type Result, type Results, started, SUMMARY_CLASS, summaryDefaults, type SummaryConfig, TEMPLATE, warn } from "./config";
+import { ANALYSES, FILLED, FIRST_SERIES, kindOf, type Result, type Results, started, SUMMARY_CLASS, summaryDefaults, type SummaryConfig, TEMPLATE, warn } from "./config";
 import { replace } from "./replace";
 import { settingsOf } from "./settings";
 import { tableOf } from "../shared/table";
@@ -81,7 +81,7 @@ export const fill = (figure: HTMLElement, options: Partial<SummaryConfig> = star
 	for (const template of box.querySelectorAll<HTMLElement>(":scope > *")) {
 		template.setAttribute(TEMPLATE, "");
 		template.hidden = true;
-		const first = String(FIRST_SERIES[figure.getAttribute("data-chart") ?? ""] ?? 1);
+		const first = String(FIRST_SERIES[kindOf(figure)] ?? 1);
 		const seriesIndex = template.dataset.series === "total" ? -1 : Math.max(1, Number.parseInt(template.dataset.series ?? first, 10) || 1) - 1;
 		if (!bySeries.has(seriesIndex)) bySeries.set(seriesIndex, analyse(figure, seriesIndex, config, locale));
 		const results = bySeries.get(seriesIndex) as Results;

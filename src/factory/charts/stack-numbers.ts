@@ -16,8 +16,8 @@ export interface MiddleAsk {
 // A number at the first or last row moves inwards by half its width and this much, clear of the names.
 const INWARDS = 4;
 
-/** The middle of the band of a part, and whether its number has room there. */
-export const middleOf = (ask: MiddleAsk, series: number, row: number, width: number): { x: number; y: number; room: boolean } => {
+/** The middle of the band of a part, and whether its number has room there; a number that is alone can be `wide`. */
+export const middleOf = (ask: MiddleAsk, series: number, row: number, width: number, wide = false): { x: number; y: number; room: boolean } => {
 	const last = ask.xs.length - 1;
 	const [top, bottom] = [ask.tops[series][row], ask.bottoms[series][row]];
 	const y = (top + bottom) / 2;
@@ -26,6 +26,6 @@ export const middleOf = (ask: MiddleAsk, series: number, row: number, width: num
 
 	// A part below zero lies over the part under it, so its number would cover that one's.
 	const over = series !== ask.on[0] && (ask.values[series][row] ?? 0) < 0;
-	const room = width <= ask.band - 4 && !over && Math.abs(bottom - top) >= ask.height * 1.2;
+	const room = (wide || width <= ask.band - 4) && !over && Math.abs(bottom - top) >= ask.height * 1.2;
 	return { x, y, room };
 };

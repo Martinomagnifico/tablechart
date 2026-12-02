@@ -1,7 +1,10 @@
 // Summary sentences on charts other than a line: the totals of a stack, and shares of a whole.
 //
 //   npm run test:summary                     test the current build (run npm run build first)
+//   node test/summary.test.mjs --factory     charts of the factory instead, after `node scripts/factory.mjs`
 import { page, run } from "./browser.mjs";
+
+const factory = process.argv.includes("--factory");
 
 const stack = `<figure id="stack" data-chart="column" data-chart-stack data-chart-summary="always"><table>
 <thead><tr><th>Year</th><th>North</th><th>South</th></tr></thead>
@@ -28,20 +31,48 @@ const own = `<div data-summary-options='{"groups": 3, "words": {"up": "rising"}}
 <figure id="parent" data-chart="line" data-chart-summary="always"><table><tbody>${rowsOf()}</tbody></table>
 <div class="chart-summary"><p>{trend}</p><table data-summary="groups"><tbody><tr data-each="groups"><td>{from}</td></tr></tbody></table></div></figure></div>`;
 
-const script = `
+// Filled again: after a change to a template, as by a translation, to the table, and to the language of the page.
+const changing = `<figure id="changing" data-chart="line" data-chart-summary="always"><table>
+<thead><tr><th>Month</th><th>Kilos</th></tr></thead><tbody><tr><th>Jan</th><td>1.5</td></tr><tr><th>Feb</th><td>2.5</td></tr><tr><th>Mar</th><td>3.5</td></tr><tr><th>Apr</th><td>4.5</td></tr><tr><th>May</th><td>5.5</td></tr></tbody></table>
+<div class="chart-summary"><p>Most: {highest.value} in {highest.name}</p><p data-summary="trend" data-when="up">Up</p></div></figure>`;
+
+const published = `
 import { init } from "/tablechart.mjs";
+const start = () => init({ threshold: 0, animate: false });`;
+
+const ofFactory = `
+await new Promise((ok, no) => document.head.append(Object.assign(document.createElement("script"), { src: "/tablechart-factory.js", onload: ok, onerror: no })));
+const start = () => TablechartFactory.initFactory();`;
+
+const script = `${factory ? ofFactory : published}
 import { Summary } from "/tablechart-summary.mjs";
 Summary.init();
-await init({ threshold: 0, animate: false });
+await start();
+const frames = async () => { for (let i = 0; i < 4; i++) await new Promise((ok) => requestAnimationFrame(ok)); };
+const again = [];
+const note = async (change) => { change(); await frames(); again.push([...document.querySelectorAll("#changing .chart-summary > [data-summary-text]")].map((p) => p.textContent).join("|")); };
+const changing = document.getElementById("changing");
+await note(() => {});
+await note(() => { changing.querySelector("[data-summary-template]").textContent = "Meest: {highest.value} in {highest.name}"; });
+await note(() => { changing.querySelector("tbody td").textContent = "9.5"; });
+await note(() => { document.documentElement.lang = "nl"; });
+document.documentElement.lang = "en";
+await frames();
 const text = (id) => [...document.querySelectorAll("#" + id + " .chart-summary > [data-summary-text]")].map((p) => p.textContent.trim());
 const rows = (id) => [...document.querySelectorAll("#" + id + " .chart-summary > table[data-summary-text] tr")].map((tr) => [...tr.children].map((c) => c.textContent).join(" "));
-window.done = { stack: text("stack"), donut: text("donut"), below: text("below"), ranked: text("ranked"), groups: rows("ranked"), own: text("own"), ownGroups: rows("own"), parent: text("parent"), parentGroups: rows("parent") };
+window.done = { stack: text("stack"), donut: text("donut"), below: text("below"), ranked: text("ranked"), groups: rows("ranked"), own: text("own"), ownGroups: rows("own"), parent: text("parent"), parentGroups: rows("parent"), again };
 `;
 
-const result = await run(page(stack + donut + below + ranked + own, script), { port: 4615, cdpPort: 9615 });
+const all = page(stack + donut + below + ranked + own + changing, script);
+
+// The stylesheet of the published library has the same class names as the factory.
+const ofFactoryPage = all.replaceAll('" data-chart="', '" data-factory="').replace("/tablechart.css", "/tablechart-factory.css");
+
+const result = await run(factory ? ofFactoryPage : all, { port: 4615, cdpPort: 9615 });
 
 const failures = [];
 const check = (ok, text) => ok || failures.push(text);
+check(result.again.join(";") === "Most: 5.5 in May|Up;Meest: 5.5 in May|Up;Meest: 9.5 in Jan;Meest: 9,5 in Jan", `A summary is not filled again: ${JSON.stringify(result.again)}.`);
 check(result.stack[0] === "2024 95.5|2025 45.0|210.5", `The totals of the stacks are wrong: "${result.stack[0]}".`);
 check(result.stack[1] === "2024 45.5", `A sentence without data-series no longer reads the first column: "${result.stack[1]}".`);
 check(result.donut[0] === "80|Juiced 50%|Composted 13%", `The shares of the donut are wrong: "${result.donut[0]}".`);

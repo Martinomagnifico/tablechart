@@ -50,6 +50,10 @@ const { bothScales, numberedFor, askOf } = await vite.ssrLoadModule("/src/factor
 const { formatOf, written } = await vite.ssrLoadModule("/src/factory/format.ts");
 const { cellSlot, waitingAt, legendWaits } = await vite.ssrLoadModule("/src/factory/steps/plan.ts");
 const { stepBars, stepLines } = await vite.ssrLoadModule("/src/factory/engine/step-move.ts");
+const { leavesOut } = await vite.ssrLoadModule("/src/factory/readers/table.ts");
+const { pickOf } = await vite.ssrLoadModule("/src/factory/values/pick.ts");
+const { lineImportance, sizeImportance } = await vite.ssrLoadModule("/src/factory/values/importance.ts");
+const { stackNumbers } = await vite.ssrLoadModule("/src/factory/values/stack.ts");
 const { throughOf } = await vite.ssrLoadModule("/src/factory/ink.ts");
 const { overColumns } = await vite.ssrLoadModule("/src/factory/charts/over-columns.ts");
 const { lineSeriesOf } = await vite.ssrLoadModule("/src/factory/mixed.ts");
@@ -673,6 +677,50 @@ const tests = {
 		const placed = (lines = []) => placeNumbers({ ...scene(number()), width: 200, height: 100 }, { widthOf: () => 10, line: 10, lines, whole }).marks[0].y;
 		assert.equal(placed(), 40);
 		assert.equal(placed([{ xs: [0, 200], tops: [40, 40], gaps: [false, false] }]), 20);
+	},
+
+	"a chart leaves numbers out if a value that is on has no number; the total of a stack of one part is its number": () => {
+		const table = { values: [[10, 20], [null, 5]] };
+		const all = scene(text("value|0|0", 0, 0), text("value|0|1", 0, 0), text("value|1|1", 0, 0));
+		const off = new Set();
+		assert.equal(leavesOut(all, table, { off }), false);
+		const some = scene(text("total|0", 0, 0), text("total|1", 0, 0), text("value|0|1", 0, 0), text("value|1|1", 0, 0, { opacity: 0 }));
+		assert.equal(leavesOut(some, table, { off }), true);
+		assert.equal(leavesOut(some, table, { off: new Set([1]) }), false);
+		assert.equal(leavesOut(some, table, { off, waiting: (series) => series === 1 }), false);
+	},
+
+	"the importance of values: on a line its key rows, on columns the highest and the lowest and then the largest": () => {
+		const values = [5, 9, 2, null, 7, 6];
+		assert.deepEqual([...lineImportance(values, ["first", "last", "highest", "lowest", "outliers"]).keys()], [5, 0, 1, 2]);
+		assert.deepEqual([...lineImportance(values, ["last"], [false, false, false, false, true]).keys()], [4, 5]);
+		assert.deepEqual([...lineImportance(values, []).keys()], []);
+		assert.deepEqual([...sizeImportance(values, false).keys()], [1, 2, 4, 5, 0]);
+		const steady = [10, 10, 10, 10, 30, 10, 10, 10, 10, 10];
+		assert.ok([...lineImportance(steady, ["outliers"]).keys()].includes(4));
+	},
+
+	"data-chart-values: auto, all, none, the words for a line and those for a stack": () => {
+		const pick = (words) => pickOf({ getAttribute: () => words }, { values: "auto" });
+		assert.deepEqual([pick("auto").mode, pick("all").mode, pick("none").mode, pick("first last").mode, pick("auto last").mode], ["auto", "all", "set", "set", "auto"]);
+		assert.deepEqual([pick("none").keys, pick("last first").keys, pick("auto last").keys], [[], ["first", "last"], ["last"]]);
+		assert.deepEqual([pick("total").stack, pick("first").stack], ["total", "auto"]);
+	},
+
+	"a stack of one part has no number inside it, and stacks that add up to the same have no totals": () => {
+		const of = (values) => stackNumbers({ names: values[0], values }, values.map((_one, index) => index), "auto");
+		const mixed = of([[10, 20], [5, null]]);
+		assert.deepEqual([mixed.parts(0), mixed.parts(1), mixed.totals], [true, false, true]);
+		const full = of([[60, 70], [40, 30]]);
+		assert.deepEqual([full.parts(0), full.totals], [true, false]);
+	},
+
+	"numbers of a series that do not fit: the most important first, and of a line only those": () => {
+		const row = (index, importance, more = {}) => text(`value|0|${index}`, 20 + index * 8, 20, { class: "tablechart-value", importance, ...more });
+		const placed = (marks) => placeNumbers({ ...scene(...marks), width: 200, height: 100 }, { widthOf: () => 20, line: 10 }).marks.map((mark) => mark.opacity);
+		assert.deepEqual(placed([row(0, 2), row(1, 1), row(2, 0), row(3, 3)]), [0, 0, 1, 0]);
+		const spot = (index, importance) => row(index, importance, { anchor: [20 + index * 8, 30], places: [{ x: 20 + index * 8, y: 20 }, { x: 20 + index * 8, y: 45 }] });
+		assert.deepEqual(placed([spot(0, 0), spot(1, null), spot(2, null), spot(3, 1)]), [1, 0, 0, 1]);
 	},
 
 	"numbers that line up go to their second place together once one cannot have its first": () => {

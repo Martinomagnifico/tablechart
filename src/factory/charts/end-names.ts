@@ -16,6 +16,9 @@ export interface EndAsk {
 	nameWidth: (series: number) => number;
 	numberWidth: (series: number) => number;
 	nameHeight: number;
+
+	/** The last number of each line goes between its end and its name, at the height of the name: the room it takes. */
+	numbers?: number;
 }
 
 /** The last row of a series with a value. */
@@ -27,7 +30,7 @@ export const lastOf = (values: (number | null)[]): number => {
 /** The names at the ends of the lines: in a stack, in the middle of the band; past the numbers of the last row, which they never touch. */
 export const endNamesOf = (data: Data, ask: Ask, end: EndAsk): Text[] => {
 	const on = data.series.flatMap((_one, series) => (lastOf(data.values[series]) < 0 ? [] : [series]));
-	const gap = ask.stacked ? 10 : Math.max(10, ...on.filter((series) => !ask.off.has(series)).map((series) => end.numberWidth(series) / 2 + 6));
+	const gap = end.numbers ? end.numbers : ask.stacked ? 10 : Math.max(10, ...on.filter((series) => !ask.off.has(series)).map((series) => end.numberWidth(series) / 2 + 6));
 
 	const items = on.map((series) => {
 		const row = lastOf(data.values[series]);

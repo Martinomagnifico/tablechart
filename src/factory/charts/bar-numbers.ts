@@ -4,6 +4,8 @@ import { written } from "../format";
 import { BAR_VALUE_GAP } from "../frame";
 import { textWidth } from "../measure";
 import { fitOf } from "../place/fit";
+import type { StackNumbers } from "../values/stack";
+import { sizeImportance } from "../values/importance";
 import type { Place, Text } from "../scene";
 import type { Rect } from "./bar-boxes";
 import { inkOf, textMark } from "./common";
@@ -58,6 +60,9 @@ const partPlaces = (x: number, foot: number, end: number, height: number): Place
 	insidePlaces(x, foot, end, height, "center").map((place) => ({ ...place, anchor: [place.x, place.y] }));
 
 export interface NumberAsk {
+	/** Which numbers a stack shows, and per series how important each number is. */
+	shows: StackNumbers;
+	important: (Map<number, number> | null)[];
 	data: Data;
 	ask: Ask;
 	layer: Element;
@@ -87,7 +92,7 @@ export interface Cell {
 }
 
 /** The number of one box: side by side past its end, in a stack inside its part if it fits, under a line inside its column. */
-export const barNumber = ({ data, ask, layer, across, height, fit, inside, underLine }: NumberAsk, { series, row, value, from, to, at, box, middle, size }: Cell): Text => {
+export const barNumber = ({ shows, important, data, ask, layer, across, height, fit, inside, underLine }: NumberAsk, { series, row, value, from, to, at, box, middle, size }: Cell): Text => {
 	const text = written(value ?? 0, data.formats[series]);
 	const width = textWidth(text, layer, "tablechart-value") * (fit || 1);
 	const length = Math.abs(at(to) - at(from));
@@ -95,7 +100,7 @@ export const barNumber = ({ data, ask, layer, across, height, fit, inside, under
 	// In whole pixels, as the published library measures a text.
 	const [wide, high] = [Math.round(width), Math.round(height)];
 	const fits = !ask.stacked || (across ? length >= wide * 1.5 && high <= size : length >= high * 1.6 && wide <= size - 4);
-	const shown = value !== null && !ask.off.has(series) && !ask.empty && !ask.waiting?.(series, row) && fits && fit > 0;
+	const shown = value !== null && !ask.off.has(series) && !ask.empty && !ask.waiting?.(series, row) && fits && fit > 0 && shows.parts(row);
 	const places = inside ? insidePlaces(middle, at(from), at(to), height, ask.valueAlign) : ask.stacked && underLine ? partPlaces(middle, at(from), at(to), height) : undefined;
 	const stackMiddle = across ? [at((from + to) / 2), middle] : [middle, at((from + to) / 2)];
 	const [x, y] = ask.stacked ? stackMiddle : places ? [places[0].x, places[0].y] : pastEnd(across, at, to, (value ?? 0) < 0, middle, width, height * (fit || 1));
@@ -105,7 +110,7 @@ export const barNumber = ({ data, ask, layer, across, height, fit, inside, under
 	// Under a line, after the numbers of the line, which keep their places.
 	const choice = places ? { places, rank: 2, ...(inside && !ask.valueAlign ? { lineUp: "inside" } : {}) } : {};
 	const look = ask.stacked || inside ? insideLook(series, row, ask) : {};
-	const mark: Text = { ...textMark(`value|${series}|${row}`, row, x, y, text, shown ? 1 : 0), ...look, anchor, source: { series, row }, ...choice };
+	const mark: Text = { ...textMark(`value|${series}|${row}`, row, x, y, text, shown ? 1 : 0), ...look, anchor, source: { series, row }, ...choice, importance: places ? undefined : important[series]?.get(row) };
 
 	// Inside a part, a number that comes or goes fades, and is also cut off by its part where the part gets smaller than the number.
 	const clipped = ask.stacked || inside ? { clip: [box.x, box.y, box.width, box.height] as Text["clip"], size: [width, height] as Text["size"] } : {};
@@ -122,8 +127,10 @@ export interface TotalAsk {
 }
 
 /** The total of each stack past its end, coming with the last part of its stack. */
-export const totalsOf = ({ data, ask, layer, across, height }: NumberAsk, { on, levels, at, middleOf }: TotalAsk): Text[] =>
-	data.names.map((_name, row) => {
+export const totalsOf = ({ shows, data, ask, layer, across, height }: NumberAsk, { on, levels, at, middleOf }: TotalAsk): Text[] => {
+	const important = sizeImportance(data.names.map((_name, row) => on.reduce((sum, series) => sum + (data.values[series][row] ?? 0), 0)), !!ask.ordered, data.pinned);
+
+	return data.names.map((_name, row) => {
 		const total = Math.max(0, ...on.map((series) => levels[series][row].to));
 		const decimals = on.reduce((most, series) => Math.max(most, data.formats[series].decimals), 0);
 		const text = written(on.reduce((sum, series) => sum + (data.values[series][row] ?? 0), 0), data.formats[on[0] ?? 0], decimals);
@@ -131,5 +138,6 @@ export const totalsOf = ({ data, ask, layer, across, height }: NumberAsk, { on, 
 		const [x, y] = pastEnd(across, at, total, total < 0, middle, textWidth(text, layer, "tablechart-value"), height);
 		const anchor: [number, number] = across ? [at(total), middle] : [middle, at(total)];
 		const waits = on.some((series) => ask.waiting?.(series, row));
-		return { ...textMark(`total|${row}`, row, x, y, text, ask.empty || waits ? 0 : 1), anchor, source: { row } };
+		return { ...textMark(`total|${row}`, row, x, y, text, ask.empty || waits || !shows.totals ? 0 : 1), anchor, source: { row }, importance: important.get(row) };
 	});
+};

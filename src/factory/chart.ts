@@ -27,6 +27,9 @@ import { risingTime, settingsOf, staggeredTime, sweepTime } from "./timing";
 import { type Stepper, stepperOf } from "./steps/stepper";
 import { stepForward } from "./steps/move";
 import { chartOf } from "./steps/api";
+import { nameChart, paperRoles } from "./readers/names";
+import { leavesOut, showTable } from "./readers/table";
+import { pickOf } from "./values/pick";
 import { watch } from "./watch";
 
 const SVG = "http://www.w3.org/2000/svg";
@@ -45,6 +48,9 @@ const replays = new WeakMap<HTMLElement, () => void>();
 // ---------------------------------------------------------------------------------------------------------------------------------
 
 export const factory = (figure: HTMLElement, config: Config = defaultConfig): void => {
+	// Its table is ready, so a summary can read it, also if there is no chart of its type.
+	figure.dispatchEvent(new CustomEvent("tablechart:table", { bubbles: true }));
+	nameChart(figure);
 	const kind = figure.dataset.factory || "column";
 	const type = typeOf(kind);
 
@@ -64,6 +70,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 	const lines = lineSeriesOf(table, type, kind);
 	const data = withLooks(figure, table, type, lines, config);
 	const off = new Set<number>();
+	let pick = pickOf(figure, config);
 
 	const plot = document.createElement("div");
 	plot.className = "tablechart-plot";
@@ -73,6 +80,8 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 	plot.append(svg, layer);
 	// Screen readers read the table, so the plot does not repeat its numbers.
 	plot.setAttribute("aria-hidden", "true");
+	svg.setAttribute("role", "presentation");
+	showTable(figure, data, config);
 	figure.style.setProperty("--_series-count", String(data.series.length));
 	measureSurface(figure);
 
@@ -120,6 +129,8 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 		lines,
 		lineHalos: { line: adjusts(figure, "linehalos"), point: adjusts(figure, "markerhalos") },
 		valueAlign: valueAlignOf(figure),
+		pick,
+		ordered: figure.hasAttribute("data-chart-ordered"),
 		snap: boxes ? snapOf(svg) : undefined,
 	});
 
@@ -143,6 +154,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 		const asked = { ...ask(empty), whole: partly ? wholeScene() : null };
 		const scene = type.scene(data, asked, layer);
 		if (!empty && !partly) whole = { scene, width: asked.width };
+		if (!empty) figure.toggleAttribute("data-left-out", leavesOut(scene, data, asked));
 		return withRowClasses(placeLegend(scene, search && !empty), data.classes);
 	};
 
@@ -257,8 +269,9 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 		outOfView: () => move.finish(),
 		print: (on) => {
 			stepper?.printing(on);
-			if (stepper) move.go(sceneOf(waiting));
-			else move.finish();
+			paperRoles(figure, plot, svg, on);
+			// Also a chart that was not in view yet, which waits again after.
+			move.go(sceneOf(waiting && !on));
 		},
 		// A new width is a new layout: every mark is at its new place at once, and only a text that comes or goes fades.
 		resized: () => {
@@ -287,6 +300,8 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 	figure.tablechart = chartOf(figure, stepper, {
 		refresh: () => {
 			whole = null;
+			showTable(figure, data, config);
+			pick = pickOf(figure, config);
 			move.go(sceneOf(waiting));
 		},
 		replay,
@@ -310,10 +325,10 @@ export const replayFactory = (root: ParentNode = document): void => {
 	for (const figure of figures) replays.get(figure)?.();
 };
 
-/** Every figure with `data-factory` in `root`. */
+/** Every figure with `data-factory` in `root` that is not a chart yet. */
 export const initFactory = (options: Partial<Config> = {}, root: ParentNode = document): void => {
 	const config: Config = { ...defaultConfig, ...options };
 	if (config.debug) debug.enabled = true;
 	followScheme();
-	for (const figure of root.querySelectorAll<HTMLElement>("figure[data-factory]")) factory(figure, config);
+	for (const figure of root.querySelectorAll<HTMLElement>("figure[data-factory]")) if (!figure.tablechart) factory(figure, config);
 };

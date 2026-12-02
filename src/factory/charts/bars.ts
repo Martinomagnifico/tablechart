@@ -9,6 +9,9 @@ import { barMaxOf, groupOf, stackGapOf } from "./group";
 import { edgesOf, type Part } from "./edges";
 import { boxOf, outlineOf, partOf, snapBox } from "./bar-boxes";
 import { barNumber, fitInside, type NumberAsk, sideBySideFit, totalsOf } from "./bar-numbers";
+import { AUTO } from "../values/pick";
+import { sizeImportance } from "../values/importance";
+import { stackNumbers } from "../values/stack";
 import { overHeadroom, overLines } from "./over-lines";
 import { overColumns, placesOverColumns } from "./over-columns";
 import { rowsAndAxes, sceneIn } from "./rows-and-axes";
@@ -43,7 +46,10 @@ export const barScene = (table: Data, ask: Ask, layer: Element, across: boolean)
 	const lined = !!ask.lines?.size && !across;
 	const fit = !ask.stacked && on.length > 1 ? sideBySideFit(data, on, layer, across, height, thickness + group.gap / 2) : 1;
 	const inside = lined && !ask.stacked && fitInside(data, on, layer, thickness);
-	const numbers: NumberAsk = { data, ask, layer, across, height, fit, inside, underLine: lined };
+	const pick = ask.pick ?? AUTO;
+	const shows = ask.stacked ? stackNumbers(data, on, pick.stack) : { parts: () => pick.stack !== "none", totals: false };
+	const important = data.values.map((values) => (pick.mode === "all" ? null : sizeImportance(values, !!ask.ordered, data.pinned)));
+	const numbers: NumberAsk = { shows, important, data, ask, layer, across, height, fit, inside, underLine: lined };
 
 	// Side by side, a bar that is off has no thickness, in the middle of the gap where the bars around it meet.
 	const placeOf = (series: number, row: number): number => {
