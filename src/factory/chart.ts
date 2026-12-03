@@ -1,6 +1,6 @@
 // One chart: a scene for every state, and one driver that moves between them, for the build, a toggle and a resize alike.
 import { addBuiltInTypes } from "./types/built-in";
-import { typeOf } from "./types/registry";
+import { type FactoryType, typeOf } from "./types/registry";
 import { type Ask, readData } from "./data";
 import { mover } from "./engine/mover";
 import { cssMover } from "./engine/css-mover";
@@ -13,7 +13,11 @@ import { lineSeriesOf, withLooks } from "./mixed";
 import { insidePlacer, type Placer } from "./legend-inside";
 import { paint, writeRunning } from "./render/draw";
 import { highlightOf, markMuted, mutedBy } from "./highlight";
-import { shapeOf, turnedOn } from "../js/shared/settings";
+import { readScale } from "../js/scale/axis";
+import { animated, shapeOf, turnedOn } from "../js/shared/settings";
+import { ceilingOf } from "../js/shared/ceiling";
+import { entered } from "./entrance";
+import { fitAround, fitWith } from "./fit-box";
 import { type Config, defaultConfig } from "../js/config";
 import { adjusts, measureSurface } from "../js/colour/colour";
 import { debug } from "../js/shared/debug";
@@ -31,6 +35,8 @@ import { chartOf } from "./steps/api";
 import { nameChart, paperRoles } from "./readers/names";
 import { leavesOut, showTable } from "./readers/table";
 import { pickOf } from "./values/pick";
+import { hiddenRows, withGroups } from "./row-groups";
+import { agreedFor, join, leave, lineUp, type Needs, tellOthers } from "./group/members";
 import { watch } from "./watch";
 
 const SVG = "http://www.w3.org/2000/svg";
@@ -43,6 +49,15 @@ const shownCount = (scene: Scene): number => scene.marks.filter((mark) => mark.o
 // A call, not an import for its side effects, which a bundler leaves out.
 addBuiltInTypes();
 
+/** The kind a chart is now: a column chart is a bar chart with `--tablechart-type: bar`, and the other way round. */
+const kindAsked = (figure: HTMLElement, kind: string): string => {
+	const asked = getComputedStyle(figure).getPropertyValue("--tablechart-type").trim();
+	return (kind === "column" || kind === "bar") && (asked === "column" || asked === "bar") ? asked : kind;
+};
+
+// The width of the paper a chart is rendered for, in pixels.
+const PAPER = 700;
+
 // How each chart builds again, by its figure.
 const replays = new WeakMap<HTMLElement, () => void>();
 
@@ -53,12 +68,14 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 	figure.dispatchEvent(new CustomEvent("tablechart:table", { bubbles: true }));
 	nameChart(figure);
 	const kind = figure.dataset.factory || "column";
-	const type = typeOf(kind);
+	const named = typeOf(kind);
 
-	if (!type) {
+	if (!named) {
 		console.warn(`[Tablechart] Unknown chart type "${kind}" in data-factory.`, figure);
 		return;
 	}
+
+	let type: FactoryType = typeOf(kindAsked(figure, kind)) ?? named;
 
 	// Columns and bars build one row after the other; lines and areas sweep in, or rise with all their points at once.
 	const staggered = type.build === "rows";
@@ -69,7 +86,8 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 	// Lines, also over columns, have the look of each line from the headers or `data-chart-lines`.
 	const table = readData(figure);
 	const lines = lineSeriesOf(table, type, kind);
-	const data = withLooks(figure, table, type, lines, config);
+	// With a column with `data-group`, the groups are the series.
+	const { data, groups } = withGroups(figure, withLooks(figure, table, type, lines, config), type, kind, figure.hasAttribute("data-chart-stack"));
 	const off = new Set<number>();
 	const shape = shapeOf(figure, config);
 	let pick = pickOf(figure, config);
@@ -83,9 +101,14 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 	// Screen readers read the table, so the plot does not repeat its numbers.
 	plot.setAttribute("aria-hidden", "true");
 	svg.setAttribute("role", "presentation");
-	showTable(figure, data, config);
+	showTable(figure, table, config);
 	figure.style.setProperty("--_series-count", String(data.series.length));
-	let highlighted = highlightOf(figure, config);
+
+	// `data-chart-aspect`: the height as a share of the width.
+	const aspect = Number.parseFloat(figure.dataset.chartAspect ?? "");
+	if (aspect > 0) figure.style.setProperty("--_room", String(aspect));
+	const groupSeries = groups === null ? undefined : data.series;
+	let highlighted = highlightOf(figure, config, groupSeries);
 	let muted = mutedBy(highlighted, off, data.series.length);
 	markMuted(figure, muted, data.series.length);
 	measureSurface(figure);
@@ -110,12 +133,27 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 	let colours: Colours = { inks: [], nameInks: [] };
 	let stepper: Stepper | null = null;
 
+	// What its group agrees on, and what that was for the last scene.
+	let agreed: Ask["agreed"];
+	let agreedOn = "";
+
+	// The height of the plot that was last made, for fitting in a box.
+	let lastPlot = 0;
+
+	// The steps count the columns of the table, and a chart with groups has one.
+	const waitingCells = (): Ask["waiting"] => {
+		const waits = stepper?.waiting();
+		return waits && groups !== null ? (_series, row) => waits(0, row) : waits;
+	};
+
 	const ask = (empty = false): Ask => ({
 		off,
+		agreed,
 		muted,
 		grows,
 		empty,
-		waiting: stepper?.waiting(),
+		hidden: groups === null ? undefined : hiddenRows(data, off),
+		waiting: waitingCells(),
 		stacked,
 		smooth: shape === "smooth",
 		flat: shape === "step",
@@ -138,6 +176,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 		valueAlign: valueAlignOf(figure),
 		labels: labelsOf(figure, config),
 		pick,
+		scale: readScale(figure.dataset.chartScaleY ?? figure.dataset.chartScale) ?? undefined,
 		ordered: figure.hasAttribute("data-chart-ordered"),
 		snap: boxes ? snapOf(svg) : undefined,
 	});
@@ -151,16 +190,27 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 
 	const isWhole = (): boolean => !off.size && (!stepper?.waiting() || stepper.step === stepper.count);
 
+	const agree = (): boolean => {
+		agreed = agreedFor(figure);
+		const now = JSON.stringify(agreed ?? null);
+		if (now === agreedOn) return false;
+		agreedOn = now;
+		whole = null;
+		return true;
+	};
+
 	const wholeScene = (): Scene => {
 		const width = plot.clientWidth;
-		if (whole?.width !== width) whole = { scene: type.scene(data, { ...ask(), off: new Set(), muted: mutedBy(highlighted, new Set(), count), waiting: undefined }, layer), width };
+		if (whole?.width !== width) whole = { scene: type.scene(data, { ...ask(), off: new Set(), hidden: undefined, muted: mutedBy(highlighted, new Set(), count), waiting: undefined }, layer), width };
 		return whole.scene;
 	};
 
 	const sceneOf = (empty = false, search = false): Scene => {
+		agree();
 		const partly = !empty && !isWhole();
 		const asked = { ...ask(empty), whole: partly ? wholeScene() : null };
 		const scene = type.scene(data, asked, layer);
+		if (scene.needs?.plot) lastPlot = scene.needs.plot;
 		if (!empty && !partly) whole = { scene, width: asked.width };
 		if (!empty) figure.toggleAttribute("data-left-out", leavesOut(scene, data, asked));
 		return withRowClasses(placeLegend(scene, search && !empty), data.classes);
@@ -182,6 +232,11 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 	const rebuild = () => {
 		const scene = sceneOf(false, true);
 		checkText(scene);
+		fitAround(figure);
+
+		// With `data-chart-animate="false"` or the `animate` option off, the chart is there whole at once.
+		if (!animated(figure, config)) return move.go(scene);
+
 		const settings = settingsOf(figure);
 		const rows = scene.marks.reduce((most, mark) => Math.max(most, mark.row + 1), 1);
 		const start = buildStart(sceneOf(true), move.shown(), scene);
@@ -201,18 +256,19 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 
 	const toggle = (series: number) => {
 		if (off.has(series)) off.delete(series);
-		else if (count - off.size > 1) off.add(series);
+		else if ((groups ?? count) - off.size > 1) off.add(series);
 		if (legend) markLegend(legend, off);
 		highlight();
 		const target = sceneOf();
 		move.go(target, null, timing(target));
+		tellOthers(figure);
 	};
 
-	const legend = choice && makeLegend({ names: data.series.map((one) => one.name), samples: choice.samples, toggles: choice.toggles, press: toggle });
+	const legend = choice && makeLegend({ names: data.series.slice(0, groups ?? count).map((one) => one.name), samples: choice.samples.slice(0, groups ?? count), toggles: choice.toggles, press: toggle });
 	figure.querySelector(":scope > table")?.before(plot);
 
 	// Columns and bars with too little contrast get edges, and the squares of the legend with them.
-	colours = measureColours(figure, layer, svg, { count, classes: data.classes, boxes, lined: boxes && lines.size > 0, endNames });
+	colours = measureColours(figure, layer, svg, { count, classes: data.classes, boxes, lines, endNames });
 	const edged = (series: number) => !patternIds?.[series] && !lines.has(series);
 	markLegendEdges(legend || null, colours.edges, edged);
 
@@ -231,7 +287,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 	// After a switch between light and dark, the patterns and colours again; the marks move only if their colours changed.
 	const recolour = (): boolean => {
 		if (patterns) paintPatterns(figure, svg, layer, legend, patterns);
-		const measured = measureColours(figure, layer, svg, { count, classes: data.classes, boxes, lined: boxes && lines.size > 0, endNames });
+		const measured = measureColours(figure, layer, svg, { count, classes: data.classes, boxes, lines, endNames });
 		const same = sameColours(measured, colours);
 		colours = measured;
 		if (!same) markLegendEdges(legend || null, colours.edges, edged);
@@ -267,6 +323,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 
 	// Waiting in the empty scene; the build moves from there, as a toggle does from the scene before it.
 	let waiting = true;
+	let entering = false;
 	move.go(sceneOf(true));
 
 	// A step forward brings its cells one after the other; a step back moves back as a toggle does.
@@ -274,7 +331,8 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 		if (waiting || !stepper) return;
 		const target = sceneOf();
 		if (stepper.step < from) return move.go(target, null, timing(target));
-		const [timed, time] = stepForward(target, stepper.arriving(from), data, staggered, grows, settingsOf(figure));
+		const arriving = stepper.arriving(from);
+		const [timed, time] = stepForward(target, groups === null ? arriving : (_series, row) => arriving(0, row), data, staggered, grows, settingsOf(figure));
 		move.go(timed, stepStart(move.shown(), timed), timing(timed, time));
 	});
 
@@ -283,23 +341,44 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 
 	// It builds once it is in view; a move that goes out of view, or that is printed, is at its end at once. On paper every step is shown.
 	const watching = watch(figure, plot, {
+		// It builds once an element around it that animates in is far enough in.
 		inView: () => {
-			if (!waiting) return;
-			waiting = false;
-			rebuild();
+			if (!waiting || entering) return;
+			entering = true;
+
+			void entered(figure, config).then(() => {
+				entering = false;
+				if (!waiting) return;
+				waiting = false;
+				rebuild();
+			});
 		},
 		outOfView: () => move.finish(),
 		print: (on) => {
 			stepper?.printing(on);
 			paperRoles(figure, plot, svg, on);
-			// Also a chart that was not in view yet, which waits again after.
+
+			// Also a chart that was not in view yet, which waits again after. A chart from a wide window is rendered for the paper, at
+			// most 700px wide, as in the published library; its plot keeps that width until the page is printed.
+			plot.style.maxWidth = on ? `${PAPER}px` : "";
 			move.go(sceneOf(waiting && !on));
 		},
 		// A new width is a new layout: every mark is at its new place at once, and only a text that comes or goes fades.
 		resized: () => {
+			// A column chart can be a bar chart on a narrow screen: `--tablechart-type: bar` in a container or media query.
+			const asked = typeOf(kindAsked(figure, kind));
+			if (asked && asked !== type) {
+				type = asked;
+				whole = null;
+				needed = null;
+			}
+
 			const target = sceneOf(waiting, true);
 			const moving = timing(target);
 			move.go(target, resizeStart(move.shown(), target), moving && { ...moving, keepClock: true });
+			tellOthers(figure);
+			lineUp(figure);
+			fitAround(figure);
 		},
 		scaled: () => {
 			const now = snapOf(svg)?.scale;
@@ -319,15 +398,50 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 
 	replays.set(figure, replay);
 
+	// Measured once per width and per series that are on, as every chart of the group asks for it.
+	let needed: { key: string; needs: Needs | null } | null = null;
+
+	const needs = (): Needs | null => {
+		const key = `${plot.clientWidth}|${ceilingOf(figure)}|${[...off].join()}`;
+		if (needed?.key !== key) needed = { key, needs: plot.clientWidth ? (type.scene(data, { ...ask(), agreed: undefined }, layer).needs ?? null) : null };
+		return needed.needs;
+	};
+
+	fitWith(figure, {
+		plot,
+		plotHeight: () => lastPlot,
+		again: () => {
+			whole = null;
+			needed = null;
+			move.go(sceneOf(waiting));
+		},
+	});
+
+	join(figure, {
+		needs,
+		follow: () => {
+			if (!agree()) return;
+			const target = sceneOf(waiting);
+			move.go(target, null, timing(target));
+		},
+		plot,
+	});
+	if (agree()) move.go(sceneOf(waiting));
+	tellOthers(figure);
+	lineUp(figure);
+
 	figure.tablechart = chartOf(figure, stepper, {
 		refresh: () => {
 			whole = null;
-			showTable(figure, data, config);
+			needed = null;
+			showTable(figure, table, config);
 			pick = pickOf(figure, config);
-			highlighted = highlightOf(figure, config);
+			highlighted = highlightOf(figure, config, groupSeries);
 			const changed = highlight();
 			const target = sceneOf(waiting);
 			move.go(target, null, changed ? timing(target) : null);
+			tellOthers(figure);
+			lineUp(figure);
 		},
 		replay,
 		// Back to the empty scene, to build again once it is in view.
@@ -340,6 +454,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 		destroy: () => {
 			watching.stop();
 			replays.delete(figure);
+			leave(figure);
 		},
 	});
 };

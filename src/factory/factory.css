@@ -129,6 +129,12 @@ figure[data-factory][data-series-range] [style*="--n"] {
 	fill: var(--_pattern, var(--_color));
 }
 
+/* A rounded bar side by side has its edge as its stroke: the outer half is cut off at the box of the bar. */
+.tablechart-bar[style*="--_stroke"] {
+	stroke: var(--_stroke);
+	stroke-width: calc(2 * var(--_edge-width, 1px));
+}
+
 /* A number on a pattern gets an edge in the colour of its part, so the pattern stops around its digits. */
 .tablechart-value[data-on-pattern] {
 	-webkit-text-stroke: calc(2 * var(--tablechart-halo-width, 2px)) var(--_color);
@@ -288,6 +294,18 @@ figure[data-factory][data-series-range] [style*="--n"] {
 	-webkit-text-stroke: calc(2 * var(--tablechart-halo-width, 2px)) color-mix(in oklab, var(--_backdrop) calc(var(--_halo) * 100%), transparent);
 	paint-order: stroke fill;
 	stroke-linejoin: round;
+}
+
+/* A long name before a bar wraps within the room for the names, hyphenated where the browser knows the language. */
+.tablechart-name[style*="--_wrap"],
+.tablechart-name.tablechart-probe {
+	width: var(--_wrap, max-content);
+	white-space: normal;
+	line-height: var(--tablechart-line-height, 1.25);
+	text-align: end;
+	text-wrap: balance;
+	hyphens: auto;
+	overflow-wrap: break-word;
 }
 
 /* Names that do not fit get smaller together, by `--_text-size`. */

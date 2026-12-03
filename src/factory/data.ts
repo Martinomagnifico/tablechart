@@ -1,6 +1,7 @@
 // What a chart shows, as numbers: the names of the rows, the series, and where each value starts and ends, also in a stack.
 import type { EdgeInks } from "./edge-inks";
 import type { OverInk, Scene } from "./scene";
+import type { Needs } from "./group/members";
 import type { Pick } from "./values/pick";
 import type { Snap } from "./snap";
 import { readSeries, readTable } from "../js/build/read-table";
@@ -24,6 +25,10 @@ export interface Data {
 
 	/** By row, whether it always shows its value (`data-value="show"`); not if rows are grouped. */
 	pinned?: boolean[];
+
+	/** By row, the text of the column with `data-group`; and whether the series are those groups, with one bar per row. */
+	rowGroups?: string[];
+	grouped?: boolean;
 }
 
 /** What a layout is asked for: which series are off, and the empty scene that a build starts from. */
@@ -46,6 +51,18 @@ export interface Ask {
 	/** The series with `data-chart="line"`: a line over the columns, on the same scale; and whether it and its points have a halo. */
 	lines?: ReadonlySet<number>;
 	lineHalos?: { line: boolean; point: boolean };
+
+	/** The rows of groups that are off: the other rows close up. */
+	hidden?: ReadonlySet<number>;
+
+	/** The scale as it is set (`data-chart-scale`): where it starts and ends, or with three numbers or more, the numbers of the axis. */
+	scale?: number[];
+
+	/** What the charts of a group with one scale agree on: the scale, and the sizes of the plot. */
+	agreed?: Needs;
+
+	/** A set scale may start above zero, as on lines side by side. */
+	openFoot?: boolean;
 
 	/** Which values are shown, from `data-chart-values`; and whether the rows are in order (`data-chart-ordered`). */
 	pick?: Pick;
@@ -115,10 +132,16 @@ export interface Level {
 
 export const readData = (figure: HTMLElement): Data => {
 	const rows = readTable(figure, false);
-	const series = readSeries(figure, rows, false);
-	const values = series.map((_one, index) => rows.map((row) => (row.cells[index] && !row.cells[index].missing ? row.cells[index].value : null)));
-	const formats = series.map((_one, index) => formatOf(rows.flatMap((row) => (row.cells[index] ? [row.cells[index]] : []))));
-	return { names: rows.map((row) => row.short ?? row.label), series, values, formats, classes: rows.map((row) => row.classes), pinned: rows.map((row) => row.pinned) };
+	const all = readSeries(figure, rows, false);
+
+	// The column with the groups is no series.
+	const column = all.findIndex((one) => one.group);
+	const columns = all.flatMap((_one, index) => (index === column ? [] : [index]));
+	const series = columns.map((index) => all[index]);
+	const values = columns.map((index) => rows.map((row) => (row.cells[index] && !row.cells[index].missing ? row.cells[index].value : null)));
+	const formats = columns.map((index) => formatOf(rows.flatMap((row) => (row.cells[index] ? [row.cells[index]] : []))));
+	const rowGroups = column < 0 ? undefined : rows.map((row) => row.cells[column]?.raw ?? "");
+	return { names: rows.map((row) => row.short ?? row.label), series, values, formats, classes: rows.map((row) => row.classes), rowGroups, pinned: rows.map((row) => row.pinned) };
 };
 
 /**

@@ -41,6 +41,13 @@ export const compact = (data: Data, ask: Ask, size: number): Data => {
 		return { ...data, pinned: undefined, names, values: data.values.map((values) => picked.map((row) => values[row])) };
 	}
 
+	// With colours by group, a group of rows has one bar.
+	if (data.grouped) {
+		const tallest = (row: number) => Math.max(...data.values.map((values) => sizeOf(values[row])));
+		const picked = groups.map((rows) => largest(rows, tallest));
+		return { ...data, pinned: undefined, names, values: data.values.map((values) => picked.map((row) => values[row])) };
+	}
+
 	return { ...data, pinned: undefined, names, values: data.values.map((values) => groups.map((rows) => values[largest(rows, (row) => sizeOf(values[row]))])) };
 };
 

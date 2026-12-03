@@ -1,8 +1,8 @@
 // Two value axes: the series with `data-axis="right"` have a scale of their own, with zero and every number at the same height as on the left.
-import { steadyScales } from "../js/scale/align";
+import { alignScales, steadyScales } from "../js/scale/align";
 import { niceStep, type Scale } from "../js/scale/axis";
 import { type Ask, type Data, reachOf } from "./data";
-import { clearTicks, scaleOf } from "./scale";
+import { clearTicks, scaleOf, setScale } from "./scale";
 
 /** Whether a series has its numbers on the right axis. */
 export const onRight = (ask: Ask, series: number): boolean => ask.right?.has(series) ?? false;
@@ -41,8 +41,9 @@ export interface BothScales {
 export const bothScales = (data: Data, ask: Ask, count: number, length: number, size: (value: number) => number): BothScales => {
 	const [low, high] = reachOf(data, askOf(data, ask, false));
 	const leftFor = (steps: number) => scaleOf(low, high, niceStep(high - low || Math.abs(high) || 1, steps));
-	const { left, right } = steadyScales(leftFor, valuesOf(data, seriesOn(data, ask, true)), count);
+	const rightValues = valuesOf(data, seriesOn(data, ask, true));
+	const { left, right, aligned } = ask.scale ? alignScales(setScale(ask.scale, low, high, count), rightValues) : steadyScales(leftFor, rightValues, count);
 	const leftTicks = clearTicks(left, length, size);
-	const rightTicks = right.ticks.filter((_value, index) => leftTicks.includes(left.ticks[index]));
+	const rightTicks = aligned ? right.ticks.filter((_value, index) => leftTicks.includes(left.ticks[index])) : clearTicks(right, length, size);
 	return { left, right, leftTicks, rightTicks };
 };

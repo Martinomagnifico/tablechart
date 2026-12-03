@@ -1,6 +1,7 @@
 // Which series stand out (`data-chart-highlight` on the figure, or `data-kind="focus"` on a header): the others are fainter.
 import { readSeries, readTable } from "../js/build/read-table";
 import { type Config, LIBRARY_NAME } from "../js/config";
+import type { Series } from "../js/types";
 
 /** A name as it is written, a number, or a JSON list of these. */
 export const askedOf = (text: string): string[] => {
@@ -28,9 +29,9 @@ export const seriesOf = (asked: string, series: { name: string; key: string | nu
 	return number >= 1 && number <= series.length ? number - 1 : -1;
 };
 
-/** The series that stand out, as the figure and its table say now; the attribute on the figure wins over the headers. */
-export const highlightOf = (figure: HTMLElement, config: Config): ReadonlySet<number> => {
-	const series = readSeries(figure, readTable(figure, false), config.langattribute);
+/** The series that stand out, or the groups of a chart with colours by group, as the figure and its table say now; the attribute wins. */
+export const highlightOf = (figure: HTMLElement, config: Config, groups?: Series[]): ReadonlySet<number> => {
+	const series = groups ?? readSeries(figure, readTable(figure, false), config.langattribute).filter((one) => !one.group);
 	const text = figure.getAttribute("data-chart-highlight");
 	if (text === null) return new Set(series.flatMap((one, index) => (one.focus ? [index] : [])));
 

@@ -5,7 +5,8 @@ import { textHeight } from "../measure";
 import { type PlaceAsk, placeNumbers } from "../place/numbers";
 import type { Mark, Scene, Segment, Text } from "../scene";
 import { axesOf } from "./axes";
-import { NAME_GAP, namesBefore, namesUnder } from "./common";
+import { type Beside, NAME_GAP, namesBefore, namesUnder } from "./common";
+import { slotsOf } from "../row-groups";
 import { rowMarksOf } from "./row-marks";
 
 export interface RowsAsk {
@@ -13,6 +14,7 @@ export interface RowsAsk {
 	across: boolean;
 	band: number;
 	gutter: number;
+	beside?: Beside;
 }
 
 export interface RowsAndAxes {
@@ -21,9 +23,10 @@ export interface RowsAndAxes {
 	rowMarks: Segment[];
 }
 
-export const rowsAndAxes = (frame: Frame, data: Data, ask: Ask, layer: Element, { across, band, gutter }: RowsAsk): RowsAndAxes => {
-	const names = across ? namesBefore(data, ask, band, gutter, layer) : namesUnder(data, ask, band, frame.height, frame.line, layer, frame.left);
-	const places = data.names.map((_name, row) => (across ? frame.top : frame.left) + (row + 0.5) * band);
+export const rowsAndAxes = (frame: Frame, data: Data, ask: Ask, layer: Element, { across, band, gutter, beside }: RowsAsk): RowsAndAxes => {
+	const names = across && beside ? namesBefore(data, ask, band, beside, layer) : namesUnder(data, ask, band, frame.height, frame.line, layer, frame.left);
+	const slots = slotsOf(data.names.length, ask.hidden);
+	const places = data.names.map((_name, row) => (across ? frame.top : frame.left) + (slots.at(row) + (slots.isOn(row) ? 0.5 : 0)) * band);
 	const nameTop = frame.height - textHeight(layer, "tablechart-name");
 	const [foot, edge] = across ? [gutter, gutter - NAME_GAP] : [nameTop - NAMES_GAP, nameTop];
 	const rowMarks = ask.ticks === false ? [] : rowMarksOf(frame, names, { places, foot, edge, across, opacity: ask.empty ? 0 : 1 });
@@ -33,5 +36,5 @@ export const rowsAndAxes = (frame: Frame, data: Data, ask: Ask, layer: Element, 
 /** The scene of `marks` in `frame`, with every number at a place where it fits, or left out. */
 export const sceneIn = (frame: Frame, marks: Mark[], place: PlaceAsk): Scene => {
 	const plot = { left: frame.left, top: frame.top, right: frame.right, bottom: frame.bottom };
-	return placeNumbers({ width: frame.width, height: frame.height, marks, plot }, place);
+	return { ...placeNumbers({ width: frame.width, height: frame.height, marks, plot }, place), needs: frame.needs };
 };

@@ -6,9 +6,12 @@ import { type Box, isInside, type Mark, type Scene, type Text } from "../scene";
 import type { Box as Collision } from "../../js/layout/collision";
 import { clearFit } from "../place/clear-fit";
 import { boxAt, SMALL_GAP } from "../place/fit";
-import { inkOf } from "./common";
+import { besideOf, inkOf, tallestBeside } from "./common";
 import { compact, groupSizeOf } from "./compact";
+import { slotsOf } from "../row-groups";
 import { barMaxOf, groupOf, stackGapOf } from "./group";
+import { cornerOf } from "../../js/shared/settings";
+import { inkCss } from "../render/draw";
 import { edgesOf, type Part } from "./edges";
 import { boxOf, outlineOf, partOf, snapBox } from "./bar-boxes";
 import { barNumber, type Cell, fitInside, type NumberAsk, totalsOf, widestOf } from "./bar-numbers";
@@ -21,20 +24,23 @@ import { rowsAndAxes, sceneIn } from "./rows-and-axes";
 
 export const barScene = (table: Data, ask: Ask, layer: Element, across: boolean): Scene => {
 	const data = compact(table, ask, groupSizeOf(table.names.length, table.series.length, across ? null : ask.width));
-	const gutter = across ? data.names.reduce((widest, name) => Math.max(widest, textWidth(name, layer, "tablechart-name")), 0) + 12 : 0;
+	const beside = across ? besideOf(data, ask.width, layer) : null;
+	const gutter = beside?.gutter ?? 0;
 	const height = textHeight(layer, "tablechart-value");
 
 	// A line over the columns has its numbers above its points, with room for them above the plot.
 	const headroom = ask.lines?.size ? { headroom: overHeadroom(height) } : {};
-	const frame = across ? sideways(data, ask, layer, gutter) : upright(data, { ...ask, ...headroom }, layer);
-	const band = (across ? frame.bottom - frame.top : frame.right - frame.left) / data.names.length;
+	const frame = across ? sideways(data, ask, layer, gutter, beside ? tallestBeside(data, beside, layer) : 0) : upright(data, { ...ask, ...headroom }, layer);
+	const slots = slotsOf(data.names.length, ask.hidden);
+	const band = (across ? frame.bottom - frame.top : frame.right - frame.left) / slots.count;
 
 	// A bar starts at zero, also on a scale that reaches below it.
 	const floor = Math.min(Math.max(0, frame.low), frame.high);
 	const levels = levelsOf(data, ask, floor);
 	const on = data.series.flatMap((_one, series) => (ask.off.has(series) || ask.lines?.has(series) ? [] : [series]));
 	const figure = layer.closest("figure");
-	const group = groupOf(band, on.length, ask.stacked, barMaxOf(figure));
+	// With colours by group, a row has one bar.
+	const group = groupOf(band, data.grouped ? 1 : on.length, ask.stacked, barMaxOf(figure));
 	const thickness = group.size;
 	const stackGap = ask.stacked ? stackGapOf(figure) : 0;
 
@@ -50,13 +56,16 @@ export const barScene = (table: Data, ask: Ask, layer: Element, across: boolean)
 	const inside = lined && !ask.stacked && ask.labels !== "outside" && fitInside(data, on, layer, thickness);
 	const pick = ask.pick ?? AUTO;
 	const shows = ask.stacked ? stackNumbers(data, on, pick.stack) : { parts: () => pick.stack !== "none", totals: false };
-	const important = data.values.map((values) => (pick.mode === "all" ? null : sizeImportance(values, !!ask.ordered, data.pinned)));
+	// With colours by group, the rows of all groups count together.
+	const perRow = data.grouped ? data.names.map((_name, row) => data.values.find((values) => values[row] !== null)?.[row] ?? null) : null;
+	const important = data.values.map((values) => (pick.mode === "all" ? null : sizeImportance(perRow ?? values, !!ask.ordered, data.pinned)));
 	const within = ask.labels === "inside";
 	const numbersAt = (fit: number): NumberAsk => ({ within, widest: within ? widestOf(data, on, layer) * fit : 0, shows, important, data, ask, layer, across, height, fit, inside, underLine: lined });
 
 	// Side by side, a bar that is off has no thickness, in the middle of the gap where the bars around it meet.
 	const placeOf = (series: number, row: number): number => {
-		const start = (across ? frame.top : frame.left) + row * band;
+		const start = (across ? frame.top : frame.left) + slots.at(row) * band;
+		if (data.grouped) return start + (slots.isOn(row) ? group.at(0) : 0);
 		if (!on.length) return start + band / 2;
 		if (ask.stacked) return start + group.at(0);
 		const index = on.filter((other) => other < series).length;
@@ -67,13 +76,22 @@ export const barScene = (table: Data, ask: Ask, layer: Element, across: boolean)
 	const covered = (series: number, row: number): boolean =>
 		levels.some((level, other) => other !== series && !ask.off.has(other) && level[row].to !== level[row].from && level[row].from === levels[series][row].to);
 
+	// A rounded end on the end that shows the value: of each bar, or of the outer part of a stack.
+	const radius = figure instanceof HTMLElement ? cornerOf(figure, 1, "--tablechart-bar-radius") : 0;
+	const isOuter = (series: number, row: number): boolean => {
+		if (!ask.stacked) return true;
+		const { from, to } = levels[series][row];
+		const way = Math.sign(to - from);
+		return !!way && !on.some((other) => other > series && Math.sign(levels[other][row].to - levels[other][row].from) === way);
+	};
+
 	const boxes: Box[] = [];
 	const parts: Part[] = [];
 	const cells: Cell[] = [];
 
 	data.values.forEach((values, series) =>
 		values.forEach((value, row) => {
-			if (ask.lines?.has(series)) return;
+			if (ask.lines?.has(series) || (data.grouped && value === null)) return;
 			const { from, to } = levels[series][row];
 			const at = frame.atOf(series);
 			const place = placeOf(series, row);
@@ -83,9 +101,14 @@ export const barScene = (table: Data, ask: Ask, layer: Element, across: boolean)
 			const size = gone ? 0 : thickness;
 			const cut = stackGap && covered(series, row) ? stackGap : 0;
 			const pattern = ask.patterns?.[series];
-			const style = pattern ? `${inkOf(series)} --_pattern: url(#${pattern});` : inkOf(series);
+			// A rounded bar side by side has its edge as its own stroke, so the edge follows its corners.
+			const stroked = radius && !ask.stacked && inks[series] ? ` --_stroke: ${inkCss(inks[series] as number[])}; --_edge-width: ${ask.edges?.width ?? 1}px;` : "";
+			const style = `${pattern ? `${inkOf(series)} --_pattern: url(#${pattern});` : inkOf(series)}${stroked}`;
 			const box = snapBox(boxOf(across, at, from, to, place, size, cut), across, snapValue, snapAcross);
-			boxes.push({ kind: "box", key: `bar|${series}|${row}`, class: "tablechart-bar", style, row, source: { series, row }, opacity: gone ? 0 : 1, ...box });
+			const grows = across ? at(to) >= at(from) : at(to) <= at(from);
+			const base = across ? (grows ? "left" : "right") : grows ? "bottom" : "top";
+			const round = radius && isOuter(series, row) ? { radius, base } as const : {};
+			boxes.push({ kind: "box", key: `bar|${series}|${row}`, class: "tablechart-bar", style, row, source: { series, row }, opacity: gone ? 0 : 1, ...box, ...round });
 
 			// Before the build, or the step of its row, no edge shows, also not the end line of a flat stack; it comes as its part grows.
 			const waits = ask.empty || rowWaits(ask, data.series.length, row);
@@ -122,12 +145,12 @@ export const barScene = (table: Data, ask: Ask, layer: Element, across: boolean)
 
 	if (ask.stacked) texts.push(...totalsOf(numbers, { on, levels, at: frame.at, middleOf: (row) => placeOf(0, row) + (on.length ? thickness / 2 : 0) }));
 
-	const { axes, names, rowMarks } = rowsAndAxes(frame, data, ask, layer, { across, band, gutter });
+	const { axes, names, rowMarks } = rowsAndAxes(frame, data, ask, layer, { across, band, gutter, beside: beside ?? undefined });
 
 	// A stack has one outline round the parts that are on, with enough contrast over each of them.
 	const outlined = on.length ? on : data.series.flatMap((_one, series) => (ask.lines?.has(series) ? [] : [series]));
 	const stack = ask.stacked ? { outline: outlineOf(ask.edges, outlined, inks), fills: ask.edges?.fills } : {};
-	const edges = edgesOf(parts, { across, inks, width: ask.edges?.width ?? 1, ...stack });
+	const edges = edgesOf(radius && !ask.stacked ? [] : parts, { across, inks, width: ask.edges?.width ?? 1, ...stack });
 	const rule = inks.some(Boolean) && ask.edges?.rule ? ask.edges.rule : "";
 	const over = rule ? axes.over.map((mark) => (mark.key === "rule" ? { ...mark, style: `${mark.style} ${rule}`.trim() } : mark)) : axes.over;
 

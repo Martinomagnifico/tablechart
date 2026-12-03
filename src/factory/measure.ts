@@ -59,3 +59,29 @@ export const textWidth = (text: string, layer: Element, className: string): numb
 	widths.set(key, width);
 	return width;
 };
+
+// A hidden block in the layer of the texts, for a text that wraps, and the heights measured with it.
+const heights = new Map<string, number>();
+const blocks = new WeakMap<Element, HTMLElement>();
+
+/** The height of a text of `className` that wraps within `width`, as it shows; measured on the page, so only for texts that wrap. */
+export const wrappedHeight = (text: string, layer: Element, className: string, width: number): number => {
+	const key = `${fontOf(probeOf(layer, className))}|${Math.round(width)}|${text}`;
+	const known = heights.get(key);
+	if (known !== undefined) return known;
+	let block = blocks.get(layer);
+
+	if (!block) {
+		block = document.createElement("div");
+		block.setAttribute("aria-hidden", "true");
+		layer.append(block);
+		blocks.set(layer, block);
+	}
+
+	block.className = `${className} tablechart-probe`;
+	block.style.setProperty("--_wrap", `${width}px`);
+	block.textContent = text;
+	const height = block.getBoundingClientRect().height;
+	heights.set(key, height);
+	return height;
+};

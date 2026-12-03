@@ -47,7 +47,7 @@ const { placeNumbers } = await vite.ssrLoadModule("/src/factory/place/numbers.ts
 const { turnAt } = await vite.ssrLoadModule("/src/factory/charts/line-marks.ts");
 const { anglePlaces } = await vite.ssrLoadModule("/src/factory/charts/point-angles.ts");
 const { drawnLine, neighboursAt } = await vite.ssrLoadModule("/src/factory/charts/line-shape.ts");
-const { niceScale, clearTicks, clearScale } = await vite.ssrLoadModule("/src/factory/scale.ts");
+const { niceScale, clearTicks, clearScale, setScale } = await vite.ssrLoadModule("/src/factory/scale.ts");
 const { bothScales, numberedFor, askOf } = await vite.ssrLoadModule("/src/factory/sides.ts");
 const { formatOf, written } = await vite.ssrLoadModule("/src/factory/format.ts");
 const { cellSlot, waitingAt, legendWaits } = await vite.ssrLoadModule("/src/factory/steps/plan.ts");
@@ -58,6 +58,7 @@ const { lineImportance, sizeImportance } = await vite.ssrLoadModule("/src/factor
 const { stackNumbers } = await vite.ssrLoadModule("/src/factory/values/stack.ts");
 const { insideAt } = await vite.ssrLoadModule("/src/factory/charts/bar-numbers.ts");
 const { flattened, levelsIn } = await vite.ssrLoadModule("/src/factory/charts/flat.ts");
+const { hiddenRows, slotsOf, withGroups } = await vite.ssrLoadModule("/src/factory/row-groups.ts");
 const { askedOf, mutedBy, seriesOf } = await vite.ssrLoadModule("/src/factory/highlight.ts");
 const { runsOf } = await vite.ssrLoadModule("/src/factory/charts/common.ts");
 const { throughOf } = await vite.ssrLoadModule("/src/factory/ink.ts");
@@ -780,6 +781,27 @@ const tests = {
 	"a number that goes keeps its text, and one that comes has its new text": () => {
 		const [total, none] = [text("total|0", 0, 0, { text: "70" }), text("total|0", 0, 0, { text: "0", opacity: 0 })];
 		assert.deepEqual([blend(total, none, 0.5).text, blend(none, total, 0.5).text, blend(total, { ...total, text: "80" }, 0.5).text], ["70", "70", "80"]);
+	},
+
+	"a set scale: its ends or its numbers, longer where a value is past it": () => {
+		assert.deepEqual(setScale([0, 100], 0, 72, 5), { min: 0, max: 100, step: 20, ticks: [0, 20, 40, 60, 80, 100] });
+		assert.deepEqual(setScale([0, 25, 50], 0, 72, 5), { min: 0, max: 72, step: 0, ticks: [0, 25, 50] });
+		assert.deepEqual([setScale([1.2, 2.2], 1.52, 1.84, 5).min, setScale([1.2, 2.2], 1, 1.84, 5).min], [1.2, 1]);
+		assert.deepEqual(clearTicks(setScale([0, 25, 50], 0, 72, 5), 10, () => 30), [0, 25, 50]);
+	},
+
+	"colours by group: a series per group with its own rows, and one without a name for the rows without a group": () => {
+		const figure = { style: { setProperty: () => {} } };
+		const table = { names: ["a", "b", "c", "d"], series: [{ name: "Harvest" }], values: [[4, 5, 6, 7]], formats: [{}], rowGroups: ["Eating", "Cooking", "Eating", ""] };
+		const { data: grouped, groups } = withGroups(figure, table, { boxes: "bar" }, "bar", false);
+		assert.deepEqual([groups, grouped.series.map((one) => one.name), grouped.values], [2, ["Eating", "Cooking", ""], [[4, null, 6, null], [null, 5, null, null], [null, null, null, 7]]]);
+		assert.deepEqual([...hiddenRows(grouped, new Set([0]))], [0, 2]);
+		const slots = slotsOf(4, new Set([0, 2]));
+		assert.deepEqual([slots.count, [0, 1, 2, 3].map(slots.at), [0, 1, 2, 3].map(slots.isOn)], [2, [0, 0, 1, 1], [false, true, false, true]]);
+		const warn = console.warn;
+		console.warn = () => {};
+		assert.equal(withGroups(figure, table, { boxes: "bar" }, "bar", true).groups, null);
+		console.warn = warn;
 	},
 
 	"a highlight: a name, a number or a JSON list; a name first, then a translation key, then a number": () => {

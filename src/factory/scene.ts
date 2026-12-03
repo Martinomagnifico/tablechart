@@ -1,5 +1,6 @@
 // The scene: every mark of a chart as plain numbers, in pixels of the plot. A layout makes it; a driver moves from one to the next.
 import type { Shape } from "../js/draw/markers";
+import type { Needs } from "./group/members";
 
 interface Base {
 	/** The same mark in the next scene has the same key, so it moves rather than comes and goes. */
@@ -41,6 +42,10 @@ export interface Box extends Base {
 	y: number;
 	width: number;
 	height: number;
+
+	/** Rounded at the end that shows its value (`--tablechart-bar-radius`): the radius, and the side of its base, which stays square. */
+	radius?: number;
+	base?: "top" | "bottom" | "left" | "right";
 }
 
 /** A line or an area: a height per row, and for an area a bottom per row. A row in a gap has no height. */
@@ -172,6 +177,9 @@ export interface Scene {
 	width: number;
 	height: number;
 	marks: Mark[];
+
+	/** What the chart needs of its own, for a group with one scale. */
+	needs?: Needs;
 
 	/** Where the marks go, inside the room for the names and the axis, such as for a legend inside the plot. */
 	plot?: { left: number; top: number; right: number; bottom: number };

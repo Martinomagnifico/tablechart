@@ -25,7 +25,7 @@ export interface EdgeInks {
 const NONE: EdgeInks = { inks: [], fills: [], text: [], surface: [], method: null, width: 0, rule: "" };
 
 /** `--tablechart-bar-border-color` comes first; else, with autocontrast, an edge only where the contrast is too low. */
-export const edgeInks = (figure: HTMLElement, layer: HTMLElement, svg: SVGSVGElement, count: number): EdgeInks => {
+export const edgeInks = (figure: HTMLElement, layer: HTMLElement, svg: SVGSVGElement, count: number, lines: ReadonlySet<number>): EdgeInks => {
 	const style = getComputedStyle(figure);
 	// `--tablechart-bar-edge` and `-edge-width` are the names from 1.5.0.
 	const setting = (name: string) => style.getPropertyValue(`--tablechart-bar-border${name}`).trim() || style.getPropertyValue(`--tablechart-bar-edge${name}`).trim();
@@ -45,6 +45,8 @@ export const edgeInks = (figure: HTMLElement, layer: HTMLElement, svg: SVGSVGEle
 		const own = getComputedStyle(probe).getPropertyValue("--tablechart-bar-border-color").trim();
 		const fill = over(resolve(probe, "var(--_color)"), surface).slice(0, 3);
 		fills.push(fill);
+		// A line over the columns has no edge, so the warning about it is about the line itself.
+		if (lines.has(series)) return null;
 		const needed = automatic && !isMuted(figure, series) && contrastOf(method, fill, surface) < method.part;
 		const colour = own ? resolve(probe, own).slice(0, 3) : needed ? edgeShade([fill], text, surface, method) : null;
 		if (colour) clearest = Math.max(clearest, contrastOf(method, over(colour, fill), surface));

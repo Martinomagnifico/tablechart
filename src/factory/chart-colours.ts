@@ -22,17 +22,17 @@ export interface ColoursAsk {
 
 	/** Columns or bars, which can need edges, and whether lines go over them; lines and areas without a legend, which have names at their ends. */
 	boxes: boolean;
-	lined: boolean;
+	lines: ReadonlySet<number>;
 	endNames: boolean;
 }
 
-export const measureColours = (figure: HTMLElement, layer: HTMLElement, svg: SVGSVGElement, { count, classes, boxes, lined, endNames }: ColoursAsk): Colours => {
+export const measureColours = (figure: HTMLElement, layer: HTMLElement, svg: SVGSVGElement, { count, classes, boxes, lines, endNames }: ColoursAsk): Colours => {
 	const inks = insideInks(figure, layer, count, classes);
 
 	return {
 		inks,
-		over: lined ? overInks(layer, inks, classes) : undefined,
-		edges: boxes ? edgeInks(figure, layer, svg, count) : undefined,
+		over: boxes && lines.size ? overInks(layer, inks, classes) : undefined,
+		edges: boxes ? edgeInks(figure, layer, svg, count, lines) : undefined,
 		nameInks: endNames ? endNameInks(figure, layer, count) : [],
 	};
 };

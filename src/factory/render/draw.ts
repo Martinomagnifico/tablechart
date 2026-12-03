@@ -1,6 +1,6 @@
 // Puts a scene on the page: each mark has one element, found again by its key, and only what changed is written.
 import { blend, HALO_IN } from "../engine/blend";
-import type { Mark, Point, Run, Scene, Text } from "../scene";
+import type { Box, Mark, Point, Run, Scene, Text } from "../scene";
 import { arcPath, runPath, widthShown } from "./paths";
 import { moveBy, moveValue, stopMoves } from "./path-moves";
 
@@ -62,9 +62,24 @@ const pointGeometry = ({ x, y, size, shape }: Point): Record<string, number | st
 	return { d: `M${rounded(x)},${rounded(y - corner)}L${rounded(x + corner)},${rounded(y)}L${rounded(x)},${rounded(y + corner)}L${rounded(x - corner)},${rounded(y)}Z` };
 };
 
+/**
+ * A box with a rounded end: rounded on all corners and longer by the radius past its base, where its clip (`baseClip`) cuts it
+ * square again. So it stays a rect, which moves in CSS in every browser.
+ */
+const roundedOf = ({ x, y, width, height, radius = 0, base }: Box): Record<string, number> => {
+	const [wide, high] = [Math.max(width, 0), Math.max(height, 0)];
+	const longer = { top: { y: y - radius, height: high + radius }, bottom: { height: high + radius }, left: { x: x - radius, width: wide + radius }, right: { width: wide + radius } }[base ?? "bottom"];
+	return { x, y, width: wide, height: high, rx: radius, ...longer };
+};
+
+const baseClip = ({ radius = 0, base }: Box): string => {
+	const sides = { top: [radius, 0, 0, 0], right: [0, radius, 0, 0], bottom: [0, 0, radius, 0], left: [0, 0, 0, radius] }[base ?? "bottom"];
+	return `inset(${sides.map((side) => `${rounded(side)}px`).join(" ")}) fill-box`;
+};
+
 /** Where a mark is, as the attributes (or CSS properties) of its element; `whole` draws all of a line that sweeps in, for a clip. */
 const geometryOf = (mark: Exclude<Mark, { kind: "text" }>, whole = false): Record<string, number | string> => {
-	if (mark.kind === "box") return { x: mark.x, y: mark.y, width: Math.max(mark.width, 0), height: Math.max(mark.height, 0) };
+	if (mark.kind === "box") return mark.radius ? roundedOf(mark) : { x: mark.x, y: mark.y, width: Math.max(mark.width, 0), height: Math.max(mark.height, 0) };
 	if (mark.kind === "run") return { d: runPath(whole ? { ...mark, reveal: undefined } : mark) || "M0,0" };
 	if (mark.kind === "arc") return { d: arcPath(mark) || "M0,0" };
 	if (mark.kind === "segment") return { d: `M${rounded(mark.x1)},${rounded(mark.y1)}L${rounded(mark.x2)},${rounded(mark.y2)}` };
@@ -232,6 +247,7 @@ const write = (svg: SVGSVGElement, element: Element, mark: Mark, moving: Moving 
 			set(element, geometryOf(mark));
 		}
 		// The JavaScript driver cuts a line short; an area, which also has a bottom, gets the clip.
+		if (mark.kind === "box") style.clipPath = mark.radius ? baseClip(mark) : "";
 		if (mark.kind === "run" && (motion ? !flat : mark.bottoms)) writeReveal(style, widthShown(mark));
 	} else {
 		if (element.textContent !== mark.text) element.textContent = mark.text;
