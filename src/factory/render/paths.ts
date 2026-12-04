@@ -1,6 +1,6 @@
 // The path of a line or an area, from its heights per row. Made again on every frame, so an area always meets the one under it.
 import { monotoneTangents } from "../../js/draw/smooth";
-import type { Run } from "../scene";
+import type { Elbow, Run, Segment } from "../scene";
 
 const short = (value: number): string => String(Math.round(value * 100) / 100);
 
@@ -166,4 +166,22 @@ export const arcPath = ({ cx, cy, inner, outer, start, length }: { cx: number; c
 	const outside = `M${onCircle(cx, cy, outer, start)}A${short(outer)},${short(outer)} 0 ${large} 1 ${onCircle(cx, cy, outer, end)}`;
 	if (inner <= 0) return `${outside}L${short(cx)},${short(cy)}Z`;
 	return `${outside}L${onCircle(cx, cy, inner, end)}A${short(inner)},${short(inner)} 0 ${large} 0 ${onCircle(cx, cy, inner, start)}Z`;
+};
+
+// How round the corners of a line that goes on to its label are, in pixels, if its parts are long enough.
+const CORNER = 4;
+
+const sign = (value: number): number => (value < 0 ? -1 : 1);
+
+/** A line that goes on to its label as one path: two rounded corners, flat where it does not bend. */
+export const elbowPath = ({ x1, y1, y2 }: Segment, { x, y, bend, upright }: Elbow): string => {
+	if (upright) {
+		const side = sign(x1 - x);
+		const round = Math.max(0, Math.min(CORNER, Math.abs(x1 - x) / 2, bend - y, y2 - bend));
+		return `M${short(x)},${short(y)}V${short(bend - round)}Q${short(x)},${short(bend)} ${short(x + side * round)},${short(bend)}H${short(x1 - side * round)}Q${short(x1)},${short(bend)} ${short(x1)},${short(bend + round)}V${short(y2)}`;
+	}
+
+	const way = sign(y - y1);
+	const round = Math.max(0, Math.min(CORNER, Math.abs(y - y1) / 2, bend - x1, x - bend));
+	return `M${short(x1)},${short(y1)}H${short(bend - round)}Q${short(bend)},${short(y1)} ${short(bend)},${short(y1 + way * round)}V${short(y - way * round)}Q${short(bend)},${short(y)} ${short(bend + round)},${short(y)}H${short(x)}`;
 };

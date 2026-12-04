@@ -22,6 +22,9 @@ import { type Config, defaultConfig } from "../js/config";
 import { adjusts, measureSurface } from "../js/colour/colour";
 import { debug } from "../js/shared/debug";
 import { followScheme, onScheme } from "./colours";
+import { referencesOf, setValuesOf } from "./annotations/specs";
+import { withReferences } from "./annotations/references";
+import { referenceSide } from "./annotations/side";
 import { type Colours, markLegendEdges, measureColours, sameColours } from "./chart-colours";
 import { axisOf, labelsOf, rightSeriesOf, still, valueAlignOf } from "./chart-settings";
 import { startChecks } from "./checks/run";
@@ -90,6 +93,10 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 	const { data, groups } = withGroups(figure, withLooks(figure, table, type, lines, config), type, kind, figure.hasAttribute("data-chart-stack"));
 	const off = new Set<number>();
 	const shape = shapeOf(figure, config);
+
+	// Reference lines, read once; the scale reaches the values that are set.
+	const references = referencesOf(figure);
+	const reach = setValuesOf(references);
 	let pick = pickOf(figure, config);
 
 	const plot = document.createElement("div");
@@ -130,7 +137,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 	const patternIds = patterns?.map((pattern, series) => (pattern === "none" ? null : patternId(figure, series)));
 
 	// Measured once the plot is in the page; a chart that steps (`data-fragment`), once its legend is made.
-	let colours: Colours = { inks: [], nameInks: [] };
+	let colours: Colours = { inks: [], nameInks: [], covers: [] };
 	let stepper: Stepper | null = null;
 
 	// What its group agrees on, and what that was for the last scene.
@@ -178,6 +185,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 		pick,
 		scale: readScale(figure.dataset.chartScaleY ?? figure.dataset.chartScale) ?? undefined,
 		ordered: figure.hasAttribute("data-chart-ordered"),
+		reach,
 		snap: boxes ? snapOf(svg) : undefined,
 	});
 
@@ -208,8 +216,10 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 	const sceneOf = (empty = false, search = false): Scene => {
 		agree();
 		const partly = !empty && !isWhole();
-		const asked = { ...ask(empty), whole: partly ? wholeScene() : null };
-		const scene = type.scene(data, asked, layer);
+		const base = { ...ask(empty), whole: partly ? wholeScene() : null };
+		const { side, room } = referenceSide(references, data, base, layer, type.boxes === "bar");
+		const asked = room ? { ...base, endRoom: Math.max(base.endRoom ?? 0, room) } : base;
+		const scene = withReferences(type.scene(data, asked, layer), { specs: references, data, ask: asked, layer, covered: colours.covers, side });
 		if (scene.needs?.plot) lastPlot = scene.needs.plot;
 		if (!empty && !partly) whole = { scene, width: asked.width };
 		if (!empty) figure.toggleAttribute("data-left-out", leavesOut(scene, data, asked));
@@ -268,7 +278,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 	figure.querySelector(":scope > table")?.before(plot);
 
 	// Columns and bars with too little contrast get edges, and the squares of the legend with them.
-	colours = measureColours(figure, layer, svg, { count, classes: data.classes, boxes, lines, endNames });
+	colours = measureColours(figure, layer, svg, { count, classes: data.classes, boxes, lines, endNames, references: references.map((spec) => spec.classes) });
 	const edged = (series: number) => !patternIds?.[series] && !lines.has(series);
 	markLegendEdges(legend || null, colours.edges, edged);
 
@@ -287,7 +297,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 	// After a switch between light and dark, the patterns and colours again; the marks move only if their colours changed.
 	const recolour = (): boolean => {
 		if (patterns) paintPatterns(figure, svg, layer, legend, patterns);
-		const measured = measureColours(figure, layer, svg, { count, classes: data.classes, boxes, lines, endNames });
+		const measured = measureColours(figure, layer, svg, { count, classes: data.classes, boxes, lines, endNames, references: references.map((spec) => spec.classes) });
 		const same = sameColours(measured, colours);
 		colours = measured;
 		if (!same) markLegendEdges(legend || null, colours.edges, edged);
@@ -362,6 +372,10 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 			// most 700px wide, as in the published library; its plot keeps that width until the page is printed.
 			plot.style.maxWidth = on ? `${PAPER}px` : "";
 			move.go(sceneOf(waiting && !on));
+		},
+		paper: () => {
+			plot.style.maxWidth = "";
+			move.go(sceneOf(false));
 		},
 		// A new width is a new layout: every mark is at its new place at once, and only a text that comes or goes fades.
 		resized: () => {

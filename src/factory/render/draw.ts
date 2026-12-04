@@ -1,7 +1,7 @@
 // Puts a scene on the page: each mark has one element, found again by its key, and only what changed is written.
 import { blend, HALO_IN } from "../engine/blend";
-import type { Box, Mark, Point, Run, Scene, Text } from "../scene";
-import { arcPath, runPath, widthShown } from "./paths";
+import type { Box, Mark, MaskKind, Point, Run, Scene, Text } from "../scene";
+import { arcPath, elbowPath, runPath, widthShown } from "./paths";
 import { moveBy, moveValue, stopMoves } from "./path-moves";
 
 const SVG = "http://www.w3.org/2000/svg";
@@ -28,6 +28,28 @@ let fadeCount = 0;
 
 // The style of a mark as written, so a new one, such as names that get smaller, replaces it.
 const styles = new WeakMap<Element, string>();
+
+// The masks of each drawing by kind, such as the cover of a reference line, and how many were made, for their ids.
+const masks = new WeakMap<SVGSVGElement, Map<MaskKind, Element>>();
+let maskCount = 0;
+
+// Larger than any chart, so a mask has no edge of its own; a line across the chart has no height, which a mask by its box would need.
+const MASK_REACH = 100000;
+
+const maskOf = (svg: SVGSVGElement, kind: MaskKind): Element => {
+	const made = masks.get(svg) ?? new Map<MaskKind, Element>();
+	masks.set(svg, made);
+	let mask = made.get(kind);
+
+	if (!mask) {
+		mask = document.createElementNS(SVG, "mask");
+		set(mask, { id: `tf-mask-${++maskCount}`, maskUnits: "userSpaceOnUse", x: -MASK_REACH, y: -MASK_REACH, width: 2 * MASK_REACH, height: 2 * MASK_REACH });
+		svg.prepend(mask);
+		made.set(kind, mask);
+	}
+
+	return mask;
+};
 
 /** An element for `mark`, with the series and the row it shows, counted from 1 as in the published library. */
 const make = (mark: Mark): Element => {
@@ -82,6 +104,7 @@ const geometryOf = (mark: Exclude<Mark, { kind: "text" }>, whole = false): Recor
 	if (mark.kind === "box") return mark.radius ? roundedOf(mark) : { x: mark.x, y: mark.y, width: Math.max(mark.width, 0), height: Math.max(mark.height, 0) };
 	if (mark.kind === "run") return { d: runPath(whole ? { ...mark, reveal: undefined } : mark) || "M0,0" };
 	if (mark.kind === "arc") return { d: arcPath(mark) || "M0,0" };
+	if (mark.kind === "segment" && mark.elbow) return { d: elbowPath(mark, mark.elbow) };
 	if (mark.kind === "segment") return { d: `M${rounded(mark.x1)},${rounded(mark.y1)}L${rounded(mark.x2)},${rounded(mark.y2)}` };
 	return pointGeometry(mark);
 };
@@ -235,6 +258,7 @@ const write = (svg: SVGSVGElement, element: Element, mark: Mark, moving: Moving 
 	style.opacity = String(mark.opacity);
 	style.visibility = mark.opacity > 0 ? "" : "hidden";
 	if (mark.kind === "segment" && mark.ink) style.setProperty("--_edge", inkCss(mark.ink));
+	if (mark.kind === "segment" && mark.mask) style.mask = `url(#${maskOf(svg, mark.mask).id})`;
 	if (mark.kind === "run") writeFade(svg, element, mark, written.get(element));
 
 	if (mark.kind !== "text") {
@@ -320,5 +344,8 @@ export const paint = (canvas: Canvas, scene: Scene, moving: Moving | null = null
 	if (!added) return;
 
 	order(canvas.layer, scene.marks.filter((mark) => mark.kind === "text"), made);
-	order(canvas.svg, scene.marks.filter((mark) => mark.kind !== "text"), made);
+	order(canvas.svg, scene.marks.filter((mark) => mark.kind !== "text" && !mark.into), made);
+	for (const kind of new Set(scene.marks.flatMap((mark) => (mark.into ? [mark.into] : [])))) {
+		order(maskOf(canvas.svg, kind), scene.marks.filter((mark) => mark.into === kind), made);
+	}
 };

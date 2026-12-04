@@ -50,6 +50,9 @@ export interface Frame {
 	/** The axis on the right, while series on both sides are on. */
 	second: Second | null;
 
+	/** The values go across, as on a bar chart. */
+	across: boolean;
+
 	/** What the chart needs of its own, for a group with one scale. */
 	needs?: Needs;
 }
@@ -193,7 +196,7 @@ export const upright = (data: Data, ask: Ask, layer: Element): Frame => {
 	const [left, right] = axis === "right" ? [0, ask.width - room] : [room, ask.width - (second?.room ?? ask.endRoom ?? 0)];
 	const at = heightOf(scale, start, end);
 	const atOf = (series: number) => (second && onRight(ask, series) ? second.at : at);
-	return { width: ask.width, height, line, start, end, low: scale.min, high: scale.max, at, left, right, top: end, bottom: start + (ask.footroom ?? 0), ticks, tickText, axis, numbered, atOf, second, needs: both ? undefined : needs };
+	return { width: ask.width, height, line, start, end, low: scale.min, high: scale.max, at, left, right, top: end, bottom: start + (ask.footroom ?? 0), ticks, tickText, axis, numbered, atOf, second, across: false, needs: both ? undefined : needs };
 };
 
 /** Bars: the values go to the right, with the names before them, room after them for a number, and under them for the axis. */
@@ -244,5 +247,5 @@ export const sideways = (data: Data, ask: Ask, layer: Element, gutter: number, t
 	const { ticks } = scale;
 	const per = (end - start) / (scale.max - scale.min);
 	const at = (value: number) => start + (value - scale.min) * per;
-	return { width: ask.width, height, line, start, end, low: scale.min, high: scale.max, at, left: start, right: end, top: 0, bottom, ticks, tickText, axis: ask.axis, numbered: () => true, atOf: () => at, second: null, needs: { ...reachNeeds(data, ask), plot: bottom, above: 0, below: 0 } };
+	return { width: ask.width, height, line, start, end, low: scale.min, high: scale.max, at, left: start, right: end, top: 0, bottom, ticks, tickText, axis: ask.axis, numbered: () => true, atOf: () => at, second: null, across: true, needs: { ...reachNeeds(data, ask), plot: bottom, above: 0, below: 0 } };
 };

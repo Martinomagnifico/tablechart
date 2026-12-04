@@ -33,7 +33,13 @@ interface Base {
 
 	/** Part of the frame of the chart, such as a name: a rebuild leaves it as it is. */
 	frame?: boolean;
+
+	/** A shape in a mask instead of the drawing, such as a copy of a column under the cover of a reference line. */
+	into?: MaskKind;
 }
+
+/** A mask of a drawing by name, such as `cover|0`, which shows reference line 0 in the background colour over columns, and `uncover|0`, which hides the line there. */
+export type MaskKind = string;
 
 /** A bar, a part of a stack. */
 export interface Box extends Base {
@@ -87,8 +93,29 @@ export interface Segment extends Base {
 	/** Across the whole plot, as a gridline: one that comes or goes has the ends of the others. */
 	span?: boolean;
 
+	/** The value of a gridline: one that comes starts where its value was, one that goes ends where its value will be. */
+	level?: number;
+
 	/** A colour that changes with a move, as red, green and blue, such as of an edge or of the line in a gap of a stack. */
 	ink?: number[];
+
+	/** Shown only where the mask of that kind lets it, such as a reference line and its cover. */
+	mask?: MaskKind;
+
+	/** A line that goes on to its label, as one path, so its dashes go on too. */
+	elbow?: Elbow;
+}
+
+/**
+ * Where a line goes on to: (x, y), with a bend at `bend`. Up the chart, from the label down to `bend`, across and down the line from
+ * (x1, `bend`) to y2; across it, along the line to `bend`, up or down to y and on to x. Its corners are round, and flat where there is
+ * no bend, with the same commands, so it moves from one to the other.
+ */
+export interface Elbow {
+	x: number;
+	y: number;
+	bend: number;
+	upright: boolean;
 }
 
 /** A slice of a ring or pie: angles in radians, clockwise from the top. */
@@ -183,6 +210,9 @@ export interface Scene {
 
 	/** Where the marks go, inside the room for the names and the axis, such as for a legend inside the plot. */
 	plot?: { left: number; top: number; right: number; bottom: number };
+
+	/** From a value of a series to its place along the value axis, and whether that axis goes across, as on a bar chart. */
+	value?: { atOf: (series: number) => (value: number) => number; across: boolean };
 }
 
 /** How long a move takes, in milliseconds. */

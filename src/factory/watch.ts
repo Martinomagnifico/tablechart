@@ -4,8 +4,9 @@ export interface Watchers {
 	inView: () => void;
 	outOfView: () => void;
 
-	/** Before and after printing. */
+	/** Before and after printing; and once the page is laid out for paper. */
 	print: (on: boolean) => void;
+	paper: () => void;
 
 	/** The plot has a new width; the window has a new size, such as a slide deck going fullscreen. */
 	resized: () => void;
@@ -36,12 +37,17 @@ export const watch = (figure: HTMLElement, plot: HTMLElement, on: Watchers): Wat
 	});
 
 	const [beforePrint, afterPrint] = [() => on.print(true), () => on.print(false)];
+
+	// Once the page is laid out for paper, the plot has its width there, so the chart is rendered for that width.
+	const paper = matchMedia("print");
+	const onPaper = (event: MediaQueryListEvent) => event.matches && on.paper();
 	const observers = [view, middle];
 	for (const observer of observers) observer.observe(figure);
 	resizer.observe(plot);
 	window.addEventListener("resize", on.scaled);
 	window.addEventListener("beforeprint", beforePrint);
 	window.addEventListener("afterprint", afterPrint);
+	paper.addEventListener("change", onPaper);
 
 	return {
 		again: () => {
@@ -55,6 +61,7 @@ export const watch = (figure: HTMLElement, plot: HTMLElement, on: Watchers): Wat
 			window.removeEventListener("resize", on.scaled);
 			window.removeEventListener("beforeprint", beforePrint);
 			window.removeEventListener("afterprint", afterPrint);
+			paper.removeEventListener("change", onPaper);
 		},
 	};
 };

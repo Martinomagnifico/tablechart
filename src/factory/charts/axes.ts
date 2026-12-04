@@ -80,7 +80,7 @@ export const axesOf = (frame: Frame, ask: Ask, layer: Element, across: boolean):
 	const along = (key: string, className: string, place: number): Segment =>
 		across ? line(key, className, place, top, place, bottom, opacity) : line(key, className, left, place, right, place, opacity);
 
-	const under = ask.grid ? ticks.map((value): Segment => ({ ...along(`grid|${value}`, "tablechart-grid", at(value)), span: true })) : [];
+	const under = ask.grid ? ticks.map((value): Segment => ({ ...along(`grid|${value}`, "tablechart-grid", at(value)), span: true, level: value })) : [];
 	const over: Mark[] = [along("rule", "tablechart-rule", base)];
 	const texts: Text[] = [];
 	if (!frame.axis) return { under, over, texts };

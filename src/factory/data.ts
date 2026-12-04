@@ -55,6 +55,9 @@ export interface Ask {
 	/** The rows of groups that are off: the other rows close up. */
 	hidden?: ReadonlySet<number>;
 
+	/** Values the scale reaches too, such as the set value of a reference line, so its line stays in the chart. */
+	reach?: number[];
+
 	/** The scale as it is set (`data-chart-scale`): where it starts and ends, or with three numbers or more, the numbers of the axis. */
 	scale?: number[];
 
@@ -181,7 +184,7 @@ export const reachOf = (data: Data, ask: Ask): [number, number] => {
 	const levels = levelsOf(data, { ...ask, empty: false, waiting: undefined });
 	const on = levels.filter((_levels, series) => !ask.off.has(series)).flat();
 	const overLines = [...(ask.lines ?? [])].filter((series) => !ask.off.has(series)).flatMap((series) => data.values[series].filter((value): value is number => value !== null));
-	const ends = [...on.flatMap(({ from, to }) => (ask.floats ? [to] : [from, to])), ...overLines];
+	const ends = [...on.flatMap(({ from, to }) => (ask.floats ? [to] : [from, to])), ...overLines, ...(ask.reach ?? [])];
 	// A reduce, not Math.min(...ends): a long table has more values than a call can take.
 	const [low, high] = [ends.reduce((lowest, end) => Math.min(lowest, end), Infinity), ends.reduce((highest, end) => Math.max(highest, end), -Infinity)];
 	if (!ask.floats) return [Math.min(0, low), Math.max(0, high)];

@@ -2,6 +2,7 @@
 // inside parts, the edges of parts with too little contrast, and the names at the ends of lines.
 import { endNameInks, insideInks, overInks } from "./ink";
 import { edgeInks, type EdgeInks } from "./edge-inks";
+import { coverNeeds } from "./annotations/cover-needs";
 import { inkCss } from "./render/draw";
 import type { OverInk } from "./scene";
 
@@ -12,6 +13,9 @@ export interface Colours {
 	over?: OverInk[][];
 	edges?: EdgeInks;
 	nameInks: string[];
+
+	/** Per reference line, per series, whether the line over its columns is in the background colour. */
+	covers: boolean[][];
 }
 
 export interface ColoursAsk {
@@ -24,22 +28,27 @@ export interface ColoursAsk {
 	boxes: boolean;
 	lines: ReadonlySet<number>;
 	endNames: boolean;
+
+	/** The classes of the reference lines of the chart, which can give a line a colour of its own. */
+	references: string[];
 }
 
-export const measureColours = (figure: HTMLElement, layer: HTMLElement, svg: SVGSVGElement, { count, classes, boxes, lines, endNames }: ColoursAsk): Colours => {
+export const measureColours = (figure: HTMLElement, layer: HTMLElement, svg: SVGSVGElement, { count, classes, boxes, lines, endNames, references }: ColoursAsk): Colours => {
 	const inks = insideInks(figure, layer, count, classes);
+	const edges = boxes ? edgeInks(figure, layer, svg, count, lines) : undefined;
 
 	return {
 		inks,
 		over: boxes && lines.size ? overInks(layer, inks, classes) : undefined,
-		edges: boxes ? edgeInks(figure, layer, svg, count, lines) : undefined,
+		edges,
 		nameInks: endNames ? endNameInks(figure, layer, count) : [],
+		covers: references.length && edges?.fills.length ? coverNeeds(figure, svg, edges.fills, references) : [],
 	};
 };
 
 /** Whether the colours that change the marks are the same: those inside and over parts, and the edges. */
 export const sameColours = (one: Colours, other: Colours): boolean =>
-	JSON.stringify([one.inks, one.over, one.edges]) === JSON.stringify([other.inks, other.over, other.edges]);
+	JSON.stringify([one.inks, one.over, one.edges, one.covers]) === JSON.stringify([other.inks, other.over, other.edges, other.covers]);
 
 /** The square of a series in the legend gets the edge of its columns or bars; `edged` says which series have edges at all. */
 export const markLegendEdges = (legend: HTMLElement | null, edges: EdgeInks | undefined, edged: (series: number) => boolean): void => {

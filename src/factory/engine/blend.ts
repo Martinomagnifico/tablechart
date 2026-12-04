@@ -125,7 +125,9 @@ export const blend = (from: Mark, to: Mark, progress: number, time = progress): 
 
 	if (to.kind === "segment" && from.kind === "segment") {
 		const ink = from.ink && to.ink ? to.ink.map((value, channel) => at(from.ink?.[channel] ?? (channel === 3 ? 1 : value), value)) : to.ink;
-		return { ...to, opacity, ink, x1: at(from.x1, to.x1), y1: at(from.y1, to.y1), x2: at(from.x2, to.x2), y2: at(from.y2, to.y2) };
+		const [start, end] = [from.elbow, to.elbow];
+		const elbow = start && end && start.upright === end.upright ? { ...end, x: at(start.x, end.x), y: at(start.y, end.y), bend: at(start.bend, end.bend) } : end;
+		return { ...to, opacity, ink, elbow, x1: at(from.x1, to.x1), y1: at(from.y1, to.y1), x2: at(from.x2, to.x2), y2: at(from.y2, to.y2) };
 	}
 
 	if (to.kind === "arc" && from.kind === "arc") {

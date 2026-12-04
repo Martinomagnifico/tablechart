@@ -203,6 +203,66 @@ figure[data-factory][data-series-range] [style*="--n"] {
 	fill: var(--_backdrop);
 }
 
+/* The annotations as written are read, not shown. */
+[data-factory] > .chart-annotations {
+	display: none;
+}
+
+/* A reference line, such as at the mean, dashed or dotted. */
+.tablechart-reference {
+	fill: none;
+	stroke: var(--tablechart-annotation-color, currentColor);
+	stroke-width: var(--tablechart-annotation-width, 1.25px);
+	stroke-dasharray: 6 4;
+}
+
+.tablechart-reference[data-line="dotted"] {
+	stroke-dasharray: 0 4;
+	stroke-linecap: round;
+}
+
+/* Lines without a look of their own get one that no other line has. */
+.tablechart-reference[data-line="long"] {
+	stroke-dasharray: 14 4;
+}
+
+.tablechart-reference[data-line="dashdot"] {
+	stroke-dasharray: 8 4 0 4;
+	stroke-linecap: round;
+}
+
+/* Its copy over columns on which it has too little contrast, in the background colour. */
+.tablechart-reference[data-kind="cover"] {
+	stroke: var(--_backdrop);
+}
+
+/* The copies of those columns in the masks of the line and its copy. */
+.tablechart-mask-on {
+	fill: #fff;
+}
+
+.tablechart-mask-off {
+	fill: #000;
+}
+
+/* The label of a reference line: a box that grows around its text, in the background colour, so the marks under it do not show. */
+.tablechart-badge {
+	--_label-surface: var(--tablechart-label-surface, var(--tablechart-badge-surface, var(--_backdrop)));
+	background: var(--tablechart-reference-label-surface, var(--_label-surface));
+	color: var(--tablechart-reference-label-color, var(--tablechart-label-color, var(--tablechart-annotation-color, currentColor)));
+	border: var(--tablechart-reference-label-border-width, var(--tablechart-label-border-width, var(--tablechart-badge-border-width, 1px))) solid currentColor;
+	border-radius: var(--tablechart-reference-label-radius, var(--tablechart-label-radius, var(--tablechart-badge-radius, 0.4em)));
+	padding: var(--tablechart-reference-label-padding, var(--tablechart-label-padding, var(--tablechart-badge-padding, 0.4em 0.6em)));
+	font-size: var(--tablechart-name-size, 0.95em);
+}
+
+/* In the key under the chart: the text alone, after a piece of its line. */
+.tablechart-badge[data-key] {
+	border-color: transparent;
+	background: none;
+	padding: 0;
+}
+
 /* Only measured: each kind of text in its own size. */
 .tablechart-probe {
 	position: absolute;
@@ -294,6 +354,11 @@ figure[data-factory][data-series-range] [style*="--n"] {
 	-webkit-text-stroke: calc(2 * var(--tablechart-halo-width, 2px)) color-mix(in oklab, var(--_backdrop) calc(var(--_halo) * 100%), transparent);
 	paint-order: stroke fill;
 	stroke-linejoin: round;
+}
+
+/* Inside a part, in the colour of the part, so a reference line seems to stop at the number. */
+.tablechart-value[data-place="inside"][style*="--_halo"] {
+	-webkit-text-stroke-color: color-mix(in oklab, var(--_color) calc(var(--_halo) * 100%), transparent);
 }
 
 /* A long name before a bar wraps within the room for the names, hyphenated where the browser knows the language. */
@@ -602,7 +667,7 @@ figure[data-factory][data-series-range] [style*="--n"] {
 
 /* With the CSS driver, while a move runs: the plot has its time and ease, and a mark its own delay, time or ease, as shares of the
    move. The shares of the fades are those of the JavaScript driver (engine/blend.ts). */
-.tablechart-plot[data-moving] :is(svg > *, .tablechart-values > *) {
+.tablechart-plot[data-moving] :is(svg > *, svg > mask > *, .tablechart-values > *) {
 	--_time: calc(var(--_duration) * var(--_length, 1));
 	--_wait: calc(var(--_duration) * var(--_delay, 0));
 	--_move: var(--_time) var(--_ease) var(--_wait);
@@ -650,7 +715,7 @@ figure[data-factory][data-series-range] [style*="--n"] {
 }
 
 /* A resize moves nothing and only fades. */
-.tablechart-plot[data-moving="fade"] :is(svg > *, .tablechart-values > *) {
+.tablechart-plot[data-moving="fade"] :is(svg > *, svg > mask > *, .tablechart-values > *) {
 	transition:
 		opacity var(--_move),
 		visibility var(--_move);

@@ -36,15 +36,29 @@ const withEndsOf = (line: Segment, ends: Map<string, Segment>): Segment => {
 	return across(line) ? { ...line, x1: other.x1, x2: other.x2 } : { ...line, y1: other.y1, y2: other.y2 };
 };
 
+/**
+ * A gridline at the place of its value on the scale of `scene`, within the plot, so at a new scale all lines move together, closer or
+ * further apart, and none goes over another.
+ */
+const onScaleOf = (line: Segment, scene: Scene): Segment => {
+	if (line.level === undefined || !scene.value || !scene.plot) return line;
+	const { top, bottom, left, right } = scene.plot;
+	const place = scene.value.atOf(0)(line.level);
+	if (!Number.isFinite(place)) return line;
+	if (across(line)) return { ...line, y1: Math.min(Math.max(place, top), bottom), y2: Math.min(Math.max(place, top), bottom) };
+	return { ...line, x1: Math.min(Math.max(place, left), right), x2: Math.min(Math.max(place, left), right) };
+};
+
 /** What moves from where to where: a mark that is new fades in at its place, one that is gone fades out where it is. */
 export const pairsOf = (start: Scene, target: Scene): Pair[] => {
 	const before = new Map(start.marks.map((mark): [string, Mark] => [mark.key, mark]));
 	const [endsBefore, endsAfter] = [endsOf(start), endsOf(target)];
-	const faded = (mark: Mark, ends: Map<string, Segment>): Mark => (mark.kind === "segment" && mark.span ? withEndsOf({ ...mark, opacity: 0 }, ends) : { ...mark, opacity: 0 });
+	const faded = (mark: Mark, ends: Map<string, Segment>, scene: Scene): Mark =>
+		mark.kind === "segment" && mark.span ? onScaleOf(withEndsOf({ ...mark, opacity: 0 }, ends), scene) : { ...mark, opacity: 0 };
 	const keys = new Set(target.marks.map((mark) => mark.key));
 
 	const moves = target.marks.map((to): Pair => {
-		const from = before.get(to.key) ?? faded(to, endsBefore);
+		const from = before.get(to.key) ?? faded(to, endsBefore, start);
 		// A mark that cannot be seen at either end, such as a left-out number, has nothing to show on the way.
 		const hidden = !from.opacity && !to.opacity;
 		return { from, to, still: hidden || sameMark(from, to), delay: to.delay ?? 0, length: to.length ?? 1, ease: to.ease };
@@ -53,7 +67,7 @@ export const pairsOf = (start: Scene, target: Scene): Pair[] => {
 	// What goes starts at once, whatever its delay was.
 	const gone = start.marks
 		.filter((mark) => !keys.has(mark.key))
-		.map((from): Pair => ({ from, to: faded(from, endsAfter), still: !from.opacity, delay: 0, length: 1 }));
+		.map((from): Pair => ({ from, to: faded(from, endsAfter, target), still: !from.opacity, delay: 0, length: 1 }));
 
 	return [...moves, ...gone];
 };

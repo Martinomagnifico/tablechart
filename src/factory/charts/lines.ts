@@ -64,7 +64,7 @@ export const lineScene = (table: Data, ask: Ask, layer: Element, area: boolean):
 	const muted = ask.muted ?? new Set<number>();
 	const footroom = !noNumbers && !area && !ask.stacked && !muted.size && data.series.length === 2 ? numberHeight + NUMBER_GAP : 0;
 	const widest = data.values.reduce((most, values, series) => values.reduce((wide: number, value) => Math.max(wide, value === null ? 0 : textWidth(written(value, data.formats[series]), layer, "tablechart-value")), most), 0);
-	const frameFor = (room: number) => upright(data, { ...ask, openFoot: !ask.stacked, headroom: noNumbers ? NO_NUMBERS : numberHeight * 1.6 + 6, footroom, endRoom: room }, layer);
+	const frameFor = (room: number) => upright(data, { ...ask, openFoot: !ask.stacked, headroom: noNumbers ? NO_NUMBERS : numberHeight * 1.6 + 6, footroom, endRoom: Math.max(room, ask.endRoom ?? 0) }, layer);
 	const bandOf = ({ left, right }: { left: number; right: number }): number => (right - left) / data.names.length;
 
 	// Rows too close together for their points have none; the room counts half the stroke too. A larger point lifts its number.
