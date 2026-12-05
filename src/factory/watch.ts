@@ -20,10 +20,12 @@ export interface Watch {
 }
 
 export const watch = (figure: HTMLElement, plot: HTMLElement, on: Watchers): Watch => {
+	// It builds with 30% in view, and only a chart with nothing in view ends its move, not one that just got taller.
 	const view = new IntersectionObserver((entries) => {
-		if (!entries.some((entry) => entry.isIntersecting)) on.outOfView();
-		else on.inView();
-	}, { threshold: 0.3 });
+		const entry = entries[entries.length - 1];
+		if (!entry.isIntersecting) on.outOfView();
+		else if (entry.intersectionRatio >= 0.3) on.inView();
+	}, { threshold: [0, 0.3] });
 
 	// A chart taller than about three screens never has 30% of it in view, so it also builds once it reaches the middle of the screen.
 	const middle = new IntersectionObserver((entries) => entries.some((entry) => entry.isIntersecting) && on.inView(), { rootMargin: "-35% 0px -35% 0px" });

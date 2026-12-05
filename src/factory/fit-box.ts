@@ -17,6 +17,15 @@ export interface Fitting {
 
 const charts = new WeakMap<HTMLElement, Fitting>();
 
+// `data-chart-fit="fill"`: the height of the plot of each chart, so its box is filled, whatever its aspect or its minimum.
+const fills = new WeakMap<HTMLElement, number>();
+
+/** The height that fills its box, for a chart in a box with `data-chart-fit="fill"`. */
+export const fillOf = (figure: Element | null): number | undefined => (figure instanceof HTMLElement ? fills.get(figure) : undefined);
+
+// A plot is never lower than this, in pixels, also in a box that is too small.
+const LEAST = 20;
+
 // Each try lowers the charts by what is still too much; text that wraps can need a second one.
 const TRIES = 4;
 
@@ -60,12 +69,32 @@ const overflowOf = (box: HTMLElement): number => {
 	return (Math.max(...children.map((child) => bottomOf(child, scale))) - inner) / scale;
 };
 
+/** The charts in a box that fills them: higher or lower, until the box is full without overflowing. */
+const fillIn = (box: HTMLElement, figures: HTMLElement[], again: (figure: HTMLElement) => void): void => {
+	const rows = rowsOf(figures);
+
+	for (let tries = 0; tries < TRIES; tries++) {
+		const over = overflowOf(box);
+		if (Math.abs(over) <= 1) return;
+
+		for (const row of rows) {
+			const tallest = Math.max(...row.map((figure) => fills.get(figure) ?? charts.get(figure)?.plotHeight() ?? 0));
+
+			for (const figure of row) {
+				fills.set(figure, Math.max(LEAST, tallest - over / rows.length));
+				again(figure);
+			}
+		}
+	}
+};
+
 /** Lowers the charts in `box` just enough for it not to overflow, and gives a chart its natural height back if there is room. */
 const fitIn = (box: HTMLElement): void => {
 	const all = [box, ...Array.from(box.querySelectorAll<HTMLElement>("figure"))];
 	const figures = all.filter((figure) => charts.has(figure) && (plotOf(figure)?.clientWidth ?? 0) > 0 && !fixed(figure));
 	if (!figures.length) return;
 	const again = (figure: HTMLElement) => charts.get(figure)?.again();
+	if (box.getAttribute("data-chart-fit") === "fill") return fillIn(box, figures, again);
 
 	// From the natural height, so a box that got more room gives it back.
 	for (const figure of figures) {

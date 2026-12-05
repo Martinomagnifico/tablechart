@@ -1,5 +1,5 @@
 // What the layouts share: the colour of a series, the numbers as text, and the names of the rows.
-import type { Ask, Data } from "../data";
+import { type Ask, type Data, nameOpacity } from "../data";
 import type { Text } from "../scene";
 import { textHeight, textSize, textWidth, wrappedHeight } from "../measure";
 import { cssLength } from "../../js/shared/settings";
@@ -71,7 +71,7 @@ export const namesUnder = (data: Data, ask: Ask, band: number, height: number, l
 		const half = (widths[index] * scale) / 2;
 		const middle = left + (slots.at(row) + 0.5) * band + (length > 1 ? size * RUN_PADDING + half : 0);
 		const x = Math.min(Math.max(middle, left + half), right - half);
-		return { ...textMark(`name|${row}`, row, x, y, data.names[row], ask.empty ? 0 : 1), fit: scale < 1 ? scale : undefined, source: { row } };
+		return { ...textMark(`name|${row}`, row, x, y, data.names[row], nameOpacity(ask, data.series.length, row)), fit: scale < 1 ? scale : undefined, source: { row } };
 	});
 
 	// The name of a hidden row is between the names around it, unseen.
@@ -107,13 +107,18 @@ const NAME_MAX = 0.4;
 export const namesBefore = (data: Data, ask: Ask, band: number, beside: Beside, layer: Element): Text[] => {
 	const slots = slotsOf(data.names.length, ask.hidden);
 
+	// Rows lower than a name, as in a box that the chart fills, show every so many names.
+	const tall = textHeight(layer, "tablechart-name") * 1.1;
+	const every = band >= tall ? 1 : Math.ceil(tall / band);
+
 	return data.names.map((name, row) => {
 		const middle = (slots.at(row) + (slots.isOn(row) ? 0.5 : 0)) * band;
 		const wide = textWidth(name, layer, "tablechart-name");
 		const wraps = wide > beside.widest + 0.5;
 		const width = wraps ? beside.widest : wide;
 		const style = wraps ? `--_wrap: ${Math.round(beside.widest * 100) / 100}px;` : "";
-		return { ...textMark(`name|${row}`, row, beside.gutter - NAME_GAP - width / 2, middle, name, ask.empty || !slots.isOn(row) ? 0 : 1, style), source: { row } };
+		const shown = !!nameOpacity(ask, data.series.length, row) && slots.isOn(row) && slots.at(row) % every === 0;
+		return { ...textMark(`name|${row}`, row, beside.gutter - NAME_GAP - width / 2, middle, name, shown ? 1 : 0, style), source: { row } };
 	});
 };
 

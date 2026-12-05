@@ -7,6 +7,15 @@ export const labelText = (text: string, value: string, met: boolean): string =>
 		.join(value)
 		.replace(/\[([^\]]*)\]/g, (_all, inside: string) => (met ? "" : inside));
 
+/** The text before, in and after the first square brackets, with `{value}` filled in; null without brackets. */
+export const labelParts = (text: string, value: string): [string, string, string] | null => {
+	const filled = text.split("{value}").join(value);
+	const found = /\[([^\]]*)\]/.exec(filled);
+	if (!found) return null;
+	const rest = filled.slice(found.index + found[0].length).replace(/\[([^\]]*)\]/g, "$1");
+	return [filled.slice(0, found.index), found[1], rest];
+};
+
 // One hidden label per layer, so a label is measured with its own font, padding and border.
 const probes = new WeakMap<Element, HTMLElement>();
 

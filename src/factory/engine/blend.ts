@@ -92,7 +92,10 @@ export const blend = (from: Mark, to: Mark, progress: number, time = progress): 
 		const halo = from.halo === undefined && to.halo === undefined ? undefined : haloAt(from.halo ?? 0, to.halo ?? 0, time, haloEarly(from, to));
 		// A number that goes keeps its own text, such as the total of a stack that gets empty.
 		const written = to.opacity ? to.text : from.text;
-		return { ...to, text: written, opacity: textOpacity(from, to, progress, time), x, y, clip, halo, ...fitAt(from, to, progress), ...overAt(from, to, time) };
+		const open = from.open === undefined && to.open === undefined ? undefined : between(from.open ?? 1, to.open ?? 1, progress);
+		// Its mark halfway, so a move that starts from here keeps the number as far from its mark as it is on the screen.
+		const anchor = from.anchor && to.anchor ? ([between(from.anchor[0], to.anchor[0], progress), between(from.anchor[1], to.anchor[1], progress)] as [number, number]) : to.anchor;
+		return { ...to, text: written, open, opacity: textOpacity(from, to, progress, time), x, y, anchor, clip, halo, ...fitAt(from, to, progress), ...overAt(from, to, time) };
 	}
 
 	const opacity = between(from.opacity, to.opacity, progress);
@@ -127,7 +130,10 @@ export const blend = (from: Mark, to: Mark, progress: number, time = progress): 
 		const ink = from.ink && to.ink ? to.ink.map((value, channel) => at(from.ink?.[channel] ?? (channel === 3 ? 1 : value), value)) : to.ink;
 		const [start, end] = [from.elbow, to.elbow];
 		const elbow = start && end && start.upright === end.upright ? { ...end, x: at(start.x, end.x), y: at(start.y, end.y), bend: at(start.bend, end.bend) } : end;
-		return { ...to, opacity, ink, elbow, x1: at(from.x1, to.x1), y1: at(from.y1, to.y1), x2: at(from.x2, to.x2), y2: at(from.y2, to.y2) };
+		const bracket = from.bracket && to.bracket ? { ...to.bracket, at: at(from.bracket.at, to.bracket.at) } : to.bracket;
+		const arrow = from.arrow && to.arrow ? at(from.arrow, to.arrow) : to.arrow;
+		const draw = from.draw === undefined && to.draw === undefined ? undefined : at(from.draw ?? 1, to.draw ?? 1);
+		return { ...to, opacity, ink, elbow, bracket, arrow, draw, x1: at(from.x1, to.x1), y1: at(from.y1, to.y1), x2: at(from.x2, to.x2), y2: at(from.y2, to.y2) };
 	}
 
 	if (to.kind === "arc" && from.kind === "arc") {

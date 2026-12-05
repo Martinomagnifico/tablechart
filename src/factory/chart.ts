@@ -2,10 +2,11 @@
 import { addBuiltInTypes } from "./types/built-in";
 import { type FactoryType, typeOf } from "./types/registry";
 import { type Ask, readData } from "./data";
-import { mover } from "./engine/mover";
+import { type Mover, mover } from "./engine/mover";
 import { cssMover } from "./engine/css-mover";
 import { stagger } from "./engine/stagger";
 import { buildStart, resizeStart, stepStart } from "./engine/starts";
+import { notesLast } from "./engine/notes-last";
 import { sweepOf } from "./engine/sweep";
 import { makeLegend, markLegend } from "./legend";
 import { legendOf } from "./legend-of";
@@ -23,6 +24,10 @@ import { adjusts, measureSurface } from "../js/colour/colour";
 import { debug } from "../js/shared/debug";
 import { followScheme, onScheme } from "./colours";
 import { referencesOf, setValuesOf } from "./annotations/specs";
+import { changesOf } from "./annotations/change-specs";
+import { withChanges } from "./annotations/changes";
+import { breakOf } from "./annotations/break-specs";
+import { withBreaks } from "./annotations/breaks";
 import { withReferences } from "./annotations/references";
 import { referenceSide } from "./annotations/side";
 import { type Colours, markLegendEdges, measureColours, sameColours } from "./chart-colours";
@@ -97,6 +102,12 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 	// Reference lines, read once; the scale reaches the values that are set.
 	const references = referencesOf(figure);
 	const reach = setValuesOf(references);
+	const changes = changesOf(figure);
+	const breakSpec = breakOf(figure);
+	if (breakSpec && (breakSpec.from !== null || breakSpec.to !== null) && !type.boxes) console.warn("[tablechart] This kind of chart cannot break its scale.");
+
+	// The room a trend arrow or a bracket took at the last layout, which the start of a build keeps, so its scale does not jump.
+	let changeRoom = 0;
 	let pick = pickOf(figure, config);
 
 	const plot = document.createElement("div");
@@ -161,6 +172,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 		empty,
 		hidden: groups === null ? undefined : hiddenRows(data, off),
 		waiting: waitingCells(),
+		namesInSequence: (figure.getAttribute("data-chart-names-entrance") ?? config.namesEntrance) === "in-sequence",
 		stacked,
 		smooth: shape === "smooth",
 		flat: shape === "step",
@@ -186,6 +198,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 		scale: readScale(figure.dataset.chartScaleY ?? figure.dataset.chartScale) ?? undefined,
 		ordered: figure.hasAttribute("data-chart-ordered"),
 		reach,
+		cut: type.boxes && !right?.size ? (breakSpec ?? undefined) : undefined,
 		snap: boxes ? snapOf(svg) : undefined,
 	});
 
@@ -213,17 +226,48 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 		return whole.scene;
 	};
 
+	// The keys of the shapes of the last layout: every other mark is an annotation, apart from copies in masks and the frame.
+	let shapeKeys = new Set<string>();
+
+	const shapesOf = (given: Ask): Scene => {
+		const shapes = type.scene(data, given, layer);
+		shapeKeys = new Set(shapes.marks.map((mark) => mark.key));
+		return shapes;
+	};
+
+	const notesIn = (scene: Scene): Scene =>
+		changes.length || references.length || breakSpec ? { ...scene, marks: scene.marks.map((mark) => (shapeKeys.has(mark.key) || mark.into || mark.frame ? mark : { ...mark, note: true })) } : scene;
+
+	// Trend arrows and brackets: the plot gets smaller until they fit above it, or after the bars.
+	const withRoom = (base: Ask, built: (ask: Ask) => Scene): { scene: Scene; asked: Ask } => {
+		let asked = { ...base, outerRoom: base.empty ? changeRoom : 0 };
+		let placed = withChanges(built(asked), { specs: changes, data, ask: asked, layer });
+
+		for (let tries = 0; !base.empty && placed.overflow > 0 && tries < 3; tries++) {
+			asked = { ...asked, outerRoom: (asked.outerRoom ?? 0) + placed.overflow };
+			placed = withChanges(built(asked), { specs: changes, data, ask: asked, layer });
+		}
+
+		if (!base.empty) changeRoom = asked.outerRoom ?? 0;
+		return { scene: placed.scene, asked };
+	};
+
 	const sceneOf = (empty = false, search = false): Scene => {
 		agree();
 		const partly = !empty && !isWhole();
 		const base = { ...ask(empty), whole: partly ? wholeScene() : null };
-		const { side, room } = referenceSide(references, data, base, layer, type.boxes === "bar");
-		const asked = room ? { ...base, endRoom: Math.max(base.endRoom ?? 0, room) } : base;
-		const scene = withReferences(type.scene(data, asked, layer), { specs: references, data, ask: asked, layer, covered: colours.covers, side });
+		// The side of the labels as with every series on, so a toggle does not move them, or the legend under them.
+		const allOn = referenceSide(references, data, { ...base, off: new Set(), hidden: undefined }, layer, type.boxes === "bar");
+		const now = referenceSide(references, data, base, layer, type.boxes === "bar");
+		const side = allOn.side;
+		const room = side === "beside" ? Math.max(allOn.room, now.room) : 0;
+		const sided = room ? { ...base, endRoom: Math.max(base.endRoom ?? 0, room) } : base;
+		const built = (given: Ask) => withReferences(withBreaks(shapesOf(given), breakSpec, given), { specs: references, data, ask: given, layer, covered: colours.covers, side });
+		const { scene, asked } = changes.length ? withRoom(sided, built) : { scene: built(sided), asked: sided };
 		if (scene.needs?.plot) lastPlot = scene.needs.plot;
 		if (!empty && !partly) whole = { scene, width: asked.width };
 		if (!empty) figure.toggleAttribute("data-left-out", leavesOut(scene, data, asked));
-		return withRowClasses(placeLegend(scene, search && !empty), data.classes);
+		return withRowClasses(placeLegend(notesIn(scene), search && !empty), data.classes);
 	};
 
 	// `data-factory-driver="css"` on the figure or around it moves the marks with CSS transitions, to compare the two drivers.
@@ -234,34 +278,51 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 		? cssMover((scene, moving, coming) => paint(canvas, scene, moving, coming), () => void svg.getBoundingClientRect(), (running) => writeRunning(plot, running))
 		: mover((scene) => paint(canvas, scene));
 
+	// The build that runs: when it began and when it ends, by `performance.now()`. Any other move ends it.
+	let building: { began: number; ends: number } | null = null;
+
+	const go: Mover["go"] = (target, from, moving) => {
+		building = null;
+		move.go(target, from, moving);
+	};
+
 	// A toggle or resize takes the element time, with the ease of a toggle; the build its own time and ease.
 	const timing = (target: Scene, build?: Timing): Timing | null =>
 		still() || shownCount(target) > MOST_MOVING ? null : (build ?? { duration: settingsOf(figure).element });
 
-	// A build goes to the chart with columns and bars one row after the other; no text moves.
-	const rebuild = () => {
+	// A build goes to the chart with columns and bars one row after the other; no text moves. With `since`, the build that
+	// runs goes on at its new size, on its own clock.
+	const rebuild = (since?: number) => {
 		const scene = sceneOf(false, true);
 		checkText(scene);
-		fitAround(figure);
+		if (since === undefined) fitAround(figure);
 
 		// With `data-chart-animate="false"` or the `animate` option off, the chart is there whole at once.
-		if (!animated(figure, config)) return move.go(scene);
+		if (!animated(figure, config)) return go(scene);
 
 		const settings = settingsOf(figure);
 		const rows = scene.marks.reduce((most, mark) => Math.max(most, mark.row + 1), 1);
-		const start = buildStart(sceneOf(true), move.shown(), scene);
+		const start = buildStart(sceneOf(true), since === undefined ? move.shown() : null, scene);
 
 		// Lines and areas sweep in from the left, or with `data-chart-animate="grow"` rise as a whole.
-		if (!staggered && !grows) {
-			const time = sweepTime(settings, rows);
-			const [from, target] = sweepOf(start, scene, time);
-			move.go(target, from, timing(target, { duration: time.duration, ease: settings.ease }));
-			return;
-		}
+		const sweeps = !staggered && !grows;
+		const time = sweeps ? sweepTime(settings, rows) : staggered ? staggeredTime(settings, rows) : risingTime(settings);
+		const built = staggered ? stagger(scene, time.stagger / time.duration) : scene;
+		const [from, target] = sweeps ? notesLast(...sweepOf(start, scene, sweepTime(settings, rows))) : notesLast(start, built);
+		const began = since ?? performance.now();
+		const moving = timing(target, { duration: time.duration, ease: settings.ease, since: began });
+		move.go(target, from, moving);
+		if (moving) building = { began, ends: began + time.duration * lastOf(target) };
+	};
 
-		const time = staggered ? staggeredTime(settings, rows) : risingTime(settings);
-		const target = staggered ? stagger(scene, time.stagger / time.duration) : scene;
-		move.go(target, buildStart(sceneOf(true), move.shown(), target), timing(target, { duration: time.duration, ease: settings.ease }));
+	// A move lasts until its last mark has arrived.
+	const lastOf = (scene: Scene): number => scene.marks.reduce((last, mark) => Math.max(last, (mark.delay ?? 0) + (mark.length ?? 1)), 1);
+
+	// A new size while a build runs, such as from a box that the charts fit in, keeps the build going.
+	const stillBuilding = (): boolean => {
+		if (!building || performance.now() >= building.ends) return false;
+		rebuild(building.began);
+		return true;
 	};
 
 	const toggle = (series: number) => {
@@ -270,7 +331,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 		if (legend) markLegend(legend, off);
 		highlight();
 		const target = sceneOf();
-		move.go(target, null, timing(target));
+		go(target, null, timing(target));
 		tellOthers(figure);
 	};
 
@@ -304,8 +365,9 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 		return !same;
 	};
 
-	onScheme(() => {
-		if (recolour()) move.go(sceneOf(waiting));
+	// A build that runs goes on with the new colours, such as after a parent that showed was measured again.
+	onScheme(figure, () => {
+		if (recolour() && !stillBuilding()) go(sceneOf(waiting));
 	});
 
 	// The series that stand out, with what is off now: whether it changed which ones are fainter.
@@ -331,19 +393,26 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 		sceneOf(false, true);
 	}
 
-	// Waiting in the empty scene; the build moves from there, as a toggle does from the scene before it.
+	// Waiting in the empty scene; the build moves from there, as a toggle does from the scene before it. The legend waits with it.
 	let waiting = true;
+	const wait = (on: boolean) => {
+		waiting = on;
+		figure.toggleAttribute("data-waiting", on && animated(figure, config));
+	};
+
 	let entering = false;
-	move.go(sceneOf(true));
+	let seen = false;
+	wait(true);
+	go(sceneOf(true));
 
 	// A step forward brings its cells one after the other; a step back moves back as a toggle does.
 	stepper = stepperOf(figure, config, legend || null, (from) => {
 		if (waiting || !stepper) return;
 		const target = sceneOf();
-		if (stepper.step < from) return move.go(target, null, timing(target));
+		if (stepper.step < from) return go(target, null, timing(target));
 		const arriving = stepper.arriving(from);
 		const [timed, time] = stepForward(target, groups === null ? arriving : (_series, row) => arriving(0, row), data, staggered, grows, settingsOf(figure));
-		move.go(timed, stepStart(move.shown(), timed), timing(timed, time));
+		go(timed, stepStart(move.shown(), timed, staggered || grows), timing(timed, time));
 	});
 
 	// A chart scaled on the screen, such as a slide deck going fullscreen, puts its columns or bars on whole pixels again, at once.
@@ -353,17 +422,23 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 	const watching = watch(figure, plot, {
 		// It builds once an element around it that animates in is far enough in.
 		inView: () => {
+			seen = true;
 			if (!waiting || entering) return;
 			entering = true;
 
+			// A parent that showed while the chart was out of view: it builds once it is in view again.
 			void entered(figure, config).then(() => {
 				entering = false;
-				if (!waiting) return;
-				waiting = false;
+				if (!waiting || !seen) return;
+				wait(false);
 				rebuild();
 			});
 		},
-		outOfView: () => move.finish(),
+		outOfView: () => {
+			seen = false;
+			building = null;
+			move.finish();
+		},
 		print: (on) => {
 			stepper?.printing(on);
 			paperRoles(figure, plot, svg, on);
@@ -371,11 +446,11 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 			// Also a chart that was not in view yet, which waits again after. A chart from a wide window is rendered for the paper, at
 			// most 700px wide, as in the published library; its plot keeps that width until the page is printed.
 			plot.style.maxWidth = on ? `${PAPER}px` : "";
-			move.go(sceneOf(waiting && !on));
+			go(sceneOf(waiting && !on));
 		},
 		paper: () => {
 			plot.style.maxWidth = "";
-			move.go(sceneOf(false));
+			go(sceneOf(false));
 		},
 		// A new width is a new layout: every mark is at its new place at once, and only a text that comes or goes fades.
 		resized: () => {
@@ -387,9 +462,10 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 				needed = null;
 			}
 
+			if (stillBuilding()) return tellOthers(figure);
 			const target = sceneOf(waiting, true);
 			const moving = timing(target);
-			move.go(target, resizeStart(move.shown(), target), moving && { ...moving, keepClock: true });
+			go(target, resizeStart(move.shown(), target), moving && { ...moving, keepClock: true });
 			tellOthers(figure);
 			lineUp(figure);
 			fitAround(figure);
@@ -398,7 +474,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 			const now = snapOf(svg)?.scale;
 			if (!boxes || !now || !scale || Math.abs(now / scale - 1) < 0.002) return;
 			scale = now;
-			move.go(sceneOf(waiting));
+			if (!stillBuilding()) go(sceneOf(waiting));
 		},
 	});
 
@@ -427,7 +503,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 		again: () => {
 			whole = null;
 			needed = null;
-			move.go(sceneOf(waiting));
+			if (!stillBuilding()) go(sceneOf(waiting));
 		},
 	});
 
@@ -436,13 +512,15 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 		follow: () => {
 			if (!agree()) return;
 			const target = sceneOf(waiting);
-			move.go(target, null, timing(target));
+			go(target, null, timing(target));
 		},
 		plot,
 	});
-	if (agree()) move.go(sceneOf(waiting));
+	if (agree()) go(sceneOf(waiting));
 	tellOthers(figure);
 	lineUp(figure);
+	// A box that the chart fits in gets its size before the chart is in view, so the build does not change it.
+	fitAround(figure);
 
 	figure.tablechart = chartOf(figure, stepper, {
 		refresh: () => {
@@ -453,16 +531,16 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 			highlighted = highlightOf(figure, config, groupSeries);
 			const changed = highlight();
 			const target = sceneOf(waiting);
-			move.go(target, null, changed ? timing(target) : null);
+			go(target, null, changed ? timing(target) : null);
 			tellOthers(figure);
 			lineUp(figure);
 		},
 		replay,
 		// Back to the empty scene, to build again once it is in view.
 		reset: () => {
-			waiting = true;
+			wait(true);
 			stepper?.to(0);
-			move.go(sceneOf(true));
+			go(sceneOf(true));
 			watching.again();
 		},
 		destroy: () => {

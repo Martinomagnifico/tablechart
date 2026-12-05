@@ -19,11 +19,16 @@ export interface Pair {
 // A gridline has the ends of the other gridlines across the plot: one that comes starts with the ends they had, one that goes ends with theirs.
 const across = (line: Segment): boolean => line.y1 === line.y2;
 
+// A tick of an axis has the ends of the other ticks of its side in the same way.
+const kindOf = (line: Segment): string => (line.tick !== undefined ? `tick|${line.tick}` : `${line.class}|${across(line)}`);
+
+const followsOthers = (mark: Mark): mark is Segment => mark.kind === "segment" && (!!mark.span || mark.tick !== undefined);
+
 const endsOf = (scene: Scene): Map<string, Segment> => {
 	const ends = new Map<string, Segment>();
 
 	for (const mark of scene.marks) {
-		if (mark.kind === "segment" && mark.span && mark.opacity > 0 && !ends.has(`${mark.class}|${across(mark)}`)) ends.set(`${mark.class}|${across(mark)}`, mark);
+		if (followsOthers(mark) && mark.opacity > 0 && !ends.has(kindOf(mark))) ends.set(kindOf(mark), mark);
 	}
 
 	return ends;
@@ -31,7 +36,7 @@ const endsOf = (scene: Scene): Map<string, Segment> => {
 
 /** `line` with the ends of a line of its kind in `ends`, along its own height (or its own place, for an upright line). */
 const withEndsOf = (line: Segment, ends: Map<string, Segment>): Segment => {
-	const other = ends.get(`${line.class}|${across(line)}`);
+	const other = ends.get(kindOf(line));
 	if (!other) return line;
 	return across(line) ? { ...line, x1: other.x1, x2: other.x2 } : { ...line, y1: other.y1, y2: other.y2 };
 };
@@ -54,7 +59,7 @@ export const pairsOf = (start: Scene, target: Scene): Pair[] => {
 	const before = new Map(start.marks.map((mark): [string, Mark] => [mark.key, mark]));
 	const [endsBefore, endsAfter] = [endsOf(start), endsOf(target)];
 	const faded = (mark: Mark, ends: Map<string, Segment>, scene: Scene): Mark =>
-		mark.kind === "segment" && mark.span ? onScaleOf(withEndsOf({ ...mark, opacity: 0 }, ends), scene) : { ...mark, opacity: 0 };
+		followsOthers(mark) ? onScaleOf(withEndsOf({ ...mark, opacity: 0 }, ends), scene) : { ...mark, opacity: 0 };
 	const keys = new Set(target.marks.map((mark) => mark.key));
 
 	const moves = target.marks.map((to): Pair => {

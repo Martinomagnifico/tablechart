@@ -29,12 +29,12 @@ export const rowsAndAxes = (frame: Frame, data: Data, ask: Ask, layer: Element, 
 	const places = data.names.map((_name, row) => (across ? frame.top : frame.left) + (slots.at(row) + (slots.isOn(row) ? 0.5 : 0)) * band);
 	const nameTop = frame.height - textHeight(layer, "tablechart-name");
 	const [foot, edge] = across ? [gutter, gutter - NAME_GAP] : [nameTop - NAMES_GAP, nameTop];
-	const rowMarks = ask.ticks === false ? [] : rowMarksOf(frame, names, { places, foot, edge, across, opacity: ask.empty ? 0 : 1 });
+	const rowMarks = ask.ticks === false ? [] : rowMarksOf(frame, names, { places, foot, edge, across, opacity: 1 });
 	return { axes: axesOf(frame, ask, layer, across), names, rowMarks };
 };
 
 /** The scene of `marks` in `frame`, with every number at a place where it fits, or left out. */
 export const sceneIn = (frame: Frame, marks: Mark[], place: PlaceAsk): Scene => {
 	const plot = { left: frame.left, top: frame.top, right: frame.right, bottom: frame.bottom };
-	return { ...placeNumbers({ width: frame.width, height: frame.height, marks, plot }, place), needs: frame.needs, value: { atOf: frame.atOf, across: frame.across } };
+	return { ...placeNumbers({ width: frame.width, height: frame.height, marks, plot }, place), needs: frame.needs, value: { atOf: frame.atOf, across: frame.across, low: frame.low, cut: frame.cut } };
 };

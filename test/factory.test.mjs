@@ -162,10 +162,12 @@ const tests = {
 		assert.ok(curve.endsWith(" 15,7.5") || /,?15,[\d.]+$/.test(curve), curve);
 		assert.equal(runPath({ ...line, bottoms: [20, 20, 20], reveal: 0.5 }), runPath({ ...line, bottoms: [20, 20, 20] }));
 	},
-	"a sweep: lines open from the left at an even speed, points and numbers follow their row, areas fade in": () => {
+	"a sweep: lines open from the left at an even speed, points, numbers and names follow their row, areas fade in": () => {
 		const settings = { element: 400, most: 2000, least: 500, ratio: 0.25, speed: 1, ease: "ease-in-out" };
 		const time = sweepTime(settings, 6);
-		assert.deepEqual(time, { duration: 400, stagger: 100, fade: 400 });
+		assert.deepEqual(time, { duration: 640, stagger: 128, fade: 400 });
+		// All lines sweep together in 1.6 element times, whatever the number of rows.
+		assert.equal(Math.round(sweepTime(settings, 41).stagger * 40), 640);
 		const line = { ...base, kind: "run", key: "line", xs: [0, 50], tops: [0, 0], bottoms: null, gaps: [false, false], smooth: false };
 		const area = { ...line, key: "area", bottoms: [9, 9] };
 		const dot = { ...base, kind: "point", key: "point", row: 5, x: 50, y: 0, shape: "circle", open: false, size: 3 };
@@ -173,10 +175,11 @@ const tests = {
 		const target = scene(line, area, dot, number, { ...base, kind: "text", key: "name|0", x: 0, y: 90, text: "Jan", frame: true });
 		const [from, to] = sweepOf(scene(...target.marks.map((mark) => ({ ...mark, opacity: 0 }))), target, time);
 		const of = (list, key) => list.marks.find((mark) => mark.key === key);
-		assert.deepEqual([of(from, "line").reveal, of(from, "line").opacity, of(to, "line").length, of(to, "line").ease], [0, 1, 1.25, "linear"]);
+		assert.deepEqual([of(from, "line").reveal, of(from, "line").opacity, of(to, "line").length, of(to, "line").ease], [0, 1, 1, "linear"]);
 		assert.deepEqual([of(from, "area").opacity, of(to, "area").ease], [0, "linear"]);
-		assert.deepEqual([of(to, "point").delay, of(to, "value").delay], [1.25 + 0.048, 1.25 + 0.096]);
-		assert.equal(of(to, "name|0").delay, undefined);
+		assert.deepEqual([of(to, "point").delay, of(to, "value").delay], [1 + 0.048, 1 + 0.096]);
+		// A name follows its row as a point does, and starts as the empty scene has it.
+		assert.deepEqual([of(to, "name|0").delay, of(from, "name|0").opacity], [0.048, 0]);
 	},
 	"a build takes the time of the published library: the element time, a quarter of it between rows, from 0.5s to 2s": () => {
 		const settings = { element: 400, most: 2000, least: 500, ratio: 0.25, speed: 1, ease: "ease-in-out" };
@@ -660,12 +663,12 @@ const tests = {
 		assert.deepEqual([line.delay, line.length, line.ease], [0, 1.5, "linear"]);
 	},
 
-	"a step forward: a line grows over the rows that arrive, and their points come as it reaches them": () => {
+	"a step forward: a line grows over the rows that arrive, and their points fade in while it grows towards them": () => {
 		const arriving = (series, row) => (series === 0 && row >= 2 ? row - 2 : null);
-		const stepped = stepLines(scene(run("line|0", [1, 2, 3, 4]), { ...text("point|0|3", 0, 0), kind: "point" }, text("value|0|1", 0, 0), run("line|1", [1, 2, 3, 4])), arriving, 4, 0.5, 0.2);
+		const stepped = stepLines(scene(run("line|0", [1, 2, 3, 4]), { ...text("point|0|3", 0, 0), kind: "point" }, text("value|0|1", 0, 0), run("line|1", [1, 2, 3, 4])), arriving, 4, 0.5);
 		const [line, point, number, other] = stepped.marks;
 		assert.deepEqual([line.length, line.ease], [1, "linear"]);
-		assert.deepEqual([point.delay, point.length], [1 + 0.048, 0.2]);
+		assert.deepEqual([point.delay, point.length], [0.5, 0.5]);
 		assert.deepEqual([number.delay, other.length], [undefined, undefined]);
 	},
 

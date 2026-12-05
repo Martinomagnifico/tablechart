@@ -11,6 +11,6 @@ const offsetFrom = (seen: Text, hidden: Text): Text => {
  * fades, in either direction. Without an anchor it is at the place of the other end. At the build and for the frame, as they are.
  */
 export const anchoredEnds = (from: Text, to: Text): [Text, Text] => {
-	if (from.late || to.frame || !from.opacity === !to.opacity) return [from, to];
+	if (from.late || to.frame || to.slides || !from.opacity === !to.opacity) return [from, to];
 	return from.opacity ? [from, offsetFrom(from, to)] : [offsetFrom(to, from), to];
 };

@@ -58,3 +58,28 @@ export const clearScale = (low: number, high: number, scale: Scale, length: numb
 		current = scaleOf(low, high, step);
 	}
 };
+
+// The steps between two numbers of the axis that gridlines may have: whole shares of it, as long as they are nice numbers too.
+const SHARES = [10, 5, 4, 2];
+
+const isNice = (value: number): boolean => {
+	const leading = tidy(value / 10 ** Math.floor(Math.log10(value) + 1e-9));
+	return [1, 2, 2.5, 5].includes(leading);
+};
+
+/**
+ * Gridlines at the numbers of the axis and, where there is room, between them: the smallest nice share of their step that keeps
+ * them `least` pixels apart along `length`. Numbers that are not evenly apart, such as those an author set, keep a gridline each.
+ */
+export const gridOf = (ticks: number[], min: number, max: number, length: number, least: number): number[] => {
+	if (ticks.length < 2 || max <= min) return ticks;
+	const step = tidy(ticks[1] - ticks[0]);
+	if (!ticks.every((value, index) => !index || Math.abs(value - ticks[index - 1] - step) < step * 1e-6)) return ticks;
+
+	const per = length / (max - min);
+	const small = SHARES.map((share) => tidy(step / share)).find((part) => isNice(part) && part * per >= least);
+	if (!small) return ticks;
+
+	const first = tidy(ticks[0] - Math.floor((ticks[0] - min) / small + 1e-9) * small);
+	return ticksOf(first, max, small);
+};

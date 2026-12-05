@@ -120,6 +120,8 @@ export default defineConfig(({ mode }) => {
 		],
 	    server: {
 	        host: true,
+	        // The Mac by its Tailscale name, such as my-mac.tail1234.ts.net, from the user's own devices.
+	        allowedHosts: [".ts.net"],
 	        open: "index.html",
 	    },
 		css: {

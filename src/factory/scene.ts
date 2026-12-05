@@ -1,6 +1,7 @@
 // The scene: every mark of a chart as plain numbers, in pixels of the plot. A layout makes it; a driver moves from one to the next.
 import type { Shape } from "../js/draw/markers";
 import type { Needs } from "./group/members";
+import type { ScaleCut } from "./scale-cut";
 
 interface Base {
 	/** The same mark in the next scene has the same key, so it moves rather than comes and goes. */
@@ -33,6 +34,9 @@ interface Base {
 
 	/** Part of the frame of the chart, such as a name: a rebuild leaves it as it is. */
 	frame?: boolean;
+
+	/** An annotation: at a build it comes once the shapes have settled. */
+	note?: boolean;
 
 	/** A shape in a mask instead of the drawing, such as a copy of a column under the cover of a reference line. */
 	into?: MaskKind;
@@ -96,6 +100,9 @@ export interface Segment extends Base {
 	/** The value of a gridline: one that comes starts where its value was, one that goes ends where its value will be. */
 	level?: number;
 
+	/** A short mark of an axis, by side: one that comes or goes has the ends of the others of its side, so it stays against the axis line. */
+	tick?: string;
+
 	/** A colour that changes with a move, as red, green and blue, such as of an edge or of the line in a gap of a stack. */
 	ink?: number[];
 
@@ -104,11 +111,32 @@ export interface Segment extends Base {
 
 	/** A line that goes on to its label, as one path, so its dashes go on too. */
 	elbow?: Elbow;
+
+	/** A bracket from (x1, y1) to (x2, y2) over `at`, with round corners: up and down a column chart, or across a bar chart. */
+	bracket?: { at: number; across: boolean };
+
+	/** How much of it is drawn from its start, from 0 to 1, as a trend arrow or a bracket at a build. */
+	draw?: number;
+
+	/** An arrowhead this wide on each side, from its base at (x1, y1) to its tip at (x2, y2). */
+	arrow?: number;
+
+	/** A cut through a bar or an axis line, from (x1, y1) to (x2, y2), with `gap` between its two edges; `band` is the gap itself. */
+	cut?: Cut;
+}
+
+export interface Cut {
+	gap: number;
+	zigzag: boolean;
+	band: boolean;
+
+	/** A zigzag in the line itself from (x1, y1) to (x2, y2), `gap` wide, which does not break it; `band` covers the straight line there. */
+	inline?: boolean;
 }
 
 /**
- * Where a line goes on to: (x, y), with a bend at `bend`. Up the chart, from the label down to `bend`, across and down the line from
- * (x1, `bend`) to y2; across it, along the line to `bend`, up or down to y and on to x. Its corners are round, and flat where there is
+ * Where a line goes on to: (x, y), with a bend at `bend`. Up the chart, from the foot of the line at y2 up to `bend`, across and up
+ * to the label; across it, along the line to `bend`, up or down to y and on to x. Its corners are round, and flat where there is
  * no bend, with the same commands, so it moves from one to the other.
  */
 export interface Elbow {
@@ -141,6 +169,15 @@ export interface Text extends Base {
 
 	/** A share of its font size, for texts that get smaller together to fit. */
 	fit?: number;
+
+	/** A label whose text in square brackets opens and closes with a move: the text before it, in it and after it, and its width. */
+	bracket?: [string, string, string, number];
+
+	/** How far that text is open, from 0 to 1. */
+	open?: number;
+
+	/** It moves while it fades in or out, such as the label of a line that parts from another, out from under that one's label. */
+	slides?: boolean;
 
 	/** At the start of a build: the value fades in once its mark has nearly settled, rather than with it. */
 	late?: boolean;
@@ -212,7 +249,7 @@ export interface Scene {
 	plot?: { left: number; top: number; right: number; bottom: number };
 
 	/** From a value of a series to its place along the value axis, and whether that axis goes across, as on a bar chart. */
-	value?: { atOf: (series: number) => (value: number) => number; across: boolean };
+	value?: { atOf: (series: number) => (value: number) => number; across: boolean; low?: number; cut?: ScaleCut | null };
 }
 
 /** How long a move takes, in milliseconds. */
@@ -224,6 +261,9 @@ export interface Timing {
 
 	/** Keeps the clock of a move that is running, so a resize on every frame does not start its fades again and again. */
 	keepClock?: boolean;
+
+	/** When the move began, by `performance.now()`: it goes on from there, as a build that gets a new size while it runs. */
+	since?: number;
 }
 
 /** Whether a number is inside its bar or part of a stack. */

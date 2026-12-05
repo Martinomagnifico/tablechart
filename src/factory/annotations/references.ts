@@ -6,7 +6,7 @@ import { type Elbow, isInside, type Mark, type Scene, type Segment, type Text } 
 import { clearOfLines } from "./clear-inside";
 import { coveredLine, coverMasks } from "./covers";
 import { keyMarks, type KeyEntry } from "./key";
-import { labelSize, labelText } from "./label";
+import { labelParts, labelSize, labelText } from "./label";
 import { acrossPlaces, type Area, bestPlace, crowdOf, textArea, touches } from "./label-place";
 import { referencePlace, type ReferencePlace } from "./reference-place";
 import { shiftScene } from "./shift";
@@ -70,7 +70,14 @@ const lineOf = (index: number, spec: ReferenceSpec, opacity: number, ends: [numb
 	data: { line: spec.look },
 });
 
-const labelOf = (index: number, spec: ReferenceSpec, text: string, [left, top, width, height]: Area, opacity: number, late: boolean): Text => ({
+/** What a label shows: its text, and the text in its square brackets, open unless it meets another line. */
+interface Shown {
+	text: string;
+	bracket?: [string, string, string, number];
+	met: boolean;
+}
+
+const labelOf = (index: number, spec: ReferenceSpec, shown: Shown, [left, top, width, height]: Area, opacity: number, late: boolean): Text => ({
 	kind: "text",
 	key: `reference-label|${index}`,
 	class: `tablechart-badge ${spec.classes}`.trim(),
@@ -79,10 +86,20 @@ const labelOf = (index: number, spec: ReferenceSpec, text: string, [left, top, w
 	row: 0,
 	opacity,
 	late: late || undefined,
+	slides: true,
 	x: left + width / 2,
 	y: top + height / 2,
-	text,
+	text: shown.text,
+	...(shown.bracket ? { bracket: shown.bracket, open: shown.met ? 0 : 1 } : {}),
 });
+
+/** The parts of a label with square brackets, and how wide the text in them is. */
+const bracketOf = (text: string, value: string, layer: Element): Shown["bracket"] => {
+	const parts = labelParts(text, value);
+	if (!parts) return undefined;
+	const width = labelSize(labelText(text, value, false), layer)[0] - labelSize(labelText(text, value, true), layer)[0];
+	return [...parts, Math.max(width, 0)];
+};
 
 /** The scene with its reference lines: under the points and over the columns and lines, with their labels over the numbers. */
 export const withReferences = (scene: Scene, { specs, data, ask, layer, covered, side }: ReferenceAsk): Scene => {
@@ -92,23 +109,24 @@ export const withReferences = (scene: Scene, { specs, data, ask, layer, covered,
 	const joins = joinsOf(places);
 	const met = places.map((_place, index) => joins[index] !== null || joins.includes(index));
 
-	const texts = places.map((place, index) => {
-		const spec = specs[index];
-		if (!place || !spec.text) return "";
-		const format = data.formats[place.series] ?? { prefix: "", suffix: "", decimals: 0 };
-		return labelText(spec.text, written(place.value, format), met[index]);
-	});
+	const valueTexts = places.map((place) => (place ? written(place.value, data.formats[place.series] ?? { prefix: "", suffix: "", decimals: 0 }) : ""));
+	const texts = places.map((place, index) => (place && specs[index].text ? labelText(specs[index].text, valueTexts[index], met[index]) : ""));
+	const shownOf = (index: number): Shown => ({ text: texts[index], met: met[index], bracket: bracketOf(specs[index].text, valueTexts[index], layer) });
 
 	const sizes = texts.map((text) => (text ? labelSize(text, layer) : ([0, 0] as [number, number])));
 	const labelled = (index: number) => !!texts[index] && joins[index] === null;
 	const upright = places.flatMap((place, index) => (place?.upright && labelled(index) ? [index] : []));
 	const acrossOnes = places.flatMap((place, index) => (place && !place.upright && labelled(index) ? [index] : []));
 
-	// The labels of upright lines in a row above the plot, if together they fit in the width; else in the key.
-	const together = upright.reduce((sum, index) => sum + sizes[index][0], 0) + ROW_GAP * Math.max(upright.length - 1, 0);
+	// The labels of upright lines in a row above the plot, if together they fit in the width; else in the key. Both count the lines
+	// that join another too, with the text in their brackets, so neither changes as lines meet and part.
+	const openText = (index: number) => labelText(specs[index].text, valueTexts[index], false);
+	const withText = places.flatMap((place, index) => (place?.upright && texts[index] ? [index] : []));
+	const openSizes = new Map(withText.map((index) => [index, labelSize(openText(index), layer)]));
+	const together = withText.reduce((sum, index) => sum + (openSizes.get(index) as [number, number])[0], 0) + ROW_GAP * Math.max(withText.length - 1, 0);
 	const rowFits = together <= scene.width;
-	const rowHeight = rowFits && upright.length ? Math.max(...upright.map((index) => sizes[index][1])) : 0;
-	const rowRoom = bendRoom(upright.length, ROW_ROOM);
+	const rowHeight = rowFits && upright.length ? Math.max(...withText.map((index) => (openSizes.get(index) as [number, number])[1])) : 0;
+	const rowRoom = bendRoom(withText.length, ROW_ROOM);
 	const shifted = rowHeight ? shiftScene(scene, rowHeight + rowRoom) : scene;
 	const plot = shifted.plot ?? { left: 0, top: 0, right: shifted.width, bottom: shifted.height };
 	const opacity = ask.empty ? 0 : 1;
@@ -161,14 +179,14 @@ export const withReferences = (scene: Scene, { specs, data, ask, layer, covered,
 		const joined = joins[index];
 		const shown = joined === null ? opacity : 0;
 		const area = areas.get(joined ?? index);
-		if (texts[index] && joined === null && !area) keyed.push({ index, text: texts[index], look: specs[index].look, classes: specs[index].classes });
+		if (texts[index] && !area) keyed.push({ index, text: texts[index], look: specs[index].look, classes: specs[index].classes, room: openText(index), hidden: joined !== null });
 
 		let line: Segment;
 
 		if (place.upright) {
 			const top = area && joined === null ? area[1] + area[3] : plot.top;
 			const slot = rowTurns.get(index);
-			const bend = area && joined === null ? top + (slot === undefined ? rowRoom / 2 : (rowRoom * (slot + 1)) / (rowTurns.size + 1)) : top;
+			const bend = area && joined === null ? top + (slot ? (rowRoom * (slot.slot + 1)) / (slot.count + 1) : rowRoom / 2) : top;
 			const x = area && joined === null ? leaveAt(place.at, area[0] + area[2] / 2, area[2]) : place.at;
 			line = lineOf(index, specs[index], shown, [place.at, bend, place.at, plot.bottom], { x, y: top, bend, upright: true });
 		} else {
@@ -177,14 +195,14 @@ export const withReferences = (scene: Scene, { specs, data, ask, layer, covered,
 			const onLine = side === "on" && area && joined === null && Math.abs(area[1] + area[3] / 2 - place.at) < 1;
 			const [left, right] = onLine ? (area[0] > plot.left ? [plot.left, area[0]] : [area[0] + area[2], plot.right]) : [plot.left, plot.right];
 			const slot = besideTurns.get(index);
-			const bend = plot.right + (slot === undefined ? besideRoom / 2 : (besideRoom * (besideTurns.size - slot)) / (besideTurns.size + 1));
+			const bend = plot.right + (slot ? (besideRoom * (slot.count - slot.slot)) / (slot.count + 1) : besideRoom / 2);
 			const elbow = beside ? { x: area[0], y: area[1] + area[3] / 2, bend, upright: false } : { x: right, y: place.at, bend: right, upright: false };
 			line = lineOf(index, specs[index], shown, [left, place.at, right, place.at], elbow);
 		}
 
 		lines.push(line);
 		lineIndex.push(index);
-		if (area && texts[index]) labels.push(labelOf(index, specs[index], texts[index], area, shown, !!ask.empty));
+		if (area && texts[index]) labels.push(labelOf(index, specs[index], shownOf(index), area, shown, !!ask.empty));
 	}
 
 	// A number that a line goes through gets a halo, so the line seems to stop before it and go on after it; inside a part, it moves clear of the line.
@@ -206,5 +224,6 @@ export const withReferences = (scene: Scene, { specs, data, ask, layer, covered,
 	const at = firstPoint < 0 ? marks.findIndex((mark) => mark.kind === "text") : firstPoint;
 	const before = at < 0 ? marks : marks.slice(0, at);
 	const after = at < 0 ? [] : marks.slice(at);
-	return { ...shifted, height: shifted.height + key.height, marks: [...before, ...drawn, ...after, ...masks, ...labels, ...key.marks] };
+	// A later label under an earlier one, so the label of a line that joins another waits under that one's label.
+	return { ...shifted, height: shifted.height + key.height, marks: [...before, ...drawn, ...after, ...masks, ...labels.reverse(), ...key.marks] };
 };

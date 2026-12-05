@@ -36,7 +36,7 @@ const fadeOf = ({ from, to }: Pair): Motion["fade"] => {
 };
 
 /** How a mark of `pair` moves: its own delay, time and ease, as shares of the move, and how a text and its halo fade. */
-const motionOf = (pair: Pair, timing: Timing): Motion => {
+const motionOf = (pair: Pair, timing: Timing, elapsed: number): Motion => {
 	const own = {
 		...(pair.delay ? { "--_delay": String(Math.round(pair.delay * 1000) / 1000) } : {}),
 		...(pair.length !== 1 ? { "--_length": String(Math.round(pair.length * 1000) / 1000) } : {}),
@@ -44,7 +44,7 @@ const motionOf = (pair: Pair, timing: Timing): Motion => {
 	};
 	if (timing.keepClock) return { own, duration: 0, delay: 0 };
 
-	const [duration, delay, curve] = [timing.duration * pair.length, pair.delay * timing.duration, pair.ease ?? easeOf(timing)];
+	const [duration, delay, curve] = [timing.duration * pair.length, pair.delay * timing.duration - elapsed, pair.ease ?? easeOf(timing)];
 	const text = pair.from.kind === "text" && pair.to.kind === "text";
 	return { own, fade: text ? fadeOf(pair) : undefined, earlyHalo: text ? haloEarly(pair.from as Text, pair.to as Text) : 0, duration, delay, curve };
 };
@@ -102,15 +102,17 @@ export const cssMover = (paint: (scene: Scene, moving: Moving, coming?: Readonly
 		const coming = new Set(ends.flatMap(([, last]) => (last.opacity ? [last.key] : [])));
 		paint({ ...target, marks: ends.map(([first]) => first) }, still, coming);
 		flush();
-		run({ duration: timing.duration, ease: easeOf(timing), fades: !!timing.keepClock });
+		const began = timing.since ?? performance.now();
+		const elapsed = performance.now() - began;
+		run({ duration: timing.duration, ease: easeOf(timing), fades: !!timing.keepClock, elapsed });
 		written = { ...target, marks: ends.map(([, last]) => last) };
-		paint(written, (mark) => motionOf(byKey.get(mark.key) as Pair, timing));
+		paint(written, (mark) => motionOf(byKey.get(mark.key) as Pair, timing, elapsed));
 		moving = true;
-		running = { pairs, target, timing, began: performance.now() };
+		running = { pairs, target, timing, began };
 
 		const last = pairs.reduce((latest, { delay, length }) => Math.max(latest, delay + length), 1);
 
-		timer = window.setTimeout(finish, last * timing.duration);
+		timer = window.setTimeout(finish, last * timing.duration - elapsed);
 	};
 
 	return { go, finish, shown: () => goal };

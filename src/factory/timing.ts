@@ -71,14 +71,19 @@ export interface SweepTime extends BuildTime {
 	fade: number;
 }
 
-/**
- * A line or area that sweeps in from the left: at an even speed, a stagger per row, its starts together at least the minimum
- * and its rows no further apart than the maximum allows.
- */
+/** A line or area that sweeps in from the left: all lines together, in the time of a line that grows, whatever the number of rows. */
 export const sweepTime = (settings: Settings, count: number): SweepTime => {
-	const { most, least, ratio, speed } = settings;
-	const { duration } = staggeredTime(settings, count);
-	const steps = Math.max(count - 1, 1);
-	const stagger = Math.min(Math.max(ratio * duration, least / steps), Math.max(0, (most - duration) / steps));
-	return { duration, stagger, fade: Math.min(duration, most / 4, 600 / speed) };
+	const { duration } = risingTime(settings);
+	const across = Math.max(duration, settings.least);
+	return { duration: across, stagger: across / Math.max(count - 1, 1), fade: fadeOf(settings, settings.element) };
 };
+
+/** A line that steps forward: an element time per row that arrives, as a step back takes, and many rows no longer than the build. */
+export const stepSweepTime = (settings: Settings, count: number): SweepTime => {
+	const { element } = settings;
+	const across = sweepTime(settings, count).duration;
+	return { duration: element, stagger: Math.min(element, across / Math.max(count, 1)), fade: fadeOf(settings, element) };
+};
+
+/** How long a point or number takes to fade in: never more than a quarter of the maximum, or 0.6s. */
+const fadeOf = (settings: Settings, duration: number): number => Math.min(duration, settings.most / 4, 600 / settings.speed);

@@ -99,6 +99,9 @@ export interface Config {
 	/** How far an animated parent is in before its chart builds: 0 when it starts moving, 1 when it is in. A figure overrides it with `data-chart-entrance`. */
 	entrance: number;
 
+	/** When the names of the rows come: `"together"`, there before the build, or `"in-sequence"`, each with its row. A figure overrides it with `data-chart-names-entrance`. */
+	namesEntrance: "together" | "in-sequence";
+
 	/** Where a column's number goes: on the bar, or inside it. A figure overrides it with `data-chart-labels`. */
 	labels: "outside" | "inside";
 
@@ -207,6 +210,7 @@ export const defaultConfig: Config = {
 	ringfill: 0.42,
 	animate: true,
 	entrance: 0.5,
+	namesEntrance: "together",
 	labels: "outside",
 	values: "auto",
 	ticks: true,

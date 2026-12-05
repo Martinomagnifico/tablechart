@@ -7,6 +7,12 @@ export interface KeyEntry {
 	text: string;
 	look: string;
 	classes: string;
+
+	/** The text whose width keeps its place, with the text in square brackets, so the key does not change as lines meet and part. */
+	room: string;
+
+	/** A line that joins another: its place is kept, empty. */
+	hidden: boolean;
 }
 
 // The piece of line, the space after it and between entries, and above the key, in pixels.
@@ -20,7 +26,7 @@ export const keyMarks = (entries: KeyEntry[], top: number, width: number, layer:
 	if (!entries.length) return { marks: [], height: 0 };
 
 	const line = textHeight(layer, "tablechart-badge") * 1.3;
-	const sized = entries.map((entry) => ({ ...entry, width: PIECE + AFTER + textWidth(entry.text, layer, "tablechart-badge") }));
+	const sized = entries.map((entry) => ({ ...entry, width: PIECE + AFTER + textWidth(entry.room, layer, "tablechart-badge") }));
 	const rows: (typeof sized)[] = [[]];
 
 	for (const entry of sized) {
@@ -37,10 +43,11 @@ export const keyMarks = (entries: KeyEntry[], top: number, width: number, layer:
 		return row.flatMap((entry): (Segment | Text)[] => {
 			const start = x;
 			x += entry.width + BETWEEN;
-			const textWide = entry.width - PIECE - AFTER;
+			const textWide = textWidth(entry.text, layer, "tablechart-badge");
+			const shown = entry.hidden ? 0 : opacity;
 			return [
-				{ kind: "segment", key: `reference-key|${entry.index}`, class: `tablechart-reference ${entry.classes}`.trim(), style: "", row: 0, opacity, data: { line: entry.look }, x1: start, y1: y, x2: start + PIECE, y2: y },
-				{ kind: "text", key: `reference-label|${entry.index}`, class: `tablechart-badge ${entry.classes}`.trim(), data: { kind: "reference", key: "" }, style: "", row: 0, opacity, x: start + PIECE + AFTER + textWide / 2, y, text: entry.text },
+				{ kind: "segment", key: `reference-key|${entry.index}`, class: `tablechart-reference ${entry.classes}`.trim(), style: "", row: 0, opacity: shown, data: { line: entry.look }, x1: start, y1: y, x2: start + PIECE, y2: y },
+				{ kind: "text", key: `reference-label|${entry.index}`, class: `tablechart-badge ${entry.classes}`.trim(), data: { kind: "reference", key: "" }, style: "", row: 0, opacity: shown, x: start + PIECE + AFTER + textWide / 2, y, text: entry.text },
 			];
 		});
 	});

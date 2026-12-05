@@ -52,8 +52,9 @@ const startOf = (element: HTMLElement): Promise<void> =>
 			if (event.target instanceof Node && event.target.contains(element)) done();
 		};
 
+		// Also a transition that starts with the change, where a browser does not send `transitionrun`.
 		const changes = new MutationObserver(() => {
-			if (getComputedStyle(element).opacity !== "0") done();
+			if (getComputedStyle(element).opacity !== "0" || element.getAnimations().length) done();
 		});
 
 		for (const name of events) document.addEventListener(name, started, true);

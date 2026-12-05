@@ -7,10 +7,11 @@ import type { SweepTime } from "../timing";
 export const POINT_LAG = 0.048;
 export const NUMBER_LAG = 0.096;
 
-const kindOf = (mark: Mark): "line" | "area" | "point" | "number" | null => {
+const kindOf = (mark: Mark): "line" | "area" | "point" | "number" | "name" | null => {
 	if (mark.kind === "run") return mark.bottoms ? "area" : "line";
 	if (mark.kind === "point") return "point";
-	return mark.kind === "text" && !mark.frame ? "number" : null;
+	if (mark.kind === "text" && mark.frame) return mark.key.startsWith("name|") ? "name" : null;
+	return mark.kind === "text" ? "number" : null;
 };
 
 /** The build of `target` as a sweep, from `start`: the times of its marks, and where each starts. */
@@ -23,7 +24,7 @@ export const sweepOf = (start: Scene, target: Scene, time: SweepTime): [Scene, S
 	const timed = target.marks.map((mark): Mark => {
 		const kind = kindOf(mark);
 		if (kind === "line" || kind === "area") return { ...mark, length: across, ease: "linear" };
-		if (kind === "point") return { ...mark, delay: at(mark.row) + POINT_LAG, length: fade, ease: "ease" };
+		if (kind === "point" || kind === "name") return { ...mark, delay: at(mark.row) + POINT_LAG, length: fade, ease: "ease" };
 		if (kind === "number") return { ...mark, delay: at(mark.row) + NUMBER_LAG, length: fade, ease: "ease" };
 		return mark;
 	});
@@ -34,7 +35,8 @@ export const sweepOf = (start: Scene, target: Scene, time: SweepTime): [Scene, S
 	const begun = start.marks.map((mark): Mark => {
 		const end = ends.get(mark.key);
 		const kind = end && kindOf(end);
-		if (!end || !kind) return mark;
+		// A name starts as the empty scene has it: there, or not yet with `data-chart-names-entrance="in-sequence"`.
+		if (!end || !kind || kind === "name") return mark;
 		if (end.kind === "run" && kind === "line") return { ...end, reveal: 0 };
 		return { ...end, opacity: 0 };
 	});

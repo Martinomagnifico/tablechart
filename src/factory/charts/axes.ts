@@ -41,13 +41,14 @@ interface Side {
 }
 
 /** An upright axis at `edge`, down to `foot` if that is lower, with a short mark and a number at each of its numbers; `key` tells the two sides apart. */
-const uprightAxis = (side: Side, key: string, edge: number, foot: number, outward: number, opacity: number, layer: Element, over: Mark[], texts: Text[]): void => {
+const uprightAxis = (side: Side, key: string, edge: number, foot: number, outward: number, opacity: number, layer: Element, over: Mark[], texts: Text[], scaled = true): void => {
 	over.push(line(`axis${key}`, "tablechart-axis", edge, Math.max(foot, side.at(side.low)), edge, side.at(side.high), opacity));
 
 	for (const value of side.ticks.filter(side.numbered)) {
 		const place = side.at(value);
 		const text = side.tickText(value);
-		over.push(line(`mark${key}|${value}`, "tablechart-axis", edge, place, edge + MARK * outward, place, opacity));
+		// A tick moves with the scale as its gridline does, but only the ticks of the scale that the gridlines follow.
+		over.push({ ...line(`mark${key}|${value}`, "tablechart-axis", edge, place, edge + MARK * outward, place, opacity), tick: key, level: scaled ? value : undefined });
 		const x = edge + (TICK_GAP + textWidth(text, layer, "tablechart-tick") / 2) * outward;
 		texts.push({ kind: "text", key: `tick${key}|${value}`, class: "tablechart-tick", style: "", row: 0, opacity, frame: true, x, y: place, text });
 	}
@@ -73,14 +74,14 @@ export const baseOf = (frame: Frame, across: boolean): number =>
  */
 export const axesOf = (frame: Frame, ask: Ask, layer: Element, across: boolean): Axes => {
 	const { at, left, right, top, bottom, ticks } = frame;
-	const opacity = ask.empty ? 0 : 1;
+	const opacity = 1;
 	const base = baseOf(frame, across);
 
 	// Along the plot at a place on the value axis: across it for columns and lines, down it for bars.
 	const along = (key: string, className: string, place: number): Segment =>
 		across ? line(key, className, place, top, place, bottom, opacity) : line(key, className, left, place, right, place, opacity);
 
-	const under = ask.grid ? ticks.map((value): Segment => ({ ...along(`grid|${value}`, "tablechart-grid", at(value)), span: true, level: value })) : [];
+	const under = ask.grid ? frame.grid.map((value): Segment => ({ ...along(`grid|${value}`, "tablechart-grid", at(value)), span: true, level: value })) : [];
 	const over: Mark[] = [along("rule", "tablechart-rule", base)];
 	const texts: Text[] = [];
 	if (!frame.axis) return { under, over, texts };
@@ -89,7 +90,7 @@ export const axesOf = (frame: Frame, ask: Ask, layer: Element, across: boolean):
 		const onRight = frame.axis === "right";
 		// Keys by side, so an axis that changes sides at a toggle fades out on one side and in on the other.
 		uprightAxis(frame, onRight ? "|right" : "", onRight ? right : left, base, onRight ? 1 : -1, opacity, layer, over, texts);
-		if (frame.second) uprightAxis(frame.second, "|right", right, base, 1, opacity, layer, over, texts);
+		if (frame.second) uprightAxis(frame.second, "|right", right, base, 1, opacity, layer, over, texts, false);
 		return { under, over, texts: [...texts, ...titlesOf(frame, opacity, layer)] };
 	}
 
@@ -98,7 +99,7 @@ export const axesOf = (frame: Frame, ask: Ask, layer: Element, across: boolean):
 	for (const value of ticks) {
 		const place = at(value);
 		const text = frame.tickText(value);
-		over.push(line(`mark|${value}`, "tablechart-axis", place, bottom, place, bottom + MARK, opacity));
+		over.push({ ...line(`mark|${value}`, "tablechart-axis", place, bottom, place, bottom + MARK, opacity), tick: "", level: value });
 		texts.push({ kind: "text", key: `tick|${value}`, class: "tablechart-tick", style: "", row: 0, opacity, frame: true, x: place, y: bottom + TICK_GAP + frame.line * 0.4, text });
 	}
 

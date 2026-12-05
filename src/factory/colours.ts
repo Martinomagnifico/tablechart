@@ -6,11 +6,11 @@ const CHARTS = "figure[data-factory]";
 let following = false;
 
 // What each chart does once its background is measured again, such as choosing the colours of its numbers again.
-const followers = new Set<() => void>();
+const followers = new Map<HTMLElement, () => void>();
 
-/** Calls `follower` after every switch between light and dark. */
-export const onScheme = (follower: () => void): void => {
-	followers.add(follower);
+/** Calls `follower` after every switch between light and dark, and after a change around `figure` that gives it another background. */
+export const onScheme = (figure: HTMLElement, follower: () => void): void => {
+	followers.set(figure, follower);
 };
 
 /** Measures the background of every chart again after a switch: by the system, or by a class or attribute around the charts. */
@@ -18,16 +18,24 @@ export const followScheme = (): void => {
 	if (following || typeof matchMedia !== "function") return;
 	following = true;
 	let waiting = false;
+	let switched = false;
 
-	// Once per frame, after the change.
-	const later = () => {
+	// Once per frame, after the change. A class or a transition around a chart, such as a parent that shows, only counts if
+	// the background behind the chart changed.
+	const later = (scheme = false) => {
+		switched ||= scheme;
 		if (waiting) return;
 		waiting = true;
 
 		requestAnimationFrame(() => {
 			waiting = false;
-			for (const figure of document.querySelectorAll<HTMLElement>(CHARTS)) measureSurface(figure);
-			for (const follower of followers) follower();
+			const all = switched;
+			switched = false;
+
+			for (const figure of document.querySelectorAll<HTMLElement>(CHARTS)) {
+				const changed = measureSurface(figure);
+				if (changed || all) followers.get(figure)?.();
+			}
 		});
 	};
 
@@ -35,7 +43,7 @@ export const followScheme = (): void => {
 	const around = (node: Node): boolean =>
 		node === document.documentElement || node === document.body || (node instanceof Element && !node.closest(CHARTS) && !!node.querySelector(CHARTS));
 
-	matchMedia("(prefers-color-scheme: dark)").addEventListener("change", later);
+	matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => later(true));
 
 	const changed = (records: MutationRecord[]) => {
 		if (records.some((record) => around(record.target))) later();

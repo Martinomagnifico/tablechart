@@ -3,12 +3,14 @@ import type { Ask, Data } from "./data";
 import type { Needs } from "./group/members";
 import { reachOf } from "./data";
 import { written } from "./format";
-import { clearScale, clearTicks, niceScale, setScale } from "./scale";
+import { clearScale, clearTicks, gridOf, niceScale, setScale } from "./scale";
 import { askOf, type BothScales, bothScales, numberedFor, onRight, seriesOn, valuesOf } from "./sides";
 import type { Scale } from "../js/scale/axis";
 import { decimalsIn } from "../js/shared/format";
 import { heightRange } from "../js/shared/settings";
 import { textHeight, textWidth } from "./measure";
+import { fillOf } from "./fit-box";
+import { cutOf, cutScale, outsideCut, type ScaleCut } from "./scale-cut";
 
 export interface Frame {
 	width: number;
@@ -36,6 +38,9 @@ export interface Frame {
 
 	/** The numbers of the axis that are clear of each other, and how each is written. */
 	ticks: number[];
+
+	/** The values of the gridlines: at the numbers of the axis, and between them where there is room. */
+	grid: number[];
 	tickText: (value: number) => string;
 
 	/** The side of the numbers of the value axis, or null without them. */
@@ -55,6 +60,9 @@ export interface Frame {
 
 	/** What the chart needs of its own, for a group with one scale. */
 	needs?: Needs;
+
+	/** The break in the scale, if it has one. */
+	cut: ScaleCut | null;
 }
 
 export interface Second {
@@ -83,6 +91,9 @@ const FLOOR = 2;
 const plotHeightOf = (layer: Element, width: number, aspect = ASPECT): [number, number] => {
 	const figure = layer.closest("figure");
 	if (!(figure instanceof HTMLElement)) return [Math.max(width * aspect, 200), width * aspect];
+
+	const filled = fillOf(figure);
+	if (filled !== undefined) return [filled, filled];
 
 	const share = Number.parseFloat(getComputedStyle(figure).getPropertyValue("--_room")) || aspect;
 	const [least, most] = heightRange(figure, 1);
@@ -180,23 +191,25 @@ export const upright = (data: Data, ask: Ask, layer: Element): Frame => {
 	// Below zero, a column has its number under it, inside the plot. With two axes, their titles go above the plot.
 	const under = !ask.floats && reachOf(data, ask)[0] < 0 ? textHeight(layer, "tablechart-value") + 4 : 0;
 	const titles = both ? textHeight(layer, "tablechart-axis-title") + 4 : 0;
-	const needs: Needs = { ...reachNeeds(data, ask), plot: own, above: Math.max(line * 1.4, ask.headroom ?? 0) + titles, below: FLOOR + under + (ask.footroom ?? 0) };
+	const needs: Needs = { ...reachNeeds(data, ask), plot: own, above: Math.max(line * 1.4, ask.headroom ?? 0) + titles + (ask.outerRoom ?? 0), below: FLOOR + under + (ask.footroom ?? 0) };
 	const below = Math.max(needs.below, ask.agreed?.below ?? 0);
 	const [start, end] = [plot - below, Math.max(needs.above, ask.agreed?.above ?? 0)];
 
 	// Two axes take their steps from the height that the width asks for, as in the published library.
 	const sides = both ? bothScales(data, ask, Math.max(shaped / (line * STEP_UP), 2), start - end, () => line * 1.2) : null;
 	const scale = sides?.left ?? oneScale(data, twoSided ? { ...askOf(data, ask, axis === "right"), scale: axis === "right" ? undefined : ask.scale } : ask, !!axis, height, start - end, line);
-	const ticks = sides?.leftTicks ?? scale.ticks;
+	const cut = sides || scale.min !== 0 ? null : cutOf(ask, scale.max, ...reachOf(data, ask));
+	const ticks = (sides?.leftTicks ?? scale.ticks).filter((value) => outsideCut(cut, value));
 	const tickText = tickTextOf(data, ticks, twoSided ? ((axis === "right" ? rightOn : leftOn)[0] ?? 0) : 0);
 	const numbered = both ? numberedFor(valuesOf(data, leftOn)) : () => true;
 	const second = sides && secondOf(data, ask, sides, start, end, layer);
 
 	const room = axis ? roomOf(ticks, tickText, numbered, layer) : 0;
 	const [left, right] = axis === "right" ? [0, ask.width - room] : [room, ask.width - (second?.room ?? ask.endRoom ?? 0)];
-	const at = heightOf(scale, start, end);
+	const at = cut ? cutScale(cut, scale.max, start, start - end, -1) : heightOf(scale, start, end);
 	const atOf = (series: number) => (second && onRight(ask, series) ? second.at : at);
-	return { width: ask.width, height, line, start, end, low: scale.min, high: scale.max, at, left, right, top: end, bottom: start + (ask.footroom ?? 0), ticks, tickText, axis, numbered, atOf, second, across: false, needs: both ? undefined : needs };
+	const grid = (ask.scale && ask.scale.length > 2 ? ticks : gridOf(ticks, scale.min, scale.max, start - end, line)).filter((value) => outsideCut(cut, value));
+	return { width: ask.width, height, line, start, end, low: scale.min, high: scale.max, at, left, right, top: end, bottom: start + (ask.footroom ?? 0), ticks, grid, tickText, axis, numbered, atOf, second, across: false, needs: both || cut ? undefined : needs, cut };
 };
 
 /** Bars: the values go to the right, with the names before them, room after them for a number, and under them for the axis. */
@@ -219,12 +232,14 @@ const rowHeightOf = (data: Data, ask: Ask, layer: Element, tallest: number): num
 
 export const sideways = (data: Data, ask: Ask, layer: Element, gutter: number, tallest = 0): Frame => {
 	const line = lineOf(layer);
-	const bottom = Math.max(plotHeightOf(layer, ask.width, SIDEWAYS_ASPECT)[0], data.names.length * rowHeightOf(data, ask, layer, tallest));
+	// In a box that it fills, the rows get as high as there is room for, however many there are.
+	const filled = fillOf(layer.closest("figure"));
+	const bottom = filled ?? Math.max(plotHeightOf(layer, ask.width, SIDEWAYS_ASPECT)[0], data.names.length * rowHeightOf(data, ask, layer, tallest));
 	const height = bottom + (ask.axis ? line * 1.4 : 0);
 	const [low, high] = agreedReach(data, ask);
 	const format = data.formats[0] ?? { prefix: "", suffix: "", decimals: 0 };
 	const roomAfter = textWidth(written(high, format), layer, "tablechart-value") + line;
-	const end = ask.width - roomAfter;
+	const end = ask.width - roomAfter - (ask.outerRoom ?? 0);
 	const nice = niceScale(low, high, ask.width, line * STEP_ACROSS);
 	const tickText = tickTextOf(data, ask.scale && ask.scale.length > 2 ? ask.scale : nice.ticks);
 	const sizeOf = (value: number) => textWidth(tickText(value), layer, "tablechart-tick") + TICK_GAP;
@@ -244,8 +259,10 @@ export const sideways = (data: Data, ask: Ask, layer: Element, gutter: number, t
 	const startFor = (scale: Scale) => Math.max(gutter, (needed + gutter - share(scale) * end) / (1 - share(scale)));
 	const start = startFor(scaleFor(gutter));
 	const scale = scaleFor(start);
-	const { ticks } = scale;
+	const cut = scale.min !== 0 ? null : cutOf(ask, scale.max, low, high);
+	const ticks = scale.ticks.filter((value) => outsideCut(cut, value));
 	const per = (end - start) / (scale.max - scale.min);
-	const at = (value: number) => start + (value - scale.min) * per;
-	return { width: ask.width, height, line, start, end, low: scale.min, high: scale.max, at, left: start, right: end, top: 0, bottom, ticks, tickText, axis: ask.axis, numbered: () => true, atOf: () => at, second: null, across: true, needs: { ...reachNeeds(data, ask), plot: bottom, above: 0, below: 0 } };
+	const at = cut ? cutScale(cut, scale.max, start, end - start, 1) : (value: number) => start + (value - scale.min) * per;
+	const grid = (ask.scale && ask.scale.length > 2 ? ticks : gridOf(ticks, scale.min, scale.max, end - start, line * 1.5)).filter((value) => outsideCut(cut, value));
+	return { width: ask.width, height, line, start, end, low: scale.min, high: scale.max, at, left: start, right: end, top: 0, bottom, ticks, grid, tickText, axis: ask.axis, numbered: () => true, atOf: () => at, second: null, across: true, needs: cut ? undefined : { ...reachNeeds(data, ask), plot: bottom, above: 0, below: 0 }, cut };
 };

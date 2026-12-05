@@ -40,7 +40,7 @@ export const mover = (paint: (scene: Scene) => void): Mover => {
 		cancelAnimationFrame(frame);
 		goal = target;
 		const start = from ?? shown;
-		if (!timing?.keepClock) began = null;
+		if (!timing?.keepClock) began = timing?.since ?? null;
 
 		if (!timing || !start) {
 			began = null;
@@ -67,7 +67,8 @@ export const mover = (paint: (scene: Scene) => void): Mover => {
 			}
 		};
 
-		show(at(began === null ? 0 : (latest - began) / timing.duration));
+		const now = timing.since === undefined ? latest : performance.now();
+		show(at(began === null ? 0 : (now - began) / timing.duration));
 		frame = requestAnimationFrame(step);
 	};
 

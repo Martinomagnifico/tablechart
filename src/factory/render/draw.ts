@@ -1,7 +1,8 @@
 // Puts a scene on the page: each mark has one element, found again by its key, and only what changed is written.
 import { blend, HALO_IN } from "../engine/blend";
-import type { Box, Mark, MaskKind, Point, Run, Scene, Text } from "../scene";
+import type { Box, Mark, MaskKind, Point, Run, Scene, Segment, Text } from "../scene";
 import { arcPath, elbowPath, runPath, widthShown } from "./paths";
+import { arrowPath, bracketPath, cutPath } from "./annotation-paths";
 import { moveBy, moveValue, stopMoves } from "./path-moves";
 
 const SVG = "http://www.w3.org/2000/svg";
@@ -105,6 +106,9 @@ const geometryOf = (mark: Exclude<Mark, { kind: "text" }>, whole = false): Recor
 	if (mark.kind === "run") return { d: runPath(whole ? { ...mark, reveal: undefined } : mark) || "M0,0" };
 	if (mark.kind === "arc") return { d: arcPath(mark) || "M0,0" };
 	if (mark.kind === "segment" && mark.elbow) return { d: elbowPath(mark, mark.elbow) };
+	if (mark.kind === "segment" && mark.bracket) return { d: bracketPath(mark, mark.bracket) };
+	if (mark.kind === "segment" && mark.arrow) return { d: arrowPath(mark, mark.arrow) };
+	if (mark.kind === "segment" && mark.cut) return { d: cutPath(mark, mark.cut) };
 	if (mark.kind === "segment") return { d: `M${rounded(mark.x1)},${rounded(mark.y1)}L${rounded(mark.x2)},${rounded(mark.y2)}` };
 	return pointGeometry(mark);
 };
@@ -215,15 +219,18 @@ const writeMotion = (element: Element, style: CSSStyleDeclaration, { own, fade, 
 };
 
 /** With the CSS driver, the move that runs on `plot`, which the transitions in factory.css read; none at rest. */
-export const writeRunning = (plot: HTMLElement, move: { duration: number; ease: string; fades: boolean } | null): void => {
+export const writeRunning = (plot: HTMLElement, move: { duration: number; ease: string; fades: boolean; elapsed?: number } | null): void => {
 	if (move) {
 		plot.setAttribute("data-moving", move.fades ? "fade" : "");
 		plot.style.setProperty("--_duration", `${rounded(move.duration)}ms`);
 		plot.style.setProperty("--_ease", move.ease);
+		if (move.elapsed) plot.style.setProperty("--_since", `${rounded(move.elapsed)}ms`);
+		else plot.style.removeProperty("--_since");
 	} else {
 		plot.removeAttribute("data-moving");
 		plot.style.removeProperty("--_duration");
 		plot.style.removeProperty("--_ease");
+		plot.style.removeProperty("--_since");
 	}
 };
 
@@ -259,6 +266,7 @@ const write = (svg: SVGSVGElement, element: Element, mark: Mark, moving: Moving 
 	style.visibility = mark.opacity > 0 ? "" : "hidden";
 	if (mark.kind === "segment" && mark.ink) style.setProperty("--_edge", inkCss(mark.ink));
 	if (mark.kind === "segment" && mark.mask) style.mask = `url(#${maskOf(svg, mark.mask).id})`;
+	if (mark.kind === "segment") writeDraw(style, mark);
 	if (mark.kind === "run") writeFade(svg, element, mark, written.get(element));
 
 	if (mark.kind !== "text") {
@@ -274,7 +282,8 @@ const write = (svg: SVGSVGElement, element: Element, mark: Mark, moving: Moving 
 		if (mark.kind === "box") style.clipPath = mark.radius ? baseClip(mark) : "";
 		if (mark.kind === "run" && (motion ? !flat : mark.bottoms)) writeReveal(style, widthShown(mark));
 	} else {
-		if (element.textContent !== mark.text) element.textContent = mark.text;
+		if (mark.bracket) writeBracket(element, mark.bracket, mark.open ?? 1);
+		else if (element.textContent !== mark.text) element.textContent = mark.text;
 		if (mark.fit && mark.fit !== 1) style.setProperty("--_text-size", String(Math.round(mark.fit * 1000) / 1000));
 		else style.removeProperty("--_text-size");
 		// A halo that went keeps a strength of 0, so a transition can bring it back.
@@ -284,6 +293,39 @@ const write = (svg: SVGSVGElement, element: Element, mark: Mark, moving: Moving 
 		style.setProperty("--_y", `${rounded(mark.y)}px`);
 		style.clipPath = mark.clip && mark.size ? clipOf(mark) : "";
 	}
+};
+
+/** How long a segment is in pixels, for a bracket along its legs and its bar. */
+const lengthOf = ({ x1, y1, x2, y2, bracket }: Segment): number => {
+	if (!bracket) return Math.hypot(x2 - x1, y2 - y1);
+	return bracket.across ? Math.abs(bracket.at - x1) + Math.abs(y2 - y1) + Math.abs(x2 - bracket.at) : Math.abs(bracket.at - y1) + Math.abs(x2 - x1) + Math.abs(y2 - bracket.at);
+};
+
+/** A line drawn from its start as far as `draw` says, as a dash in pixels (Safari does not scale a dash by `pathLength`); whole without. */
+const writeDraw = (style: CSSStyleDeclaration, mark: Segment): void => {
+	if (mark.draw === undefined) {
+		if (style.strokeDasharray) style.strokeDasharray = "";
+		return;
+	}
+
+	const length = Math.ceil(lengthOf(mark)) + 2;
+	style.strokeDasharray = `${rounded(mark.draw * length)}px ${length}px`;
+};
+
+/** A label with its text in square brackets in a span of its own, which opens as far as `open` says. */
+const writeBracket = (element: Element, [before, inside, after, width]: [string, string, string, number], open: number): void => {
+	const span = element.querySelector<HTMLElement>(":scope > .tablechart-bracket");
+	const style = (element as HTMLElement).style;
+
+	if (!span || element.firstChild?.textContent !== before || span.textContent !== inside || element.lastChild?.textContent !== after) {
+		const made = document.createElement("span");
+		made.className = "tablechart-bracket";
+		made.textContent = inside;
+		element.replaceChildren(before, made, after);
+	}
+
+	style.setProperty("--_bracket", `${rounded(width)}px`);
+	style.setProperty("--_open", String(rounded(open)));
 };
 
 /** Puts the elements of `marks` in order, at the end of `parent`. One in its place stays there, as moving it ends its transition. */

@@ -231,6 +231,42 @@ figure[data-factory][data-series-range] [style*="--n"] {
 	stroke-linecap: round;
 }
 
+/* A trend arrow and a bracket, with their arrowheads, and the caption above a label. */
+[data-factory] .tablechart-line {
+	fill: none;
+	stroke: var(--tablechart-annotation-color, currentColor);
+	stroke-width: var(--tablechart-annotation-width, 1.25px);
+}
+
+[data-factory] .tablechart-head {
+	fill: var(--tablechart-annotation-color, currentColor);
+	stroke: none;
+}
+
+[data-factory] .tablechart-caption {
+	color: var(--tablechart-color, currentColor);
+	font-size: var(--tablechart-name-size, 0.95em);
+	white-space: nowrap;
+}
+
+/* A break: the two edges of a cut, and the gap between them in the background colour. */
+[data-factory] .tablechart-break {
+	fill: none;
+	stroke: var(--tablechart-break-color, currentColor);
+	stroke-width: var(--tablechart-break-width, 1px);
+	opacity: var(--tablechart-break-opacity, 1);
+}
+
+[data-factory] .tablechart-axis-zigzag {
+	fill: none;
+	stroke-linejoin: round;
+}
+
+[data-factory] .tablechart-break-band {
+	fill: var(--_backdrop);
+	stroke: none;
+}
+
 /* Its copy over columns on which it has too little contrast, in the background colour. */
 .tablechart-reference[data-kind="cover"] {
 	stroke: var(--_backdrop);
@@ -310,6 +346,21 @@ figure[data-factory][data-series-range] [style*="--n"] {
 	syntax: "<number>";
 	inherits: false;
 	initial-value: 1;
+}
+
+/* The text in square brackets of a label, which opens and closes as two lines part and meet; registered, so a transition moves it. */
+@property --_open {
+	syntax: "<number>";
+	inherits: true;
+	initial-value: 1;
+}
+
+.tablechart-bracket {
+	display: inline-block;
+	overflow: hidden;
+	max-width: calc(var(--_open) * var(--_bracket, 10em));
+	vertical-align: bottom;
+	white-space: pre;
 }
 
 /* Registered, so a transition fades a halo too. */
@@ -554,7 +605,20 @@ figure[data-factory][data-series-range] [style*="--n"] {
 	outline-offset: var(--tablechart-legend-focus-offset, 2px);
 }
 
-/* On a chart that steps, a name in the legend comes with the first step of its series. */
+/* The legend comes in with the build; on a chart that steps, a name in it comes with the first step of its series. */
+[data-factory] .tablechart-legend {
+	transition:
+		opacity calc(0.4s / var(--tablechart-animation-speed, 1)),
+		visibility calc(0.4s / var(--tablechart-animation-speed, 1));
+}
+
+@media screen {
+	[data-factory][data-waiting] .tablechart-legend {
+		opacity: 0;
+		visibility: hidden;
+	}
+}
+
 .tablechart-legend > * {
 	transition:
 		--m calc(0.4s / var(--tablechart-animation-speed, 1)),
@@ -669,7 +733,7 @@ figure[data-factory][data-series-range] [style*="--n"] {
    move. The shares of the fades are those of the JavaScript driver (engine/blend.ts). */
 .tablechart-plot[data-moving] :is(svg > *, svg > mask > *, .tablechart-values > *) {
 	--_time: calc(var(--_duration) * var(--_length, 1));
-	--_wait: calc(var(--_duration) * var(--_delay, 0));
+	--_wait: calc(var(--_duration) * var(--_delay, 0) - var(--_since, 0ms));
 	--_move: var(--_time) var(--_ease) var(--_wait);
 	transition: all var(--_move);
 }
@@ -683,6 +747,7 @@ figure[data-factory][data-series-range] [style*="--n"] {
 		--_x var(--_move),
 		--_y var(--_move),
 		--_text-size var(--_move),
+		--_open var(--_move),
 		clip-path var(--_move),
 		opacity var(--_fade),
 		visibility var(--_fade),

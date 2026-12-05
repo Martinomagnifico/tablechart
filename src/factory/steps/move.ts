@@ -2,7 +2,7 @@
 import type { Data } from "../data";
 import { type Arriving, stepBars, stepLines } from "../engine/step-move";
 import type { Scene, Timing } from "../scene";
-import { risingTime, type Settings, staggeredTime, sweepTime } from "../timing";
+import { risingTime, type Settings, staggeredTime, stepSweepTime } from "../timing";
 
 export const stepForward = (target: Scene, arriving: Arriving, data: Data, staggered: boolean, grows: boolean, settings: Settings): [Scene, Timing] => {
 	const rows = data.names.map((_name, row) => row);
@@ -19,6 +19,6 @@ export const stepForward = (target: Scene, arriving: Arriving, data: Data, stagg
 
 	// A line takes a stagger for each of its rows that arrives.
 	const most = Math.max(1, ...seriesList.map((series) => rows.filter((row) => arriving(series, row) !== null).length));
-	const time = sweepTime(settings, most);
-	return [stepLines(target, arriving, rows.length, time.stagger / time.duration, time.fade / time.duration), { duration: time.duration, ease: settings.ease }];
+	const time = stepSweepTime(settings, most);
+	return [stepLines(target, arriving, rows.length, time.stagger / time.duration), { duration: time.duration, ease: settings.ease }];
 };

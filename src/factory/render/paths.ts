@@ -178,7 +178,8 @@ export const elbowPath = ({ x1, y1, y2 }: Segment, { x, y, bend, upright }: Elbo
 	if (upright) {
 		const side = sign(x1 - x);
 		const round = Math.max(0, Math.min(CORNER, Math.abs(x1 - x) / 2, bend - y, y2 - bend));
-		return `M${short(x)},${short(y)}V${short(bend - round)}Q${short(x)},${short(bend)} ${short(x + side * round)},${short(bend)}H${short(x1 - side * round)}Q${short(x1)},${short(bend)} ${short(x1)},${short(bend + round)}V${short(y2)}`;
+		// From the foot of the line up to its label, so the dashes of the line stay where they are while its connector changes.
+		return `M${short(x1)},${short(y2)}V${short(bend + round)}Q${short(x1)},${short(bend)} ${short(x1 - side * round)},${short(bend)}H${short(x + side * round)}Q${short(x)},${short(bend)} ${short(x)},${short(bend - round)}V${short(y)}`;
 	}
 
 	const way = sign(y - y1);

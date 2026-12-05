@@ -1,4 +1,5 @@
 // What a chart shows, as numbers: the names of the rows, the series, and where each value starts and ends, also in a stack.
+import type { BreakSpec } from "./annotations/break-specs";
 import type { EdgeInks } from "./edge-inks";
 import type { OverInk, Scene } from "./scene";
 import type { Needs } from "./group/members";
@@ -47,6 +48,9 @@ export interface Ask {
 	flat?: boolean;
 	empty: boolean;
 	width: number;
+
+	/** `data-chart-names-entrance="in-sequence"`: each name comes in with its row, rather than being there before the build. */
+	namesInSequence?: boolean;
 
 	/** The series with `data-chart="line"`: a line over the columns, on the same scale; and whether it and its points have a halo. */
 	lines?: ReadonlySet<number>;
@@ -120,6 +124,12 @@ export interface Ask {
 	/** Room above the plot for a number over its mark, if a chart needs more than a line and a half of text, such as lines. */
 	headroom?: number;
 
+	/** A break in the scale of columns or bars (`data-annotation="axis-break"`). */
+	cut?: BreakSpec;
+
+	/** More room past the numbers, above an upright chart or after the bars, such as for a trend arrow or a bracket. */
+	outerRoom?: number;
+
 	/** Room under the baseline, such as for the numbers under the lower of two lines. */
 	footroom?: number;
 
@@ -174,6 +184,10 @@ export const rowWaits = (ask: Ask, count: number, row: number): boolean => {
 	const waiting = ask.waiting;
 	return !!waiting && Array.from({ length: count }, (_one, series) => waiting(series, row)).every(Boolean);
 };
+
+/** The opacity of the name of a row: there before the build, or in sequence with its row, also at each step. */
+export const nameOpacity = (ask: Ask, count: number, row: number): number =>
+	ask.namesInSequence && (ask.empty || rowWaits(ask, count, row)) ? 0 : 1;
 
 // About this many steps of a nice size cover a scale that floats.
 const STEPS = 4;
