@@ -1,0 +1,93 @@
+// The rows of a scene for a tooltip: which row is at a place in the plot, and the box of its marks there.
+import type { Mark, Run, Scene } from "../scene";
+
+/** A box in pixels of the plot. */
+export interface Area {
+	left: number;
+	top: number;
+	right: number;
+	bottom: number;
+}
+
+// A point of a line, as a box this many pixels wide, so the tooltip keeps clear of its marker.
+const POINT_SIZE = 8;
+
+const shows = (mark: Mark): boolean => mark.opacity > 0 && !mark.into && mark.source?.series !== undefined;
+
+// The lines and areas whose rows are the rows of the table, not groups of rows as on a large table.
+const runsOf = (scene: Scene, rows: number): Run[] => scene.marks.filter((mark): mark is Run => mark.kind === "run" && shows(mark) && mark.xs.length === rows);
+
+/** The boxes in the plot of the marks of each row that can be seen: its columns or bars, and its points on each line. */
+const areasOf = (scene: Scene, rows: number): Map<number, Area[]> => {
+	const areas = new Map<number, Area[]>();
+
+	const add = (row: number, area: Area) => {
+		const known = areas.get(row) ?? [];
+		known.push(area);
+		areas.set(row, known);
+	};
+
+	for (const mark of scene.marks) {
+		if (mark.kind !== "box" || !shows(mark) || mark.source?.row === undefined) continue;
+		add(mark.source.row, { left: mark.x, top: mark.y, right: mark.x + mark.width, bottom: mark.y + mark.height });
+	}
+
+	for (const run of runsOf(scene, rows)) {
+		for (const [row, x] of run.xs.entries()) {
+			if (run.gaps[row]) continue;
+			const y = run.tops[row];
+			add(row, { left: x - POINT_SIZE / 2, top: y - POINT_SIZE / 2, right: x + POINT_SIZE / 2, bottom: y + POINT_SIZE / 2 });
+		}
+	}
+
+	return areas;
+};
+
+const union = (areas: Area[]): Area => ({
+	left: Math.min(...areas.map((area) => area.left)),
+	top: Math.min(...areas.map((area) => area.top)),
+	right: Math.max(...areas.map((area) => area.right)),
+	bottom: Math.max(...areas.map((area) => area.bottom)),
+});
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+
+/** For each row that shows, the box around its marks. */
+export const rowAreas = (scene: Scene, rows: number): Map<number, Area> => new Map([...areasOf(scene, rows)].map(([row, areas]) => [row, union(areas)]));
+
+/**
+ * The row nearest to (x, y) along the names, such as across a column chart and down a bar chart; null outside the plot.
+ * `across`: the values go across, so the rows are one under the other.
+ */
+export const rowAt = (areas: Map<number, Area>, scene: Scene, x: number, y: number, across: boolean): number | null => {
+	const plot = scene.plot ?? { left: 0, top: 0, right: scene.width, bottom: scene.height };
+	if (x < plot.left || x > plot.right || y < plot.top || y > plot.bottom) return null;
+
+	const along = across ? y : x;
+	let nearest: number | null = null;
+	let distance = Number.POSITIVE_INFINITY;
+
+	for (const [row, area] of areas) {
+		const middle = across ? (area.top + area.bottom) / 2 : (area.left + area.right) / 2;
+		const away = Math.abs(middle - along);
+
+		if (away < distance) {
+			distance = away;
+			nearest = row;
+		}
+	}
+
+	return nearest;
+};
+
+/** The series and height of each line and area that shows at `row`, from the top down, such as for the line across of a crosshair. */
+export const heightsAt = (scene: Scene, rows: number, row: number): [number, number][] =>
+	[...new Map(runsOf(scene, rows).flatMap((run): [number, number][] => (run.gaps[row] ? [] : [[run.source?.series ?? 0, run.tops[row]]])))].sort(
+		(one, other) => one[1] - other[1]
+	);
+
+/** The rows that show, in their order along the names. */
+export const rowOrder = (areas: Map<number, Area>, across: boolean): number[] => {
+	const middle = (area: Area) => (across ? area.top + area.bottom : area.left + area.right);
+	return [...areas].sort((one, other) => middle(one[1]) - middle(other[1])).map(([row]) => row);
+};

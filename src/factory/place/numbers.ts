@@ -164,6 +164,18 @@ export const placeNumbers = (scene: Scene, ask: PlaceAsk): Scene => {
 	// A number with a choice does not cross a line with its digits, which leave out the room of the line height.
 	const digitsOf = (text: Text, place: Place): Box => boxAt(place.x, place.y, ask.widthOf(text), ask.line * DIGITS);
 
+	// The points of the lines that show, by series, so a number does not go past the point of another series in its row.
+	const points = scene.marks.flatMap((mark): [string, number, number][] =>
+		mark.kind === "run" && mark.opacity > 0 && mark.source?.series !== undefined ? mark.xs.flatMap((x, row) => (mark.gaps[row] ? [] : [[String(mark.source?.series), x, mark.tops[row]]])) : []
+	);
+
+	// Such as 66 above the point of a 70 at the same row: it would read as the number of the higher point.
+	const passes = (text: Text, place: Place): boolean => {
+		const [x, y] = place.anchor ?? text.anchor ?? [place.x, place.y];
+		const own = seriesOf(text);
+		return points.some(([series, px, py]) => series !== own && Math.abs(px - x) < 0.5 && (py - y) * (place.y - y) > 0 && Math.abs(py - y) < Math.abs(place.y - y));
+	};
+
 	const candidateOf = (text: Text, place: Place): Box => {
 		if (!text.places) return boxAt(place.x, place.y, ask.widthOf(text) + (text.importance === undefined ? 0 : SMALL_GAP), ask.line);
 		const lines = ask.lines ?? [];
@@ -171,7 +183,7 @@ export const placeNumbers = (scene: Scene, ask: PlaceAsk): Scene => {
 		const crosses = place.overLine ? stretchesOf(digits, lines) > 1 : crossesLines(digits, lines, Number(seriesOf(text)));
 
 		// Moved to the side, it keeps more room from other numbers across, so it does not read as one of them, and its digits may come close to its point.
-		if (crosses || !between(boxOf(text, place))) return NOWHERE;
+		if (crosses || passes(text, place) || !between(boxOf(text, place))) return NOWHERE;
 		return place.aside ? boxAt(place.x, place.y, ask.widthOf(text) + ask.line, ask.line * DIGITS) : boxAt(place.x, place.y, ask.widthOf(text) + GAP, ask.line);
 	};
 

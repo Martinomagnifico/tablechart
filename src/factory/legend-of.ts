@@ -13,6 +13,16 @@ export interface LegendChoice {
 	place: "below" | "top" | "inside";
 }
 
+/** The sample of each series, as in a legend or a tooltip: a box, or a line with its point and dashes. */
+export const samplesOf = (figure: HTMLElement, data: Data, type: FactoryType, pick: Pick, config: Config): Sample[] => {
+	// A line over columns has a line as its sample too, with its marker counted among the lines.
+	const lines = type.lines === "line" ? data.series : data.series.filter((one) => one.chart === "line");
+
+	// A step line has no points, and neither has a line without values.
+	const bare = shapeOf(figure, config) === "step" || (pick.mode === "set" && !pick.keys.length && !data.pinned?.includes(true));
+	return data.series.map((one): Sample => (lines.includes(one) ? { ...markerOf(lines, lines.indexOf(one)), ...(bare ? { shape: "none" as const } : {}), line: one.line } : "box"));
+};
+
 /**
  * A legend for more than one series, unless `data-chart-legend="false"`; with `toggle`, its names turn series off and on.
  * As in the published library, lines and areas without `data-chart-legend` have their names at the ends of the lines instead.
@@ -26,11 +36,7 @@ export const legendOf = (figure: HTMLElement, data: Data, type: FactoryType, two
 	// Lines and areas have their names at the ends of the lines, unless a legend is asked for or they have two axes.
 	if (type.lines && asked === null && !twoAxes) return null;
 
-	// A line over columns has a line as its sample too, with its marker counted among the lines.
-	const lines = type.lines === "line" ? data.series : data.series.filter((one) => one.chart === "line");
-	// A step line has no points, and neither has a line without values.
-	const bare = shapeOf(figure, config) === "step" || (pick.mode === "set" && !pick.keys.length && !data.pinned?.includes(true));
-	const samples = data.series.map((one): Sample => (lines.includes(one) ? { ...markerOf(lines, lines.indexOf(one)), ...(bare ? { shape: "none" as const } : {}), line: one.line } : "box"));
+	const samples = samplesOf(figure, data, type, pick, config);
 	const placeAsked = (figure.getAttribute("data-chart-legend-place") ?? config.legendPlace)?.trim();
 	const place = placeAsked === "top" || placeAsked === "inside" ? placeAsked : "below";
 	return { toggles: asked === "toggle", samples, place };

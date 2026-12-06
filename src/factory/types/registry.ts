@@ -1,6 +1,7 @@
 // The chart types of the factory: each turns the data into a scene. Columns, bars, lines and areas are added as a user's type would be.
 import type { Ask, Data } from "../data";
 import type { Scene } from "../scene";
+import type { TipLine } from "../interaction/tip-content";
 
 export interface FactoryType {
 	/** The scene of one state of the chart; `layer` is where text is measured. */
@@ -20,6 +21,9 @@ export interface FactoryType {
 
 	/** A series with `data-axis="right"` has a value axis of its own. */
 	twoAxes?: boolean;
+
+	/** The lines of the tooltip of a row, from those it would have: a value per series that shows, and the total of a stack. */
+	tooltip?: (data: Data, row: number, lines: TipLine[]) => TipLine[];
 }
 
 const types = new Map<string, FactoryType>();

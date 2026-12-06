@@ -42,6 +42,51 @@ export const textSize = (layer: Element, className: string): number => Number.pa
 /** The height of a line of text of `className`. */
 export const textHeight = (layer: Element, className: string): number => textSize(layer, className) * 1.25;
 
+// The radius of the inside of a "0" per font, as a share of the font size.
+const counters = new Map<string, number>();
+
+// Large enough that a share of the size is exact to a tenth of a pixel on a number.
+const PROBE_SIZE = 200;
+
+const counterIn = (font: string): number => {
+	const canvas = document.createElement("canvas");
+	canvas.width = PROBE_SIZE;
+	canvas.height = 2 * PROBE_SIZE;
+	const drawing = canvas.getContext("2d", { willReadFrequently: true });
+	if (!drawing) return 0;
+
+	drawing.font = font;
+	drawing.fillText("0", 0, PROBE_SIZE);
+	const middle = Math.round(PROBE_SIZE - drawing.measureText("0").actualBoundingBoxAscent / 2);
+	const row = drawing.getImageData(0, middle, PROBE_SIZE, 1).data;
+	const inked = (pixel: number) => row[4 * pixel + 3] >= 128;
+
+	// Across the middle: past the first stroke, then the empty inside up to the second stroke.
+	let pixel = 0;
+	while (pixel < PROBE_SIZE && !inked(pixel)) pixel++;
+	while (pixel < PROBE_SIZE && inked(pixel)) pixel++;
+	const start = pixel;
+	while (pixel < PROBE_SIZE && !inked(pixel)) pixel++;
+	return pixel < PROBE_SIZE ? (pixel - start) / 2 / PROBE_SIZE : 0;
+};
+
+/** How far the middle of a "0" of `className` is from its ink, in em, so a halo of that width fills it. */
+export const counterOf = (layer: Element, className: string): number => {
+	const style = getComputedStyle(probeOf(layer, className));
+
+	// A chart that is no longer in the page has no font.
+	if (!style.fontFamily) return 0;
+	const font = `${style.fontStyle} ${style.fontWeight} ${PROBE_SIZE}px ${style.fontFamily}`;
+	const known = counters.get(font);
+	if (known !== undefined) return known;
+
+	const radius = counterIn(font);
+
+	// A font that is still loading is measured again later.
+	if (document.fonts.check(font, "0")) counters.set(font, radius);
+	return radius;
+};
+
 // Widths measured before, by font and text: a layout measures the same names again on every resize and toggle.
 const widths = new Map<string, number>();
 

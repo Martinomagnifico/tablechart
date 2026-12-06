@@ -34,7 +34,7 @@ const pointOf = (marker: Marker): string => {
 };
 
 /** A line with its point, the point filled or open, as on the chart. */
-const lineSample = (marker: Marker & { line?: string | null }): SVGSVGElement => {
+export const lineSample = (marker: Marker & { line?: string | null }): SVGSVGElement => {
 	const svg = document.createElementNS(SVG, "svg");
 	svg.setAttribute("class", "tablechart-sample");
 	svg.setAttribute("viewBox", "0 0 36 12");

@@ -10,13 +10,18 @@ export interface Mover {
 	/** Ends a move at once, such as for printing. */
 	finish: () => void;
 
-	/** The scene on the screen now. */
+	/** The scene on the screen now, and the one a move goes to. */
 	shown: () => Scene | null;
+	goal: () => Scene | null;
+
+	/** Whether a move runs. */
+	moving: () => boolean;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------
 
-export const mover = (paint: (scene: Scene) => void): Mover => {
+/** `settled` is called when a move has arrived, such as for a tooltip that waits for its row. */
+export const mover = (paint: (scene: Scene) => void, settled?: () => void): Mover => {
 	let shown: Scene | null = null;
 	let goal: Scene | null = null;
 	let frame = 0;
@@ -32,12 +37,16 @@ export const mover = (paint: (scene: Scene) => void): Mover => {
 
 	const finish = () => {
 		cancelAnimationFrame(frame);
+		const ran = frame !== 0;
+		frame = 0;
 		began = null;
 		if (goal && goal !== shown) show(goal);
+		if (ran) settled?.();
 	};
 
 	const go = (target: Scene, from: Scene | null = null, timing: Timing | null = null) => {
 		cancelAnimationFrame(frame);
+		frame = 0;
 		goal = target;
 		const start = from ?? shown;
 		if (!timing?.keepClock) began = timing?.since ?? null;
@@ -60,7 +69,9 @@ export const mover = (paint: (scene: Scene) => void): Mover => {
 			const elapsed = (now - began) / timing.duration;
 			if (elapsed >= end) {
 				began = null;
+				frame = 0;
 				show(target);
+				settled?.();
 			} else {
 				show(at(elapsed));
 				frame = requestAnimationFrame(step);
@@ -72,5 +83,5 @@ export const mover = (paint: (scene: Scene) => void): Mover => {
 		frame = requestAnimationFrame(step);
 	};
 
-	return { go, finish, shown: () => shown };
+	return { go, finish, shown: () => shown, goal: () => goal, moving: () => frame !== 0 };
 };

@@ -48,18 +48,18 @@ export const nameChart = (figure: HTMLElement): void => {
 };
 
 /** In a tagged PDF, the name of a figure replaces all in it, also a summary or table; so on paper only the drawing is the picture. */
-export const paperRoles = (figure: HTMLElement, plot: HTMLElement, svg: SVGSVGElement, on: boolean): void => {
+export const paperRoles = (figure: HTMLElement, svg: SVGSVGElement, on: boolean): void => {
 	const name = ["aria-labelledby", "aria-label"].find((attribute) => figure.hasAttribute(attribute));
 	if (!name || (figure.hasAttribute("role") && figure.getAttribute("role") !== "group")) return;
 
 	if (on) {
 		figure.setAttribute("role", "group");
-		plot.removeAttribute("aria-hidden");
+		svg.removeAttribute("aria-hidden");
 		svg.setAttribute("role", "img");
 		svg.setAttribute(name, figure.getAttribute(name) ?? "");
 	} else {
 		figure.removeAttribute("role");
-		plot.setAttribute("aria-hidden", "true");
+		svg.setAttribute("aria-hidden", "true");
 		svg.setAttribute("role", "presentation");
 		svg.removeAttribute(name);
 	}

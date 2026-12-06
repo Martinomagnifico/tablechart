@@ -1,6 +1,6 @@
 // The notes of a figure, read once: each cell with text in a column whose header has `data-note`, and each `data-annotation="note"`.
-import { readTable } from "../../js/build/read-table";
-import { escaped, labelMarkup } from "./label-markup";
+import { noteCell, readTable } from "../../js/build/read-table";
+import { labelMarkup } from "./label-markup";
 
 export interface NoteSpec {
 	/** The row it is at, from 0. */
@@ -18,7 +18,11 @@ const tidy = (text: string | null): string => (text ?? "").trim().replace(/\s+/g
 /** The notes of a figure, those of the table first. */
 export const notesOf = (figure: HTMLElement): NoteSpec[] => {
 	const rows = readTable(figure, false);
-	const inTable = rows.flatMap((row, index): NoteSpec[] => (row.note ? [{ row: index, text: escaped(tidy(row.note)), classes: "" }] : []));
+	const inTable = rows.flatMap((row, index): NoteSpec[] => {
+		const cell = row.note ? noteCell(figure, index) : null;
+		const text = cell ? labelMarkup(cell) : "";
+		return text ? [{ row: index, text, classes: "" }] : [];
+	});
 	const written = Array.from(figure.querySelectorAll<HTMLElement>(':scope > .chart-annotations > [data-annotation="note"]'));
 
 	const asked = written.flatMap((spec): NoteSpec[] => {

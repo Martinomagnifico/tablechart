@@ -71,6 +71,30 @@ figure[data-factory] {
 	}
 }
 
+/* Until a chart is rendered, it keeps about the room it will take, so the page does not move when it comes, as published. A padding in
+   percent, not `aspect-ratio`, which with a minimum height also gives a minimum width. */
+@media (scripting: enabled) {
+	[data-factory]:where(:not(:has(> .tablechart-plot)))::after {
+		content: "";
+		display: block;
+		height: 0;
+		padding-top: var(--tablechart-height, max(var(--tablechart-min-height, 200px), min(calc(var(--_room, var(--_waiting-room, 0.38)) * 100%), var(--tablechart-max-height, 100000px))));
+
+		/* And a line for the names under the plot. */
+		padding-bottom: 1.5em;
+	}
+
+	/* And one line of a legend, where the HTML shows there will be one. */
+	[data-factory]:where(:has(thead tr > :nth-child(3))):where([data-chart-legend]:not([data-chart-legend="false"]), :not([data-chart-legend]):is([data-factory="column"], [data-factory="bar"], :has(thead [data-axis="right"]))):where(:not(:has(> .tablechart-plot)))::after {
+		padding-bottom: calc(1.5em + var(--tablechart-legend-gap, 1em) + var(--tablechart-name-size, 0.95em) * var(--tablechart-line-height, 1.25));
+	}
+}
+
+/* Bars are higher, as their layout is (SIDEWAYS_ASPECT in frame.ts). */
+[data-factory="bar"] {
+	--_waiting-room: 0.5;
+}
+
 .tablechart-plot {
 	position: relative;
 }
@@ -158,7 +182,7 @@ figure[data-factory][data-series-range] :is(:where(.tablechart-plot, .tablechart
 
 /* A number on a pattern gets an edge in the colour of its part, so the pattern stops around its digits. */
 .tablechart-value[data-on-pattern] {
-	-webkit-text-stroke: calc(2 * var(--tablechart-halo-width, 2px)) var(--_color);
+	-webkit-text-stroke: calc(2 * var(--tablechart-halo-width, var(--_text-halo))) var(--_color);
 	paint-order: stroke fill;
 	stroke-linejoin: round;
 }
@@ -401,8 +425,18 @@ figure[data-factory][data-series-range] :is(:where(.tablechart-plot, .tablechart
 	);
 }
 
+/* A halo that fills the inside of a "0" (`--_counter`, in em, per font), so a line through the number does not show there. */
+.tablechart-value {
+	--_text-halo: max(2px, var(--_counter, 0px) + 0.25px);
+}
+
+/* Inside a part or on a pattern, the plain halo: a wider one in the colour of the part looks heavy. */
+.tablechart-value:is([data-place="inside"], [data-on-pattern]) {
+	--_text-halo: 2px;
+}
+
 .tablechart-value[style*="--_halo"] {
-	-webkit-text-stroke: calc(2 * var(--tablechart-halo-width, 2px)) color-mix(in oklab, var(--_backdrop) calc(var(--_halo) * 100%), transparent);
+	-webkit-text-stroke: calc(2 * var(--tablechart-halo-width, var(--_text-halo))) color-mix(in oklab, var(--_backdrop) calc(var(--_halo) * 100%), transparent);
 	paint-order: stroke fill;
 	stroke-linejoin: round;
 }
@@ -736,4 +770,164 @@ figure[data-factory] {
 		clip-path: none;
 		margin-top: var(--tablechart-summary-gap, 1.5em);
 	}
+}
+
+/* A drag over the chart for its tooltip starts no selection, and a long press on a phone shows no menu. */
+.tablechart-plot[data-hover] {
+	cursor: default;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-touch-callout: none;
+}
+
+/* A plot in the tab order, for its rows by keyboard: a ring only for focus by the keyboard, as on the legend. */
+.tablechart-plot[tabindex]:focus-visible {
+	outline: var(--tablechart-plot-focus-width, var(--tablechart-legend-focus-width, 2px)) solid var(--tablechart-plot-focus-color, var(--tablechart-legend-focus-color, currentColor));
+	outline-offset: var(--tablechart-plot-focus-offset, var(--tablechart-legend-focus-offset, 2px));
+}
+
+.tablechart-plot[tabindex]:focus:not(:focus-visible) {
+	outline: none;
+}
+
+/* One tooltip for the page, a child of body by default, so no parent clips it. Its variables are copied from the chart it is for. */
+.tablechart-tooltip {
+	position: fixed;
+	pointer-events: auto;
+	text-align: start;
+	z-index: 1000;
+	top: 0;
+	left: 0;
+	box-sizing: border-box;
+	min-width: 7em;
+	max-width: min(18em, calc(100vw - 16px));
+	padding: var(--tablechart-tooltip-padding, 0.45em 0.7em);
+	border: var(--tablechart-tooltip-border, 1px solid color-mix(in oklab, currentColor 28%, transparent));
+	border-radius: var(--tablechart-tooltip-radius, 0.4em);
+	background: var(--tablechart-tooltip-surface, light-dark(#fff, var(--tablechart-surface, var(--_surface, Canvas))));
+	color: var(--tablechart-tooltip-color, var(--_color, CanvasText));
+	box-shadow: var(--tablechart-tooltip-shadow, 0 1px 3px light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.4)), 0 6px 18px light-dark(rgb(0 0 0 / 0.18), rgb(0 0 0 / 0.6)));
+	line-height: 1.35;
+}
+
+.tablechart-tooltip[hidden] {
+	display: none;
+}
+
+.tablechart-tooltip[data-leaving] {
+	opacity: 0;
+	transition: opacity 0.3s ease;
+}
+
+.tablechart-tooltip-title {
+	font-weight: 600;
+}
+
+/* A name and its value on one line; only a long name wraps, never the value. */
+.tablechart-tooltip-line {
+	display: flex;
+	align-items: baseline;
+	gap: 0.45em;
+}
+
+.tablechart-tooltip-name,
+.tablechart-tooltip-title {
+	min-width: 0;
+}
+
+.tablechart-tooltip-note {
+	margin-top: 0.3em;
+	max-width: 16em;
+	font-style: italic;
+}
+
+.tablechart-tooltip-value {
+	flex: none;
+	margin-left: auto;
+	padding-left: 1em;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+
+/* The sample of the legend: a square, or a line with its point. */
+.tablechart-tooltip-key {
+	flex: none;
+	align-self: center;
+	display: flex;
+}
+
+.tablechart-tooltip-key[data-key="line"] {
+	width: auto;
+	height: auto;
+	border-radius: 0;
+	background: none;
+}
+
+.tablechart-tooltip-key[data-key="box"] {
+	width: 0.7em;
+	height: 0.7em;
+	border-radius: 0.15em;
+	background: var(--_square, none) center / 100% 100%, var(--_color);
+	box-shadow: inset 0 0 0 var(--tablechart-bar-border-width, var(--tablechart-bar-edge-width, 1px)) var(--_edge, transparent);
+}
+
+/* A square turned a quarter, with the tooltip's own background and border; `place` sets its left. */
+.tablechart-tooltip-arrow {
+	position: absolute;
+	width: 0.6em;
+	height: 0.6em;
+	border: inherit;
+	background: inherit;
+	transform: translate(-50%, -50%) rotate(45deg);
+}
+
+[data-side="top"] > .tablechart-tooltip-arrow {
+	top: 100%;
+	border-top-color: transparent;
+	border-left-color: transparent;
+}
+
+[data-side="bottom"] > .tablechart-tooltip-arrow {
+	top: 0;
+	border-right-color: transparent;
+	border-bottom-color: transparent;
+}
+
+@media print {
+	.tablechart-tooltip {
+		display: none;
+	}
+}
+
+/* The crosshair of `tooltip: "crosshair"`: a thin line down through the row pointed at, a dot on each line, the values at the side. */
+.tablechart-crosshair-line {
+	stroke: var(--tablechart-crosshair-color, color-mix(in oklab, currentColor 55%, transparent));
+	stroke-width: var(--tablechart-crosshair-width, 1px);
+	pointer-events: none;
+}
+
+.tablechart-crosshair-point {
+	pointer-events: none;
+}
+
+.tablechart-crosshair-value,
+.tablechart-crosshair-name {
+	padding: var(--tablechart-crosshair-padding, 0.1em 0.25em);
+	border-radius: var(--tablechart-crosshair-radius, 0.25em);
+	border: var(--tablechart-crosshair-border, 1px solid var(--_backdrop));
+	z-index: 1;
+}
+
+/* In the colour of its line, with text that has enough contrast on it; as big as the numbers of the axis. */
+.tablechart-crosshair-value {
+	background: var(--_color);
+	color: var(--_ink);
+	font-size: var(--tablechart-crosshair-size, var(--tablechart-axis-size, var(--tablechart-name-size, 0.95em)));
+}
+
+/* The name of the row, under the line, over the names of the chart; as big as those names. */
+.tablechart-crosshair-name {
+	background: var(--tablechart-crosshair-name-surface, var(--_text));
+	color: var(--tablechart-crosshair-name-color, var(--_backdrop));
+	font-size: var(--tablechart-crosshair-size, var(--tablechart-name-size, 0.95em));
 }

@@ -9,7 +9,7 @@ import { notesLast } from "./engine/notes-last";
 import { sweepOf } from "./engine/sweep";
 import { makeLegend, markLegend, renameLegend } from "./legend";
 import { followTexts } from "./translation";
-import { legendOf } from "./legend-of";
+import { legendOf, samplesOf } from "./legend-of";
 import { lineSeriesOf, withLooks } from "./mixed";
 import { insidePlacer, type Placer } from "./legend-inside";
 import { paint } from "./render/draw";
@@ -36,7 +36,11 @@ import { notesOf } from "./annotations/note-specs";
 import { noteRoomOf, withNotes } from "./annotations/notes";
 import { referenceSide } from "./annotations/side";
 import { type Colours, markLegendEdges, measureColours, sameColours } from "./chart-colours";
-import { axisOf, labelsOf, rightSeriesOf, still, valueAlignOf } from "./chart-settings";
+import { counterOf } from "./measure";
+import { axisOf, labelsOf, rightSeriesOf, still, tooltipOf, valueAlignOf } from "./chart-settings";
+import type { Pointing } from "./interaction/attach";
+import { attachTooltip } from "./interaction/pointing";
+import { releaseTip } from "./interaction/tip";
 import { startChecks } from "./checks/run";
 import { snapOf } from "./snap";
 import { paintPatterns, patternId, patternsOf } from "./patterns";
@@ -124,8 +128,9 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 	const layer = document.createElement("div");
 	layer.className = "tablechart-values";
 	plot.append(svg, layer);
-	// Screen readers read the table, so the plot does not repeat its numbers.
-	plot.setAttribute("aria-hidden", "true");
+	// Screen readers read the table, so the drawing and its texts do not repeat its numbers; a legend inside the plot stays.
+	svg.setAttribute("aria-hidden", "true");
+	layer.setAttribute("aria-hidden", "true");
 	svg.setAttribute("role", "presentation");
 	showTable(figure, table, config);
 	figure.style.setProperty("--_series-count", String(data.series.length));
@@ -264,6 +269,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 
 	const sceneOf = (empty = false, search = false): Scene => {
 		agree();
+		figure.style.setProperty("--_counter", `${counterOf(layer, "tablechart-value").toFixed(4)}em`);
 		const partly = !empty && !isWhole();
 		const base = { ...ask(empty), whole: partly ? wholeScene() : null };
 		// The side of the labels as with every series on, so a toggle does not move them, or the legend under them.
@@ -284,7 +290,9 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 	};
 
 	const canvas = { svg, layer };
-	const move = mover((scene) => paint(canvas, scene));
+	// A tooltip that waits for its row shows once a move has ended.
+	let pointing: Pointing | null = null;
+	const move = mover((scene) => paint(canvas, scene), () => pointing?.settled());
 
 	// The build that runs: when it began and when it ends, by `performance.now()`. Any other move ends it.
 	let building: { began: number; ends: number } | null = null;
@@ -427,6 +435,25 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 		go(timed, stepStart(move.shown(), timed, staggered || grows), timing(timed, time));
 	});
 
+	// Pointing at a row or tapping it shows its values: in a tooltip, or on a line or area chart in a crosshair.
+	pointing = attachTooltip({
+		figure,
+		plot,
+		layer,
+		config,
+		tooltip: tooltipOf(figure, config),
+		data,
+		move,
+		lines: !!type.lines,
+		across: () => type.boxes === "bar",
+		off,
+		stacked,
+		waiting: waitingCells,
+		keys: () => ({ layer, samples: samplesOf(figure, data, type, pick, config), edges: colours.edges, edged, legend: legend || null }),
+		inks: () => colours.plainInks,
+		own: () => type.tooltip,
+	});
+
 	// A chart scaled on the screen, such as a slide deck going fullscreen, puts its columns or bars on whole pixels again, at once.
 	let scale = snapOf(svg)?.scale;
 
@@ -453,7 +480,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 		},
 		print: (on) => {
 			stepper?.printing(on);
-			paperRoles(figure, plot, svg, on);
+			paperRoles(figure, svg, on);
 
 			// Also a chart that was not in view yet, which waits again after. A chart from a wide window is rendered for the paper, at
 			// most 700px wide, as in the published library; its plot keeps that width until the page is printed.
@@ -577,6 +604,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 		destroy: () => {
 			watching.stop();
 			stopTexts();
+			releaseTip(figure);
 			replays.delete(figure);
 			leave(figure);
 		},
