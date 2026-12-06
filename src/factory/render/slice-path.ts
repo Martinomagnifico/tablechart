@@ -1,0 +1,125 @@
+// A slice of a ring or pie as one path: its sides parallel to the gap next to them, and rounded corners, so it needs no mask.
+import { arcPath } from "./paths";
+
+export interface SliceShape {
+	cx: number;
+	cy: number;
+	inner: number;
+	outer: number;
+
+	/** Angles in radians, clockwise from the top. */
+	start: number;
+	span: number;
+
+	/** The width of the gap between two slices, and the radius of the corners, in pixels. */
+	gap?: number;
+	corner?: number;
+}
+
+type Spot = [number, number];
+
+const TURN = 2 * Math.PI;
+
+const short = (value: number): string => String(Math.round(value * 100) / 100);
+
+const spot = ([x, y]: Spot): string => `${short(x)},${short(y)}`;
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+
+/** One side of a slice: a line `half` away from the line out from the middle at `angle`, on the side `side` (1 after it, -1 before). */
+interface Side {
+	angle: number;
+	side: 1 | -1;
+}
+
+/** A spot `along` the line out from the middle at the angle of a side, and `across` it towards the slice. */
+const sideSpot = (cx: number, cy: number, { angle, side }: Side, along: number, across: number): Spot => [
+	cx + Math.sin(angle) * along + Math.cos(angle) * across * side,
+	cy - Math.cos(angle) * along + Math.sin(angle) * across * side,
+];
+
+/** Whether the arc from `from` to `to` round `centre` goes clockwise on the screen. */
+const clockwise = (centre: Spot, from: Spot, to: Spot): boolean =>
+	(from[0] - centre[0]) * (to[1] - centre[1]) - (from[1] - centre[1]) * (to[0] - centre[0]) > 0;
+
+/** Where a side meets a circle through a corner: its spot on the side, on the circle, and its middle; null if they do not meet. */
+const cornerOf = (cx: number, cy: number, side: Side, half: number, radius: number, round: number, outside: boolean): [Spot, Spot, Spot] | null => {
+	const reach = outside ? radius - round : radius + round;
+	const along = Math.sqrt(reach ** 2 - (half + round) ** 2);
+	if (!(along > 0)) return null;
+	const middle = sideSpot(cx, cy, side, along, half + round);
+	const onCircle: Spot = [cx + ((middle[0] - cx) * radius) / reach, cy + ((middle[1] - cy) * radius) / reach];
+	return [sideSpot(cx, cy, side, along, half), onCircle, middle];
+};
+
+const angleOf = (cx: number, cy: number, [x, y]: Spot): number => Math.atan2(x - cx, cy - y);
+
+/** The turn from `from` to `to`, clockwise; a hair back, as where two corners meet, is none. */
+const turnOf = (from: number, to: number): number => {
+	const turn = (((to - from) % TURN) + TURN) % TURN;
+	return turn > TURN - 1e-6 ? 0 : turn;
+};
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+
+/** Along a circle from one spot to the next, clockwise or back; the long way round if the turn is over half. */
+const along = (radius: number, to: Spot, turn: number, forward: boolean): string =>
+	`A${short(radius)},${short(radius)} 0 ${turn > Math.PI ? 1 : 0} ${forward ? 1 : 0} ${spot(to)}`;
+
+const round = (radius: number, centre: Spot, from: Spot, to: Spot): string =>
+	radius > 0 ? `A${short(radius)},${short(radius)} 0 0 ${clockwise(centre, from, to) ? 1 : 0} ${spot(to)}` : "";
+
+/** The inner end of a slice that is too narrow for its inner edge: where its two sides meet, or near the middle on a large slice. */
+const innerEnd = (cx: number, cy: number, first: Side, last: Side, half: number, span: number): Spot[] => {
+	if (span < Math.PI) {
+		const middle = first.angle + span / 2;
+		const reach = half / Math.sin(span / 2);
+		return [[cx + Math.sin(middle) * reach, cy - Math.cos(middle) * reach]];
+	}
+
+	return [sideSpot(cx, cy, last, 0, half), sideSpot(cx, cy, first, 0, half)];
+};
+
+/** The path of a slice; empty if it has no span, or is too narrow to show beside its gaps. */
+export const slicePath = (shape: SliceShape): string => {
+	const { cx, cy, inner, outer, start, span } = shape;
+	const half = (shape.gap ?? 0) / 2;
+	if (span <= 0) return "";
+	if (span >= TURN - 1e-6 || (!half && !shape.corner)) return arcPath(shape);
+
+	const first: Side = { angle: start, side: 1 };
+	const last: Side = { angle: start + span, side: -1 };
+
+	// As round as asked, inside as much smaller as the ring is; no more than half the ring is thick, or than lets the two corners of an edge meet.
+	const spread = Math.sin(Math.min(span / 2, Math.PI / 2));
+	const outerMost = (outer * spread - half) / (1 + spread);
+	const innerMost = inner > half && spread < 1 ? (inner * spread - half) / (1 - spread) : Number.POSITIVE_INFINITY;
+	const asked = shape.corner ?? 0;
+	const corner = Math.max(0, Math.min(asked, (outer - inner) / 2, outerMost));
+	const innerCorner = Math.max(0, Math.min((asked * inner) / outer, (outer - inner) / 2, innerMost));
+
+	// Where the sides meet the outer edge; a slice too narrow there has no path.
+	const outerFirst = cornerOf(cx, cy, first, half, outer, corner, true);
+	const outerLast = cornerOf(cx, cy, last, half, outer, corner, true);
+	if (!outerFirst || !outerLast) return "";
+	const outerTurn = turnOf(angleOf(cx, cy, outerFirst[1]), angleOf(cx, cy, outerLast[1]));
+	if (outerTurn > span) return "";
+
+	let path = `M${spot(outerFirst[1])}${along(outer, outerLast[1], outerTurn, true)}${round(corner, outerLast[2], outerLast[1], outerLast[0])}`;
+
+	// The inner edge, if the slice is wide enough there; else the point where its sides meet.
+	const innerLast = inner > half ? cornerOf(cx, cy, last, half, inner, innerCorner, false) : null;
+	const innerFirst = inner > half ? cornerOf(cx, cy, first, half, inner, innerCorner, false) : null;
+	const innerTurn = innerLast && innerFirst ? turnOf(angleOf(cx, cy, innerFirst[1]), angleOf(cx, cy, innerLast[1])) : Number.POSITIVE_INFINITY;
+
+	if (innerLast && innerFirst && innerTurn <= span) {
+		path += `L${spot(innerLast[0])}${round(innerCorner, innerLast[2], innerLast[0], innerLast[1])}${along(inner, innerFirst[1], innerTurn, false)}`;
+		path += `${round(innerCorner, innerFirst[2], innerFirst[1], innerFirst[0])}`;
+	} else {
+		const ends = innerEnd(cx, cy, first, last, half, span);
+		if (span < Math.PI && Math.hypot(ends[0][0] - cx, ends[0][1] - cy) >= outer - corner) return "";
+		path += ends.map((one) => `L${spot(one)}`).join("");
+	}
+
+	return `${path}L${spot(outerFirst[0])}${round(corner, outerFirst[2], outerFirst[0], outerFirst[1])}Z`;
+};

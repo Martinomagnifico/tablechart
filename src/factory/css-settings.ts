@@ -29,16 +29,26 @@ export interface CssSettings {
 
 	/** Between a legend inside the plot and the edges of the chart (`--tablechart-legend-inset`). */
 	legendInset: number;
+
+	/** The gap between slices, for a ring 500px wide (`--tablechart-slice-gap`), and their corners (`--tablechart-slice-radius`). */
+	sliceGap: number;
+	sliceRadius: number;
 }
 
 /** The settings without a page, such as in the tests: the defaults of factory.css. */
-export const PLAIN_CSS: CssSettings = { heights: [200, Number.POSITIVE_INFINITY], nameMax: { share: 0.4 }, pointRadius: 3, barMax: 60, stackGap: 1, barRadius: 0, legendInset: 8 };
+export const PLAIN_CSS: CssSettings = { heights: [200, Number.POSITIVE_INFINITY], nameMax: { share: 0.4 }, pointRadius: 3, barMax: 60, stackGap: 1, barRadius: 0, legendInset: 8, sliceGap: 4, sliceRadius: 0 };
 
 const nameMaxOf = (figure: HTMLElement): CssSettings["nameMax"] => {
 	const asked = getComputedStyle(figure).getPropertyValue("--tablechart-name-max").trim();
 	if (/^\d+(\.\d+)?%$/.test(asked)) return { share: Number.parseFloat(asked) / 100 };
 	const pixels = asked ? cssLength(figure, 1, "--tablechart-name-max", "40%") : null;
 	return pixels === null ? PLAIN_CSS.nameMax : { pixels };
+};
+
+// A number without a unit, as in the published library; 0 for no gaps.
+const sliceGapOf = (figure: HTMLElement): number => {
+	const asked = getComputedStyle(figure).getPropertyValue("--tablechart-slice-gap").trim();
+	return asked ? Number.parseFloat(asked) || 0 : PLAIN_CSS.sliceGap;
 };
 
 export const cssSettingsOf = (figure: HTMLElement): CssSettings => ({
@@ -51,4 +61,6 @@ export const cssSettingsOf = (figure: HTMLElement): CssSettings => ({
 	stackGap: cssLength(figure, 1, "--tablechart-stack-gap", "1px") || 0,
 	barRadius: cornerOf(figure, 1, "--tablechart-bar-radius"),
 	legendInset: cssLength(figure, 1, "--tablechart-legend-inset", "8px") ?? 8,
+	sliceGap: sliceGapOf(figure),
+	sliceRadius: cornerOf(figure, 1, "--tablechart-slice-radius"),
 });

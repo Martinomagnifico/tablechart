@@ -123,6 +123,10 @@ export interface Segment extends Base {
 
 	/** A cut through a bar or an axis line, from (x1, y1) to (x2, y2), with `gap` between its two edges; `band` is the gap itself. */
 	cut?: Cut;
+
+	/** The middle it turns around when it moves, such as the leader of a slice round its ring, and its angle there, as on a text. */
+	around?: [number, number];
+	angle?: number;
 }
 
 export interface Cut {
@@ -154,7 +158,11 @@ export interface Arc extends Base {
 	inner: number;
 	outer: number;
 	start: number;
-	length: number;
+	span: number;
+
+	/** The width of the gap at each side, and the radius of its corners, in pixels. */
+	gap?: number;
+	corner?: number;
 }
 
 /** A number, a name or a label, centred on its place. */
@@ -166,6 +174,9 @@ export interface Text extends Base {
 
 	/** The middle it turns around when it moves, such as the middle of a ring, so it goes round rather than across. */
 	around?: [number, number];
+
+	/** Its angle round that middle, clockwise from the top, so it turns as its slice does rather than the short way. */
+	angle?: number;
 
 	/** A share of its font size, for texts that get smaller together to fit. */
 	fit?: number;

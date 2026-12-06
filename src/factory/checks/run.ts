@@ -16,7 +16,7 @@ export interface RunAsk {
 
 	/** Columns or bars, and which of them; the series that are lines over columns. */
 	boxes: boolean;
-	shape: "column" | "bar";
+	shape: "column" | "bar" | "slice";
 	lines: ReadonlySet<number>;
 	stacked: boolean;
 	edges?: EdgeInks;
@@ -33,7 +33,7 @@ export const startChecks = (figure: HTMLElement, layer: HTMLElement, config: Con
 
 	if (contrast) {
 		const edges = names.map((_name, series) => ask.edges?.inks[series] ?? null);
-		checkContrast(figure, layer, { names, bars: boxes, lines, stacked, edges, patterned });
+		checkContrast(figure, layer, { names, bars: boxes, slices: ask.shape === "slice", lines, stacked, edges, patterned });
 	}
 
 	if (boxes && debug.enabled && checksOn(figure, config, "similarcolours")) checkAlike(figure, layer, names, ask.patterns);

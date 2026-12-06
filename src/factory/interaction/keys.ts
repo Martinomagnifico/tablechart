@@ -20,6 +20,9 @@ export interface KeyChart {
 	/** The rows go down, as on a bar chart; Up and Down move between lines, as on a crosshair. */
 	across: () => boolean;
 	lines: boolean;
+
+	/** The rows are slices, in the order of the table round the ring. */
+	slices: boolean;
 	moving: () => boolean;
 }
 
@@ -40,6 +43,9 @@ export const attachKeys = (chart: KeyChart, view: View): void => {
 
 	sync();
 	if (chart.auto) new MutationObserver(sync).observe(figure, { attributes: true, attributeFilter: ["data-left-out"] });
+
+	// Slices go round the ring in the order of the table; rows along the names.
+	const orderOf = (scene: Scene): number[] => (chart.slices ? [...chart.areas(scene).keys()].sort((one, other) => one - other) : rowOrder(chart.areas(scene), chart.across()));
 
 	// The row the keys are on, and the series of the line across there, which stays on that line from row to row.
 	let current: [number, number | null] | null = null;
@@ -71,7 +77,7 @@ export const attachKeys = (chart: KeyChart, view: View): void => {
 		}
 
 		const across = chart.across();
-		const order = rowOrder(chart.areas(scene), across);
+		const order = orderOf(scene);
 		const at = current ? order.indexOf(current[0]) : -1;
 		const key = event.key;
 		const upDown = key === "ArrowUp" || key === "ArrowDown";
@@ -89,7 +95,7 @@ export const attachKeys = (chart: KeyChart, view: View): void => {
 	plot.addEventListener("focus", () => {
 		if (!plot.matches(":focus-visible")) return;
 		const scene = chart.scene();
-		const first = scene && rowOrder(chart.areas(scene), chart.across())[0];
+		const first = scene && orderOf(scene)[0];
 		if (current) show(...current);
 		else if (first !== null && first !== undefined) show(first);
 	});

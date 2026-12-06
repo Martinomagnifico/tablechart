@@ -35,6 +35,9 @@ export interface Data {
 	/** By row, the text of the column with `data-group`; and whether the series are those groups, with one bar per row. */
 	rowGroups?: string[];
 	grouped?: boolean;
+
+	/** A donut or pie: the row in the table of each slice and its classes, and its total, or null where the slices that are on add up to it. */
+	slices?: { rows: number[]; classes: string[][]; total: { value: number | null; format: Format } };
 }
 
 /** What a layout is asked for: which series are off, and the empty scene that a build starts from. */
@@ -91,6 +94,9 @@ export interface Ask {
 
 	/** Lines and areas rise as a whole (`data-chart-animate="grow"`), at the build and at the step of a series. */
 	grows?: boolean;
+
+	/** How thick a ring is, as a share of its radius (the `ringfill` option). */
+	ringFill?: number;
 
 	/** The scale fits the values, without zero, as on a line chart side by side. */
 	floats: boolean;

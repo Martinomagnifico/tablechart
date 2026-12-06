@@ -40,6 +40,8 @@ const { levelsOf, reachOf } = await vite.ssrLoadModule("/src/factory/data.ts");
 const { stretchesOf } = await vite.ssrLoadModule("/src/factory/place/obstacles.ts");
 const { clearFit } = await vite.ssrLoadModule("/src/factory/place/clear-fit.ts");
 const { runPath, arcPath, widthShown } = await vite.ssrLoadModule("/src/factory/render/paths.ts");
+const { slicePath } = await vite.ssrLoadModule("/src/factory/render/slice-path.ts");
+const { sliceAt } = await vite.ssrLoadModule("/src/factory/interaction/rows.ts");
 const { fitOf, thinNames } = await vite.ssrLoadModule("/src/factory/place/fit.ts");
 const { placeNumbers } = await vite.ssrLoadModule("/src/factory/place/numbers.ts");
 const { turnAt } = await vite.ssrLoadModule("/src/factory/charts/line-marks.ts");
@@ -322,9 +324,9 @@ const tests = {
 		assert.ok(halfway.x < 0 && halfway.y < 0);
 	},
 	"a slice turns and grows": () => {
-		const arc = (start, length) => ({ ...base, kind: "arc", key: "a", cx: 0, cy: 0, inner: 5, outer: 10, start, length });
+		const arc = (start, span) => ({ ...base, kind: "arc", key: "a", cx: 0, cy: 0, inner: 5, outer: 10, start, span });
 		const halfway = blend(arc(0, 1), arc(1, 2), 0.5);
-		assert.deepEqual([halfway.start, halfway.length], [0.5, 1.5]);
+		assert.deepEqual([halfway.start, halfway.span], [0.5, 1.5]);
 	},
 	"a mark is the same, whatever its delay": () => assert.ok(sameMark(box("a", 0, 10), box("a", 0, 10, { delay: 0.3 }))),
 	"a mark with another place is not the same": () => assert.ok(!sameMark(run("a", [0, 1]), run("a", [0, 2]))),
@@ -352,8 +354,18 @@ const tests = {
 	"a straight line goes from point to point": () => assert.equal(runPath(run("a", [1, 2])), "M0,1L10,2"),
 	"a smooth line curves": () => assert.match(runPath(run("a", [1, 5, 2], { smooth: true })), /C/),
 	"an area goes back along its bottom and closes": () => assert.equal(runPath(run("a", [1, 2], { bottoms: [9, 9] })), "M0,1L10,2L10,9L0,9Z"),
-	"a slice without length has no path": () => assert.equal(arcPath({ cx: 0, cy: 0, inner: 5, outer: 10, start: 0, length: 0 }), ""),
-	"a whole ring is two halves": () => assert.equal(arcPath({ cx: 0, cy: 0, inner: 5, outer: 10, start: 0, length: 2 * Math.PI }).split("Z").length - 1, 2),
+	"a slice keeps half the gap from the line it starts at, also near the middle": () => {
+		const xs = [...slicePath({ cx: 0, cy: 0, inner: 0, outer: 100, start: 0, span: Math.PI / 2, gap: 10 }).matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].map((match) => Number(match[1]));
+		assert.ok(xs.every((x) => x >= 5 - 0.01));
+	},
+	"the slice under the pointer is found by its angle, and off the ring there is none": () => {
+		const slice = (series, start, span) => ({ ...base, kind: "arc", key: `slice|${series}`, source: { series, row: 0 }, cx: 0, cy: 0, inner: 50, outer: 100, start, span });
+		const ring = { width: 200, height: 200, marks: [slice(0, 0, Math.PI), slice(1, Math.PI, Math.PI)] };
+		assert.deepEqual([sliceAt(ring, 75, 0), sliceAt(ring, -75, 0), sliceAt(ring, 10, 0)], [0, 1, null]);
+	},
+	"a slice too narrow for its gaps has no path": () => assert.equal(slicePath({ cx: 0, cy: 0, inner: 50, outer: 100, start: 0, span: 0.05, gap: 10 }), ""),
+	"a slice without span has no path": () => assert.equal(arcPath({ cx: 0, cy: 0, inner: 5, outer: 10, start: 0, span: 0 }), ""),
+	"a whole ring is two halves": () => assert.equal(arcPath({ cx: 0, cy: 0, inner: 5, outer: 10, start: 0, span: 2 * Math.PI }).split("Z").length - 1, 2),
 
 	// The stagger.
 	"a stagger delays each row, and a line over them sweeps in as long as the rows take": () => {

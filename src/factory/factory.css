@@ -154,6 +154,44 @@ figure[data-factory][data-series-range] :is(:where(.tablechart-plot, .tablechart
 	--_series-range: color-mix(in oklab, var(--_base) calc(100% - var(--n) / max(var(--_series-count, 2) - 1, 1) * 100%), var(--tablechart-series-color-end));
 }
 
+/* A slice of a donut or pie has the slice colours: each a step lighter, down to a minimum, or steps to an end colour. */
+figure:is([data-factory="donut"], [data-factory="pie"]) {
+	--_min: var(--tablechart-slice-min, 20%);
+	--_fade: var(--tablechart-slice-fade, 15%);
+}
+
+:is([data-factory="donut"], [data-factory="pie"]) :is(:where(.tablechart-plot, .tablechart-legend) [data-series], [style*="--n"]) {
+	--_base: var(--tablechart-slice-color, var(--tablechart-slice-color-start, currentColor));
+}
+
+figure[data-factory][data-series-range]:is([data-factory="donut"], [data-factory="pie"]) :is(:where(.tablechart-plot, .tablechart-legend) [data-series], [style*="--n"]) {
+	--_series-range: color-mix(in oklab, var(--_base) calc(100% - var(--n) / max(var(--_series-count, 2) - 1, 1) * 100%), var(--tablechart-slice-color-end));
+}
+
+.tablechart-slice {
+	fill: var(--_pattern, var(--_color));
+}
+
+/* Under a slice with too little contrast, one edge wider all round. */
+.tablechart-slice-edge {
+	fill: var(--_edge);
+}
+
+/* The short line from a slice to its number. */
+.tablechart-leader {
+	stroke: var(--tablechart-leader-color, currentColor);
+	stroke-width: var(--tablechart-leader-width, 1px);
+	stroke-opacity: var(--tablechart-leader-opacity, 0.45);
+	fill: none;
+}
+
+/* The total in the middle of a donut. */
+.tablechart-values .tablechart-centre {
+	font-size: var(--tablechart-centre-size, 1.6em);
+	color: var(--tablechart-centre-color, currentColor);
+	white-space: nowrap;
+}
+
 /* How faint a series is, from 0 to 1, so it fades; a gradient hands it on to its stops. Not the probes, without a series. */
 @property --m {
 	syntax: "<number>";

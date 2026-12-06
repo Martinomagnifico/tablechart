@@ -48,3 +48,13 @@ export const tipRowOf = ({ figure, data, off, waiting, stacked, totalLabel, keyO
 	const note = noteCell(figure, row)?.textContent?.trim() || undefined;
 	return { title: titleOf(figure, data, row), lines: own ? own(data, row, lines) : lines, note };
 };
+
+/** The tooltip of a slice of a donut or pie: its full name, and its value with the name of the column; null if it does not show. */
+export const tipSliceOf = ({ figure, data, off, waiting, keyOf }: RowAsk, slice: number): TipRow | null => {
+	const value = data.values[slice]?.[0];
+	if (off.has(slice) || waiting?.(slice, 0) || value == null) return null;
+	const row = data.slices?.rows[slice] ?? slice;
+	const title = tableOf(figure)?.querySelectorAll("tbody tr")[row]?.querySelector("th")?.textContent?.trim() || data.series[slice].name;
+	const note = noteCell(figure, row)?.textContent?.trim() || undefined;
+	return { title, lines: [{ name: data.names[0] ?? "", value: written(value, data.formats[slice]), key: keyOf(slice) }], note };
+};

@@ -157,12 +157,12 @@ const onCircle = (cx: number, cy: number, radius: number, angle: number): string
 	`${short(cx + Math.sin(angle) * radius)},${short(cy - Math.cos(angle) * radius)}`;
 
 /** A slice: along the outside, back along the inside; a whole ring in two halves, as one arc cannot close a circle. */
-export const arcPath = ({ cx, cy, inner, outer, start, length }: { cx: number; cy: number; inner: number; outer: number; start: number; length: number }): string => {
-	if (length <= 0) return "";
-	if (length >= TURN - 1e-6) return arcPath({ cx, cy, inner, outer, start, length: TURN / 2 }) + arcPath({ cx, cy, inner, outer, start: start + TURN / 2, length: TURN / 2 });
+export const arcPath = ({ cx, cy, inner, outer, start, span }: { cx: number; cy: number; inner: number; outer: number; start: number; span: number }): string => {
+	if (span <= 0) return "";
+	if (span >= TURN - 1e-6) return arcPath({ cx, cy, inner, outer, start, span: TURN / 2 }) + arcPath({ cx, cy, inner, outer, start: start + TURN / 2, span: TURN / 2 });
 
-	const end = start + length;
-	const large = length > Math.PI ? 1 : 0;
+	const end = start + span;
+	const large = span > Math.PI ? 1 : 0;
 	const outside = `M${onCircle(cx, cy, outer, start)}A${short(outer)},${short(outer)} 0 ${large} 1 ${onCircle(cx, cy, outer, end)}`;
 	if (inner <= 0) return `${outside}L${short(cx)},${short(cy)}Z`;
 	return `${outside}L${onCircle(cx, cy, inner, end)}A${short(inner)},${short(inner)} 0 ${large} 0 ${onCircle(cx, cy, inner, start)}Z`;

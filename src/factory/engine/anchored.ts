@@ -1,8 +1,15 @@
 // A number that cannot be seen at one end of a move keeps the place it has at the other, next to its mark, so it comes and goes alike.
 import type { Text } from "../scene";
 
+/** A number round a middle stays as far from it as the seen end, at the angle of its own slice, so it turns with that slice. */
+const turnedFrom = (seen: Text, hidden: Text, [middleX, middleY]: [number, number], angle: number): Text => {
+	const reach = Math.hypot(seen.x - (seen.around?.[0] ?? middleX), seen.y - (seen.around?.[1] ?? middleY));
+	return { ...hidden, x: middleX + Math.sin(angle) * reach, y: middleY - Math.cos(angle) * reach };
+};
+
 const offsetFrom = (seen: Text, hidden: Text): Text => {
-	if (!seen.anchor || !hidden.anchor) return { ...hidden, x: seen.x, y: seen.y, around: seen.around };
+	if (hidden.around && hidden.angle !== undefined) return turnedFrom(seen, hidden, hidden.around, hidden.angle);
+	if (!seen.anchor || !hidden.anchor) return { ...hidden, x: seen.x, y: seen.y };
 	return { ...hidden, x: hidden.anchor[0] + seen.x - seen.anchor[0], y: hidden.anchor[1] + seen.y - seen.anchor[1] };
 };
 

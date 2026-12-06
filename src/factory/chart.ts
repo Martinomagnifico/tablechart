@@ -1,12 +1,15 @@
 // One chart: a scene for every state, and one driver that moves between them, for the build, a toggle and a resize alike.
 import { addBuiltInTypes } from "./types/built-in";
 import { type FactoryType, typeOf } from "./types/registry";
-import { type Ask, readData } from "./data";
+import { type Ask, type Data, readData } from "./data";
+import { slicesOf } from "./readers/slices";
+import { writeTotal } from "./readers/total-row";
 import { type Mover, mover } from "./engine/mover";
 import { stagger } from "./engine/stagger";
 import { buildStart, resizeStart, stepStart } from "./engine/starts";
 import { notesLast } from "./engine/notes-last";
 import { sweepOf } from "./engine/sweep";
+import { ringSweep } from "./engine/ring-sweep";
 import { makeLegend, markLegend, renameLegend } from "./legend";
 import { followTexts } from "./translation";
 import { legendOf, samplesOf } from "./legend-of";
@@ -74,6 +77,12 @@ const kindAsked = (figure: HTMLElement, kind: string): string => {
 	return (kind === "column" || kind === "bar") && (asked === "column" || asked === "bar") ? asked : kind;
 };
 
+/** The data of the table; on a donut or pie, its rows as slices. */
+const readTableOf = (figure: HTMLElement, type: FactoryType, config: Config): Data => {
+	const data = readData(figure, config.langattribute);
+	return type.slices ? slicesOf(figure, data, config.langattribute) : data;
+};
+
 // The width of the paper a chart is rendered for, in pixels.
 const PAPER = 700;
 
@@ -103,7 +112,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 	const boxes = !!type.boxes;
 
 	// Lines, also over columns, have the look of each line from the headers or `data-chart-lines`.
-	const table = readData(figure, config.langattribute);
+	const table = readTableOf(figure, type, config);
 	const lines = lineSeriesOf(table, type, kind);
 	// With a column with `data-group`, the groups are the series.
 	const { data, groups } = withGroups(figure, withLooks(figure, table, type, lines, config), type, kind, figure.hasAttribute("data-chart-stack"));
@@ -145,7 +154,8 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 	measureSurface(figure);
 
 	// With an end colour, the series take steps from the start colour to it, as in the published library.
-	figure.toggleAttribute("data-series-range", !!getComputedStyle(figure).getPropertyValue("--tablechart-series-color-end").trim());
+	const endColour = type.slices ? "--tablechart-slice-color-end" : "--tablechart-series-color-end";
+	figure.toggleAttribute("data-series-range", !!getComputedStyle(figure).getPropertyValue(endColour).trim());
 
 	// A chart with series on two value axes is not stacked, and its scales reach zero.
 	const right = rightSeriesOf(data, type);
@@ -191,6 +201,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 		flat: shape === "step",
 		// Lines reach zero, as in the published library; only a type such as candlesticks will float.
 		floats: false,
+		ringFill: config.ringfill,
 		right,
 		width: plot.clientWidth,
 		axis: axisOf(figure, config),
@@ -320,6 +331,16 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 		const rows = scene.marks.reduce((most, mark) => Math.max(most, mark.row + 1), 1);
 		const start = buildStart(sceneOf(true), since === undefined ? move.shown() : null, scene);
 
+		// A donut or pie that sweeps goes round in one motion.
+		if (type.slices && figure.getAttribute("data-chart-animate") === "sweep") {
+			const [swept, time] = ringSweep(scene, settings);
+			const began = since ?? performance.now();
+			const moving = timing(swept, { ...time, since: began });
+			move.go(swept, start, moving);
+			if (moving) building = { began, ends: began + time.duration * lastOf(swept) };
+			return;
+		}
+
 		// Lines and areas sweep in from the left, or with `data-chart-animate="grow"` rise as a whole.
 		const sweeps = !staggered && !grows;
 		const time = sweeps ? sweepTime(settings, rows) : staggered ? staggeredTime(settings, rows) : risingTime(settings);
@@ -345,26 +366,29 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 		if (off.has(series)) off.delete(series);
 		else if ((groups ?? count) - off.size > 1) off.add(series);
 		if (legend) markLegend(legend, off);
+		if (type.slices) writeTotal(figure, data, off, config);
 		highlight();
 		const target = sceneOf();
 		go(target, null, timing(target));
 		tellOthers(figure);
 	};
 
+	if (type.slices) writeTotal(figure, data, off, config);
 	const legendSeries = data.series.slice(0, groups ?? count);
 	const legend = choice && makeLegend({ names: legendSeries.map((one) => one.name), samples: choice.samples.slice(0, groups ?? count), toggles: choice.toggles, press: toggle, keys: legendSeries.map((one) => one.key), keyAttribute: data.keyAttribute });
 	figure.querySelector(":scope > table")?.before(plot);
 
 	// Columns and bars with too little contrast get edges, and the squares of the legend with them.
-	colours = measureColours(figure, layer, svg, { count, classes: data.classes, boxes, lines, endNames, references: [...references, ...notes].map((spec) => spec.classes) });
+	colours = measureColours(figure, layer, svg, { count, classes: data.classes, boxes: boxes || !!type.slices, lines, endNames, references: [...references, ...notes].map((spec) => spec.classes) });
 	const edged = (series: number) => !patternIds?.[series] && !lines.has(series);
 	markLegendEdges(legend || null, colours.edges, edged);
 
 	const checkText = startChecks(figure, layer, config, {
 		names: data.series.map((one) => one.name),
-		rows: data.names,
-		boxes,
-		shape: type.boxes === "bar" ? "bar" : "column",
+		// A number of a slice is that of its row, which is a series of its own.
+		rows: type.slices ? data.series.map((one) => one.name) : data.names,
+		boxes: boxes || !!type.slices,
+		shape: type.slices ? "slice" : type.boxes === "bar" ? "bar" : "column",
 		lines,
 		stacked,
 		edges: colours.edges,
@@ -375,7 +399,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 	// After a switch between light and dark, the patterns and colours again; the marks move only if their colours changed.
 	const recolour = (): boolean => {
 		if (patterns) paintPatterns(figure, svg, layer, legend, patterns);
-		const measured = measureColours(figure, layer, svg, { count, classes: data.classes, boxes, lines, endNames, references: [...references, ...notes].map((spec) => spec.classes) });
+		const measured = measureColours(figure, layer, svg, { count, classes: data.classes, boxes: boxes || !!type.slices, lines, endNames, references: [...references, ...notes].map((spec) => spec.classes) });
 		const same = sameColours(measured, colours);
 		colours = measured;
 		if (!same) markLegendEdges(legend || null, colours.edges, edged);
@@ -426,7 +450,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 	if (waiting) go(sceneOf(true));
 
 	// A step forward brings its cells one after the other; a step back moves back as a toggle does.
-	stepper = stepperOf(figure, config, legend || null, (from) => {
+	stepper = stepperOf(figure, config, legend || null, data.slices?.rows, (from) => {
 		if (waiting || !stepper) return;
 		const target = sceneOf();
 		if (stepper.step < from) return go(target, null, timing(target));
@@ -445,6 +469,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 		data,
 		move,
 		lines: !!type.lines,
+		slices: !!type.slices,
 		across: () => type.boxes === "bar",
 		off,
 		stacked,
@@ -565,7 +590,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 
 	// The texts again, such as after a translation: the names of the rows and the series, and the annotations.
 	const reread = (): void => {
-		const next = withGroups(figure, withLooks(figure, readData(figure, config.langattribute), type, lines, config), type, kind, figure.hasAttribute("data-chart-stack")).data;
+		const next = withGroups(figure, withLooks(figure, readTableOf(figure, type, config), type, lines, config), type, kind, figure.hasAttribute("data-chart-stack")).data;
 		data.names = next.names;
 		data.keys = next.keys;
 		for (const [series, one] of data.series.entries()) Object.assign(one, { name: next.series[series]?.name ?? one.name, key: next.series[series]?.key ?? one.key });

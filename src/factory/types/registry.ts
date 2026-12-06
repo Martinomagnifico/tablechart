@@ -22,6 +22,9 @@ export interface FactoryType {
 	/** A series with `data-axis="right"` has a value axis of its own. */
 	twoAxes?: boolean;
 
+	/** Each row is a slice, which the chart treats as a series of one value, as on a donut or pie. */
+	slices?: boolean;
+
 	/** The lines of the tooltip of a row, from those it would have: a value per series that shows, and the total of a stack. */
 	tooltip?: (data: Data, row: number, lines: TipLine[]) => TipLine[];
 }

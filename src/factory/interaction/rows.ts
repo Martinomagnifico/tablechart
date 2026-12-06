@@ -1,5 +1,5 @@
 // The rows of a scene for a tooltip: which row is at a place in the plot, and the box of its marks there.
-import type { Mark, Run, Scene } from "../scene";
+import type { Arc, Mark, Run, Scene } from "../scene";
 
 /** A box in pixels of the plot. */
 export interface Area {
@@ -90,4 +90,35 @@ export const heightsAt = (scene: Scene, rows: number, row: number): [number, num
 export const rowOrder = (areas: Map<number, Area>, across: boolean): number[] => {
 	const middle = (area: Area) => (across ? area.top + area.bottom : area.left + area.right);
 	return [...areas].sort((one, other) => middle(one[1]) - middle(other[1])).map(([row]) => row);
+};
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+
+const TURN = 2 * Math.PI;
+
+// Around a slice, this many pixels also count as on it, so a gap or the edge is not a place without a slice.
+const SLICE_REACH = 8;
+
+const slicesOf = (scene: Scene): Arc[] => scene.marks.filter((mark): mark is Arc => mark.kind === "arc" && mark.key.startsWith("slice|") && mark.span > 0);
+
+/** For each slice that shows, a small box at the middle of its outer edge, where a tooltip goes; in the order of the slices. */
+export const sliceAreas = (scene: Scene): Map<number, Area> =>
+	new Map(
+		slicesOf(scene).map((slice): [number, Area] => {
+			const middle = slice.start + slice.span / 2;
+			const [x, y] = [slice.cx + Math.sin(middle) * slice.outer, slice.cy - Math.cos(middle) * slice.outer];
+			return [slice.source?.series ?? 0, { left: x - POINT_SIZE / 2, top: y - POINT_SIZE / 2, right: x + POINT_SIZE / 2, bottom: y + POINT_SIZE / 2 }];
+		})
+	);
+
+/** The slice under (x, y), by its angle round the middle and its distance from it; null off the ring. */
+export const sliceAt = (scene: Scene, x: number, y: number): number | null => {
+	for (const slice of slicesOf(scene)) {
+		const distance = Math.hypot(x - slice.cx, y - slice.cy);
+		if (distance > slice.outer + SLICE_REACH || distance < slice.inner - SLICE_REACH) continue;
+		const angle = (Math.atan2(x - slice.cx, slice.cy - y) + TURN) % TURN;
+		if ((((angle - slice.start) % TURN) + TURN) % TURN <= slice.span) return slice.source?.series ?? null;
+	}
+
+	return null;
 };

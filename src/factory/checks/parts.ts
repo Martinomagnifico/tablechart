@@ -12,6 +12,9 @@ export interface CheckAsk {
 	bars: boolean;
 	stacked: boolean;
 
+	/** The series are the slices of a donut or pie. */
+	slices?: boolean;
+
 	/** The series that are lines over the columns. */
 	lines?: ReadonlySet<number>;
 
@@ -42,7 +45,8 @@ export const checkContrast = (figure: HTMLElement, layer: HTMLElement, ask: Chec
 		const edge = ask.edges[series];
 		const contrast = method.measure(edge ? over(edge, fills[series]) : fills[series], surface);
 		if (!weak(contrast)) return;
-		const what = ask.bars && !ask.lines?.has(series) ? `The bars of column "${name}" have${edge ? " a border with" : ""}` : `Line "${name}" has`;
+		const border = edge ? " a border with" : "";
+		const what = ask.slices ? `Slice "${name}" has${border}` : ask.bars && !ask.lines?.has(series) ? `The bars of column "${name}" have${border}` : `Line "${name}" has`;
 		warn(what, contrast, "the background");
 	});
 

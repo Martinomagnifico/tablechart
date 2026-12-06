@@ -20,13 +20,18 @@ export interface Stepper {
 	printing: (on: boolean) => void;
 }
 
-/** The steps of a chart with `data-fragment`, or null without; `moved` moves the chart from the step it had. */
-export const stepperOf = (figure: HTMLElement, config: Config, legend: HTMLElement | null, moved: (from: number) => void): Stepper | null => {
+/**
+ * The steps of a chart with `data-fragment`, or null without; `moved` moves the chart from the step it had. On a donut or pie,
+ * `slices` has the row in the table of each slice, which the chart has as a series.
+ */
+export const stepperOf = (figure: HTMLElement, config: Config, legend: HTMLElement | null, slices: number[] | undefined, moved: (from: number) => void): Stepper | null => {
 	const plan = animated(figure, config) ? planSteps(figure) : null;
 	if (!plan) return null;
 
 	let step = 0;
 	let printed = false;
+	const cellOf = (series: number, row: number): [number, number] => (slices ? [0, slices[series]] : [series, row]);
+	const itemWaits = (series: number) => (slices ? waitingAt(plan, step)(...cellOf(series, 0)) : legendWaits(plan, series, step));
 	figure.setAttribute("data-steps", "");
 
 	const keys = figure.getAttribute("data-chart-keys");
@@ -41,7 +46,7 @@ export const stepperOf = (figure: HTMLElement, config: Config, legend: HTMLEleme
 		const [previous, next] = buttons;
 		if (previous) previous.disabled = step === 0;
 		if (next) next.disabled = step === plan.count;
-		for (const [series, item] of Array.from(legend?.children ?? []).entries()) item.toggleAttribute("data-waiting", legendWaits(plan, series, step));
+		for (const [series, item] of Array.from(legend?.children ?? []).entries()) item.toggleAttribute("data-waiting", itemWaits(series));
 	};
 
 	const to = (asked: number) => {
@@ -66,10 +71,13 @@ export const stepperOf = (figure: HTMLElement, config: Config, legend: HTMLEleme
 			return step;
 		},
 		count: plan.count,
-		waiting: () => (printed ? undefined : waitingAt(plan, step)),
+		waiting: () => {
+			const waits = waitingAt(plan, step);
+			return printed ? undefined : (series, row) => waits(...cellOf(series, row));
+		},
 		arriving: (from) => (series, row) => {
-			const own = cellStep(plan, series, row);
-			return own !== null && own >= from && own < step ? cellSlot(plan, series, row) : null;
+			const own = cellStep(plan, ...cellOf(series, row));
+			return own !== null && own >= from && own < step ? cellSlot(plan, ...cellOf(series, row)) : null;
 		},
 		to,
 		printing: (on) => {

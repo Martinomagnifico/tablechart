@@ -1,7 +1,8 @@
 // Puts a scene on the page: each mark has one element, found again by its key, and only what changed is written.
 import type { Mark, MaskKind, Point, Run, Scene, Segment, Text } from "../scene";
 import { inkInline, inkOf } from "../charts/common";
-import { arcPath, elbowPath, roundedPath, runPath, widthShown } from "./paths";
+import { elbowPath, roundedPath, runPath, widthShown } from "./paths";
+import { slicePath } from "./slice-path";
 import { arrowPath, bracketPath, cutPath } from "./annotation-paths";
 
 const SVG = "http://www.w3.org/2000/svg";
@@ -102,7 +103,7 @@ const pointGeometry = ({ x, y, size, shape }: Point): Record<string, number | st
 const geometryOf = (mark: Exclude<Mark, { kind: "text" }>): Record<string, number | string> => {
 	if (mark.kind === "box") return mark.radius === undefined ? { x: mark.x, y: mark.y, width: Math.max(mark.width, 0), height: Math.max(mark.height, 0) } : { d: roundedPath(mark) };
 	if (mark.kind === "run") return { d: runPath(mark) || "M0,0" };
-	if (mark.kind === "arc") return { d: arcPath(mark) || "M0,0" };
+	if (mark.kind === "arc") return { d: slicePath(mark) || "M0,0" };
 	if (mark.kind === "segment" && mark.elbow) return { d: elbowPath(mark, mark.elbow) };
 	if (mark.kind === "segment" && mark.bracket) return { d: bracketPath(mark, mark.bracket) };
 	if (mark.kind === "segment" && mark.arrow) return { d: arrowPath(mark, mark.arrow) };

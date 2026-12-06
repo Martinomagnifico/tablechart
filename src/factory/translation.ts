@@ -32,7 +32,9 @@ export const followTexts = (figure: HTMLElement, refresh: () => void): (() => vo
 		language.observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 	}
 
-	const texts = new MutationObserver(soon);
+	// Not the sum the chart writes in the table, such as that of a donut.
+	const ours = ({ target }: MutationRecord) => (target instanceof Element ? target : target.parentElement)?.closest("[data-chart-total]");
+	const texts = new MutationObserver((records) => (records.every(ours) ? undefined : soon()));
 	const sources = [tableOf(figure), figure.querySelector(":scope > .chart-annotations")].filter((element): element is HTMLElement => !!element);
 	for (const source of sources) texts.observe(source, { characterData: true, childList: true, subtree: true });
 

@@ -9,7 +9,7 @@ import type { FactoryType } from "../types/registry";
 import { attachPointing, type Pointing, type View } from "./attach";
 import { withCrosshair } from "./crosshair";
 import { type KeyAsk, tipKeyOf } from "./tip-keys";
-import { tipRowOf, titleOf } from "./tip-rows";
+import { tipRowOf, tipSliceOf, titleOf } from "./tip-rows";
 import { crossView, tipView } from "./views";
 
 export interface PointingAsk {
@@ -21,8 +21,9 @@ export interface PointingAsk {
 	data: Data;
 	move: Mover;
 
-	/** Lines or areas, which can have a crosshair; bars, whose rows go down. */
+	/** Lines or areas, which can have a crosshair; bars, whose rows go down; the slices of a donut or pie. */
 	lines: boolean;
+	slices: boolean;
 	across: () => boolean;
 
 	off: ReadonlySet<number>;
@@ -60,12 +61,14 @@ export const attachTooltip = (ask: PointingAsk): Pointing | null => {
 		crossed = null;
 	};
 
-	const tipOf = (row: number) =>
-		tipRowOf({ figure, data, off: ask.off, waiting: ask.waiting(), stacked: ask.stacked, totalLabel: config.totallabel, keyOf: (series) => tipKeyOf(ask.keys(), series), own: ask.own() }, row);
+	const tipOf = (row: number) => {
+		const asked = { figure, data, off: ask.off, waiting: ask.waiting(), stacked: ask.stacked, totalLabel: config.totallabel, keyOf: (series: number) => tipKeyOf(ask.keys(), series), own: ask.own() };
+		return ask.slices ? tipSliceOf(asked, row) : tipRowOf(asked, row);
+	};
 
 	const view: View = crosses ? crossView(plot, cross, uncross) : tipView(figure, plot, config, tipOf);
 	const auto = tooltip === "auto";
-	const pointing = attachPointing({ figure, plot, auto, scene: plainGoal, rows: data.names.length, across: ask.across, moving: move.moving, label: config.keyslabel, lines: crosses }, view);
+	const pointing = attachPointing({ figure, plot, auto, scene: plainGoal, rows: data.names.length, across: ask.across, moving: move.moving, label: config.keyslabel, lines: crosses, slices: ask.slices }, view);
 	attachTouchDrag(plot, figure, config, () => !auto || figure.hasAttribute("data-left-out"), pointing.at);
 	return pointing;
 };

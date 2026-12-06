@@ -21,8 +21,8 @@ let figures = 0;
 
 /** The pattern of each series, or null for a chart without patterns: `data-pattern` on a header, then `data-chart-patterns`, then the `patterns` option. */
 export const patternsOf = (figure: HTMLElement, data: Data, type: FactoryType, config: Config): string[] | null => {
-	if (!module?.tile || !type.boxes) return null;
-	return module.order(figure, config, data.series, type.boxes, data.names.length);
+	if (!module?.tile || (!type.boxes && !type.slices)) return null;
+	return module.order(figure, config, data.series, type.boxes ?? "slice", data.names.length);
 };
 
 /** The id of the `<pattern>` of a series, for `fill: url(#…)`. */

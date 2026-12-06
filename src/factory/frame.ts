@@ -87,7 +87,7 @@ export const NAMES_GAP = 7;
 const FLOOR = 2;
 
 /** The height of the plot, and the height its share of the width asks for before the minimum, which sets the steps of two axes. */
-const plotHeightOf = ({ fill, room, heights }: CssSettings, width: number, aspect = ASPECT): [number, number] => {
+export const plotHeightOf = ({ fill, room, heights }: CssSettings, width: number, aspect = ASPECT): [number, number] => {
 	if (fill !== undefined) return [fill, fill];
 
 	const share = room || aspect;

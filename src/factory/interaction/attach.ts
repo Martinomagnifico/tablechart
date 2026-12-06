@@ -1,7 +1,7 @@
 // Pointing at a row, or tapping it, shows its values: in a tooltip, or in a crosshair on a line or area chart.
 import { tapOf } from "../../js/show/tap";
 import type { Scene } from "../scene";
-import { type Area, rowAreas, rowAt } from "./rows";
+import { type Area, rowAreas, rowAt, sliceAreas, sliceAt } from "./rows";
 import { attachKeys } from "./keys";
 import { mouseStill, pointerMoves, pointerRests, scaleOf, watchPointer } from "./tip";
 
@@ -23,6 +23,9 @@ export interface PointChart {
 	/** The name of the plot for screen readers, and whether Up and Down move between lines, as on a crosshair. */
 	label: string;
 	lines: boolean;
+
+	/** The rows are the slices of a donut or pie, found by their angle round the middle. */
+	slices: boolean;
 }
 
 /** What shows the values of a row: a tooltip or a crosshair. */
@@ -60,7 +63,7 @@ export const attachPointing = (chart: PointChart, view: View): Pointing => {
 	let known: { scene: Scene; areas: Map<number, Area> } | null = null;
 
 	const areasOf = (scene: Scene): Map<number, Area> => {
-		if (known?.scene !== scene) known = { scene, areas: rowAreas(scene, chart.rows) };
+		if (known?.scene !== scene) known = { scene, areas: chart.slices ? sliceAreas(scene) : rowAreas(scene, chart.rows) };
 		return known.areas;
 	};
 
@@ -98,7 +101,8 @@ export const attachPointing = (chart: PointChart, view: View): Pointing => {
 		const plotArea = scene.plot ?? { left: 0, top: 0, right: scene.width, bottom: scene.height };
 		const kept = plot.hasAttribute("data-dragging");
 		const within = (value: number, low: number, high: number) => (kept ? Math.min(Math.max(value, low), high) : value);
-		const row = rowAt(areasOf(scene), scene, within(x, plotArea.left, plotArea.right), within(y, plotArea.top, plotArea.bottom), chart.across());
+		const [atX, atY] = [within(x, plotArea.left, plotArea.right), within(y, plotArea.top, plotArea.bottom)];
+		const row = chart.slices ? sliceAt(scene, atX, atY) : rowAt(areasOf(scene), scene, atX, atY, chart.across());
 		pointed = row === null ? null : [row, y];
 		if (row !== null && !chart.moving()) return [row, y];
 		close();
@@ -124,7 +128,7 @@ export const attachPointing = (chart: PointChart, view: View): Pointing => {
 		show(row);
 	};
 
-	attachKeys({ figure, plot, label: chart.label, auto: chart.auto, scene: chart.scene, areas: areasOf, rows: chart.rows, across: chart.across, lines: chart.lines, moving: chart.moving }, view);
+	attachKeys({ figure, plot, label: chart.label, auto: chart.auto, scene: chart.scene, areas: areasOf, rows: chart.rows, across: chart.across, lines: chart.lines, slices: chart.slices, moving: chart.moving }, view);
 	plot.addEventListener("pointermove", point);
 	plot.addEventListener("pointerdown", point);
 	plot.addEventListener("pointerup", point);
