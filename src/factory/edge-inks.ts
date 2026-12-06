@@ -6,6 +6,7 @@ import { towards } from "../js/colour/core/towards";
 import { inkOf } from "./charts/common";
 import { isMuted } from "./highlight";
 import { edgeShade } from "./shade";
+import { cssVar } from "../js/shared/settings";
 
 export interface EdgeInks {
 	/** Per series, the colour of its edge, or null where its colour has enough contrast. */
@@ -28,7 +29,7 @@ const NONE: EdgeInks = { inks: [], fills: [], text: [], surface: [], method: nul
 export const edgeInks = (figure: HTMLElement, layer: HTMLElement, svg: SVGSVGElement, count: number, lines: ReadonlySet<number>): EdgeInks => {
 	const style = getComputedStyle(figure);
 	// `--tablechart-bar-edge` and `-edge-width` are the names from 1.5.0.
-	const setting = (name: string) => style.getPropertyValue(`--tablechart-bar-border${name}`).trim() || style.getPropertyValue(`--tablechart-bar-edge${name}`).trim();
+	const setting = (name: string) => cssVar(style, `--tablechart-bar-border${name}`) || cssVar(style, `--tablechart-bar-edge${name}`);
 	if (setting("") === "none") return NONE;
 
 	const method = methodOf(figure);
@@ -42,7 +43,7 @@ export const edgeInks = (figure: HTMLElement, layer: HTMLElement, svg: SVGSVGEle
 
 	const inks = Array.from({ length: count }, (_one, series): Colour | null => {
 		probe.setAttribute("style", inkOf(series));
-		const own = getComputedStyle(probe).getPropertyValue("--tablechart-bar-border-color").trim();
+		const own = cssVar(probe, "--tablechart-bar-border-color");
 		const fill = over(resolve(probe, "var(--_color)"), surface).slice(0, 3);
 		fills.push(fill);
 		// A line over the columns has no edge, so the warning about it is about the line itself.

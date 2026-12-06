@@ -4,6 +4,7 @@ import { LIBRARY_NAME } from "../js/config";
 import { ceilingOf, setCeiling } from "../js/shared/ceiling";
 import { debug } from "../js/shared/debug";
 import { bottomOf, inFlow } from "../js/shared/flow";
+import { cssVar } from "../js/shared/settings";
 
 export interface Fitting {
 	plot: HTMLElement;
@@ -37,7 +38,7 @@ export const fitWith = (figure: HTMLElement, fitting: Fitting): void => {
 };
 
 /** A chart with one height at every width keeps it. */
-const fixed = (figure: HTMLElement): boolean => !!getComputedStyle(figure).getPropertyValue("--tablechart-height").trim();
+const fixed = (figure: HTMLElement): boolean => !!cssVar(figure, "--tablechart-height");
 
 const plotOf = (figure: HTMLElement): HTMLElement | undefined => charts.get(figure)?.plot;
 

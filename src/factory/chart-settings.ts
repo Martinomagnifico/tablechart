@@ -2,6 +2,7 @@
 import type { Config } from "../js/config";
 import type { Ask, Data } from "./data";
 import type { FactoryType } from "./types/registry";
+import { cssVar } from "../js/shared/settings";
 
 /** The series with `data-axis="right"`, on a type with two value axes, that also has series on the left. */
 export const rightSeriesOf = (data: Data, type: FactoryType): ReadonlySet<number> => {
@@ -25,7 +26,7 @@ export const axisOf = (figure: HTMLElement, config: Config): "left" | "right" | 
 
 /** `--tablechart-value-align` on the figure: `start`, `center` or `end`. */
 export const valueAlignOf = (figure: HTMLElement): Ask["valueAlign"] => {
-	const align = getComputedStyle(figure).getPropertyValue("--tablechart-value-align").trim();
+	const align = cssVar(figure, "--tablechart-value-align");
 	return align === "start" || align === "center" || align === "end" ? align : undefined;
 };
 

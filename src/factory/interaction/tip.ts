@@ -1,6 +1,7 @@
 // One tooltip for the page, and one set of document listeners, whatever the number of charts; as in the published library.
 import type { Config } from "../../js/config";
 import { place } from "../../js/layout/place";
+import { cssVar } from "../../js/shared/settings";
 
 const TIP_CLASS = "tablechart-tooltip";
 
@@ -132,7 +133,7 @@ export const showTip = (chart: TipOwner, row: number, nodes: Node[], anchor: DOM
 	const style = getComputedStyle(chart.figure);
 
 	for (const name of COPIED) {
-		const value = style.getPropertyValue(name).trim();
+		const value = cssVar(style, name);
 		if (value) tip.style.setProperty(name, value);
 		else tip.style.removeProperty(name);
 	}

@@ -4,9 +4,13 @@ import type { Config } from "../config";
 import { ceilingOf } from "./ceiling";
 import type { Shape } from "../types";
 
+/** A CSS variable of an element, or of a style already read, without spaces; "" if it is not set. */
+export const cssVar = (from: Element | CSSStyleDeclaration, name: string): string =>
+	(from instanceof Element ? getComputedStyle(from) : from).getPropertyValue(name).trim();
+
 export const cssLength = (figure: HTMLElement, unit: number, name: string, fallback: string) => {
 	const style = getComputedStyle(figure);
-	const raw = style.getPropertyValue(name).trim() || fallback;
+	const raw = cssVar(style, name) || fallback;
 	const match = raw.match(/^(\d+(?:\.\d+)?)(px|%|em|rem)$/);
 	if (!match) return null;
 	const amount = Number(match[1]);

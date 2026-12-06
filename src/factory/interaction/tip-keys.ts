@@ -4,6 +4,7 @@ import type { EdgeInks } from "../edge-inks";
 import type { Sample } from "../legend";
 import { inkCss } from "../render/draw";
 import type { TipKey } from "./tip-content";
+import { cssVar } from "../../js/shared/settings";
 
 export interface KeyAsk {
 	layer: HTMLElement;
@@ -22,7 +23,7 @@ const colourOf = (layer: HTMLElement, series: number): string => {
 	probe.dataset.series = String(series + 1);
 	probe.style.cssText = inkInline(series);
 	layer.append(probe);
-	const colour = getComputedStyle(probe).getPropertyValue("--_color").trim();
+	const colour = cssVar(probe, "--_color");
 	probe.remove();
 	return colour;
 };

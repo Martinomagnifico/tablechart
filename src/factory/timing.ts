@@ -1,4 +1,5 @@
 // How long moves take, as in the published library: the `--tablechart-animation-…` variables of the animation playground.
+import { cssVar } from "../js/shared/settings";
 
 export interface Settings {
 	/** `--tablechart-animation-element-duration`, `-max` and `-min`, in milliseconds, already divided by `-speed`. */
@@ -33,7 +34,7 @@ const milliseconds = (text: string, fallback: number): number => {
 /** The settings of a chart, from the variables on its figure or around it. */
 export const settingsOf = (figure: HTMLElement): Settings => {
 	const style = getComputedStyle(figure);
-	const read = (name: string) => style.getPropertyValue(`--tablechart-animation-${name}`).trim();
+	const read = (name: string) => cssVar(style, `--tablechart-animation-${name}`);
 	const speed = Number.parseFloat(read("speed")) || 1;
 	const ratio = Number.parseFloat(read("stagger"));
 

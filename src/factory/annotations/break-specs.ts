@@ -1,4 +1,5 @@
 // A break in the scale (`data-annotation="axis-break"`): part of the scale squeezed and cut, or with neither end, only a mark on the axis.
+import { cssVar } from "../../js/shared/settings";
 
 export interface BreakSpec {
 	/** Where the squeezed part starts and ends (`data-from`, `data-to`); both null for only a mark on the axis. */
@@ -23,7 +24,7 @@ const numberOf = (spec: HTMLElement, name: string): number | null => {
 /** `--tablechart-break-gap` on the figure: a length in px, em or rem, or a percentage of the width. */
 export const breakGapOf = (figure: HTMLElement): BreakSpec["gap"] => {
 	const style = getComputedStyle(figure);
-	const found = /^(\d+(?:\.\d+)?)(px|%|em|rem)$/.exec(style.getPropertyValue("--tablechart-break-gap").trim());
+	const found = /^(\d+(?:\.\d+)?)(px|%|em|rem)$/.exec(cssVar(style, "--tablechart-break-gap"));
 	if (!found) return null;
 
 	const amount = Number(found[1]);

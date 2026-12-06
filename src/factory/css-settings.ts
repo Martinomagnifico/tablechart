@@ -1,5 +1,5 @@
 // The CSS variables of a figure that change its layout, read once into the Ask, so a scene does not read the page.
-import { cornerOf, cssLength, heightRange } from "../js/shared/settings";
+import { cornerOf, cssLength, cssVar, heightRange } from "../js/shared/settings";
 import { fillOf } from "./fit-box";
 
 export interface CssSettings {
@@ -39,7 +39,7 @@ export interface CssSettings {
 export const PLAIN_CSS: CssSettings = { heights: [200, Number.POSITIVE_INFINITY], nameMax: { share: 0.4 }, pointRadius: 3, barMax: 60, stackGap: 1, barRadius: 0, legendInset: 8, sliceGap: 4, sliceRadius: 0 };
 
 const nameMaxOf = (figure: HTMLElement): CssSettings["nameMax"] => {
-	const asked = getComputedStyle(figure).getPropertyValue("--tablechart-name-max").trim();
+	const asked = cssVar(figure, "--tablechart-name-max");
 	if (/^\d+(\.\d+)?%$/.test(asked)) return { share: Number.parseFloat(asked) / 100 };
 	const pixels = asked ? cssLength(figure, 1, "--tablechart-name-max", "40%") : null;
 	return pixels === null ? PLAIN_CSS.nameMax : { pixels };
@@ -47,12 +47,12 @@ const nameMaxOf = (figure: HTMLElement): CssSettings["nameMax"] => {
 
 // A number without a unit, as in the published library; 0 for no gaps.
 const sliceGapOf = (figure: HTMLElement): number => {
-	const asked = getComputedStyle(figure).getPropertyValue("--tablechart-slice-gap").trim();
+	const asked = cssVar(figure, "--tablechart-slice-gap");
 	return asked ? Number.parseFloat(asked) || 0 : PLAIN_CSS.sliceGap;
 };
 
 export const cssSettingsOf = (figure: HTMLElement): CssSettings => ({
-	room: Number.parseFloat(getComputedStyle(figure).getPropertyValue("--_room")) || undefined,
+	room: Number.parseFloat(cssVar(figure, "--_room")) || undefined,
 	heights: heightRange(figure, 1),
 	fill: fillOf(figure),
 	nameMax: nameMaxOf(figure),
