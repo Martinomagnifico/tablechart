@@ -363,6 +363,21 @@ const tests = {
 		const ring = { width: 200, height: 200, marks: [slice(0, 0, Math.PI), slice(1, Math.PI, Math.PI)] };
 		assert.deepEqual([sliceAt(ring, 75, 0), sliceAt(ring, -75, 0), sliceAt(ring, 10, 0)], [0, 1, null]);
 	},
+	"a waterfall step starts at the running total and a total at the baseline": () => {
+		// Rising, falling and total, with one value per row: 50 total, +20, -10, 60 total.
+		const data = { names: ["a", "b", "c", "d"], waterfall: true, values: [[null, 20, null, null], [null, null, -10, null], [50, null, null, 60]] };
+		const ask = { off: new Set(), stacked: false, empty: false };
+		const ends = levelsOf(data, ask).map((levels) => levels.map(({ from, to }) => `${from}>${to}`));
+		assert.deepEqual([ends[2][0], ends[0][1], ends[1][2], ends[2][3]], ["0>50", "50>70", "70>60", "0>60"]);
+		assert.deepEqual(reachOf(data, ask), [0, 70]);
+	},
+
+	"a waterfall column that waits has no length where it grows from; the closing total at the last connector": () => {
+		const data = { names: ["a", "b", "c"], waterfall: true, values: [[null, 20, null], [null, null, null], [50, null, 70]] };
+		const levels = levelsOf(data, { off: new Set(), stacked: false, empty: true });
+		assert.deepEqual([levels[2][0], levels[0][1], levels[2][2]], [{ from: 0, to: 0 }, { from: 50, to: 50 }, { from: 70, to: 70 }]);
+	},
+
 	"a slice too narrow for its gaps has no path": () => assert.equal(slicePath({ cx: 0, cy: 0, inner: 50, outer: 100, start: 0, span: 0.05, gap: 10 }), ""),
 	"a slice without span has no path": () => assert.equal(arcPath({ cx: 0, cy: 0, inner: 5, outer: 10, start: 0, span: 0 }), ""),
 	"a whole ring is two halves": () => assert.equal(arcPath({ cx: 0, cy: 0, inner: 5, outer: 10, start: 0, span: 2 * Math.PI }).split("Z").length - 1, 2),

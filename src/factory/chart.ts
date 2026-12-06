@@ -3,6 +3,7 @@ import { addBuiltInTypes } from "./types/built-in";
 import { type FactoryType, typeOf } from "./types/registry";
 import { type Ask, type Data, readData } from "./data";
 import { slicesOf } from "./readers/slices";
+import { kindsOf } from "./readers/kinds";
 import { writeTotal } from "./readers/total-row";
 import { type Mover, mover } from "./engine/mover";
 import { stagger } from "./engine/stagger";
@@ -10,6 +11,7 @@ import { buildStart, resizeStart, stepStart } from "./engine/starts";
 import { notesLast } from "./engine/notes-last";
 import { sweepOf } from "./engine/sweep";
 import { ringSweep } from "./engine/ring-sweep";
+import { waterfallBuild } from "./engine/waterfall-build";
 import { makeLegend, markLegend, renameLegend } from "./legend";
 import { followTexts } from "./translation";
 import { legendOf, samplesOf } from "./legend-of";
@@ -77,11 +79,15 @@ const kindAsked = (figure: HTMLElement, kind: string): string => {
 	return (kind === "column" || kind === "bar") && (asked === "column" || asked === "bar") ? asked : kind;
 };
 
-/** The data of the table; on a donut or pie, its rows as slices. */
+/** The data of the table; on a donut or pie, its rows as slices; on a waterfall, a series per kind of column. */
 const readTableOf = (figure: HTMLElement, type: FactoryType, config: Config): Data => {
 	const data = readData(figure, config.langattribute);
+	if (type.kinds) return kindsOf(figure, data, config.langattribute);
 	return type.slices ? slicesOf(figure, data, config.langattribute) : data;
 };
+
+// The kinds of columns of a waterfall, in the messages of the checks.
+const KIND_NAMES = ["rising steps", "falling steps", "totals"];
 
 // The width of the paper a chart is rendered for, in pixels.
 const PAPER = 700;
@@ -115,7 +121,10 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 	const table = readTableOf(figure, type, config);
 	const lines = lineSeriesOf(table, type, kind);
 	// With a column with `data-group`, the groups are the series.
-	const { data, groups } = withGroups(figure, withLooks(figure, table, type, lines, config), type, kind, figure.hasAttribute("data-chart-stack"));
+	const grouping = withGroups(figure, withLooks(figure, table, type, lines, config), type, kind, figure.hasAttribute("data-chart-stack"));
+	const data = grouping.data;
+	// The kinds of a waterfall are groups too: one column per row, and the steps count its rows.
+	const groups = grouping.groups ?? (data.waterfall ? data.series.length : null);
 	const off = new Set<number>();
 	const shape = shapeOf(figure, config);
 
@@ -341,6 +350,16 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 			return;
 		}
 
+		// A waterfall builds column by column, or sweeps in one motion.
+		if (type.kinds) {
+			const [built, time] = waterfallBuild(scene, settings, figure.getAttribute("data-chart-animate") === "sweep");
+			const began = since ?? performance.now();
+			const moving = timing(built, { ...time, since: began });
+			move.go(built, start, moving);
+			if (moving) building = { began, ends: began + time.duration * lastOf(built) };
+			return;
+		}
+
 		// Lines and areas sweep in from the left, or with `data-chart-animate="grow"` rise as a whole.
 		const sweeps = !staggered && !grows;
 		const time = sweeps ? sweepTime(settings, rows) : staggered ? staggeredTime(settings, rows) : risingTime(settings);
@@ -384,7 +403,8 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 	markLegendEdges(legend || null, colours.edges, edged);
 
 	const checkText = startChecks(figure, layer, config, {
-		names: data.series.map((one) => one.name),
+		names: type.kinds ? KIND_NAMES : data.series.map((one) => one.name),
+		kinds: type.kinds,
 		// A number of a slice is that of its row, which is a series of its own.
 		rows: type.slices ? data.series.map((one) => one.name) : data.names,
 		boxes: boxes || !!type.slices,

@@ -9,7 +9,7 @@ import type { ChartType, Geometry, Row, Segment } from "../types";
 const reported = new Set<string>();
 
 /** The author's total always wins; a total that is more than 1% off the steps before it is only reported in the console. */
-const checkTotal = (stated: number, computed: number): void => {
+export const checkTotal = (stated: number, computed: number): void => {
 	if (Math.abs(stated - computed) <= Math.abs(computed) / 100) return;
 
 	const message =

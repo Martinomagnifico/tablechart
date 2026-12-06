@@ -136,7 +136,7 @@ export const barNumber = ({ within, widest, shows, important, data, ask, layer, 
 	const fits = !ask.stacked || (across ? length >= wide * 1.5 && high <= size : length >= high * 1.6 && wide <= size - 4);
 	const shown = value !== null && !ask.off.has(series) && !ask.empty && !ask.waiting?.(series, row) && fits && shows.parts(row);
 	const places = inside ? insidePlaces(middle, at(from), at(to), height, ask.valueAlign) : ask.stacked && underLine ? partPlaces(middle, at(from), at(to), height, ask.valueAlign) : undefined;
-	const own = { across, foot: at(from), end: at(to), thickness: size, width, height: height * fit, widest, align: ask.stacked ? (ask.valueAlign ?? "center") : ask.valueAlign };
+	const own = { across, foot: at(from), end: at(to), thickness: size, width, height: height * fit, widest, align: ask.stacked || data.waterfall ? (ask.valueAlign ?? "center") : ask.valueAlign };
 	const along = insideAt(own);
 	const insideBar = across ? [along, middle] : [middle, along];
 	const [x, y] = ask.stacked || held ? insideBar : places ? [places[0].x, places[0].y] : pastEnd(across, at, to, (value ?? 0) < 0, middle, width, height * fit);

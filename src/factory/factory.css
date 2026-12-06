@@ -168,6 +168,20 @@ figure[data-factory][data-series-range]:is([data-factory="donut"], [data-factory
 	--_series-range: color-mix(in oklab, var(--_base) calc(100% - var(--n) / max(var(--_series-count, 2) - 1, 1) * 100%), var(--tablechart-slice-color-end));
 }
 
+/* A waterfall has a colour per kind of column, in the place of the first three colours of the palette. */
+figure[data-factory="waterfall"] {
+	--tablechart-color-1: var(--tablechart-up-color, var(--tablechart-bar-color, currentColor));
+	--tablechart-color-2: var(--tablechart-down-color, var(--tablechart-bar-color, currentColor));
+	--tablechart-color-3: var(--tablechart-total-color, var(--tablechart-bar-color, currentColor));
+}
+
+.tablechart-connector {
+	stroke: var(--tablechart-connector-color, currentColor);
+	stroke-width: var(--tablechart-connector-width, 1px);
+	stroke-dasharray: var(--tablechart-connector-dash, 2 3);
+	stroke-opacity: var(--tablechart-connector-opacity, 0.55);
+}
+
 .tablechart-slice {
 	fill: var(--_pattern, var(--_color));
 }

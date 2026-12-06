@@ -15,6 +15,9 @@ export interface Part {
 	place: number;
 	thickness: number;
 	opacity: number;
+
+	/** It starts away from the baseline, as a step of a waterfall, so it has an edge where it starts too. */
+	floats?: boolean;
 }
 
 export interface EdgeAsk {
@@ -65,7 +68,7 @@ const bridgesOf = (part: Part, above: Part | undefined, ink: number[], ask: Edge
 };
 
 /**
- * Side by side, a part with an edge colour has a closed line inside it, apart from its base on the baseline. In a stack, the outline goes
+ * Side by side, a part with an edge colour has a closed line inside it, apart from its base on the baseline (a step of a waterfall has one). In a stack, the outline goes
  * round all parts in one colour, as in the published library.
  */
 export const edgesOf = (parts: Part[], ask: EdgeAsk): Segment[] =>
@@ -91,7 +94,7 @@ export const edgesOf = (parts: Part[], ask: EdgeAsk): Segment[] =>
 
 		// In a stack, a part that goes off keeps its edges as it flattens, so the outline stays whole; the end line is on the highest part.
 		const visible = (side: (typeof SIDES)[number]): number => {
-			if (side === "base") return stacked || !shown(below) ? 0 : opacity;
+			if (side === "base") return !stacked && (part.floats || shown(below)) ? opacity : 0;
 			if (!stacked) return opacity;
 			return side === "tip" && topped(part, parts) ? 0 : part.opacity;
 		};

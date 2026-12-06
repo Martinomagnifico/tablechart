@@ -10,6 +10,7 @@ import { readSeries, readTable } from "../js/build/read-table";
 import { niceStep } from "../js/scale/axis";
 import type { Series } from "../js/types";
 import { type Format, formatOf } from "./format";
+import { waterfallLevels } from "./charts/waterfall-levels";
 
 export interface Data {
 	/** The name of each row in the chart: its short one (`data-short`), if it has one. */
@@ -38,6 +39,9 @@ export interface Data {
 
 	/** A donut or pie: the row in the table of each slice and its classes, and its total, or null where the slices that are on add up to it. */
 	slices?: { rows: number[]; classes: string[][]; total: { value: number | null; format: Format } };
+
+	/** A waterfall: the series are rising steps, falling steps and totals, with one value per row (`readers/kinds.ts`). */
+	waterfall?: boolean;
 }
 
 /** What a layout is asked for: which series are off, and the empty scene that a build starts from. */
@@ -186,6 +190,7 @@ export const readData = (figure: HTMLElement, langattribute: string | false = fa
  * stack on the series under it, else on `floor`, the bottom of the scale.
  */
 export const levelsOf = (data: Data, ask: Ask, floor: number | ((series: number) => number) = 0): Level[][] => {
+	if (data.waterfall) return waterfallLevels(data, ask, typeof floor === "number" ? floor : floor(0));
 	const below = data.names.map(() => 0);
 
 	return data.values.map((row, series) =>

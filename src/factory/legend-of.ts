@@ -31,7 +31,7 @@ export const legendOf = (figure: HTMLElement, data: Data, type: FactoryType, two
 	// The `legend` option counts as the attribute: true as present, "toggle" as toggle.
 	const option = config.legend === "toggle" ? "toggle" : config.legend ? "" : null;
 	const asked = figure.getAttribute("data-chart-legend") ?? option;
-	if (data.series.length < 2 || asked === "false") return null;
+	if (data.series.length < 2 || asked === "false" || type.kinds) return null;
 
 	// Lines and areas have their names at the ends of the lines, unless a legend is asked for or they have two axes.
 	if (type.lines && asked === null && !twoAxes) return null;

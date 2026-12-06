@@ -59,7 +59,8 @@ export const barScene = (table: Data, ask: Ask, layer: Element, across: boolean)
 	// With colours by group, the rows of all groups count together.
 	const perRow = data.grouped ? data.names.map((_name, row) => data.values.find((values) => values[row] !== null)?.[row] ?? null) : null;
 	const important = data.values.map((values) => (pick.mode === "all" ? null : sizeImportance(perRow ?? values, !!ask.ordered, data.pinned)));
-	const within = ask.labels === "inside";
+	// On a waterfall, inside where they fit, unless asked for outside.
+	const within = ask.labels === "inside" || (!!data.waterfall && ask.labels !== "outside");
 	const numbersAt = (fit: number): NumberAsk => ({ within, widest: within ? widestOf(data, on, layer) * fit : 0, shows, important, data, ask, layer, across, height, fit, inside, underLine: lined });
 
 	// Side by side, a bar that is off has no thickness, in the middle of the gap where the bars around it meet.
@@ -115,7 +116,7 @@ export const barScene = (table: Data, ask: Ask, layer: Element, across: boolean)
 
 			// Before the build, or the step of its row, no edge shows, also not the end line of a flat stack; it comes as its part grows.
 			const waits = ask.empty || rowWaits(ask, data.series.length, row);
-			parts.push(partOf(box, series, row, snapValue(at(from)), snapValue(at(to)), across, waits || gone ? 0 : 1));
+			parts.push({ ...partOf(box, series, row, snapValue(at(from)), snapValue(at(to)), across, waits || gone ? 0 : 1), floats: data.waterfall && from !== floor });
 			cells.push({ series, row, value, from, to, at, box, middle: place + size / 2, size });
 		})
 	);
