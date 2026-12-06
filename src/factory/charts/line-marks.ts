@@ -1,6 +1,7 @@
 // The marks of one line, on a line or area chart and over columns alike: its run, a point per row, and the number at a point.
 import type { Marker } from "../../js/draw/markers";
-import { cssLength } from "../../js/shared/settings";
+import { PLAIN_CSS } from "../css-settings";
+import type { Ask } from "../data";
 import type { Point, Run, Text } from "../scene";
 import type { Side } from "./line-numbers";
 import { textMark } from "./common";
@@ -11,14 +12,8 @@ import type { LinePath } from "../place/obstacles";
 // Between a point and its number, in pixels, as in the published library.
 export const NUMBER_GAP = 7;
 
-// The width of a point without its 2px stroke, in pixels, as in the published library: `--tablechart-marker-size`, as on a scatter chart.
-const POINT = "6px";
-
-/** The radius of a point. */
-export const radiusOf = (layer: Element): number => {
-	const figure = layer.closest("figure");
-	return (figure instanceof HTMLElement ? (cssLength(figure, 1, "--tablechart-marker-size", POINT) ?? 6) : 6) / 2;
-};
+/** The radius of a point: half of `--tablechart-marker-size`, its width without its 2px stroke, as in the published library. */
+export const radiusOf = (ask: Ask): number => (ask.css ?? PLAIN_CSS).pointRadius;
 
 /** How much of a line is shown on a chart that steps: up to the last point before the first that waits; all of it without. */
 export const revealOf = (count: number, waits: (row: number) => boolean, flat = false): number | undefined => {
@@ -42,8 +37,8 @@ export interface LineLook {
 	reveal?: number;
 }
 
-/** The line of a series, with its dashes. */
-export const lineOf = (look: LineLook, dash: string, opacity: number): Run => ({
+/** The line of a series, with its dashes as `data-line` for factory.css. */
+export const lineOf = (look: LineLook, line: string | null | undefined, opacity: number): Run => ({
 	kind: "run",
 	key: `line|${look.series}`,
 	class: "tablechart-series",
@@ -54,7 +49,8 @@ export const lineOf = (look: LineLook, dash: string, opacity: number): Run => ({
 	bottoms: null,
 	gaps: look.gaps,
 	smooth: look.smooth,
-	style: look.style + dash,
+	style: look.style,
+	data: line && line !== "solid" ? { line } : undefined,
 	stay: look.stay,
 	reveal: look.reveal,
 	opacity,

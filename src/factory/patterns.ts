@@ -55,6 +55,7 @@ export const paintPatterns = (figure: HTMLElement, svg: SVGSVGElement, layer: HT
 	const again = () => paintPatterns(figure, svg, layer, legend, patterns);
 	let defs = svg.querySelector<SVGDefsElement>(":scope > defs");
 	defs?.replaceChildren();
+	for (const series of patterns.keys()) svg.style.removeProperty(`--_pattern-${series + 1}`);
 
 	patterns.forEach((pattern, series) => {
 		if (pattern === "none") return;
@@ -68,6 +69,7 @@ export const paintPatterns = (figure: HTMLElement, svg: SVGSVGElement, layer: HT
 		for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
 		element.innerHTML = tile.markup;
 		defs.append(element);
+		svg.style.setProperty(`--_pattern-${series + 1}`, `url("#${id}")`);
 
 		// The square of the legend: one shape of the pattern, in the colour of the series.
 		const square = legend?.children[series] as HTMLElement | undefined;

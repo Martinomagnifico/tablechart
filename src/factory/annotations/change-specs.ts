@@ -1,4 +1,5 @@
 // Trend arrows and brackets, as the author wrote them in `.chart-annotations`: both show the change from one value to another.
+import { labelMarkup } from "./label-markup";
 
 export interface ChangeSpec {
 	kind: "trend" | "bracket";
@@ -18,7 +19,7 @@ export interface ChangeSpec {
 
 	classes: string;
 
-	/** The label, maybe with `{value}`; and a caption above it (a child with the class `tablechart-caption`). */
+	/** The label as markup (`label-markup.ts`), maybe with `{value}`; and the text of a caption above it (a child with the class `tablechart-caption`). */
 	text: string;
 	caption: string;
 }
@@ -30,14 +31,6 @@ const tidy = (text: string | null): string => (text ?? "").trim().replace(/\s+/g
 const rowOf = (spec: HTMLElement, name: string): number | null => {
 	const row = Number.parseInt(spec.getAttribute(name) ?? "", 10);
 	return Number.isFinite(row) ? row - 1 : null;
-};
-
-/** The label without its caption. */
-const labelOf = (spec: HTMLElement): string => {
-	if (!spec.querySelector(CAPTION)) return tidy(spec.textContent);
-	const copy = spec.cloneNode(true) as HTMLElement;
-	copy.querySelectorAll(CAPTION).forEach((caption) => caption.remove());
-	return tidy(copy.textContent);
 };
 
 /** The trend arrows and brackets of a figure, in their order there. */
@@ -55,7 +48,7 @@ export const changesOf = (figure: HTMLElement): ChangeSpec[] =>
 			at: Number.isFinite(at) ? Math.min(Math.max(at, 0), 1) : 0.5,
 			years: Number.isFinite(years) && years > 0 ? years : null,
 			classes: spec.className,
-			text: labelOf(spec),
+			text: labelMarkup(spec, CAPTION),
 			caption: tidy(spec.querySelector(CAPTION)?.textContent ?? null),
 		};
 	});

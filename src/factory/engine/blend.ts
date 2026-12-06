@@ -9,15 +9,15 @@ const rowsBetween = (from: number[], to: number[], progress: number): number[] =
 const TURN = 2 * Math.PI;
 
 // At the build, a value fades in over this part of the time of its move, once its mark has nearly settled; else it fades with its mark.
-export const TEXT_IN = [0.5, 0.85];
+const TEXT_IN = [0.5, 0.85];
 
 // A number of the axis or a title fades out over the first part of the time and in over the last, so the old and new overlap.
-export const FRAME_FADE = 0.6;
+const FRAME_FADE = 0.6;
 
 const share = (time: number, start: number, end: number): number => Math.min(Math.max((time - start) / (end - start), 0), 1);
 
 // A halo that comes is there before the marks under it reach its number.
-export const HALO_IN = 0.2;
+const HALO_IN = 0.2;
 
 // A number that goes onto a column or off it changes its colour over this first part of the time, and its halo with it.
 export const TURN_IN = 0.4;
@@ -26,14 +26,25 @@ export const TURN_IN = 0.4;
 export const turns = (from: Text, to: Text): boolean => !!from.opacity && !!to.opacity && (from.over ?? 0) !== (to.over ?? 0);
 
 /** A halo that comes changes early, and so does one of a number that changes its colour over a column: over this first part of the time. */
-export const haloEarly = (from: Text, to: Text): number => (turns(from, to) ? TURN_IN : (to.halo ?? 0) > (from.halo ?? 0) ? HALO_IN : 0);
+export const haloEarly = (from: Text, to: Text): number => (turns(from, to) ? TURN_IN : (to.halo ?? 0) > (from.halo ?? 0) && !to.haloLate ? HALO_IN : 0);
 
 /** A halo that goes stays while the marks under it go, and fades over the last part of the time; an early one, over the first. */
 export const haloAt = (from: number, to: number, time: number, early = to > from ? HALO_IN : 0): number =>
 	between(from, to, early ? share(time, 0, early) : share(time, 1 - FRAME_FADE, 1));
 
+// A halo for a gridline goes over this first part of a change and comes over the last part, so it is never over a column on the way.
+const GRID_HALO = 0.3;
+
+const gridHaloAt = (from: Text, to: Text, time: number): number => {
+	const [start, end] = [from.opacity ? (from.halo ?? 0) : 0, to.opacity ? (to.halo ?? 0) : 0];
+	return Math.max(between(start, 0, share(time, 0, GRID_HALO)), between(0, end, share(time, 1 - GRID_HALO, 1)));
+};
+
+// A number that comes, goes or moves; one that stays where it is keeps its halo.
+const changesWithGridHalo = (from: Text, to: Text): boolean => (!!from.haloLate || !!to.haloLate) && (!from.opacity || !to.opacity || from.x !== to.x || from.y !== to.y);
+
 /** Both ends with the colours over a column, if one has them; a number that comes or goes has the colour of the end where it is seen. */
-export const overEnds = (from: Text, to: Text): [Text, Text] => {
+const overEnds = (from: Text, to: Text): [Text, Text] => {
 	if (from.over === undefined && to.over === undefined) return [from, to];
 	const strength = (own: Text, other: Text): number => (own.opacity ? own : other).over ?? 0;
 	const inkOf = (own: Text, other: Text): OverInk | undefined => (own.over ? own.overInk : (other.overInk ?? own.overInk));
@@ -89,7 +100,7 @@ export const blend = (from: Mark, to: Mark, progress: number, time = progress): 
 	if (to.kind === "text" && from.kind === "text") {
 		const [x, y] = placeOf(from, to, progress);
 		const clip = from.clip && to.clip ? (to.clip.map((value, index) => between(from.clip?.[index] ?? value, value, progress)) as Text["clip"]) : to.clip;
-		const halo = from.halo === undefined && to.halo === undefined ? undefined : haloAt(from.halo ?? 0, to.halo ?? 0, time, haloEarly(from, to));
+		const halo = from.halo === undefined && to.halo === undefined ? undefined : changesWithGridHalo(from, to) ? gridHaloAt(from, to, time) : haloAt(from.halo ?? 0, to.halo ?? 0, time, haloEarly(from, to));
 		// A number that goes keeps its own text, such as the total of a stack that gets empty.
 		const written = to.opacity ? to.text : from.text;
 		const open = from.open === undefined && to.open === undefined ? undefined : between(from.open ?? 1, to.open ?? 1, progress);
@@ -112,7 +123,8 @@ export const blend = (from: Mark, to: Mark, progress: number, time = progress): 
 	if (from.stay && !from.opacity) return { ...to, opacity };
 
 	if (to.kind === "box" && from.kind === "box") {
-		return { ...to, opacity, x: at(from.x, to.x), y: at(from.y, to.y), width: at(from.width, to.width), height: at(from.height, to.height) };
+		const radius = to.radius === undefined ? undefined : at(from.radius ?? 0, to.radius);
+		return { ...to, opacity, x: at(from.x, to.x), y: at(from.y, to.y), width: at(from.width, to.width), height: at(from.height, to.height), radius };
 	}
 
 	if (to.kind === "run" && from.kind === "run") {

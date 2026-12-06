@@ -1,6 +1,6 @@
 // The path of a line or an area, from its heights per row. Made again on every frame, so an area always meets the one under it.
 import { monotoneTangents } from "../../js/draw/smooth";
-import type { Elbow, Run, Segment } from "../scene";
+import type { Box, Elbow, Run, Segment } from "../scene";
 
 const short = (value: number): string => String(Math.round(value * 100) / 100);
 
@@ -185,4 +185,31 @@ export const elbowPath = ({ x1, y1, y2 }: Segment, { x, y, bend, upright }: Elbo
 	const way = sign(y - y1);
 	const round = Math.max(0, Math.min(CORNER, Math.abs(y - y1) / 2, bend - x1, x - bend));
 	return `M${short(x1)},${short(y1)}H${short(bend - round)}Q${short(bend)},${short(y1)} ${short(bend)},${short(y1 + way * round)}V${short(y - way * round)}Q${short(bend)},${short(y)} ${short(bend + round)},${short(y)}H${short(x)}`;
+};
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+
+/**
+ * A bar rounded at its end, as the end of a box with round corners that goes on past its base: open at its base, so its stroke
+ * leaves the base out. A short bar has the part of those corners that it reaches.
+ */
+export const roundedPath = ({ x, y, width, height, radius = 0, base = "bottom" }: Box): string => {
+	const across = base === "left" || base === "right";
+	const [wide, long] = across ? [Math.max(height, 0), Math.max(width, 0)] : [Math.max(width, 0), Math.max(height, 0)];
+	const round = Math.max(0, Math.min(radius, wide / 2, (long + radius) / 2));
+
+	// In its own terms: `along` from the base to the end, `side` across it; then on the screen, by the side of its base.
+	const at = (side: number, along: number): string => {
+		if (base === "bottom") return `${short(x + side)},${short(y + height - along)}`;
+		if (base === "top") return `${short(x + side)},${short(y + along)}`;
+		if (base === "left") return `${short(x + along)},${short(y + side)}`;
+		return `${short(x + width - along)},${short(y + side)}`;
+	};
+
+	const sweep = base === "bottom" || base === "left" ? 1 : 0;
+	const centre = long - round;
+	const start = centre >= 0 ? 0 : round - Math.sqrt(Math.max(round * round - centre * centre, 0));
+	const arc = (side: number, along: number) => `A${short(round)},${short(round)} 0 0 ${sweep} ${at(side, along)}`;
+	const [up, down] = centre >= 0 ? [`L${at(0, centre)}`, `L${at(wide, 0)}`] : ["", ""];
+	return `M${at(start, 0)}${up}${arc(round, long)}L${at(wide - round, long)}${arc(wide - start, Math.max(centre, 0))}${down}`;
 };

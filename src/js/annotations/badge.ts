@@ -10,7 +10,7 @@ export const createBadge = (spec: HTMLElement, plot: HTMLElement): HTMLElement =
 
 	// The author's elements are copied with their translation keys.
 	if (spec.childElementCount > 0) {
-		for (const child of Array.from(spec.children)) badge.appendChild(child.cloneNode(true));
+		for (const child of Array.from(spec.childNodes)) badge.appendChild(child.cloneNode(true));
 	} else {
 		badge.textContent = (spec.textContent || "").trim();
 		const key = spec.getAttribute("data-i18n");

@@ -2,12 +2,30 @@
 import { type Ask, type Data, nameOpacity } from "../data";
 import type { Text } from "../scene";
 import { textHeight, textSize, textWidth, wrappedHeight } from "../measure";
-import { cssLength } from "../../js/shared/settings";
+import { type CssSettings, PLAIN_CSS } from "../css-settings";
 import { fitOf, thinNames } from "../place/fit";
 import { slotsOf } from "../row-groups";
 
 /** The colour of series `series`: `--tablechart-color-n`, or else a step of the range of the chart; fainter if another one stands out. */
 export const inkOf = (series: number): string => `--n:${series}; --m: var(--_muted-${series + 1}, 0); --palette: var(--tablechart-color-${series + 1});`;
+
+// factory.css has the colours of this many series by `data-series`, so their elements need no inline style for them.
+export const SERIES_IN_CSS = 12;
+
+/** The inline style of an element with `data-series` for `series`: empty, unless factory.css has no rule for it. */
+export const inkInline = (series: number): string => (series < SERIES_IN_CSS ? "" : inkOf(series));
+
+/** The translation key of the name of `row`, if the table has one. */
+export const nameKey = (data: Data, row: number): Pick<Text, "translation"> => {
+	const key = data.keys?.[row];
+	return key && data.keyAttribute ? { translation: [data.keyAttribute, key] } : {};
+};
+
+/** The translation key of the name of `series`, if its header has one. */
+export const seriesKey = (data: Data, series: number): Pick<Text, "translation"> => {
+	const key = data.series[series]?.key;
+	return key && data.keyAttribute ? { translation: [data.keyAttribute, key] } : {};
+};
 
 export const textMark = (key: string, row: number, x: number, y: number, text: string, opacity: number, style = ""): Text => ({
 	kind: "text",
@@ -71,11 +89,11 @@ export const namesUnder = (data: Data, ask: Ask, band: number, height: number, l
 		const half = (widths[index] * scale) / 2;
 		const middle = left + (slots.at(row) + 0.5) * band + (length > 1 ? size * RUN_PADDING + half : 0);
 		const x = Math.min(Math.max(middle, left + half), right - half);
-		return { ...textMark(`name|${row}`, row, x, y, data.names[row], nameOpacity(ask, data.series.length, row)), fit: scale < 1 ? scale : undefined, source: { row } };
+		return { ...textMark(`name|${row}`, row, x, y, data.names[row], nameOpacity(ask, data.series.length, row)), fit: scale < 1 ? scale : undefined, source: { row }, ...nameKey(data, row) };
 	});
 
 	// The name of a hidden row is between the names around it, unseen.
-	const unseen = data.names.flatMap((name, row) => (slots.isOn(row) ? [] : [{ ...textMark(`name|${row}`, row, left + slots.at(row) * band, y, name, 0), source: { row } }]));
+	const unseen = data.names.flatMap((name, row) => (slots.isOn(row) ? [] : [{ ...textMark(`name|${row}`, row, left + slots.at(row) * band, y, name, 0), source: { row }, ...nameKey(data, row) }]));
 	const fitting = fit ? names : thinNames(names, (name) => textWidth(name.text, layer, "tablechart-name"), line);
 	return [...fitting, ...unseen];
 };
@@ -90,18 +108,12 @@ export interface Beside {
 }
 
 /** The room for the names before the bars: as wide as the widest, but no wider than `--tablechart-name-max`, 40% of the width. */
-export const besideOf = (data: Data, width: number, layer: Element): Beside => {
-	const figure = layer.closest("figure");
-	const asked = figure instanceof HTMLElement ? getComputedStyle(figure).getPropertyValue("--tablechart-name-max").trim() : "";
-	const share = /^\d+(\.\d+)?%$/.test(asked) ? Number.parseFloat(asked) / 100 : NAME_MAX;
-	const most = figure instanceof HTMLElement && asked && !asked.endsWith("%") ? (cssLength(figure, 1, "--tablechart-name-max", "40%") ?? width * share) : width * share;
+export const besideOf = (data: Data, width: number, layer: Element, { nameMax }: CssSettings = PLAIN_CSS): Beside => {
+	const most = "pixels" in nameMax ? nameMax.pixels : width * nameMax.share;
 	const longest = data.names.reduce((wide, name) => Math.max(wide, textWidth(name, layer, "tablechart-name")), 0);
 	const widest = Math.min(longest, most);
 	return { gutter: widest + NAME_GAP + 4, widest };
 };
-
-// A name before the bars is at most this share of the width of the chart, as in the published library.
-const NAME_MAX = 0.4;
 
 /** The names before the bars, right-aligned against the gutter; a name wider than the room wraps onto more lines. */
 export const namesBefore = (data: Data, ask: Ask, band: number, beside: Beside, layer: Element): Text[] => {
@@ -118,7 +130,7 @@ export const namesBefore = (data: Data, ask: Ask, band: number, beside: Beside, 
 		const width = wraps ? beside.widest : wide;
 		const style = wraps ? `--_wrap: ${Math.round(beside.widest * 100) / 100}px;` : "";
 		const shown = !!nameOpacity(ask, data.series.length, row) && slots.isOn(row) && slots.at(row) % every === 0;
-		return { ...textMark(`name|${row}`, row, beside.gutter - NAME_GAP - width / 2, middle, name, shown ? 1 : 0, style), source: { row } };
+		return { ...textMark(`name|${row}`, row, beside.gutter - NAME_GAP - width / 2, middle, name, shown ? 1 : 0, style), source: { row }, ...nameKey(data, row) };
 	});
 };
 

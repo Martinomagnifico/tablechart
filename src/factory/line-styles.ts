@@ -30,11 +30,3 @@ export const withLineStyles = (figure: HTMLElement, series: Series[], option: Li
 		return { ...one, marker: one.marker ?? marker, line };
 	});
 };
-
-/** The dashes of a line on the chart, as a style; the published variables set them. */
-export const dashOf = (line: Series["line"]): string => {
-	if (line === "dashed") return " --_dash: var(--tablechart-series-dash, 6 4);";
-	if (line === "dotted") return " --_dash: var(--tablechart-series-dot, 0 4);";
-	if (line === "dash-dot") return " --_dash: var(--tablechart-series-dash-dot, 6 4 0 4);";
-	return "";
-};

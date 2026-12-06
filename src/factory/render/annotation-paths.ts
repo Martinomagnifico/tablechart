@@ -47,8 +47,8 @@ const lineThrough = (corners: Corner[]): string => corners.map(([x, y], index) =
  */
 export const cutPath = ({ x1, y1, x2, y2 }: Segment, { gap, zigzag, band, inline }: Cut): string => {
 	if (inline) return inlinePath([x1, y1], [x2, y2], gap / 2, band);
-	const length = Math.hypot(x2 - x1, y2 - y1) || 1;
-	const along: Corner = [-(y2 - y1) / length, (x2 - x1) / length];
+	// The edges are apart along the bar, not across the slant, so both start and end at the same place across it, as published.
+	const along: Corner = Math.abs(x2 - x1) >= Math.abs(y2 - y1) ? [0, sign(x2 - x1)] : [-sign(y2 - y1), 0];
 	const first = edgeOf([x1, y1], [x2, y2], along, zigzag, -gap / 2);
 	const second = edgeOf([x1, y1], [x2, y2], along, zigzag, gap / 2);
 	if (band) return `${lineThrough([...first, ...second.reverse()])}Z`;

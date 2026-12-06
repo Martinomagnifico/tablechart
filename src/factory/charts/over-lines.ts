@@ -3,7 +3,6 @@
 import { markerOf } from "../../js/draw/markers";
 import { type Ask, type Data, levelsOf } from "../data";
 import { written } from "../format";
-import { dashOf } from "../line-styles";
 import type { LinePath } from "../place/obstacles";
 import type { Mark, Text } from "../scene";
 import { textWidth } from "../measure";
@@ -44,7 +43,7 @@ export const overLines = (data: Data, ask: Ask, over: OverAsk, layer: Element): 
 	const series = [...(ask.lines ?? [])];
 	if (!series.length) return marks;
 
-	const radius = radiusOf(layer);
+	const radius = radiusOf(ask);
 	const gap = NUMBER_GAP + radius - 3;
 
 	// Before the build a line is at its place, not shown yet, and sweeps in as its columns grow.
@@ -60,7 +59,7 @@ export const overLines = (data: Data, ask: Ask, over: OverAsk, layer: Element): 
 		const reveal = ask.empty ? 0 : revealOf(values.length, (row) => !!ask.waiting?.(one, row), ask.flat);
 		const look: LineLook = { series: one, xs: over.xs, tops, gaps: values.map((value) => value === null), smooth: ask.smooth, style: inkOf(one), stay: off, reveal };
 		const band = over.xs.length > 1 ? over.xs[1] - over.xs[0] : over.xs[0] * 2;
-		const curve = lineOf(look, dashOf(data.series[one].line), off ? 0 : 1);
+		const curve = lineOf(look, data.series[one].line, off ? 0 : 1);
 		const line = ask.flat ? flattened(curve, band) : curve;
 		const runs = ask.flat ? levelsIn(values) : null;
 		const centres = runs ? runs.map(([first, last]) => (over.xs[first] + over.xs[last]) / 2) : over.xs;

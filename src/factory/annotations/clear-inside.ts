@@ -14,16 +14,20 @@ const clearAlong = (middle: number, size: number, line: number, low: number, hig
 	return options.reduce((nearest, place) => (Math.abs(place - middle) < Math.abs(nearest - middle) ? place : nearest));
 };
 
+/** Whether a straight line, upright or across, goes through a box. */
+export const crosses = ([left, top, width, height]: Area, { x1, y1, x2, y2 }: Segment): boolean =>
+	x1 === x2
+		? left < x1 && x1 < left + width && top < Math.max(y1, y2) && top + height > Math.min(y1, y2)
+		: top < y1 && y1 < top + height && left < Math.max(x1, x2) && left + width > Math.min(x1, x2);
+
 /** The number moved clear of the lines that go through it, inside its part; or with a halo where it cannot be. */
 export const clearOfLines = (text: Text, [left, top, width, height]: Area, lines: Segment[]): Text => {
 	const [partLeft, partTop, partWidth, partHeight] = text.clip ?? [left, top, width, height];
 	let moved = text;
 
 	for (const line of lines) {
-		const upright = !!line.elbow?.upright;
-		const [x, y] = [moved.x - width / 2, moved.y - height / 2];
-		const crosses = upright ? x < line.x1 && line.x1 < x + width && y + height > line.y1 : y < line.y1 && line.y1 < y + height && x < line.x2 && x + width > line.x1;
-		if (!crosses) continue;
+		const upright = line.x1 === line.x2;
+		if (!crosses([moved.x - width / 2, moved.y - height / 2, width, height], line)) continue;
 
 		const place = upright ? clearAlong(moved.x, width, line.x1, partLeft, partLeft + partWidth) : clearAlong(moved.y, height, line.y1, partTop, partTop + partHeight);
 		if (place === null) return { ...text, halo: 1 };

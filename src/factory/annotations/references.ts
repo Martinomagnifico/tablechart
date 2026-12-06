@@ -1,13 +1,13 @@
 // Reference lines as a change of a scene after its layout: the line, its cover over columns, and its label, all marks that move with the rest.
 import type { Ask, Data } from "../data";
 import { written } from "../format";
-import { textHeight, textWidth } from "../measure";
-import { type Elbow, isInside, type Mark, type Scene, type Segment, type Text } from "../scene";
-import { clearOfLines } from "./clear-inside";
+import type { Elbow, Scene, Segment, Text } from "../scene";
 import { coveredLine, coverMasks } from "./covers";
 import { keyMarks, type KeyEntry } from "./key";
-import { labelParts, labelSize, labelText } from "./label";
-import { acrossPlaces, type Area, bestPlace, crowdOf, textArea, touches } from "./label-place";
+import { labelParts, labelText } from "./label";
+import { labelSize } from "../measure";
+import { acrossPlaces, type Area, bestPlace, crowdOf, touches } from "./label-place";
+import { clearValues, segmentOf, textIn, underPoints, valueAreas } from "./marks";
 import { referencePlace, type ReferencePlace } from "./reference-place";
 import { shiftScene } from "./shift";
 import { BESIDE_GAP, type LabelSide } from "./side";
@@ -47,27 +47,15 @@ const joinsOf = (places: (ReferencePlace | null)[]): (number | null)[] =>
 		return earlier < 0 ? null : earlier;
 	});
 
-const isValue = (mark: Mark): mark is Text => mark.kind === "text" && mark.class.includes("tablechart-value") && mark.opacity > 0;
-
 /** Where on its label a line leaves it: the point nearest the line, so it is straight while the line is under the label. */
 const leaveAt = (line: number, middle: number, size: number): number => {
 	const room = Math.max(size / 2 - INSET, 0);
 	return Math.min(Math.max(line, middle - room), middle + room);
 };
 
-const lineOf = (index: number, spec: ReferenceSpec, opacity: number, ends: [number, number, number, number], elbow: Elbow): Segment => ({
-	kind: "segment",
-	key: `reference|${index}`,
-	class: `tablechart-reference ${spec.classes}`.trim(),
-	style: "",
-	row: 0,
-	opacity,
-	x1: ends[0],
-	y1: ends[1],
-	x2: ends[2],
-	y2: ends[3],
+const lineOf = (index: number, spec: ReferenceSpec, opacity: number, ends: number[], elbow: Elbow): Segment => ({
+	...segmentOf({ key: `reference|${index}`, class: `tablechart-reference ${spec.classes}`.trim(), opacity, data: { line: spec.look } }, ends),
 	elbow,
-	data: { line: spec.look },
 });
 
 /** What a label shows: its text, and the text in its square brackets, open unless it meets another line. */
@@ -77,19 +65,9 @@ interface Shown {
 	met: boolean;
 }
 
-const labelOf = (index: number, spec: ReferenceSpec, shown: Shown, [left, top, width, height]: Area, opacity: number, late: boolean): Text => ({
-	kind: "text",
-	key: `reference-label|${index}`,
-	class: `tablechart-badge ${spec.classes}`.trim(),
-	data: { kind: "reference" },
-	style: "",
-	row: 0,
-	opacity,
-	late: late || undefined,
+const labelOf = (index: number, spec: ReferenceSpec, shown: Shown, area: Area, opacity: number, late: boolean): Text => ({
+	...textIn({ key: `reference-label|${index}`, class: `tablechart-badge ${spec.classes}`.trim(), opacity, data: { kind: "reference" } }, shown.text, area, late),
 	slides: true,
-	x: left + width / 2,
-	y: top + height / 2,
-	text: shown.text,
 	...(shown.bracket ? { bracket: shown.bracket, open: shown.met ? 0 : 1 } : {}),
 });
 
@@ -132,8 +110,7 @@ export const withReferences = (scene: Scene, { specs, data, ask, layer, covered,
 	const opacity = ask.empty ? 0 : 1;
 	const keyed: KeyEntry[] = [];
 
-	const sizeOf = (text: Text): [number, number] => [textWidth(text.text, layer, text.class) * (text.fit ?? 1), textHeight(layer, text.class) * (text.fit ?? 1)];
-	const values = new Map(shifted.marks.filter(isValue).map((text) => [text.key, textArea(text, sizeOf(text))]));
+	const values = valueAreas(shifted, layer);
 	const crowd = crowdOf(shifted, values);
 	const hidden = new Set<string>();
 	const labels: Text[] = [];
@@ -205,25 +182,11 @@ export const withReferences = (scene: Scene, { specs, data, ask, layer, covered,
 		if (area && texts[index]) labels.push(labelOf(index, specs[index], shownOf(index), area, shown, !!ask.empty));
 	}
 
-	// A number that a line goes through gets a halo, so the line seems to stop before it and go on after it; inside a part, it moves clear of the line.
-	const shownLines = lines.filter((line) => line.opacity > 0);
-	const crossed = (key: string, text: Text): Text => {
-		const [left, top, width, height] = values.get(key) as Area;
-		if (isInside(text) && text.clip) return clearOfLines(text, [left, top, width, height], shownLines);
-		const crosses = shownLines.some((line) => (line.elbow?.upright ? left < line.x1 && line.x1 < left + width && top + height > line.y1 : top < line.y1 && line.y1 < top + height && left < line.x2 && left + width > line.x1));
-		return crosses ? { ...text, halo: 1 } : text;
-	};
-
-	const marks = shifted.marks.map((mark) => (mark.kind !== "text" || !values.has(mark.key) ? mark : hidden.has(mark.key) ? { ...mark, opacity: 0 } : crossed(mark.key, mark)));
+	const marks = clearValues(shifted.marks, values, hidden, lines);
 	const masks = lines.flatMap((_line, index) => coverMasks(shifted.marks, covered[lineIndex[index]] ?? [], lineIndex[index]));
 	const drawn = lines.flatMap((line, index) => (masks.some((mask) => mask.into === `cover|${lineIndex[index]}`) ? coveredLine(line, lineIndex[index]) : [line]));
 	const key = keyMarks(keyed, shifted.height, shifted.width, layer, opacity);
 
-	// Under the points, so a small point on the line stays visible.
-	const firstPoint = marks.findIndex((mark) => mark.kind === "point" || mark.class.includes("tablechart-halo"));
-	const at = firstPoint < 0 ? marks.findIndex((mark) => mark.kind === "text") : firstPoint;
-	const before = at < 0 ? marks : marks.slice(0, at);
-	const after = at < 0 ? [] : marks.slice(at);
 	// A later label under an earlier one, so the label of a line that joins another waits under that one's label.
-	return { ...shifted, height: shifted.height + key.height, marks: [...before, ...drawn, ...after, ...masks, ...labels.reverse(), ...key.marks] };
+	return { ...shifted, height: shifted.height + key.height, marks: [...underPoints(marks, drawn), ...masks, ...labels.reverse(), ...key.marks] };
 };

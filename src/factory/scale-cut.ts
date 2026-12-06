@@ -9,7 +9,7 @@ export interface ScaleCut {
 	gap: number;
 }
 
-// The empty space of the cut is this share of the width, as in the published library, and at least this many pixels.
+// Without `--tablechart-break-gap`, the empty space of the cut is this share of the width, as in the published library, and at least this many pixels.
 const GAP_SHARE = 0.013;
 const LEAST_GAP = 8;
 
@@ -28,7 +28,9 @@ export const cutOf = (ask: Ask, max: number, low: number, high: number): ScaleCu
 		console.warn(`[${LIBRARY_NAME}] ${problem}`);
 	}
 
-	return squeeze && { squeeze, gap: Math.max(ask.width * GAP_SHARE, LEAST_GAP) };
+	const set = spec.gap;
+	const gap = set ? ("share" in set ? ask.width * set.share : set.pixels) : Math.max(ask.width * GAP_SHARE, LEAST_GAP);
+	return squeeze && { squeeze, gap };
 };
 
 /** From a value to its place, `length` long from `start`, the way `towards` says: -1 up the chart, 1 to the right. */

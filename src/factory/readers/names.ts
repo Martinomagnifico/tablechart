@@ -1,14 +1,40 @@
 // What a screen reader gets from a chart, as in the published library: its name, and on paper its drawing as a picture.
+import { SR_CLASS } from "../../js/config";
 import { tableOf } from "../../js/shared/table";
 
 let captions = 0;
 
 const isNamed = (element: Element): boolean => element.hasAttribute("aria-label") || element.hasAttribute("aria-labelledby");
 
+/** The text before `node` on its line, up to the last text that is not empty. */
+const textBefore = (node: Node): string => {
+	let text = "";
+
+	for (let sibling = node.previousSibling; sibling; sibling = sibling.previousSibling) {
+		text = (sibling.textContent ?? "") + text;
+		if (text.trim()) break;
+	}
+
+	return text.trim();
+};
+
+/** A hidden full stop before each line break in the title, so a screen reader pauses there; not after a line that ends in one. */
+const pauseLines = (caption: HTMLElement): void => {
+	for (const br of caption.querySelectorAll("br")) {
+		if (br.previousElementSibling?.classList.contains(SR_CLASS)) continue;
+		if (/[.!?:;,…]$/.test(textBefore(br))) continue;
+		const stop = document.createElement("span");
+		stop.className = SR_CLASS;
+		stop.textContent = ". ";
+		br.before(stop);
+	}
+};
+
 /** The title names the figure and its table; a name of their own is kept. */
 export const nameChart = (figure: HTMLElement): void => {
 	const caption = figure.querySelector<HTMLElement>(":scope > figcaption");
 	if (!caption) return;
+	pauseLines(caption);
 
 	const link = (element: Element) => {
 		if (!caption.id) caption.id = `tablechart-title-${++captions}`;

@@ -1,4 +1,4 @@
-// The size of a text of a class, such as a name or a number, measured in the layer of the texts without putting it on the page.
+// The size of a text of a class, such as a name, a number or a label, measured in the layer of the texts: the only place scenes measure text.
 
 // Made when first measured, so the module also loads where there is no page, such as in the tests.
 let context: CanvasRenderingContext2D | null | undefined;
@@ -85,3 +85,30 @@ export const wrappedHeight = (text: string, layer: Element, className: string, w
 	heights.set(key, height);
 	return height;
 };
+
+// One hidden label per layer, so a label is measured with its own font, padding and border.
+const labelProbes = new WeakMap<Element, HTMLElement>();
+
+/** The width and height of a label with `markup`, in pixels; `inKey` as in the key under the chart, without its box. */
+export const labelSize = (markup: string, layer: Element, kind = "reference", inKey = false): [number, number] => {
+	let probe = labelProbes.get(layer);
+
+	if (!probe?.isConnected) {
+		probe = document.createElement("div");
+		probe.className = "tablechart-badge tablechart-probe";
+		layer.append(probe);
+		labelProbes.set(layer, probe);
+	}
+
+	probe.dataset.kind = kind;
+	probe.toggleAttribute("data-key", inKey);
+	probe.innerHTML = markup;
+	const box = probe.getBoundingClientRect();
+	return [box.width, box.height];
+};
+
+/** The size of the legend, with its squares, gaps and rows, as it shows. */
+export const legendSize = (legend: HTMLElement): [number, number] => [legend.offsetWidth, legend.offsetHeight];
+
+/** The height of a line of the text of the layer itself, with its spacing, such as the gap between steps of an axis. */
+export const lineHeight = (layer: Element): number => Number.parseFloat(getComputedStyle(layer).fontSize) * 1.3;

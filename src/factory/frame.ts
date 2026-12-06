@@ -3,13 +3,12 @@ import type { Ask, Data } from "./data";
 import type { Needs } from "./group/members";
 import { reachOf } from "./data";
 import { written } from "./format";
-import { clearScale, clearTicks, gridOf, niceScale, setScale } from "./scale";
+import { clearScale, clearTicks, niceScale, setScale } from "./scale";
 import { askOf, type BothScales, bothScales, numberedFor, onRight, seriesOn, valuesOf } from "./sides";
 import type { Scale } from "../js/scale/axis";
 import { decimalsIn } from "../js/shared/format";
-import { heightRange } from "../js/shared/settings";
-import { textHeight, textWidth } from "./measure";
-import { fillOf } from "./fit-box";
+import { lineHeight, textHeight, textWidth } from "./measure";
+import { type CssSettings, PLAIN_CSS } from "./css-settings";
 import { cutOf, cutScale, outsideCut, type ScaleCut } from "./scale-cut";
 
 export interface Frame {
@@ -88,15 +87,11 @@ export const NAMES_GAP = 7;
 const FLOOR = 2;
 
 /** The height of the plot, and the height its share of the width asks for before the minimum, which sets the steps of two axes. */
-const plotHeightOf = (layer: Element, width: number, aspect = ASPECT): [number, number] => {
-	const figure = layer.closest("figure");
-	if (!(figure instanceof HTMLElement)) return [Math.max(width * aspect, 200), width * aspect];
+const plotHeightOf = ({ fill, room, heights }: CssSettings, width: number, aspect = ASPECT): [number, number] => {
+	if (fill !== undefined) return [fill, fill];
 
-	const filled = fillOf(figure);
-	if (filled !== undefined) return [filled, filled];
-
-	const share = Number.parseFloat(getComputedStyle(figure).getPropertyValue("--_room")) || aspect;
-	const [least, most] = heightRange(figure, 1);
+	const share = room || aspect;
+	const [least, most] = heights;
 	const shaped = least === most ? most : Math.min(width * share, most);
 	return [Math.min(Math.max(width * share, least), most), shaped];
 };
@@ -114,8 +109,6 @@ const tickTextOf = (data: Data, ticks: number[], first = 0): ((value: number) =>
 	const decimals = ticks.reduce((most, value) => Math.max(most, decimalsIn(String(value))), 0);
 	return (value) => written(value, format, decimals);
 };
-
-const lineOf = (layer: Element): number => Number.parseFloat(getComputedStyle(layer).fontSize) * 1.3;
 
 /** The room for the numbers of an axis: the widest one that is shown, and the gap to the axis. */
 const roomOf = (ticks: number[], tickText: (value: number) => string, numbered: (value: number) => boolean, layer: Element): number =>
@@ -177,8 +170,8 @@ const reachNeeds = (data: Data, ask: Ask): Pick<Needs, "low" | "high"> => {
 
 /** Columns and lines: the values go up, with room above for a number, under the plot for the names, and beside it for the axis. */
 export const upright = (data: Data, ask: Ask, layer: Element): Frame => {
-	const line = lineOf(layer);
-	const [own, shaped] = plotHeightOf(layer, ask.width);
+	const line = lineHeight(layer);
+	const [own, shaped] = plotHeightOf(ask.css ?? PLAIN_CSS, ask.width);
 	const plot = Math.max(own, ask.agreed?.plot ?? 0);
 	const height = plot + NAMES_GAP + textHeight(layer, "tablechart-name");
 
@@ -191,7 +184,7 @@ export const upright = (data: Data, ask: Ask, layer: Element): Frame => {
 	// Below zero, a column has its number under it, inside the plot. With two axes, their titles go above the plot.
 	const under = !ask.floats && reachOf(data, ask)[0] < 0 ? textHeight(layer, "tablechart-value") + 4 : 0;
 	const titles = both ? textHeight(layer, "tablechart-axis-title") + 4 : 0;
-	const needs: Needs = { ...reachNeeds(data, ask), plot: own, above: Math.max(line * 1.4, ask.headroom ?? 0) + titles + (ask.outerRoom ?? 0), below: FLOOR + under + (ask.footroom ?? 0) };
+	const needs: Needs = { ...reachNeeds(data, ask), plot: own, above: Math.max(line * 1.4, ask.headroom ?? 0) + titles + (ask.outerRoom ?? 0) + (ask.noteRoom ?? 0), below: FLOOR + under + (ask.footroom ?? 0) };
 	const below = Math.max(needs.below, ask.agreed?.below ?? 0);
 	const [start, end] = [plot - below, Math.max(needs.above, ask.agreed?.above ?? 0)];
 
@@ -208,7 +201,7 @@ export const upright = (data: Data, ask: Ask, layer: Element): Frame => {
 	const [left, right] = axis === "right" ? [0, ask.width - room] : [room, ask.width - (second?.room ?? ask.endRoom ?? 0)];
 	const at = cut ? cutScale(cut, scale.max, start, start - end, -1) : heightOf(scale, start, end);
 	const atOf = (series: number) => (second && onRight(ask, series) ? second.at : at);
-	const grid = (ask.scale && ask.scale.length > 2 ? ticks : gridOf(ticks, scale.min, scale.max, start - end, line)).filter((value) => outsideCut(cut, value));
+	const grid = ticks.filter((value) => outsideCut(cut, value));
 	return { width: ask.width, height, line, start, end, low: scale.min, high: scale.max, at, left, right, top: end, bottom: start + (ask.footroom ?? 0), ticks, grid, tickText, axis, numbered, atOf, second, across: false, needs: both || cut ? undefined : needs, cut };
 };
 
@@ -231,10 +224,10 @@ const rowHeightOf = (data: Data, ask: Ask, layer: Element, tallest: number): num
 };
 
 export const sideways = (data: Data, ask: Ask, layer: Element, gutter: number, tallest = 0): Frame => {
-	const line = lineOf(layer);
+	const line = lineHeight(layer);
 	// In a box that it fills, the rows get as high as there is room for, however many there are.
-	const filled = fillOf(layer.closest("figure"));
-	const bottom = filled ?? Math.max(plotHeightOf(layer, ask.width, SIDEWAYS_ASPECT)[0], data.names.length * rowHeightOf(data, ask, layer, tallest));
+	const filled = ask.css?.fill;
+	const bottom = filled ?? Math.max(plotHeightOf(ask.css ?? PLAIN_CSS, ask.width, SIDEWAYS_ASPECT)[0], data.names.length * rowHeightOf(data, ask, layer, tallest));
 	const height = bottom + (ask.axis ? line * 1.4 : 0);
 	const [low, high] = agreedReach(data, ask);
 	const format = data.formats[0] ?? { prefix: "", suffix: "", decimals: 0 };
@@ -263,6 +256,6 @@ export const sideways = (data: Data, ask: Ask, layer: Element, gutter: number, t
 	const ticks = scale.ticks.filter((value) => outsideCut(cut, value));
 	const per = (end - start) / (scale.max - scale.min);
 	const at = cut ? cutScale(cut, scale.max, start, end - start, 1) : (value: number) => start + (value - scale.min) * per;
-	const grid = (ask.scale && ask.scale.length > 2 ? ticks : gridOf(ticks, scale.min, scale.max, end - start, line * 1.5)).filter((value) => outsideCut(cut, value));
+	const grid = ticks;
 	return { width: ask.width, height, line, start, end, low: scale.min, high: scale.max, at, left: start, right: end, top: 0, bottom, ticks, grid, tickText, axis: ask.axis, numbered: () => true, atOf: () => at, second: null, across: true, needs: cut ? undefined : { ...reachNeeds(data, ask), plot: bottom, above: 0, below: 0 }, cut };
 };

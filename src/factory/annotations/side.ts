@@ -1,7 +1,8 @@
 // Where the labels of the lines across a chart go, decided before its layout, as the plot may need room for them on the right.
 import type { Ask, Data } from "../data";
 import { written } from "../format";
-import { labelSize, labelText } from "./label";
+import { labelText } from "./label";
+import { labelSize } from "../measure";
 import { referenceValue, seriesOf } from "./reference-value";
 import type { ReferenceSpec } from "./specs";
 import { bendRoom } from "./bends";

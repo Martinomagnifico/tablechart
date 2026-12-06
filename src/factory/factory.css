@@ -86,6 +86,11 @@ figure[data-factory] {
 	pointer-events: none;
 }
 
+/* A mark that cannot be seen, such as a series that is off or a number that is left out. */
+.tablechart-plot [data-hidden] {
+	visibility: hidden;
+}
+
 .tablechart-values > div {
 	position: absolute;
 	top: 0;
@@ -95,8 +100,23 @@ figure[data-factory] {
 	font-variant-numeric: tabular-nums;
 }
 
+/* The place of the first twelve series, their colour of the palette, how faint they are, their pattern and the colour of a number inside them; a later series has these inline (SERIES_IN_CSS in charts/common.ts). */
+:where(.tablechart-plot, .tablechart-legend) [data-series="1"] { --n: 0; --m: var(--_muted-1, 0); --palette: var(--tablechart-color-1); --_pattern: var(--_pattern-1); --_inside: var(--_inside-1); }
+:where(.tablechart-plot, .tablechart-legend) [data-series="2"] { --n: 1; --m: var(--_muted-2, 0); --palette: var(--tablechart-color-2); --_pattern: var(--_pattern-2); --_inside: var(--_inside-2); }
+:where(.tablechart-plot, .tablechart-legend) [data-series="3"] { --n: 2; --m: var(--_muted-3, 0); --palette: var(--tablechart-color-3); --_pattern: var(--_pattern-3); --_inside: var(--_inside-3); }
+:where(.tablechart-plot, .tablechart-legend) [data-series="4"] { --n: 3; --m: var(--_muted-4, 0); --palette: var(--tablechart-color-4); --_pattern: var(--_pattern-4); --_inside: var(--_inside-4); }
+:where(.tablechart-plot, .tablechart-legend) [data-series="5"] { --n: 4; --m: var(--_muted-5, 0); --palette: var(--tablechart-color-5); --_pattern: var(--_pattern-5); --_inside: var(--_inside-5); }
+:where(.tablechart-plot, .tablechart-legend) [data-series="6"] { --n: 5; --m: var(--_muted-6, 0); --palette: var(--tablechart-color-6); --_pattern: var(--_pattern-6); --_inside: var(--_inside-6); }
+:where(.tablechart-plot, .tablechart-legend) [data-series="7"] { --n: 6; --m: var(--_muted-7, 0); --palette: var(--tablechart-color-7); --_pattern: var(--_pattern-7); --_inside: var(--_inside-7); }
+:where(.tablechart-plot, .tablechart-legend) [data-series="8"] { --n: 7; --m: var(--_muted-8, 0); --palette: var(--tablechart-color-8); --_pattern: var(--_pattern-8); --_inside: var(--_inside-8); }
+:where(.tablechart-plot, .tablechart-legend) [data-series="9"] { --n: 8; --m: var(--_muted-9, 0); --palette: var(--tablechart-color-9); --_pattern: var(--_pattern-9); --_inside: var(--_inside-9); }
+:where(.tablechart-plot, .tablechart-legend) [data-series="10"] { --n: 9; --m: var(--_muted-10, 0); --palette: var(--tablechart-color-10); --_pattern: var(--_pattern-10); --_inside: var(--_inside-10); }
+:where(.tablechart-plot, .tablechart-legend) [data-series="11"] { --n: 10; --m: var(--_muted-11, 0); --palette: var(--tablechart-color-11); --_pattern: var(--_pattern-11); --_inside: var(--_inside-11); }
+:where(.tablechart-plot, .tablechart-legend) [data-series="12"] { --n: 11; --m: var(--_muted-12, 0); --palette: var(--tablechart-color-12); --_pattern: var(--_pattern-12); --_inside: var(--_inside-12); }
+
 /* The colour of a series, as in the published library: its own colour, a colour of the palette, a step of the range to the end
    colour, or else the base colour a step lighter per series, down to a minimum; out of focus (`--m`), fainter. Per mark, so a class of its row can change it. */
+:where(.tablechart-plot, .tablechart-legend) [data-series],
 [style*="--n"] {
 	--_base: var(--tablechart-series-color, var(--tablechart-series-color-start, var(--tablechart-bar-color, currentColor)));
 	--_own: var(
@@ -106,7 +126,7 @@ figure[data-factory] {
 	--_color: var(--tablechart-series-own-color, color-mix(in oklab, var(--_own) calc(100% - var(--m, 0) * (100% - var(--tablechart-series-muted-share, 45%))), var(--_backdrop)));
 }
 
-figure[data-factory][data-series-range] [style*="--n"] {
+figure[data-factory][data-series-range] :is(:where(.tablechart-plot, .tablechart-legend) [data-series], [style*="--n"]) {
 	--_series-range: color-mix(in oklab, var(--_base) calc(100% - var(--n) / max(var(--_series-count, 2) - 1, 1) * 100%), var(--tablechart-series-color-end));
 }
 
@@ -133,6 +153,7 @@ figure[data-factory][data-series-range] [style*="--n"] {
 .tablechart-bar[style*="--_stroke"] {
 	stroke: var(--_stroke);
 	stroke-width: calc(2 * var(--_edge-width, 1px));
+	clip-path: inset(0) fill-box;
 }
 
 /* A number on a pattern gets an edge in the colour of its part, so the pattern stops around its digits. */
@@ -169,14 +190,25 @@ figure[data-factory][data-series-range] [style*="--n"] {
 	stop-opacity: calc(var(--tablechart-area-fade, 0.05) * (1 - var(--m, 0) / 2));
 }
 
-/* Dashed, dotted or dash-dot from `--_dash`; round ends, so a dotted line has dots. */
+/* Round ends, so a dotted line has dots. */
 .tablechart-series {
 	fill: none;
 	stroke: var(--_color);
 	stroke-width: var(--tablechart-series-width, 2px);
 	stroke-linejoin: round;
-	stroke-linecap: round;
-	stroke-dasharray: var(--_dash, none);
+	stroke-linecap: var(--tablechart-series-cap, round);
+}
+
+.tablechart-series[data-line="dashed"] {
+	stroke-dasharray: var(--tablechart-series-dash, 6 4);
+}
+
+.tablechart-series[data-line="dotted"] {
+	stroke-dasharray: var(--tablechart-series-dot, 0 4);
+}
+
+.tablechart-series[data-line="dash-dot"] {
+	stroke-dasharray: var(--tablechart-series-dash-dot, 6 4 0 4);
 }
 
 /* Over columns, an edge in the background colour behind a line and its points, as in the published library. */
@@ -185,7 +217,7 @@ figure[data-factory][data-series-range] [style*="--n"] {
 	stroke: var(--_backdrop);
 	stroke-width: calc(var(--tablechart-series-width, 2px) + 1.2 * var(--tablechart-halo-width, 2px));
 	stroke-linejoin: round;
-	stroke-linecap: round;
+	stroke-linecap: var(--tablechart-series-cap, round);
 }
 
 .tablechart-halo[data-kind="point"] {
@@ -208,17 +240,26 @@ figure[data-factory][data-series-range] [style*="--n"] {
 	display: none;
 }
 
+/* The message in a figure whose data could not load, where the chart would be. */
+.tablechart-load-error {
+	margin: 1em 0;
+	padding: 0.8em 1em;
+	border: 1px dashed color-mix(in oklab, currentColor 35%, transparent);
+	border-radius: 0.4em;
+}
+
 /* A reference line, such as at the mean, dashed or dotted. */
 .tablechart-reference {
 	fill: none;
 	stroke: var(--tablechart-annotation-color, currentColor);
 	stroke-width: var(--tablechart-annotation-width, 1.25px);
 	stroke-dasharray: 6 4;
+	stroke-linecap: var(--tablechart-annotation-cap, butt);
 }
 
 .tablechart-reference[data-line="dotted"] {
 	stroke-dasharray: 0 4;
-	stroke-linecap: round;
+	stroke-linecap: var(--tablechart-annotation-cap, round);
 }
 
 /* Lines without a look of their own get one that no other line has. */
@@ -228,7 +269,7 @@ figure[data-factory][data-series-range] [style*="--n"] {
 
 .tablechart-reference[data-line="dashdot"] {
 	stroke-dasharray: 8 4 0 4;
-	stroke-linecap: round;
+	stroke-linecap: var(--tablechart-annotation-cap, round);
 }
 
 /* A trend arrow and a bracket, with their arrowheads, and the caption above a label. */
@@ -236,6 +277,7 @@ figure[data-factory][data-series-range] [style*="--n"] {
 	fill: none;
 	stroke: var(--tablechart-annotation-color, currentColor);
 	stroke-width: var(--tablechart-annotation-width, 1.25px);
+	stroke-linecap: var(--tablechart-annotation-cap, butt);
 }
 
 [data-factory] .tablechart-head {
@@ -255,6 +297,8 @@ figure[data-factory][data-series-range] [style*="--n"] {
 	stroke: var(--tablechart-break-color, currentColor);
 	stroke-width: var(--tablechart-break-width, 1px);
 	opacity: var(--tablechart-break-opacity, 1);
+	stroke-linecap: var(--tablechart-break-cap, round);
+	stroke-linejoin: round;
 }
 
 [data-factory] .tablechart-axis-zigzag {
@@ -292,6 +336,15 @@ figure[data-factory][data-series-range] [style*="--n"] {
 	font-size: var(--tablechart-name-size, 0.95em);
 }
 
+/* A note has the look of every label, without the settings of reference lines. */
+.tablechart-badge[data-kind="note"] {
+	background: var(--_label-surface);
+	color: var(--tablechart-label-color, var(--tablechart-annotation-color, currentColor));
+	border-width: var(--tablechart-label-border-width, var(--tablechart-badge-border-width, 1px));
+	border-radius: var(--tablechart-label-radius, var(--tablechart-badge-radius, 0.4em));
+	padding: var(--tablechart-label-padding, var(--tablechart-badge-padding, 0.4em 0.6em));
+}
+
 /* In the key under the chart: the text alone, after a piece of its line. */
 .tablechart-badge[data-key] {
 	border-color: transparent;
@@ -313,7 +366,7 @@ figure[data-factory][data-series-range] [style*="--n"] {
 /* Inside a part of a stack: black on a light part, white on a dark one. They switch at the lightness where both have the same
    contrast, so one of them always has at least 4.5:1 with the part. */
 .tablechart-value[data-place="inside"] {
-	color: var(--_ink, oklch(from var(--_color) clamp(0, (0.564 - l) * 1000, 1) 0 0));
+	color: var(--_ink, var(--_inside, oklch(from var(--_color) clamp(0, (0.564 - l) * 1000, 1) 0 0)));
 }
 
 /* A number that changes its colour does so fast, as an early halo does; one over a column has its move. Not the probes, without a row. */
@@ -324,69 +377,16 @@ figure[data-factory][data-series-range] [style*="--n"] {
 	}
 }
 
-/* The place of a text. Its transitions are on these, not on the transform: that would run on the compositor, ahead of the SVG marks. */
-@property --_x {
-	syntax: "<length>";
-	inherits: false;
-	initial-value: 0px;
-}
-
-@property --_y {
-	syntax: "<length>";
-	inherits: false;
-	initial-value: 0px;
-}
-
 .tablechart-values > [style*="--_x"] {
 	transform: translate(var(--_x), var(--_y)) translate(-50%, -50%) rotate(var(--_turn, 0deg));
-}
-
-/* Registered, so numbers get larger and smaller with their move. */
-@property --_text-size {
-	syntax: "<number>";
-	inherits: false;
-	initial-value: 1;
-}
-
-/* The text in square brackets of a label, which opens and closes as two lines part and meet; registered, so a transition moves it. */
-@property --_open {
-	syntax: "<number>";
-	inherits: true;
-	initial-value: 1;
 }
 
 .tablechart-bracket {
 	display: inline-block;
 	overflow: hidden;
-	max-width: calc(var(--_open) * var(--_bracket, 10em));
+	max-width: calc(var(--_open, 1) * var(--_bracket, 10em));
 	vertical-align: bottom;
 	white-space: pre;
-}
-
-/* Registered, so a transition fades a halo too. */
-@property --_halo {
-	syntax: "<number>";
-	inherits: false;
-	initial-value: 0;
-}
-
-/* Registered, so a transition moves them too. */
-@property --_over {
-	syntax: "<number>";
-	inherits: false;
-	initial-value: 0;
-}
-
-@property --_over-ink {
-	syntax: "<color>";
-	inherits: false;
-	initial-value: transparent;
-}
-
-@property --_over-through {
-	syntax: "<color>";
-	inherits: false;
-	initial-value: transparent;
 }
 
 /* A number of a line over columns: inside a column, the colour of a number there, through that of the column; reaching one, a halo
@@ -435,17 +435,20 @@ figure[data-factory][data-series-range] [style*="--n"] {
 	stroke: var(--tablechart-baseline-color, currentColor);
 	stroke-width: var(--tablechart-baseline-width, 1px);
 	stroke-opacity: var(--tablechart-baseline-opacity, 0.45);
+	stroke-linecap: var(--tablechart-baseline-cap, butt);
 }
 
 .tablechart-axis {
 	stroke: var(--tablechart-axis-color, color-mix(in oklab, currentColor 55%, transparent));
 	stroke-width: var(--tablechart-axis-width, 1px);
+	stroke-linecap: var(--tablechart-axis-cap, butt);
 }
 
 .tablechart-grid {
 	stroke: var(--tablechart-grid-color, currentColor);
 	stroke-width: var(--tablechart-grid-width, 1px);
 	stroke-opacity: var(--tablechart-grid-opacity, 0.09);
+	stroke-linecap: var(--tablechart-grid-cap, butt);
 }
 
 /* The short mark above each name under a line or an area, a little stronger than a gridline, as it is short. */
@@ -455,9 +458,15 @@ figure[data-factory][data-series-range] [style*="--n"] {
 		color-mix(in oklab, var(--tablechart-grid-color, currentColor) calc(var(--tablechart-tick-opacity, 0.22) * 100%), transparent)
 	);
 	stroke-width: var(--tablechart-tick-width, var(--tablechart-grid-width, 1px));
+	stroke-linecap: var(--tablechart-tick-cap, var(--tablechart-grid-cap, butt));
 }
 
 /* The edge of a column or bar with too little contrast, inside it; it grows with a chart that is scaled up. */
+/* The width of the edges of columns and bars, as in the published library (`--tablechart-bar-edge-width` is the name from 1.5.0). */
+figure[data-factory] {
+	--_edge-width: var(--tablechart-bar-border-width, var(--tablechart-bar-edge-width, 1px));
+}
+
 .tablechart-edge {
 	stroke: var(--_edge);
 	stroke-width: var(--_edge-width);
@@ -570,7 +579,7 @@ figure[data-factory][data-series-range] [style*="--n"] {
 	fill: none;
 	stroke: var(--_color);
 	stroke-width: 1.6px;
-	stroke-linecap: round;
+	stroke-linecap: var(--tablechart-series-cap, round);
 }
 
 .tablechart-sample-point {
@@ -726,79 +735,5 @@ figure[data-factory][data-series-range] [style*="--n"] {
 		position: static;
 		clip-path: none;
 		margin-top: var(--tablechart-summary-gap, 1.5em);
-	}
-}
-
-/* With the CSS driver, while a move runs: the plot has its time and ease, and a mark its own delay, time or ease, as shares of the
-   move. The shares of the fades are those of the JavaScript driver (engine/blend.ts). */
-.tablechart-plot[data-moving] :is(svg > *, svg > mask > *, .tablechart-values > *) {
-	--_time: calc(var(--_duration) * var(--_length, 1));
-	--_wait: calc(var(--_duration) * var(--_delay, 0) - var(--_since, 0ms));
-	--_move: var(--_time) var(--_ease) var(--_wait);
-	transition: all var(--_move);
-}
-
-/* A text fades with its move; at the build a value comes late, and names of the frame cross-fade. Its halo fades late, or early. */
-.tablechart-plot[data-moving] .tablechart-values > * {
-	--_fade: var(--_move);
-	--_turning: calc(var(--_time) * 0.4) linear var(--_wait);
-	--_halo-fade: calc(var(--_time) * 0.6) linear calc(var(--_wait) + var(--_time) * 0.4);
-	transition:
-		--_x var(--_move),
-		--_y var(--_move),
-		--_text-size var(--_move),
-		--_open var(--_move),
-		clip-path var(--_move),
-		opacity var(--_fade),
-		visibility var(--_fade),
-		color var(--_recolour, 0s) linear,
-		--m var(--_fainter, 0s),
-		--_over var(--_turning),
-		--_over-ink var(--_turning),
-		--_over-through var(--_turning),
-		--_halo var(--_halo-fade);
-}
-
-.tablechart-plot[data-moving] [data-fade="late"] {
-	--_fade: calc(var(--_time) * 0.35) linear calc(var(--_wait) + var(--_time) * 0.5);
-}
-
-.tablechart-plot[data-moving] [data-fade="in"] {
-	--_fade: calc(var(--_time) * 0.6) linear calc(var(--_wait) + var(--_time) * 0.4);
-}
-
-.tablechart-plot[data-moving] [data-fade="out"] {
-	--_fade: calc(var(--_time) * 0.6) linear var(--_wait);
-}
-
-.tablechart-plot[data-moving] [data-early-halo] {
-	--_halo-fade: calc(var(--_time) * 0.2) linear var(--_wait);
-}
-
-.tablechart-plot[data-moving] [data-early-halo="turn"] {
-	--_halo-fade: var(--_turning);
-}
-
-/* A resize moves nothing and only fades. */
-.tablechart-plot[data-moving="fade"] :is(svg > *, svg > mask > *, .tablechart-values > *) {
-	transition:
-		opacity var(--_move),
-		visibility var(--_move);
-}
-
-/* A step line is written on each frame, so its path has no transition of its own. */
-.tablechart-plot[data-moving] svg > [data-by-frame] {
-	transition:
-		opacity var(--_move),
-		visibility var(--_move),
-		--m var(--_fainter, 0s);
-}
-
-/* Without CSS paths (Safari), a point moves frame by frame, as its line does, and only fades here, so it does not lag behind. */
-@supports not (d: path("M0 0")) {
-	.tablechart-plot[data-moving] :is(.tablechart-point, .tablechart-halo[data-kind="point"]) {
-		transition:
-			opacity var(--_move),
-			visibility var(--_move);
 	}
 }

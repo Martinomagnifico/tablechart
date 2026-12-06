@@ -1,7 +1,7 @@
 // What a trend arrow or a bracket keeps clear of: the bars, points, numbers and labels that are shown, as boxes on the screen.
 import { textHeight, textWidth } from "../measure";
 import type { Mark, Scene, Text } from "../scene";
-import { labelSize } from "./label";
+import { labelSize } from "../measure";
 import type { Area } from "./label-place";
 import type { Outward } from "./outward";
 

@@ -1,4 +1,5 @@
 // What a chart shows, as numbers: the names of the rows, the series, and where each value starts and ends, also in a stack.
+import type { CssSettings } from "./css-settings";
 import type { BreakSpec } from "./annotations/break-specs";
 import type { EdgeInks } from "./edge-inks";
 import type { OverInk, Scene } from "./scene";
@@ -23,6 +24,10 @@ export interface Data {
 
 	/** By row, the classes of its `tr`, which its marks get too. */
 	classes: string[][];
+
+	/** By row, the translation key of its name, and the attribute keys are in (the `langattribute` option); the series have theirs. */
+	keys?: (string | null)[];
+	keyAttribute?: string;
 
 	/** By row, whether it always shows its value (`data-value="show"`); not if rows are grouped. */
 	pinned?: boolean[];
@@ -102,6 +107,9 @@ export interface Ask {
 	/** Per series, the colour of a number inside its bars, if the chart chooses it. */
 	inks?: string[][];
 
+	/** Per series, the colour that factory.css gives the numbers inside its parts; a number with another one has it inline. */
+	plainInks?: string[];
+
 	/** The same for the numbers of lines over the columns, which move to their colour. */
 	overInks?: OverInk[][];
 
@@ -127,8 +135,14 @@ export interface Ask {
 	/** A break in the scale of columns or bars (`data-annotation="axis-break"`). */
 	cut?: BreakSpec;
 
+	/** The CSS variables of the figure that change the layout; without, the defaults. */
+	css?: CssSettings;
+
 	/** More room past the numbers, above an upright chart or after the bars, such as for a trend arrow or a bracket. */
 	outerRoom?: number;
+
+	/** Room above the plot for the notes at its rows (`data-note`). */
+	noteRoom?: number;
 
 	/** Room under the baseline, such as for the numbers under the lower of two lines. */
 	footroom?: number;
@@ -143,9 +157,13 @@ export interface Level {
 	to: number;
 }
 
-export const readData = (figure: HTMLElement): Data => {
-	const rows = readTable(figure, false);
-	const all = readSeries(figure, rows, false);
+/** The translation keys of the names of the rows: a short name has its own, as in the published library. */
+const keysOf = (rows: ReturnType<typeof readTable>, langattribute: string | false): { keys?: (string | null)[]; keyAttribute?: string } =>
+	langattribute ? { keys: rows.map((row) => (row.key ? (row.short ? `${row.key}-short` : row.key) : null)), keyAttribute: langattribute } : {};
+
+export const readData = (figure: HTMLElement, langattribute: string | false = false): Data => {
+	const rows = readTable(figure, langattribute);
+	const all = readSeries(figure, rows, langattribute);
 
 	// The column with the groups is no series.
 	const column = all.findIndex((one) => one.group);
@@ -154,7 +172,7 @@ export const readData = (figure: HTMLElement): Data => {
 	const values = columns.map((index) => rows.map((row) => (row.cells[index] && !row.cells[index].missing ? row.cells[index].value : null)));
 	const formats = columns.map((index) => formatOf(rows.flatMap((row) => (row.cells[index] ? [row.cells[index]] : []))));
 	const rowGroups = column < 0 ? undefined : rows.map((row) => row.cells[column]?.raw ?? "");
-	return { names: rows.map((row) => row.short ?? row.label), series, values, formats, classes: rows.map((row) => row.classes), rowGroups, pinned: rows.map((row) => row.pinned) };
+	return { names: rows.map((row) => row.short ?? row.label), series, values, formats, classes: rows.map((row) => row.classes), rowGroups, pinned: rows.map((row) => row.pinned), ...keysOf(rows, langattribute) };
 };
 
 /**

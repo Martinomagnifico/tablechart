@@ -62,10 +62,11 @@ export const spotOf = (scene: Scene, size: [number, number], gap: number, order:
 	const plot = scene.plot;
 	if (!plot) return null;
 
+	// A top corner is at the top of the chart, also over the room for the numbers above the highest marks.
 	const [width, height] = size;
 	const xs = { left: plot.left + gap, right: plot.right - gap - width };
-	const ys = { top: plot.top + gap, bottom: plot.bottom - gap - height };
-	if (width > plot.right - plot.left - 2 * gap || height > plot.bottom - plot.top - 2 * gap) return null;
+	const ys = { top: gap, bottom: plot.bottom - gap - height };
+	if (width > plot.right - plot.left - 2 * gap || height > plot.bottom - 2 * gap) return null;
 
 	for (const corner of order) {
 		const [vertical, horizontal] = corner.split(" ") as ["top" | "bottom", "left" | "right"];
@@ -75,7 +76,7 @@ export const spotOf = (scene: Scene, size: [number, number], gap: number, order:
 
 		// The free area stays within the plot, so the baseline and the axes stay whole.
 		const [freeX, freeY, freeWidth, freeHeight] = grown(box, gap);
-		const [fromX, fromY] = [Math.max(freeX, plot.left), Math.max(freeY, plot.top)];
+		const [fromX, fromY] = [Math.max(freeX, plot.left), Math.max(freeY, 0)];
 		const [toX, toY] = [Math.min(freeX + freeWidth, plot.right), Math.min(freeY + freeHeight, plot.bottom)];
 		return { corner, box, free: [fromX, fromY, toX - fromX, toY - fromY] };
 	}

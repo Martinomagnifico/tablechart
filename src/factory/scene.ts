@@ -40,6 +40,9 @@ interface Base {
 
 	/** A shape in a mask instead of the drawing, such as a copy of a column under the cover of a reference line. */
 	into?: MaskKind;
+
+	/** Shown only where the mask of that kind lets it, such as a reference line and its cover, or a bar with the gap of a break. */
+	mask?: MaskKind;
 }
 
 /** A mask of a drawing by name, such as `cover|0`, which shows reference line 0 in the background colour over columns, and `uncover|0`, which hides the line there. */
@@ -106,9 +109,6 @@ export interface Segment extends Base {
 	/** A colour that changes with a move, as red, green and blue, such as of an edge or of the line in a gap of a stack. */
 	ink?: number[];
 
-	/** Shown only where the mask of that kind lets it, such as a reference line and its cover. */
-	mask?: MaskKind;
-
 	/** A line that goes on to its label, as one path, so its dashes go on too. */
 	elbow?: Elbow;
 
@@ -170,6 +170,9 @@ export interface Text extends Base {
 	/** A share of its font size, for texts that get smaller together to fit. */
 	fit?: number;
 
+	/** Its text is markup, such as a label with the author's own elements (`annotations/label-markup.ts`). */
+	markup?: boolean;
+
 	/** A label whose text in square brackets opens and closes with a move: the text before it, in it and after it, and its width. */
 	bracket?: [string, string, string, number];
 
@@ -178,6 +181,9 @@ export interface Text extends Base {
 
 	/** It moves while it fades in or out, such as the label of a line that parts from another, out from under that one's label. */
 	slides?: boolean;
+
+	/** The attribute and the translation key of its text, such as the key of a name in the table, so a translation script finds it. */
+	translation?: [string, string];
 
 	/** At the start of a build: the value fades in once its mark has nearly settled, rather than with it. */
 	late?: boolean;
@@ -207,6 +213,9 @@ export interface Text extends Base {
 
 	/** How strong its halo in the background colour is, from 0 to 1, so it fades with a move. */
 	halo?: number;
+
+	/** Its halo comes as it settles, as for a gridline through it; else before the marks under it reach it. */
+	haloLate?: boolean;
 
 	/** How far it has the colour of a number inside a column, from 0 to 1, as for a number of a line that goes onto one; and its colours. */
 	over?: number;

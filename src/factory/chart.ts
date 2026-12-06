@@ -3,18 +3,21 @@ import { addBuiltInTypes } from "./types/built-in";
 import { type FactoryType, typeOf } from "./types/registry";
 import { type Ask, readData } from "./data";
 import { type Mover, mover } from "./engine/mover";
-import { cssMover } from "./engine/css-mover";
 import { stagger } from "./engine/stagger";
 import { buildStart, resizeStart, stepStart } from "./engine/starts";
 import { notesLast } from "./engine/notes-last";
 import { sweepOf } from "./engine/sweep";
-import { makeLegend, markLegend } from "./legend";
+import { makeLegend, markLegend, renameLegend } from "./legend";
+import { followTexts } from "./translation";
 import { legendOf } from "./legend-of";
 import { lineSeriesOf, withLooks } from "./mixed";
 import { insidePlacer, type Placer } from "./legend-inside";
-import { paint, writeRunning } from "./render/draw";
+import { paint } from "./render/draw";
 import { highlightOf, markMuted, mutedBy } from "./highlight";
 import { readScale } from "../js/scale/axis";
+import { assignKeys } from "../js/build/read-table";
+import { loadSources } from "../js/build/source";
+import { readMarkdownRows } from "../js/build/sources";
 import { animated, shapeOf, turnedOn } from "../js/shared/settings";
 import { ceilingOf } from "../js/shared/ceiling";
 import { entered } from "./entrance";
@@ -26,15 +29,19 @@ import { followScheme, onScheme } from "./colours";
 import { referencesOf, setValuesOf } from "./annotations/specs";
 import { changesOf } from "./annotations/change-specs";
 import { withChanges } from "./annotations/changes";
-import { breakOf } from "./annotations/break-specs";
+import { breakGapOf, breakOf } from "./annotations/break-specs";
 import { withBreaks } from "./annotations/breaks";
 import { withReferences } from "./annotations/references";
+import { notesOf } from "./annotations/note-specs";
+import { noteRoomOf, withNotes } from "./annotations/notes";
 import { referenceSide } from "./annotations/side";
 import { type Colours, markLegendEdges, measureColours, sameColours } from "./chart-colours";
 import { axisOf, labelsOf, rightSeriesOf, still, valueAlignOf } from "./chart-settings";
 import { startChecks } from "./checks/run";
 import { snapOf } from "./snap";
 import { paintPatterns, patternId, patternsOf } from "./patterns";
+import { withGridHalos } from "./grid-halos";
+import { cssSettingsOf, PLAIN_CSS } from "./css-settings";
 import { type Scene, type Timing, withRowClasses } from "./scene";
 import { risingTime, settingsOf, staggeredTime, sweepTime } from "./timing";
 import { type Stepper, stepperOf } from "./steps/stepper";
@@ -92,7 +99,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 	const boxes = !!type.boxes;
 
 	// Lines, also over columns, have the look of each line from the headers or `data-chart-lines`.
-	const table = readData(figure);
+	const table = readData(figure, config.langattribute);
 	const lines = lineSeriesOf(table, type, kind);
 	// With a column with `data-group`, the groups are the series.
 	const { data, groups } = withGroups(figure, withLooks(figure, table, type, lines, config), type, kind, figure.hasAttribute("data-chart-stack"));
@@ -104,6 +111,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 	const reach = setValuesOf(references);
 	const changes = changesOf(figure);
 	const breakSpec = breakOf(figure);
+	const notes = notesOf(figure);
 	if (breakSpec && (breakSpec.from !== null || breakSpec.to !== null) && !type.boxes) console.warn("[tablechart] This kind of chart cannot break its scale.");
 
 	// The room a trend arrow or a bracket took at the last layout, which the start of a build keeps, so its scale does not jump.
@@ -148,7 +156,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 	const patternIds = patterns?.map((pattern, series) => (pattern === "none" ? null : patternId(figure, series)));
 
 	// Measured once the plot is in the page; a chart that steps (`data-fragment`), once its legend is made.
-	let colours: Colours = { inks: [], nameInks: [], covers: [] };
+	let colours: Colours = { inks: [], plainInks: [], nameInks: [], covers: [], gridHalos: false };
 	let stepper: Stepper | null = null;
 
 	// What its group agrees on, and what that was for the last scene.
@@ -184,6 +192,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 		grid: turnedOn(figure, "data-chart-grid", config.grid),
 		ticks: turnedOn(figure, "data-chart-ticks", config.ticks),
 		inks: colours.inks,
+		plainInks: colours.plainInks,
 		overInks: colours.over,
 		edges: colours.edges,
 		patterns: patternIds,
@@ -198,8 +207,9 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 		scale: readScale(figure.dataset.chartScaleY ?? figure.dataset.chartScale) ?? undefined,
 		ordered: figure.hasAttribute("data-chart-ordered"),
 		reach,
-		cut: type.boxes && !right?.size ? (breakSpec ?? undefined) : undefined,
+		cut: type.boxes && !right?.size && breakSpec ? { ...breakSpec, gap: breakGapOf(figure) } : undefined,
 		snap: boxes ? snapOf(svg) : undefined,
+		css: cssSettingsOf(figure),
 	});
 
 	// A legend inside the plot finds its corner at a build and a resize (`search`), and keeps it at a toggle.
@@ -236,7 +246,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 	};
 
 	const notesIn = (scene: Scene): Scene =>
-		changes.length || references.length || breakSpec ? { ...scene, marks: scene.marks.map((mark) => (shapeKeys.has(mark.key) || mark.into || mark.frame ? mark : { ...mark, note: true })) } : scene;
+		changes.length || references.length || notes.length || breakSpec ? { ...scene, marks: scene.marks.map((mark) => (shapeKeys.has(mark.key) || mark.into || mark.frame ? mark : { ...mark, note: true })) } : scene;
 
 	// Trend arrows and brackets: the plot gets smaller until they fit above it, or after the bars.
 	const withRoom = (base: Ask, built: (ask: Ask) => Scene): { scene: Scene; asked: Ask } => {
@@ -261,22 +271,20 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 		const now = referenceSide(references, data, base, layer, type.boxes === "bar");
 		const side = allOn.side;
 		const room = side === "beside" ? Math.max(allOn.room, now.room) : 0;
-		const sided = room ? { ...base, endRoom: Math.max(base.endRoom ?? 0, room) } : base;
-		const built = (given: Ask) => withReferences(withBreaks(shapesOf(given), breakSpec, given), { specs: references, data, ask: given, layer, covered: colours.covers, side });
+		const noted = notes.length && type.boxes !== "bar" ? { ...base, noteRoom: noteRoomOf(layer) } : base;
+		const sided = room ? { ...noted, endRoom: Math.max(base.endRoom ?? 0, room) } : noted;
+		const referred = (given: Ask) => withReferences(withBreaks(shapesOf(given), breakSpec, given), { specs: references, data, ask: given, layer, covered: colours.covers, side });
+		const annotated = (given: Ask) => withNotes(referred(given), { specs: notes, ask: given, count: data.series.length, layer, covered: colours.covers.slice(references.length) });
+		const built = (given: Ask) => (given.grid && given.halos && colours.gridHalos ? withGridHalos(annotated(given), layer) : annotated(given));
 		const { scene, asked } = changes.length ? withRoom(sided, built) : { scene: built(sided), asked: sided };
 		if (scene.needs?.plot) lastPlot = scene.needs.plot;
 		if (!empty && !partly) whole = { scene, width: asked.width };
 		if (!empty) figure.toggleAttribute("data-left-out", leavesOut(scene, data, asked));
-		return withRowClasses(placeLegend(notesIn(scene), search && !empty), data.classes);
+		return withRowClasses(placeLegend(notesIn(scene), search && !empty, asked.css ?? PLAIN_CSS), data.classes);
 	};
 
-	// `data-factory-driver="css"` on the figure or around it moves the marks with CSS transitions, to compare the two drivers.
-	const css = figure.closest("[data-factory-driver]")?.getAttribute("data-factory-driver") === "css";
 	const canvas = { svg, layer };
-
-	const move = css
-		? cssMover((scene, moving, coming) => paint(canvas, scene, moving, coming), () => void svg.getBoundingClientRect(), (running) => writeRunning(plot, running))
-		: mover((scene) => paint(canvas, scene));
+	const move = mover((scene) => paint(canvas, scene));
 
 	// The build that runs: when it began and when it ends, by `performance.now()`. Any other move ends it.
 	let building: { began: number; ends: number } | null = null;
@@ -335,11 +343,12 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 		tellOthers(figure);
 	};
 
-	const legend = choice && makeLegend({ names: data.series.slice(0, groups ?? count).map((one) => one.name), samples: choice.samples.slice(0, groups ?? count), toggles: choice.toggles, press: toggle });
+	const legendSeries = data.series.slice(0, groups ?? count);
+	const legend = choice && makeLegend({ names: legendSeries.map((one) => one.name), samples: choice.samples.slice(0, groups ?? count), toggles: choice.toggles, press: toggle, keys: legendSeries.map((one) => one.key), keyAttribute: data.keyAttribute });
 	figure.querySelector(":scope > table")?.before(plot);
 
 	// Columns and bars with too little contrast get edges, and the squares of the legend with them.
-	colours = measureColours(figure, layer, svg, { count, classes: data.classes, boxes, lines, endNames, references: references.map((spec) => spec.classes) });
+	colours = measureColours(figure, layer, svg, { count, classes: data.classes, boxes, lines, endNames, references: [...references, ...notes].map((spec) => spec.classes) });
 	const edged = (series: number) => !patternIds?.[series] && !lines.has(series);
 	markLegendEdges(legend || null, colours.edges, edged);
 
@@ -358,7 +367,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 	// After a switch between light and dark, the patterns and colours again; the marks move only if their colours changed.
 	const recolour = (): boolean => {
 		if (patterns) paintPatterns(figure, svg, layer, legend, patterns);
-		const measured = measureColours(figure, layer, svg, { count, classes: data.classes, boxes, lines, endNames, references: references.map((spec) => spec.classes) });
+		const measured = measureColours(figure, layer, svg, { count, classes: data.classes, boxes, lines, endNames, references: [...references, ...notes].map((spec) => spec.classes) });
 		const same = sameColours(measured, colours);
 		colours = measured;
 		if (!same) markLegendEdges(legend || null, colours.edges, edged);
@@ -389,7 +398,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 	if (patterns) paintPatterns(figure, svg, layer, legend, patterns);
 
 	if (legend && choice?.place === "inside") {
-		placeLegend = insidePlacer(figure, plot, legend, layer);
+		placeLegend = insidePlacer(plot, legend, layer);
 		sceneOf(false, true);
 	}
 
@@ -402,8 +411,11 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 
 	let entering = false;
 	let seen = false;
-	wait(true);
-	go(sceneOf(true));
+
+	// Without animation a chart builds at once, in view or not, as on main; with it, it waits in the empty scene until it is in view.
+	const atOnce = () => !animated(figure, config);
+	wait(!atOnce());
+	if (waiting) go(sceneOf(true));
 
 	// A step forward brings its cells one after the other; a step back moves back as a toggle does.
 	stepper = stepperOf(figure, config, legend || null, (from) => {
@@ -516,14 +528,32 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 		},
 		plot,
 	});
-	if (agree()) go(sceneOf(waiting));
+	const changed = agree();
+	if (!waiting) rebuild();
+	else if (changed) go(sceneOf(true));
 	tellOthers(figure);
 	lineUp(figure);
 	// A box that the chart fits in gets its size before the chart is in view, so the build does not change it.
 	fitAround(figure);
 
+	// The texts again, such as after a translation: the names of the rows and the series, and the annotations.
+	const reread = (): void => {
+		const next = withGroups(figure, withLooks(figure, readData(figure, config.langattribute), type, lines, config), type, kind, figure.hasAttribute("data-chart-stack")).data;
+		data.names = next.names;
+		data.keys = next.keys;
+		for (const [series, one] of data.series.entries()) Object.assign(one, { name: next.series[series]?.name ?? one.name, key: next.series[series]?.key ?? one.key });
+		references.splice(0, references.length, ...referencesOf(figure));
+		changes.splice(0, changes.length, ...changesOf(figure));
+		notes.splice(0, notes.length, ...notesOf(figure));
+		if (legend) renameLegend(legend, data.series.slice(0, groups ?? count).map((one) => one.name));
+	};
+
+	// A new language, or new texts in the table or the annotations, such as from a translation script.
+	const stopTexts = followTexts(figure, () => figure.tablechart?.refresh());
+
 	figure.tablechart = chartOf(figure, stepper, {
 		refresh: () => {
+			reread();
 			whole = null;
 			needed = null;
 			showTable(figure, table, config);
@@ -538,13 +568,15 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 		replay,
 		// Back to the empty scene, to build again once it is in view.
 		reset: () => {
-			wait(true);
 			stepper?.to(0);
+			if (atOnce()) return rebuild();
+			wait(true);
 			go(sceneOf(true));
 			watching.again();
 		},
 		destroy: () => {
 			watching.stop();
+			stopTexts();
 			replays.delete(figure);
 			leave(figure);
 		},
@@ -557,10 +589,24 @@ export const replayFactory = (root: ParentNode = document): void => {
 	for (const figure of figures) replays.get(figure)?.();
 };
 
-/** Every figure with `data-factory` in `root` that is not a chart yet. */
-export const initFactory = (options: Partial<Config> = {}, root: ParentNode = document): void => {
+/** Renders the charts in `root` again with their texts as they are now, or `root` itself if it is a chart. */
+export const refreshFactory = (root: ParentNode = document): void => {
+	const figures = root instanceof HTMLElement && root.tablechart ? [root] : Array.from(root.querySelectorAll<HTMLElement>("figure[data-factory]"));
+	for (const figure of figures) figure.tablechart?.refresh();
+};
+
+/**
+ * Every figure with `data-factory` in `root` that is not a chart yet, once the data of those with `data-chart-src` has loaded; a figure
+ * whose data could not load shows a message instead. Markdown tables are read as in the published library.
+ */
+export const initFactory = async (options: Partial<Config> = {}, root: ParentNode = document): Promise<void> => {
 	const config: Config = { ...defaultConfig, ...options };
 	if (config.debug) debug.enabled = true;
 	followScheme();
-	for (const figure of root.querySelectorAll<HTMLElement>("figure[data-factory]")) if (!figure.tablechart) factory(figure, config);
+	const found = Array.from(root.querySelectorAll<HTMLElement>("figure[data-factory]")).filter((figure) => !figure.tablechart);
+	const failed = await loadSources(found, config);
+	const figures = found.filter((figure) => !failed.has(figure) && !figure.tablechart);
+	readMarkdownRows(figures);
+	assignKeys(figures, config.langattribute);
+	for (const figure of figures) factory(figure, config);
 };

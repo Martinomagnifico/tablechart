@@ -7,22 +7,25 @@ import type { BreakSpec } from "./break-specs";
 const OVERHANG = 0.09;
 const TILT = 0.3;
 
-// The cut through an axis: how long it is, its gap and slant, and how far from the corner it is on a scale without zero, in pixels.
-const AXIS_LENGTH = 12;
-const AXIS_GAP = 4;
-const AXIS_TILT = 4;
+// How far from the corner the zigzag in the axis is on a scale without zero, in pixels.
 const FROM_CORNER = 10;
 
-// The zigzag in the axis line of a scale that does not start at zero: how long, and how wide, in pixels.
+// The zigzag in the axis line, where the scale jumps or does not start at zero: how long, and how wide, in pixels.
 const ZIGZAG_LENGTH = 8;
 const ZIGZAG_WIDTH = 6;
 
-/** A cut from one point to another, as the gap that covers what is under it and its two edges over that. */
-const cutMarks = (key: string, row: number, opacity: number, [x1, y1, x2, y2]: number[], gap: number, zigzag: boolean): Segment[] =>
+// The mask of the shapes of a chart with a break: the gap of each cut through a bar is a hole in it.
+const HOLES = "break";
+
+// Larger than any chart: where the shapes show.
+const ALL = 100000;
+
+/** A cut from one point to another, as its gap and its two edges over that; the gap covers what is under it, or `holed`, is a hole in the mask of the shapes. `bar` is the key of the bar it cuts. */
+const cutMarks = (key: string, row: number, opacity: number, [x1, y1, x2, y2]: number[], gap: number, zigzag: boolean, holed = false, bar?: string): Segment[] =>
 	[true, false].map((band) => ({
 		kind: "segment",
 		key: `${band ? "break-band" : "break"}|${key}`,
-		class: band ? "tablechart-break-band" : "tablechart-break",
+		class: band ? (holed ? "tablechart-mask-off" : "tablechart-break-band") : "tablechart-break",
 		style: "",
 		row,
 		opacity,
@@ -31,7 +34,16 @@ const cutMarks = (key: string, row: number, opacity: number, [x1, y1, x2, y2]: n
 		x2,
 		y2,
 		cut: { gap, zigzag, band },
+		...(band && holed ? { into: HOLES } : {}),
+		...(bar && !band ? { data: { bar } } : {}),
 	}));
+
+/** The shapes in the mask with the holes; the texts, other masks and the cuts themselves are left as they are. */
+const holed = (marks: Mark[]): Mark[] => {
+	const whole: Box = { kind: "box", key: `${HOLES}|all`, class: "tablechart-mask-on", style: "", row: 0, opacity: 1, x: -ALL, y: -ALL, width: 2 * ALL, height: 2 * ALL, into: HOLES };
+	const masked = marks.map((mark) => (mark.kind === "text" || mark.into || mark.mask || mark.key.startsWith("break") ? mark : { ...mark, mask: HOLES }));
+	return [whole, ...masked];
+};
 
 /** A small zigzag in the axis line, over a band in the background colour that covers the straight line there. */
 const zigzagMarks = ([x1, y1, x2, y2]: number[]): Segment[] =>
@@ -81,7 +93,6 @@ export const withBreaks = (scene: Scene, spec: BreakSpec | null, ask: Ask): Scen
 	const { across, cut } = value;
 	const at = value.atOf(0);
 	const zigzag = spec?.zigzag ?? false;
-	const opacity = 1;
 	const marks: Mark[] = [];
 	let jump: number | null = null;
 
@@ -93,7 +104,7 @@ export const withBreaks = (scene: Scene, spec: BreakSpec | null, ask: Ask): Scen
 		for (const box of crossing(scene, [one, two], across)) {
 			// A stack keeps its cut, whichever part it goes through.
 			const key = ask.stacked ? `${box.row}` : `${box.source?.series ?? 0}|${box.row}`;
-			marks.push(...cutMarks(key, box.row, box.opacity, throughBar(box, jump, across, zigzag), cut.gap, zigzag));
+			marks.push(...cutMarks(key, box.row, box.opacity, throughBar(box, jump, across, zigzag), cut.gap, zigzag, true, box.key));
 		}
 	}
 
@@ -104,22 +115,17 @@ export const withBreaks = (scene: Scene, spec: BreakSpec | null, ask: Ask): Scen
 	const under = across ? 0 : plot.bottom - at(low);
 	const nearCorner = under >= 2 * FROM_CORNER ? at(low) + under / 2 : at(low) + (across ? FROM_CORNER : -FROM_CORNER);
 	const place = jump ?? (corner ? nearCorner : null);
-	const asked = !!spec && spec.from === null && spec.to === null;
 
-	if (jump === null && corner && !asked) {
+	// A small zigzag in the axis line, where the scale jumps or near the corner.
+	if (place !== null && (ask.axis || corner)) {
 		const edge = across ? plot.bottom : ask.axis === "right" ? plot.right : plot.left;
 		const half = ZIGZAG_LENGTH / 2;
-		const ends = across ? [nearCorner - half, edge, nearCorner + half, edge] : [edge, nearCorner + half, edge, nearCorner - half];
-		marks.push(...zigzagMarks(ends));
-	} else if (place !== null && (ask.axis || corner)) {
-		const edge = across ? plot.bottom : ask.axis === "right" ? plot.right : plot.left;
-		const half = AXIS_LENGTH / 2;
-		const ends = across ? [place - AXIS_TILT / 2, edge - half, place + AXIS_TILT / 2, edge + half] : [edge - half, place + AXIS_TILT / 2, edge + half, place - AXIS_TILT / 2];
-		marks.push(...cutMarks("axis", 0, opacity, ends, AXIS_GAP, zigzag).map((mark) => ({ ...mark, frame: true })));
+		marks.push(...zigzagMarks(across ? [place - half, edge, place + half, edge] : [edge, place + half, edge, place - half]));
 	}
 
 	if (!marks.length) return scene;
 	const firstText = scene.marks.findIndex((mark) => mark.kind === "text");
 	const insertAt = firstText < 0 ? scene.marks.length : firstText;
-	return { ...scene, marks: [...scene.marks.slice(0, insertAt), ...marks, ...scene.marks.slice(insertAt)] };
+	const all = [...scene.marks.slice(0, insertAt), ...marks, ...scene.marks.slice(insertAt)];
+	return { ...scene, marks: marks.some((mark) => mark.into) ? holed(all) : all };
 };

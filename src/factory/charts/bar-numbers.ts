@@ -7,7 +7,7 @@ import type { StackNumbers } from "../values/stack";
 import { sizeImportance } from "../values/importance";
 import type { Place, Text } from "../scene";
 import type { Rect } from "./bar-boxes";
-import { inkOf, textMark } from "./common";
+import { inkOf, SERIES_IN_CSS, textMark } from "./common";
 
 // Between the end of a column and its number, in pixels, as in the published library.
 const VALUE_GAP = 4;
@@ -30,10 +30,13 @@ export const pastEnd = (across: boolean, at: (value: number) => number, end: num
 };
 
 /** A number inside a part: the colour chosen for it, and an edge in the colour of the part if the part has a pattern. */
-const insideLook = (series: number, row: number, ask: Ask): Pick<Text, "style" | "data"> => ({
-	style: `${inkOf(series)}${ask.inks?.[series]?.[row] ? ` --_ink: ${ask.inks[series][row]};` : ""}`,
-	data: ask.patterns?.[series] && ask.halos ? { place: "inside", "on-pattern": "" } : { place: "inside" },
-});
+const insideLook = (series: number, row: number, ask: Ask): Pick<Text, "style" | "data"> => {
+	const ink = ask.inks?.[series]?.[row];
+	const own = ink && (series >= SERIES_IN_CSS || ink !== ask.plainInks?.[series]) ? ` --_ink: ${ink};` : "";
+	return { style: `${inkOf(series)}${own}`,
+		data: ask.patterns?.[series] && ask.halos ? { place: "inside", "on-pattern": "" } : { place: "inside" },
+	};
+};
 
 /**
  * Where a number inside a column can go, the place of `--tablechart-value-align` first; in the middle of a column too short for

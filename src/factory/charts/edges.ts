@@ -47,9 +47,9 @@ const topped = (part: Part, parts: Part[]): boolean =>
 
 const shown = (part: Part | undefined): part is Part => !!part && part.opacity > 0 && Math.abs(part.to - part.from) > 0.5;
 
-const segment = (key: string, ink: number[], width: number, row: number, opacity: number, across: boolean, [v1, c1, v2, c2]: Line): Segment => {
+const segment = (key: string, ink: number[], row: number, opacity: number, across: boolean, [v1, c1, v2, c2]: Line): Segment => {
 	const [x1, y1, x2, y2] = across ? [v1, c1, v2, c2] : [c1, v1, c2, v2];
-	return { kind: "segment", key, class: "tablechart-edge", style: `--_edge-width: ${width}px;`, ink, row, opacity, x1, y1, x2, y2 };
+	return { kind: "segment", key, class: "tablechart-edge", style: "", ink, row, opacity, x1, y1, x2, y2 };
 };
 
 /**
@@ -61,7 +61,7 @@ const bridgesOf = (part: Part, above: Part | undefined, ink: number[], ask: Edge
 	const [lower, upper] = [seen(part.series), seen(above?.series ?? part.series)];
 	const mean = lower.slice(0, 3).map((value, channel) => (value + upper[channel]) / 2);
 	const opacity = shown(part) && shown(above) ? part.opacity : 0;
-	return sides.map((place, index) => segment(`edge|${part.series}|${part.row}|bridge${index}`, mean, ask.width, part.row, opacity, ask.across, [end, place, part.to, place]));
+	return sides.map((place, index) => segment(`edge|${part.series}|${part.row}|bridge${index}`, mean, part.row, opacity, ask.across, [end, place, part.to, place]));
 };
 
 /**
@@ -96,6 +96,6 @@ export const edgesOf = (parts: Part[], ask: EdgeAsk): Segment[] =>
 			return side === "tip" && topped(part, parts) ? 0 : part.opacity;
 		};
 
-		const edges = SIDES.map((side) => segment(`edge|${part.series}|${part.row}|${side}`, ink, ask.width, part.row, visible(side), ask.across, lines[side]));
+		const edges = SIDES.map((side) => segment(`edge|${part.series}|${part.row}|${side}`, ink, part.row, visible(side), ask.across, lines[side]));
 		return stacked ? [...edges, ...bridgesOf(part, above, ink, ask, [near, far], end)] : edges;
 	});

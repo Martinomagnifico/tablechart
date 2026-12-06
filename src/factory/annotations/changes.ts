@@ -1,12 +1,13 @@
 // Trend arrows and brackets as a change of a scene after its layout, with how far they reach past the chart, so it can make room.
+import { escaped, plainOf } from "./label-markup";
 import type { Ask, Data } from "../data";
 import { textHeight, textWidth } from "../measure";
 import type { Mark, Scene, Segment, Text } from "../scene";
 import { bracketCourse, HEAD, type Placed, type Sizes, trendCourse } from "./change-place";
 import type { ChangeSpec } from "./change-specs";
 import { changeOf, changeRows, changeSeries, changeText, checkChange, rowValue } from "./change-value";
-import { labelSize } from "./label";
-import type { Area } from "./label-place";
+import { labelSize } from "../measure";
+import { segmentOf, textIn } from "./marks";
 import { alongOf, obstaclesOf } from "./obstacles";
 import { outwardOf, type Reach } from "./outward";
 
@@ -20,33 +21,7 @@ export interface ChangeAsk {
 // How wide an arrowhead is on each side of its line, as a share of its length.
 const HEAD_WIDTH = 0.42;
 
-const segmentOf = (key: string, classes: string, spec: ChangeSpec, opacity: number, [x1, y1]: [number, number], [x2, y2]: [number, number]): Segment => ({
-	kind: "segment",
-	key,
-	class: classes,
-	style: "",
-	row: 0,
-	opacity,
-	data: { kind: spec.kind },
-	x1,
-	y1,
-	x2,
-	y2,
-});
-
-const textOf = (key: string, classes: string, spec: ChangeSpec, text: string, [left, top, width, height]: Area, opacity: number, late: boolean): Text => ({
-	kind: "text",
-	key,
-	class: classes,
-	style: "",
-	row: 0,
-	opacity,
-	data: { kind: spec.kind },
-	late: late || undefined,
-	x: left + width / 2,
-	y: top + height / 2,
-	text,
-});
+const ownOf = (key: string, classes: string, spec: ChangeSpec, opacity: number) => ({ key, class: classes, opacity, data: { kind: spec.kind } });
 
 // The pieces of a line that the next annotation keeps clear of, in pixels along the names.
 const PIECE = 6;
@@ -70,8 +45,8 @@ const courseReaches = ({ course, over }: Placed): Reach[] => {
 /** The label with the change for `{value}`; the author's own number is checked. */
 const labelFor = (spec: ChangeSpec, from: number, to: number, ask: Ask): string => {
 	const change = changeOf(spec, from, to);
-	if (spec.text.includes("{value}")) return change === null ? "" : spec.text.split("{value}").join(changeText(change));
-	if (change !== null && !ask.empty && (spec.kind === "bracket" || spec.years !== null)) checkChange(spec.text, change, from, to, spec);
+	if (spec.text.includes("{value}")) return change === null ? "" : spec.text.split("{value}").join(escaped(changeText(change)));
+	if (change !== null && !ask.empty && (spec.kind === "bracket" || spec.years !== null)) checkChange(plainOf(spec.text), change, from, to, spec);
 	return spec.text;
 };
 
@@ -114,16 +89,16 @@ export const withChanges = (scene: Scene, { specs, data, ask, layer }: ChangeAsk
 		const length = Math.hypot(course.to[0] - course.from[0], course.to[1] - course.from[1]) || 1;
 		const back: [number, number] = spec.kind === "trend" ? [course.to[0] - ((course.to[0] - course.from[0]) * HEAD) / length, course.to[1] - ((course.to[1] - course.from[1]) * HEAD) / length] : [course.to[0], course.to[1] + HEAD];
 		const headBase = outward.screen(...back);
-		const line = segmentOf(`${spec.kind}|${index}`, `tablechart-line${classes}`, spec, opacity, outward.screen(...course.from), headBase);
+		const line = segmentOf(ownOf(`${spec.kind}|${index}`, `tablechart-line${classes}`, spec, opacity), [...outward.screen(...course.from), ...headBase]);
 
 		if (placed.over !== null) line.bracket = { at: value.across ? placed.over : -placed.over, across: value.across };
 		reaches.push(...courseReaches(placed));
 
 		lines.push(line);
-		heads.push({ ...segmentOf(`${spec.kind}-head|${index}`, `tablechart-head${classes}`, spec, opacity, headBase, tip), arrow: HEAD * HEAD_WIDTH });
+		heads.push({ ...segmentOf(ownOf(`${spec.kind}-head|${index}`, `tablechart-head${classes}`, spec, opacity), [...headBase, ...tip]), arrow: HEAD * HEAD_WIDTH });
 
-		if (text) labels.push(textOf(`${spec.kind}-label|${index}`, `tablechart-badge${classes}`, spec, text, block.label, opacity, ask.empty));
-		if (caption && block.caption) labels.push(textOf(`${spec.kind}-caption|${index}`, `tablechart-caption${classes}`, spec, caption, block.caption, opacity, ask.empty));
+		if (text) labels.push(textIn(ownOf(`${spec.kind}-label|${index}`, `tablechart-badge${classes}`, spec, opacity), text, block.label, ask.empty));
+		if (caption && block.caption) labels.push({ ...textIn(ownOf(`${spec.kind}-caption|${index}`, `tablechart-caption${classes}`, spec, opacity), caption, block.caption, ask.empty), markup: undefined });
 		if (text) reaches.push(block.reach);
 		most = Math.max(most, block.reach.out, course.from[1], course.to[1], placed.over ?? most);
 	}

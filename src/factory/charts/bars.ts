@@ -6,11 +6,11 @@ import { type Box, isInside, type Mark, type Scene, type Text } from "../scene";
 import type { Box as Collision } from "../../js/layout/collision";
 import { clearFit } from "../place/clear-fit";
 import { boxAt, SMALL_GAP } from "../place/fit";
-import { besideOf, inkOf, tallestBeside } from "./common";
+import { besideOf, inkOf, SERIES_IN_CSS, tallestBeside } from "./common";
 import { compact, groupSizeOf } from "./compact";
 import { slotsOf } from "../row-groups";
-import { barMaxOf, groupOf, stackGapOf } from "./group";
-import { cornerOf } from "../../js/shared/settings";
+import { groupOf } from "./group";
+import { PLAIN_CSS } from "../css-settings";
 import { inkCss } from "../render/draw";
 import { edgesOf, type Part } from "./edges";
 import { boxOf, outlineOf, partOf, snapBox } from "./bar-boxes";
@@ -24,7 +24,7 @@ import { rowsAndAxes, sceneIn } from "./rows-and-axes";
 
 export const barScene = (table: Data, ask: Ask, layer: Element, across: boolean): Scene => {
 	const data = compact(table, ask, groupSizeOf(table.names.length, table.series.length, across ? null : ask.width));
-	const beside = across ? besideOf(data, ask.width, layer) : null;
+	const beside = across ? besideOf(data, ask.width, layer, ask.css) : null;
 	const gutter = beside?.gutter ?? 0;
 	const height = textHeight(layer, "tablechart-value");
 
@@ -38,11 +38,11 @@ export const barScene = (table: Data, ask: Ask, layer: Element, across: boolean)
 	const floor = Math.min(Math.max(0, frame.low), frame.high);
 	const levels = levelsOf(data, ask, floor);
 	const on = data.series.flatMap((_one, series) => (ask.off.has(series) || ask.lines?.has(series) ? [] : [series]));
-	const figure = layer.closest("figure");
-	// With colours by group, a row has one bar.
-	const group = groupOf(band, data.grouped ? 1 : on.length, ask.stacked, barMaxOf(figure));
+	const css = ask.css ?? PLAIN_CSS;
+	// With colours by group, a row has one bar; a stack has gaps in the colour behind the chart.
+	const group = groupOf(band, data.grouped ? 1 : on.length, ask.stacked, css.barMax);
 	const thickness = group.size;
-	const stackGap = ask.stacked ? stackGapOf(figure) : 0;
+	const stackGap = ask.stacked ? css.stackGap : 0;
 
 	// Patterns have their own contrast, so a part with a pattern gets no edge. The sides of each box are on whole pixels, sharp and with even gaps.
 	const inks = (ask.edges?.inks ?? []).map((ink, series) => (ask.patterns?.[series] ? null : ink));
@@ -77,7 +77,7 @@ export const barScene = (table: Data, ask: Ask, layer: Element, across: boolean)
 		levels.some((level, other) => other !== series && !ask.off.has(other) && level[row].to !== level[row].from && level[row].from === levels[series][row].to);
 
 	// A rounded end on the end that shows the value: of each bar, or of the outer part of a stack.
-	const radius = figure instanceof HTMLElement ? cornerOf(figure, 1, "--tablechart-bar-radius") : 0;
+	const radius = css.barRadius;
 	const isOuter = (series: number, row: number): boolean => {
 		if (!ask.stacked) return true;
 		const { from, to } = levels[series][row];
@@ -102,12 +102,15 @@ export const barScene = (table: Data, ask: Ask, layer: Element, across: boolean)
 			const cut = stackGap && covered(series, row) ? stackGap : 0;
 			const pattern = ask.patterns?.[series];
 			// A rounded bar side by side has its edge as its own stroke, so the edge follows its corners.
-			const stroked = radius && !ask.stacked && inks[series] ? ` --_stroke: ${inkCss(inks[series] as number[])}; --_edge-width: ${ask.edges?.width ?? 1}px;` : "";
-			const style = `${pattern ? `${inkOf(series)} --_pattern: url(#${pattern});` : inkOf(series)}${stroked}`;
+			const stroked = radius && !ask.stacked && inks[series] ? ` --_stroke: ${inkCss(inks[series] as number[])};` : "";
+			// factory.css takes the pattern of a series from the drawing (`--_pattern-n`); a later series has it inline.
+			const own = pattern && series >= SERIES_IN_CSS ? ` --_pattern: url(#${pattern});` : "";
+			const style = `${inkOf(series)}${own}${stroked}`;
 			const box = snapBox(boxOf(across, at, from, to, place, size, cut), across, snapValue, snapAcross);
 			const grows = across ? at(to) >= at(from) : at(to) <= at(from);
 			const base = across ? (grows ? "left" : "right") : grows ? "bottom" : "top";
-			const round = radius && isOuter(series, row) ? { radius, base } as const : {};
+			// Every part of a rounded chart is a path, so a part that becomes the end of its stack keeps its element.
+			const round = radius ? ({ radius: isOuter(series, row) ? radius : 0, base } as const) : {};
 			boxes.push({ kind: "box", key: `bar|${series}|${row}`, class: "tablechart-bar", style, row, source: { series, row }, opacity: gone ? 0 : 1, ...box, ...round });
 
 			// Before the build, or the step of its row, no edge shows, also not the end line of a flat stack; it comes as its part grows.
@@ -157,7 +160,7 @@ export const barScene = (table: Data, ask: Ask, layer: Element, across: boolean)
 	// A number of a line over the columns takes its other side only inside one column or clear of them.
 	const columns = boxes.flatMap((box) => (box.opacity > 0 && box.height > 0 ? [{ ...box, series: box.source?.series ?? 0, row: box.row }] : []));
 	const size = (text: Text): [number, number] => [textWidth(text.text, layer, text.class), height];
-	const lineTexts = lined ? placesOverColumns(lines.texts, columns, groupOf(band, data.series.length - (ask.lines?.size ?? 0), ask.stacked, barMaxOf(figure)).size, size) : lines.texts;
+	const lineTexts = lined ? placesOverColumns(lines.texts, columns, groupOf(band, data.series.length - (ask.lines?.size ?? 0), ask.stacked, css.barMax).size, size) : lines.texts;
 
 	const marks: Mark[] = [...axes.under, ...rowMarks, ...boxes, ...edges, ...over, ...lines.halos, ...lines.lines, ...texts, ...lineTexts, ...axes.texts, ...names];
 	const scene = sceneIn(frame, marks, { widthOf, line: height * fit, inOrder: clear === null, overColumns: lined, lines: lines.paths, whole: ask.whole });

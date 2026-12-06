@@ -1,4 +1,4 @@
-// A CSS ease as a function, so the JavaScript driver eases as the CSS driver and the published library do.
+// A CSS ease as a function, so the driver eases as the published library does.
 
 const curve = (x1: number, y1: number, x2: number, y2: number) => {
 	const along = (share: number, first: number, second: number) => 3 * (1 - share) ** 2 * share * first + 3 * (1 - share) * share ** 2 * second + share ** 3;

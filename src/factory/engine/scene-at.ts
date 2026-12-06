@@ -1,4 +1,4 @@
-// A move at a moment: every mark between where it starts and where it goes, for either driver.
+// A move at a moment: every mark between where it starts and where it goes.
 import type { Scene, Timing } from "../scene";
 import { blend } from "./blend";
 import { easingOf } from "./ease";

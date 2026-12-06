@@ -1,6 +1,6 @@
 // The legend: a name per series with a sample of its mark, as toggles (`data-chart-legend="toggle"`) or only to read.
 import type { Marker } from "../js/draw/markers";
-import { inkOf } from "./charts/common";
+import { inkInline } from "./charts/common";
 
 const SVG = "http://www.w3.org/2000/svg";
 
@@ -13,6 +13,10 @@ const SAMPLE_DASHES: Record<string, string> = { dashed: "4 2.5", dotted: "0 3", 
 export interface LegendAsk {
 	names: string[];
 	samples: Sample[];
+
+	/** The translation key of each name, and the attribute it is in, so a translation script finds the name. */
+	keys?: (string | null)[];
+	keyAttribute?: string;
 
 	/** Names that turn their series off and on; else the legend is only to read, and screen readers read the table. */
 	toggles: boolean;
@@ -40,7 +44,7 @@ const lineSample = (marker: Marker & { line?: string | null }): SVGSVGElement =>
 	return svg;
 };
 
-export const makeLegend = ({ names, samples, toggles, press }: LegendAsk): HTMLElement => {
+export const makeLegend = ({ names, samples, toggles, press, keys, keyAttribute }: LegendAsk): HTMLElement => {
 	const legend = document.createElement("div");
 	legend.className = "tablechart-legend";
 
@@ -52,10 +56,16 @@ export const makeLegend = ({ names, samples, toggles, press }: LegendAsk): HTMLE
 	names.forEach((name, series) => {
 		const item = document.createElement(toggles ? "button" : "span");
 		const sample = samples[series] ?? "box";
-		item.style.cssText = inkOf(series);
+		item.dataset.series = String(series + 1);
+		item.style.cssText = inkInline(series);
 		item.toggleAttribute("data-box", sample === "box");
 		if (sample !== "box") item.append(lineSample(sample));
-		item.append(name);
+		// In a span of its own, so a translation script that changes it leaves the sample.
+		const text = document.createElement("span");
+		text.textContent = name;
+		const key = keys?.[series];
+		if (key && keyAttribute) text.setAttribute(keyAttribute, key);
+		item.append(text);
 
 		if (item instanceof HTMLButtonElement) {
 			item.type = "button";
@@ -67,6 +77,14 @@ export const makeLegend = ({ names, samples, toggles, press }: LegendAsk): HTMLE
 	});
 
 	return legend;
+};
+
+/** The names of the legend again, such as after a translation. */
+export const renameLegend = (legend: HTMLElement, names: string[]): void => {
+	for (const [series, item] of Array.from(legend.children).entries()) {
+		const text = item.querySelector(":scope > span");
+		if (text && names[series] !== undefined && text.textContent !== names[series]) text.textContent = names[series];
+	}
 };
 
 /** Shows which series are off, and which one is the last that is on. */

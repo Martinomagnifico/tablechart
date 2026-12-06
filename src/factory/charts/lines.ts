@@ -13,7 +13,6 @@ import type { LinePath } from "../place/obstacles";
 import { type MiddleAsk, middleOf } from "./stack-numbers";
 import { written } from "../format";
 import { compactRuns, lineGroupSizeOf } from "./compact";
-import { dashOf } from "../line-styles";
 import { numberSides, type Side } from "./line-numbers";
 import { AUTO } from "../values/pick";
 import { lineImportance, NOT_KEY } from "../values/importance";
@@ -51,7 +50,7 @@ const withoutBarePoints = (scene: Scene): Scene => {
 export const lineScene = (table: Data, ask: Ask, layer: Element, area: boolean): Scene => {
 	const data = compactRuns(table, ask, lineGroupSizeOf(table.names.length, ask.width));
 	// Room above the plot for a number over the highest point, as in the published library.
-	const radius = radiusOf(layer);
+	const radius = radiusOf(ask);
 	const numberHeight = textHeight(layer, "tablechart-value");
 	const gap = NUMBER_GAP + radius - 3;
 	// Without a legend, the names go at the ends of the lines, with room for the widest on the right of the plot.
@@ -148,7 +147,7 @@ export const lineScene = (table: Data, ask: Ask, layer: Element, area: boolean):
 		const reveal = rises ? undefined : revealOf(values.length, (row) => !!waiting?.(series, row), ask.flat);
 		const look: LineLook = { series, xs, tops, gaps, smooth: ask.smooth, style, stay, reveal };
 		const shaped = (run: Run): Run => (ask.flat ? flattened(run, band) : run);
-		const curve = lineOf(look, dashOf(data.series[series].line), off || rises ? 0 : 1);
+		const curve = lineOf(look, data.series[series].line, off || rises ? 0 : 1);
 		const line = shaped(curve);
 
 		if (area) areas.push(shaped({ ...curve, key: `area|${series}`, class: "tablechart-area", style, bottoms: bottomsOf(series), opacity: stay ? 0 : 1, fade: ask.stacked ? undefined : fadeOf(tops, gaps, baseline) }));

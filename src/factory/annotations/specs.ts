@@ -1,4 +1,5 @@
 // The annotations an author wrote in `.chart-annotations`, read once: what each asks for, not where it goes.
+import { labelMarkup } from "./label-markup";
 
 export interface ReferenceSpec {
 	/** A number, `mean` or `median`; on the value axis, or among the names if `byName` (names that are numbers). */
@@ -14,7 +15,7 @@ export interface ReferenceSpec {
 	/** The classes of the annotation, which its line and label get too, such as for a colour of its own. */
 	classes: string;
 
-	/** The label as written, maybe with `{value}` and text in square brackets; empty for a line without a label. */
+	/** The label as markup (`label-markup.ts`), maybe with `{value}` and text in square brackets; empty for a line without a label. */
 	text: string;
 }
 
@@ -38,7 +39,7 @@ export const referencesOf = (figure: HTMLElement): ReferenceSpec[] => {
 			series: series >= 1 ? series - 1 : null,
 			look: LOOKS.includes(asked[index]) ? asked[index] : (free[next++] ?? "dashed"),
 			classes: spec.className,
-			text: (spec.textContent ?? "").trim().replace(/\s+/g, " "),
+			text: labelMarkup(spec),
 		};
 	});
 };

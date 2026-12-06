@@ -1,4 +1,4 @@
-// The JavaScript driver: one clock for every mark of a move. What is on the screen is always known, so a new move starts from there.
+// The driver: one clock for every mark of a move. What is on the screen is always known, so a new move starts from there.
 import type { Scene, Timing } from "../scene";
 import { pairsOf } from "./pairs";
 import { sceneAt } from "./scene-at";

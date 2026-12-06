@@ -1,6 +1,7 @@
 // The key under the chart, for labels that have no room on it: per line a short piece of it in its look, and its label.
 import type { Segment, Text } from "../scene";
-import { textHeight, textWidth } from "../measure";
+import { labelSize, textHeight } from "../measure";
+import { segmentOf, textIn } from "./marks";
 
 export interface KeyEntry {
 	index: number;
@@ -26,7 +27,7 @@ export const keyMarks = (entries: KeyEntry[], top: number, width: number, layer:
 	if (!entries.length) return { marks: [], height: 0 };
 
 	const line = textHeight(layer, "tablechart-badge") * 1.3;
-	const sized = entries.map((entry) => ({ ...entry, width: PIECE + AFTER + textWidth(entry.room, layer, "tablechart-badge") }));
+	const sized = entries.map((entry) => ({ ...entry, width: PIECE + AFTER + labelSize(entry.room, layer, "reference", true)[0] }));
 	const rows: (typeof sized)[] = [[]];
 
 	for (const entry of sized) {
@@ -43,11 +44,11 @@ export const keyMarks = (entries: KeyEntry[], top: number, width: number, layer:
 		return row.flatMap((entry): (Segment | Text)[] => {
 			const start = x;
 			x += entry.width + BETWEEN;
-			const textWide = textWidth(entry.text, layer, "tablechart-badge");
+			const textWide = labelSize(entry.text, layer, "reference", true)[0];
 			const shown = entry.hidden ? 0 : opacity;
 			return [
-				{ kind: "segment", key: `reference-key|${entry.index}`, class: `tablechart-reference ${entry.classes}`.trim(), style: "", row: 0, opacity: shown, data: { line: entry.look }, x1: start, y1: y, x2: start + PIECE, y2: y },
-				{ kind: "text", key: `reference-label|${entry.index}`, class: `tablechart-badge ${entry.classes}`.trim(), data: { kind: "reference", key: "" }, style: "", row: 0, opacity: shown, x: start + PIECE + AFTER + textWide / 2, y, text: entry.text },
+				segmentOf({ key: `reference-key|${entry.index}`, class: `tablechart-reference ${entry.classes}`.trim(), opacity: shown, data: { line: entry.look } }, [start, y, start + PIECE, y]),
+				textIn({ key: `reference-label|${entry.index}`, class: `tablechart-badge ${entry.classes}`.trim(), opacity: shown, data: { kind: "reference", key: "" } }, entry.text, [start + PIECE + AFTER, y, textWide, 0]),
 			];
 		});
 	});

@@ -2,7 +2,7 @@
 import { spread } from "../../js/layout/labels";
 import type { Ask, Data } from "../data";
 import type { Text } from "../scene";
-import { inkOf, textMark } from "./common";
+import { inkOf, seriesKey, textMark } from "./common";
 
 // The room a name takes on the right of the plot, past its width, as in the published library.
 export const NAME_ROOM = 12;
@@ -45,6 +45,6 @@ export const endNamesOf = (data: Data, ask: Ask, end: EndAsk): Text[] => {
 		const opacity = ask.off.has(series) || ask.empty || ask.waiting?.(series, row) ? 0 : 1;
 		const x = end.xs[row] + gap + end.nameWidth(series) / 2;
 		const stay = ask.off.has(series) && !ask.stacked;
-		return { ...textMark(`name|end|${series}`, row, x, y, data.series[series].name, opacity, `${inkOf(series)}${ink}`), class: "tablechart-end-name", stay, source: { series } };
+		return { ...textMark(`name|end|${series}`, row, x, y, data.series[series].name, opacity, `${inkOf(series)}${ink}`), class: "tablechart-end-name", stay, source: { series }, ...seriesKey(data, series) };
 	});
 };

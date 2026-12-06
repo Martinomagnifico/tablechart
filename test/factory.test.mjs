@@ -2,7 +2,6 @@
 //
 //   node test/factory.test.mjs
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { createServer } from "vite";
 
 // A clock that moves only when the test says so.
@@ -19,11 +18,10 @@ const tick = (now) => {
 };
 
 const vite = await createServer({ configFile: false, logLevel: "error", server: { middlewareMode: true }, appType: "custom" });
-const { blend, FRAME_FADE, HALO_IN, haloAt, haloEarly, sameMark, TEXT_IN, TURN_IN } = await vite.ssrLoadModule("/src/factory/engine/blend.ts");
+const { blend, haloAt, haloEarly, sameMark, TURN_IN } = await vite.ssrLoadModule("/src/factory/engine/blend.ts");
 const { mover } = await vite.ssrLoadModule("/src/factory/engine/mover.ts");
 const { withRowClasses } = await vite.ssrLoadModule("/src/factory/scene.ts");
 const { stagger } = await vite.ssrLoadModule("/src/factory/engine/stagger.ts");
-const { pathBetween } = await vite.ssrLoadModule("/src/factory/render/path-moves.ts");
 const { staggeredTime, risingTime, sweepTime } = await vite.ssrLoadModule("/src/factory/timing.ts");
 const { sweepOf } = await vite.ssrLoadModule("/src/factory/engine/sweep.ts");
 const { withLineStyles } = await vite.ssrLoadModule("/src/factory/line-styles.ts");
@@ -206,10 +204,6 @@ const tests = {
 		assert.ok(floating([52, 60, 70])[0] > 0);
 		assert.ok(floating([-5, 40, 60])[0] < -5);
 	},
-	"a path on its way has each number part of the way; a path of other commands is the nearer one": () => {
-		assert.equal(pathBetween("M0,100L50,100", "M0,20L50,60", 0.5), "M0,60L50,80");
-		assert.equal(pathBetween("M0,100L50,100", "M0,20L50,60L90,10", 0.4), "M0,100L50,100");
-	},
 	"a gridline that comes starts with the ends the other gridlines had, and one that goes ends with their new ends": () => {
 		const grid = (key, y, x1, opacity = 1) => ({ ...base, kind: "segment", key, class: "tablechart-grid", x1, y1: y, x2: 100, y2: y, opacity, span: true });
 		const { driver, mark } = recorded();
@@ -298,13 +292,6 @@ const tests = {
 		const marks = [{ class: "tablechart-bar", source: { series: 0, row: 1 } }, { class: "tablechart-series", source: { series: 0 } }];
 		const scene = withRowClasses({ marks }, [[], ["granny"]]);
 		assert.deepEqual(scene.marks.map((mark) => mark.class), ["tablechart-bar granny", "tablechart-series"]);
-	},
-	"the CSS driver fades texts and halos at the same shares of a move as the JavaScript driver": () => {
-		const css = readFileSync(new URL("../src/factory/factory.css", import.meta.url), "utf8");
-		const share = (value) => String(Math.round(value * 100) / 100);
-		const fade = (length, wait) => `calc(var(--_time) * ${share(length)}) linear ${wait ? `calc(var(--_wait) + var(--_time) * ${share(wait)})` : "var(--_wait)"}`;
-		const [start, end] = TEXT_IN;
-		for (const rule of [fade(end - start, start), fade(FRAME_FADE, 1 - FRAME_FADE), fade(FRAME_FADE, 0), fade(HALO_IN, 0), fade(TURN_IN, 0)]) assert.ok(css.includes(rule), rule);
 	},
 	"a halo goes early with a number that changes its colour, as over a column": () => {
 		const [halo, over] = [{ halo: 1, opacity: 1 }, { halo: 0, opacity: 1, over: 1 }];

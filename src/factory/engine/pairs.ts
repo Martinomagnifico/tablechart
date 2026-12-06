@@ -1,4 +1,4 @@
-// What moves from where to where between two scenes, for either driver.
+// What moves from where to where between two scenes.
 import type { Mark, Scene, Segment } from "../scene";
 import { sameMark } from "./blend";
 
