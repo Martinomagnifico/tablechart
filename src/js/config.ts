@@ -234,7 +234,7 @@ export const defaultConfig: Config = {
 	lines: null,
 	summary: "auto",
 	totallabel: "Total",
-	keyslabel: "Chart: the arrow keys show the values of each row",
+	keyslabel: "Chart. The arrow keys show the values of each row; the table has all values.",
 	croptext: CROPTEXT,
 	controls: true,
 	previouslabel: "Previous",

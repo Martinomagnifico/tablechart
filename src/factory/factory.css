@@ -188,9 +188,11 @@ figure[data-factory][data-series-range] :is(:where(.tablechart-plot, .tablechart
 }
 
 /* A legend square with a pattern: one shape of it, in the colour of the series, a little larger. */
+.tablechart-legend [data-box][data-pattern] {
+	--_key-size: var(--tablechart-legend-key-size, 1em);
+}
+
 .tablechart-legend [data-box][data-pattern]::before {
-	width: 1em;
-	height: 1em;
 	background-image: var(--_square);
 	background-size: 100% 100%;
 }
@@ -578,8 +580,17 @@ figure[data-factory] {
 
 /* A name that can be clicked is underlined, as a link; the sample is not. */
 /* `manipulation`: two quick taps are two clicks, not a zoom, on a phone. */
+/* The look of a button taken away, but not its outline, so a focus style of the page still reaches it. */
 .tablechart-legend button {
-	all: unset;
+	appearance: none;
+	margin: 0;
+	padding-block: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	letter-spacing: inherit;
+	text-align: inherit;
 	display: inline-flex;
 	align-items: center;
 	gap: 0.4em;
@@ -587,6 +598,15 @@ figure[data-factory] {
 	touch-action: manipulation;
 	text-decoration: underline 1px color-mix(in oklab, currentColor 45%, transparent);
 	text-underline-offset: 0.2em;
+
+	/* Room at the sides as above and below the square, inside the focus ring, as published; the legend keeps its spacing. */
+	--_key-room: max(0px, calc((1lh - var(--_key-size, 0.7em)) / 2));
+	padding-inline: var(--_key-room);
+	margin-inline: calc(var(--_key-room) * -1);
+	border-radius: 0.2em;
+
+	/* Here too, as a page can set the offset of every button to 0, which a span of the published legend escapes. */
+	outline-offset: var(--tablechart-legend-focus-offset, 2px);
 }
 
 .tablechart-legend button:hover {
@@ -594,10 +614,14 @@ figure[data-factory] {
 }
 
 /* A square for columns, bars and areas; a line with its point for lines. */
+.tablechart-legend [data-box] {
+	--_key-size: var(--tablechart-legend-key-size, 0.7em);
+}
+
 .tablechart-legend [data-box]::before {
 	content: "";
-	width: 0.7em;
-	height: 0.7em;
+	width: var(--_key-size);
+	height: var(--_key-size);
 	border-radius: 0.15em;
 	background: var(--_color);
 	box-shadow: inset 0 0 0 var(--tablechart-bar-border-width, var(--tablechart-bar-edge-width, 1px)) var(--_edge, transparent);
@@ -643,7 +667,8 @@ figure[data-factory] {
 	text-decoration-line: none;
 }
 
-.tablechart-legend button:focus-visible {
+/* Without weight, so a focus style of the page wins if it has one, as published. */
+:where(.tablechart-legend button:focus-visible) {
 	outline: var(--tablechart-legend-focus-width, 2px) solid var(--tablechart-legend-focus-color, currentColor);
 	outline-offset: var(--tablechart-legend-focus-offset, 2px);
 }
@@ -780,13 +805,13 @@ figure[data-factory] {
 	-webkit-touch-callout: none;
 }
 
-/* A plot in the tab order, for its rows by keyboard: a ring only for focus by the keyboard, as on the legend. */
-.tablechart-plot[tabindex]:focus-visible {
+/* A plot in the tab order, for its rows by keyboard: a ring only for focus by the keyboard, without weight, as on the legend. */
+:where(.tablechart-plot[tabindex]:focus-visible) {
 	outline: var(--tablechart-plot-focus-width, var(--tablechart-legend-focus-width, 2px)) solid var(--tablechart-plot-focus-color, var(--tablechart-legend-focus-color, currentColor));
 	outline-offset: var(--tablechart-plot-focus-offset, var(--tablechart-legend-focus-offset, 2px));
 }
 
-.tablechart-plot[tabindex]:focus:not(:focus-visible) {
+:where(.tablechart-plot[tabindex]:focus:not(:focus-visible)) {
 	outline: none;
 }
 
