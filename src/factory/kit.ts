@@ -20,6 +20,6 @@ export { CROSS, lineOf, nameOf, sizeOf, VALUE, valueX } from "./interaction/cros
 
 // For the summary and patterns scripts, which take these from `Tablechart.kit`.
 export { readSeries, readTable } from "../js/build/read-table";
-export { contrastOf, methodOf } from "../js/colour/core/methods";
+export { contrastOf, type Method, methodOf } from "../js/colour/core/methods";
 export { BLACK, WHITE } from "../js/colour/core/pick";
 export { cssLength } from "../js/shared/settings";

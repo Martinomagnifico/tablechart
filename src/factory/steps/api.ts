@@ -1,5 +1,5 @@
 // `figure.tablechart`: the same calls as in the published library, so a script or a presentation works with either.
-import type { TablechartChart } from "../../js/show/init";
+import type { TablechartChart } from "../chart-api";
 import type { Stepper } from "./stepper";
 
 export interface ChartCalls {

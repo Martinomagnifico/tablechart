@@ -7,10 +7,10 @@ export const MOST_BOXES = 2000;
 // A group of columns is at least this wide, in pixels.
 const NARROWEST = 2;
 
-/** How many rows go into one group: 1 if every row fits. `room` is the width for columns, or null for bars. */
-export const groupSizeOf = (rows: number, series: number, room: number | null): number => {
+/** How many rows go into one group: 1 if every row fits in `room`, the width of the chart. */
+export const groupSizeOf = (rows: number, series: number, room: number): number => {
 	const byBoxes = Math.floor(MOST_BOXES / Math.max(series, 1));
-	const byRoom = room === null ? byBoxes : Math.floor(room / NARROWEST);
+	const byRoom = Math.floor(room / NARROWEST);
 	return Math.ceil(rows / Math.max(1, Math.min(byBoxes, byRoom)));
 };
 

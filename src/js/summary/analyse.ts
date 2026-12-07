@@ -1,5 +1,5 @@
 import { scaleOf, trendOf } from "../scale/trend";
-import { decimalsIn, readSeries, readTable, splitSign } from "../kit";
+import { decimalsIn, readSeries, readTable, splitSign } from "../../factory/kit";
 import type { Cell, Row } from "../types";
 import { type Item, kindOf, ORDERED, type Result, type Results, type SummaryConfig, type Value } from "./config";
 import { groupsOf } from "./groups";

@@ -7,5 +7,5 @@ export { usePatterns } from "./patterns";
 export { addFactoryType as addType } from "./types/registry";
 export * as kit from "./kit";
 export type { FactoryType as ChartType, TypeOn } from "./types/registry";
-export type { TablechartChart, TablechartInstance } from "../js/show/init";
+export type { TablechartChart, TablechartInstance } from "./chart-api";
 export type { Config as TablechartConfig } from "../js/config";

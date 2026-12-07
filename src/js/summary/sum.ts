@@ -1,4 +1,4 @@
-import { decimalsIn } from "../kit";
+import { decimalsIn } from "../../factory/kit";
 import type { Cell, Series } from "../types";
 
 /**

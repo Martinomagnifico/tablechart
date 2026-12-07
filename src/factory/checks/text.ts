@@ -2,10 +2,10 @@
 import { LIBRARY_NAME } from "../../js/config";
 import { surfaceOf } from "../../js/colour/colour";
 import { methodWithWords } from "../../js/colour/contrast";
-import { over, resolve, rgbOf } from "../../js/colour/core/rgb";
+import { type Colour, over, resolve, rgbOf } from "../../js/colour/core/rgb";
 import { inkOf } from "../charts/common";
 import { isMuted } from "../highlight";
-import { isInside, type Scene } from "../scene";
+import { isInside, type Scene, type Text } from "../scene";
 
 export interface TextAsk {
 	names: string[];
@@ -26,23 +26,43 @@ export const checkTextContrast = (figure: HTMLElement, layer: HTMLElement, scene
 	const faint = new Map<string, { names: string[]; contrast: number; needed: number }>();
 	const inside = new Map<string, { names: string[]; contrast: number; needed: number }>();
 
-	for (const text of scene.marks) {
-		if (text.kind !== "text" || !text.opacity || !text.text.trim()) continue;
-		if (text.source?.series !== undefined && isMuted(figure, text.source.series)) continue;
+	// The look of a text depends on its class, style and place, not its words, so many rows take one measurement.
+	const looks = new Map<string, { color: string; needed: number }>();
+	const lookOf = (text: Text) => {
+		const key = `${text.class}|${text.style}|${text.data?.place ?? ""}`;
+		const known = looks.get(key);
+		if (known) return known;
 		probe.className = text.class;
 		probe.setAttribute("style", text.style);
 		probe.toggleAttribute("data-place", false);
 		if (text.data?.place) probe.setAttribute("data-place", text.data.place);
 		probe.textContent = text.text;
 		const style = getComputedStyle(probe);
+		const look = { color: style.color, needed: method.isLarge(Number.parseFloat(style.fontSize), Number(style.fontWeight)) ? method.large : method.text };
+		looks.set(key, look);
+		return look;
+	};
+	const fills = new Map<number, Colour>();
+	const fillOf = (series: number) => {
+		const known = fills.get(series);
+		if (known) return known;
+		probe.setAttribute("style", inkOf(series));
+		const fill = over(resolve(probe, "var(--_color)"), surface);
+		fills.set(series, fill);
+		return fill;
+	};
+
+	for (const text of scene.marks) {
+		if (text.kind !== "text" || !text.opacity || !text.text.trim()) continue;
+		if (text.source?.series !== undefined && isMuted(figure, text.source.series)) continue;
+		const style = lookOf(text);
 		const colour = rgbOf(style.color);
-		const needed = method.isLarge(Number.parseFloat(style.fontSize), Number(style.fontWeight)) ? method.large : method.text;
+		const needed = style.needed;
 		const series = Number(text.key.split("|")[1]);
 
 		if (isInside(text)) {
 			if (ask.patterned[series]) continue;
-			probe.setAttribute("style", inkOf(series));
-			const fill = over(resolve(probe, "var(--_color)"), surface);
+			const fill = fillOf(series);
 			const contrast = method.measure(over(colour, fill), fill);
 			if (Math.abs(contrast) >= needed) continue;
 			const entry = inside.get(`${style.color}|${fill}`) ?? { names: [], contrast, needed };

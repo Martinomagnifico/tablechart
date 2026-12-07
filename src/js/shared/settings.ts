@@ -50,12 +50,6 @@ export const turnedOn = (figure: HTMLElement, name: string, option: boolean | st
 	return own === null ? !!option : own !== "false";
 };
 
-/** Whether the value axis is on the right: `data-chart-axis="right"`, or the `axis` option when the figure says no side. */
-export const axisRight = (figure: HTMLElement, config: Config): boolean => {
-	const own = figure.getAttribute("data-chart-axis");
-	return own === "right" || (own !== "left" && config.axis === "right");
-};
-
 const SHAPES: readonly Shape[] = ["straight", "step", "smooth"];
 
 /** A figure's own `data-chart-shape`, or else the option. */

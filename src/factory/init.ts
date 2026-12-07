@@ -1,15 +1,15 @@
 // Making the charts of a page, as `init` and `create` of the published library, with the same ready signal.
-import { type Config, defaultConfig } from "../js/config";
+import { type Config, defaultConfig, LIBRARY_NAME } from "../js/config";
 import { assignKeys } from "../js/build/read-table";
 import { loadSources } from "../js/build/source";
-import { readMarkdownRows } from "../js/build/sources";
+import { adoptTables, readMarkdownRows } from "../js/build/sources";
 import { debug } from "../js/shared/debug";
-import type { TablechartChart, TablechartInstance } from "../js/show/init";
+import type { TablechartChart, TablechartInstance } from "./chart-api";
 import { factory } from "./chart";
 import { followScheme } from "./colours";
 
-// A chart is a figure with `data-chart`, or what the `selector` option finds.
-const SELECTOR = "figure[data-chart]";
+// A chart is an element with `data-chart` other than the header of a series, or what the `selector` option finds.
+const SELECTOR = "[data-chart]:not(th)";
 const READY = "data-tablechart-ready";
 
 const configOf = (options: Partial<Config>): Config => {
@@ -19,8 +19,22 @@ const configOf = (options: Partial<Config>): Config => {
 	return config;
 };
 
-/** The charts of `found`, once the data of those with `data-chart-src` has loaded; a figure whose data could not load shows a message. */
-const make = async (found: HTMLElement[], config: Config): Promise<TablechartChart[]> => {
+let warnedFigure = false;
+
+const warnNotFigure = (figures: HTMLElement[]): void => {
+	const other = figures.find((figure) => figure.tagName !== "FIGURE");
+	if (warnedFigure || !other) return;
+	warnedFigure = true;
+	console.warn(`[${LIBRARY_NAME}] A chart is a <${other.tagName.toLowerCase()}>. Use a <figure> with a <figcaption>, so the chart has a title, also for screen readers.`, other);
+};
+
+/**
+ * The charts of `found`, once the data of those with `data-chart-src` has loaded; a figure whose data could not load shows a message.
+ * A Markdown table with chart attributes, or its caption, is first wrapped in a figure.
+ */
+const make = async (elements: HTMLElement[], config: Config): Promise<TablechartChart[]> => {
+	const found = adoptTables(elements.filter((element) => !element.tablechart));
+	warnNotFigure(found);
 	const failed = await loadSources(found, config);
 	const figures = found.filter((figure) => !failed.has(figure) && !figure.tablechart);
 	readMarkdownRows(figures);

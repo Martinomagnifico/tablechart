@@ -16,7 +16,7 @@ const files = (dir) =>
 	);
 
 const source = files(join(ROOT, 'src'))
-	.filter((file) => ['.scss', '.ts'].includes(extname(file)))
+	.filter((file) => ['.css', '.scss', '.ts'].includes(extname(file)))
 	.map((file) => readFileSync(file, 'utf8'))
 	.join('\n');
 

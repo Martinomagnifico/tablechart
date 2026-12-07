@@ -1,4 +1,4 @@
-import { LIBRARY_NAME } from "../kit";
+import { LIBRARY_NAME } from "../../factory/kit";
 import { CHART_SETTINGS, type SummaryConfig } from "./config";
 
 const OPTIONS = "data-summary-options";

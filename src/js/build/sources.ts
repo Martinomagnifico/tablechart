@@ -1,9 +1,11 @@
 import { debug } from "../shared/debug";
 import { BADGE_CAPTION_CLASS } from "../config";
-import { ANNOTATION_NAMES } from "../charts/registry";
 import { tableOf } from "../shared/table";
 
 /** Pass 0: Markdown, JSON and HTML all become the same table before anything is built. */
+
+// The annotations that a Markdown list can name; `quadrant` is for a scatter chart.
+const ANNOTATION_NAMES = ["axis-break", "trend", "bracket", "reference", "note", "quadrant"];
 
 const isChartAttribute = (name: string): boolean =>
 	name === "id" || name === "style" || name.startsWith("data-chart");

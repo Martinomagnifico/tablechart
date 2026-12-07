@@ -1,5 +1,5 @@
 // The steps of a chart (`data-fragment`), from the published plan: when each cell arrives, and in which slot of its step.
-import type { StepPlan } from "../../js/show/steps";
+import type { StepPlan } from "./plan-steps";
 
 /** The step of a cell: its own, else that of its series, else that of its row; null for a cell that is there from the start. */
 export const cellStep = (plan: StepPlan, series: number, row: number): number | null =>

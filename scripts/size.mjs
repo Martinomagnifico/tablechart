@@ -4,7 +4,7 @@
 //
 //   npm run size
 //
-// Note: the entries share most of their code (core, charts, annotations), so
+// Note: the entries share most of their code (charts, annotations, the engine), so
 // the standalone numbers OVERLAP and do not add up.
 import { build } from 'vite';
 import { gzipSync } from 'node:zlib';
@@ -16,17 +16,18 @@ import { fileURLToPath } from 'node:url';
 // Entries use paths relative to the repo root (the cwd of `npm run`), so Vite
 // bundles the source instead of treating it as an external import.
 const entries = {
-	'init':              { code: `export { init } from './src/js/index';` },
-	'create':            { code: `export { create } from './src/js/index';` },
-	'tablechart':        { code: `export * from './src/js/index';` },
-	'tablechart/core':   { code: `export * from './src/js/blocks';` },
-	'Both entries':      { code: `export * from './src/js/index';\nexport * from './src/js/blocks';` },
+	'init':              { code: `export { init } from './src/factory/public';` },
+	'create':            { code: `export { create } from './src/factory/public';` },
+	// From the file itself, so its stylesheet is built too.
+	'tablechart':        { file: './src/factory/public.ts' },
 	// Built from the file itself: package.json's `sideEffects` would drop a bare import.
-	'Script tag (IIFE)': { file: './src/js/index.iife.ts', iife: true },
-	// The additional types on their own, with the helpers they share with the core.
-	'tablechart/additional-types': { code: `export * from './src/js/additional-types';` },
-	// Takes the helpers from the core's script, as it ships.
-	'Additional types script tag': { file: './src/js/additional-types.iife.ts', iife: true, kit: true },
+	'Script tag (IIFE)': { file: './src/factory/public.iife.ts', iife: true },
+	// The additional types on their own, with the helpers they share with the main entry.
+	'tablechart/additional-types': { code: `export * from './src/factory/additional-types';` },
+	// Takes the helpers from the main script, as it ships.
+	'Additional types script tag': { file: './src/factory/additional-types.iife.ts', iife: true, kit: true },
+	'tablechart/summary': { code: `export * from './src/js/summary';` },
+	'Summary script tag': { file: './src/js/summary.iife.ts', iife: true, kit: true },
 	'tablechart/patterns': { code: `export * from './src/js/patterns';` },
 	'Patterns script tag': { file: './src/js/patterns.iife.ts', iife: true, kit: true },
 };

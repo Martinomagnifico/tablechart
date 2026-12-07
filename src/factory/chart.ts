@@ -25,7 +25,7 @@ import { ceilingOf } from "../js/shared/ceiling";
 import { entered } from "./entrance";
 import { fitAround, fitWith } from "./fit-box";
 import { BUILT_CLASS, type Config, defaultConfig, SHOWN_CLASS } from "../js/config";
-import type { TablechartChart } from "../js/show/init";
+import type { TablechartChart } from "./chart-api";
 import { adjusts, measureSurface } from "../js/colour/colour";
 import { onScheme } from "./colours";
 import { referencesOf, setValuesOf } from "./annotations/specs";

@@ -23,6 +23,14 @@ figure[data-chart] {
 /* The table and the summary stay for screen readers: clipped, not hidden, so VoiceOver shows where it reads. From the bottom up, so a
    long table does not make the page higher. */
 :where(figure)[data-chart] > :where(table, .chart-summary) {
+	/* Without the measures of the chart, so when the chart sets them, the browser does not style every cell of a long table again. */
+	--_series-count: initial;
+	--_surface: initial;
+	--_counter: initial;
+	--_room: initial;
+	--_backdrop: initial;
+	--_fade: initial;
+	--_min: initial;
 	position: absolute;
 	inset-inline: 0;
 	bottom: 0;

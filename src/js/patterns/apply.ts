@@ -1,5 +1,5 @@
 // Puts the patterns on the columns, bars and slices, on the squares of the legend, and an edge around the numbers on them.
-import { adjusts, BLACK, contrastOf, css, cssLength, markOf, type Method, methodOf, resolve, rgbOf, WHITE } from "../kit";
+import { adjusts, BLACK, contrastOf, css, cssLength, markOf, type Method, methodOf, resolve, rgbOf, WHITE } from "../../factory/kit";
 import { shapeOf, type TileStyle, tileOf } from "./tile";
 
 const NS = "http://www.w3.org/2000/svg";

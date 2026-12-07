@@ -1,5 +1,5 @@
 import { TREND_FLAT, TREND_OUTLIERS } from "../scale/trend";
-import { LIBRARY_NAME } from "../kit";
+import { LIBRARY_NAME } from "../../factory/kit";
 
 /** The words that `{trend}`, `{change}` and `{side}` become. */
 export interface SummaryWords {

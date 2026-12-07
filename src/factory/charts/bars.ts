@@ -26,7 +26,8 @@ import { rowsAndAxes, sceneIn } from "./rows-and-axes";
 const DIGITS = 0.7;
 
 export const barScene = (table: Data, ask: Ask, layer: Element, across: boolean): Scene => {
-	const data = compact(table, ask, groupSizeOf(table.names.length, table.series.length, across ? null : ask.width));
+	// Bars get no more groups than columns would in the same width, so a long table does not make a chart thousands of pixels high.
+	const data = compact(table, ask, groupSizeOf(table.names.length, table.series.length, ask.width));
 	const beside = across ? besideOf(data, ask.width, layer, ask.css) : null;
 	const gutter = beside?.gutter ?? 0;
 	const height = textHeight(layer, "tablechart-value");

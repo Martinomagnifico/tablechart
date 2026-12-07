@@ -1,5 +1,5 @@
 // Which pattern each series gets: `data-pattern` on its column header first, then the order of `data-chart-patterns` or the `patterns` option.
-import { LIBRARY_NAME } from "../kit";
+import { LIBRARY_NAME } from "../../factory/kit";
 import type { Config } from "../config";
 import type { Series } from "../types";
 

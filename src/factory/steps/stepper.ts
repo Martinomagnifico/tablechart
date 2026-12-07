@@ -1,7 +1,8 @@
 // A chart that steps (`data-fragment`): how many steps are shown, the Previous and Next buttons, and the `tablechart:step` event.
 import type { Config } from "../../js/config";
 import { animated } from "../../js/shared/settings";
-import { makeControls, planSteps } from "../../js/show/steps";
+import { makeControls } from "./controls";
+import { planSteps } from "./plan-steps";
 import type { Arriving } from "../engine/step-move";
 import { cellSlot, cellStep, legendWaits, waitingAt } from "./plan";
 

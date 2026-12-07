@@ -1,4 +1,4 @@
-// How long moves take, as in the published library: the `--tablechart-animation-…` variables of the animation playground.
+// How long moves take, as in the published library: the animation variables of the animation playground.
 import { cssVar } from "../js/shared/settings";
 
 export interface Settings {
@@ -37,19 +37,19 @@ const milliseconds = (text: string, fallback: number): number => {
 /** The settings of a chart, from the variables on its figure or around it. */
 export const settingsOf = (figure: HTMLElement): Settings => {
 	const style = getComputedStyle(figure);
-	const read = (name: string) => cssVar(style, `--tablechart-animation-${name}`);
-	const speed = Number.parseFloat(read("speed")) || 1;
-	const ratio = Number.parseFloat(read("stagger"));
-	const waterfall = Number.parseFloat(read("waterfall-factor"));
+	const read = (name: string) => cssVar(style, name);
+	const speed = Number.parseFloat(read("--tablechart-animation-speed")) || 1;
+	const ratio = Number.parseFloat(read("--tablechart-animation-stagger"));
+	const waterfall = Number.parseFloat(read("--tablechart-animation-waterfall-factor"));
 
 	return {
-		element: milliseconds(read("element-duration"), 400) / speed,
-		most: milliseconds(read("max"), 2000) / speed,
-		least: milliseconds(read("min"), 500) / speed,
+		element: milliseconds(read("--tablechart-animation-element-duration"), 400) / speed,
+		most: milliseconds(read("--tablechart-animation-max"), 2000) / speed,
+		least: milliseconds(read("--tablechart-animation-min"), 500) / speed,
 		ratio: Number.isFinite(ratio) ? ratio : 0.25,
 		waterfall: Number.isFinite(waterfall) ? waterfall : undefined,
 		speed,
-		ease: read("ease") || "ease-in-out",
+		ease: read("--tablechart-animation-ease") || "ease-in-out",
 	};
 };
 

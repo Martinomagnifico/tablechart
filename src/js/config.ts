@@ -2,33 +2,6 @@ import type { Motion } from "./types";
 
 export const LIBRARY_NAME = "tablechart";
 
-// The stylesheet uses these names only, so a renamed `selector` keeps its styling.
-export const PLOT_CLASS = "tablechart-plot";
-export const CATEGORIES_CLASS = "tablechart-categories";
-export const VALUE_CLASS = "tablechart-value";
-export const VALUES_CLASS = "tablechart-values";
-export const BAR_CLASS = "tablechart-bar";
-export const PIECE_CLASS = "tablechart-piece";
-export const RULE_CLASS = "tablechart-rule";
-export const CONNECTOR_CLASS = "tablechart-connector";
-export const LINE_CLASS = "tablechart-line";
-export const REFERENCE_CLASS = "tablechart-reference";
-export const QUADRANT_CLASS = "tablechart-quadrant";
-export const HEAD_CLASS = "tablechart-head";
-export const BADGE_CLASS = "tablechart-badge";
-export const BADGE_CAPTION_CLASS = "tablechart-caption";
-export const SLICE_CLASS = "tablechart-slice";
-export const DIVIDE_CLASS = "tablechart-divide";
-export const SERIES_CLASS = "tablechart-series";
-export const AREA_CLASS = "tablechart-area";
-export const AREA_FILL_CLASS = "tablechart-area-fill";
-export const FADE_STOP_CLASS = "tablechart-area-stop";
-export const NAME_CLASS = "tablechart-name";
-export const LEGEND_CLASS = "tablechart-legend";
-export const POINT_CLASS = "tablechart-point";
-export const COLLAPSE_CLASS = "tablechart-collapse";
-export const HALO_CLASS = "tablechart-halo";
-
 /** The parts of `autocontrast`. */
 export const AUTOCONTRAST_PARTS = ["bordercolor", "linehalos", "markerhalos", "texthalos", "textcolor"] as const;
 export type AutocontrastPart = (typeof AUTOCONTRAST_PARTS)[number];
@@ -36,39 +9,21 @@ export type AutocontrastPart = (typeof AUTOCONTRAST_PARTS)[number];
 /** The parts of `checks`: the warnings in the console. */
 export const CHECK_PARTS = ["contrast", "similarcolours"] as const;
 export type CheckPart = (typeof CHECK_PARTS)[number];
-export const HOLE_CLASS = "tablechart-hole";
-export const CENTRE_CLASS = "tablechart-centre";
-export const LEADER_CLASS = "tablechart-leader";
-export const BREAK_CLASS = "tablechart-break";
-export const PLACED_CLASS = "is-placed";
 export const SR_CLASS = "tablechart-sr";
-export const MINUS_CLASS = "tablechart-minus";
+export const BADGE_CAPTION_CLASS = "tablechart-caption";
 export const SHOWN_CLASS = "is-shown";
-export const PRINTING_CLASS = "is-printing";
-
-// For a moment, while a chart is shown or hidden at once: no transitions, so it lands at its end.
-export const AT_ONCE_CLASS = "is-at-once";
 
 // Once a shown chart has finished building: a later change of colour, such as to dark mode, no longer waits for the build.
 export const BUILT_CLASS = "is-built";
-
-// A chart in a sequence that has not had its turn: the whole figure waits hidden.
-export const QUEUED_CLASS = "tablechart-queued";
 export const CONTROLS_CLASS = "tablechart-controls";
-export const AXIS_CLASS = "tablechart-axis";
 export const CROP_CLASS = "tablechart-crop";
 export const CROPTEXT = "Showing the last {shown} of {rows} rows. The table still contains all rows.";
 
 /** Between an axis and its numbers, in pixels. */
 export const AXIS_GAP = 6;
-export const TICK_CLASS = "tablechart-tick";
-export const GRID_CLASS = "tablechart-grid";
 
 // The plot is drawn in these units and scaled by the viewBox.
 export const VIEWBOX_WIDTH = 1000;
-
-// The empty space where a broken scale jumps, in viewBox units: 1.3% of the width. `--tablechart-break-gap` sets another.
-export const BREAK_GAP = 13;
 
 /** One item of the `lines` option. */
 export interface LineStyle {
