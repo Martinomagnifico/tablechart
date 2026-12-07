@@ -1,7 +1,7 @@
 // A switch between light and dark changes the background behind the charts, so it is measured again; the rest follows in CSS.
 import { lookOf, measureSurface } from "../js/colour/colour";
 
-const CHARTS = "figure[data-factory]";
+const CHARTS = "figure[data-chart]";
 
 let following = false;
 

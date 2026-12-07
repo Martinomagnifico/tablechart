@@ -8,8 +8,8 @@ import type { TablechartChart, TablechartInstance } from "../js/show/init";
 import { factory } from "./chart";
 import { followScheme } from "./colours";
 
-// Until the switch, a chart of the factory has `data-factory`; then the `selector` option.
-const SELECTOR = "figure[data-factory]";
+// A chart is a figure with `data-chart`, or what the `selector` option finds.
+const SELECTOR = "figure[data-chart]";
 const READY = "data-tablechart-ready";
 
 const configOf = (options: Partial<Config>): Config => {

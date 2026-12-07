@@ -223,7 +223,8 @@
   }
 }
 
-.demo button {
+// Not the names of a legend, which are buttons too.
+.demo button:not(.tablechart-legend button) {
   background: var(--btn-primary-bg-normal);
   border: 3px solid var(--btn-primary-stroke-normal);
   color: var(--btn-primary-text-normal);

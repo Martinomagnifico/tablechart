@@ -1,10 +1,7 @@
 // Summary sentences on charts other than a line: the totals of a stack, and shares of a whole.
 //
 //   npm run test:summary                     test the current build (run npm run build first)
-//   node test/summary.test.mjs --factory     charts of the factory instead, after `node scripts/factory.mjs`
 import { page, run } from "./browser.mjs";
-
-const factory = process.argv.includes("--factory");
 
 const stack = `<figure id="stack" data-chart="column" data-chart-stack data-chart-summary="always"><table>
 <thead><tr><th>Year</th><th>North</th><th>South</th></tr></thead>
@@ -36,15 +33,9 @@ const changing = `<figure id="changing" data-chart="line" data-chart-summary="al
 <thead><tr><th>Month</th><th>Kilos</th></tr></thead><tbody><tr><th>Jan</th><td>1.5</td></tr><tr><th>Feb</th><td>2.5</td></tr><tr><th>Mar</th><td>3.5</td></tr><tr><th>Apr</th><td>4.5</td></tr><tr><th>May</th><td>5.5</td></tr></tbody></table>
 <div class="chart-summary"><p>Most: {highest.value} in {highest.name}</p><p data-summary="trend" data-when="up">Up</p></div></figure>`;
 
-const published = `
+const script = `
 import { init } from "/tablechart.mjs";
-const start = () => init({ threshold: 0, animate: false });`;
-
-const ofFactory = `
-await new Promise((ok, no) => document.head.append(Object.assign(document.createElement("script"), { src: "/tablechart-factory.js", onload: ok, onerror: no })));
-const start = () => TablechartFactory.initFactory();`;
-
-const script = `${factory ? ofFactory : published}
+const start = () => init({ threshold: 0, animate: false });
 import { Summary } from "/tablechart-summary.mjs";
 Summary.init();
 await start();
@@ -65,10 +56,7 @@ window.done = { stack: text("stack"), donut: text("donut"), below: text("below")
 
 const all = page(stack + donut + below + ranked + own + changing, script);
 
-// The stylesheet of the published library has the same class names as the factory.
-const ofFactoryPage = all.replaceAll('" data-chart="', '" data-factory="').replace("/tablechart.css", "/tablechart-factory.css");
-
-const result = await run(factory ? ofFactoryPage : all, { port: 4615, cdpPort: 9615 });
+const result = await run(all, { port: 4615, cdpPort: 9615 });
 
 const failures = [];
 const check = (ok, text) => ok || failures.push(text);

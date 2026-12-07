@@ -1,6 +1,6 @@
 /* The charts of the factory. Text over a line or area has a halo in the colour behind the chart, instead of a hole. */
 
-figure[data-factory] {
+figure[data-chart] {
 	--_backdrop: var(--tablechart-surface, var(--_surface, Canvas));
 	--_min: var(--tablechart-series-min, 40%);
 	--_fade: min(var(--tablechart-series-fade, 30%), calc((100% - var(--_min)) / max(var(--_series-count, 2) - 1, 1)));
@@ -8,21 +8,21 @@ figure[data-factory] {
 }
 
 /* With no weight, so a site's own rules win. */
-:where(figure[data-factory]) {
+:where(figure[data-chart]) {
 	margin: var(--tablechart-margin, 0);
 	color: var(--tablechart-color, currentColor);
 	font-size: var(--tablechart-font-size, 1em);
 	line-height: var(--tablechart-line-height, 1.25);
 }
 
-:where([data-factory] > figcaption) {
+:where(:where(figure)[data-chart] > figcaption) {
 	margin-bottom: var(--tablechart-caption-gap, 0.5em);
 	text-align: var(--tablechart-caption-align, left);
 }
 
 /* The table and the summary stay for screen readers: clipped, not hidden, so VoiceOver shows where it reads. From the bottom up, so a
    long table does not make the page higher. */
-[data-factory] > :where(table, .chart-summary) {
+:where(figure)[data-chart] > :where(table, .chart-summary) {
 	position: absolute;
 	inset-inline: 0;
 	bottom: 0;
@@ -31,42 +31,42 @@ figure[data-factory] {
 }
 
 /* `data-chart-summary="always"` and `data-chart-table="always"`: also on screen. */
-[data-factory][data-summary="always"] > :where(.chart-summary) {
+:where(figure)[data-chart][data-summary="always"] > :where(.chart-summary) {
 	position: static;
 	clip-path: none;
 	margin-top: var(--tablechart-summary-gap, 1.5em);
 }
 
-[data-factory][data-table="always"] > :where(table) {
+:where(figure)[data-chart][data-table="always"] > :where(table) {
 	position: static;
 	clip-path: none;
 }
 
 /* A shown table has room between its cells, names on the left and numbers on the right; a site's own table styles win. */
-[data-factory][data-table] > :where(table),
-:where([data-factory] > .chart-summary table) {
+:where(figure)[data-chart][data-table] > :where(table),
+:where(:where(figure)[data-chart] > .chart-summary table) {
 	margin-top: 0.75em;
 	border-collapse: collapse;
 }
 
-:where([data-factory][data-table] > table, [data-factory] > .chart-summary table) :where(th, td) {
+:where(:where(figure)[data-chart][data-table] > table, :where(figure)[data-chart] > .chart-summary table) :where(th, td) {
 	padding: 0.2em 1.25em 0.2em 0;
 	text-align: start;
 }
 
-:where([data-factory][data-table] > table, [data-factory] > .chart-summary table) :where(td, thead th:not(:first-child)) {
+:where(:where(figure)[data-chart][data-table] > table, :where(figure)[data-chart] > .chart-summary table) :where(td, thead th:not(:first-child)) {
 	text-align: end;
 	font-variant-numeric: tabular-nums;
 }
 
 /* Without scripts there is no chart, so the table is shown, and not the summary with its placeholders. */
 @media (scripting: none) {
-	[data-factory] > :where(table) {
+	:where(figure)[data-chart] > :where(table) {
 		position: static;
 		clip-path: none;
 	}
 
-	[data-factory] > :where(.chart-summary) {
+	:where(figure)[data-chart] > :where(.chart-summary) {
 		display: none;
 	}
 }
@@ -74,7 +74,7 @@ figure[data-factory] {
 /* Until a chart is rendered, it keeps about the room it will take, so the page does not move when it comes, as published. A padding in
    percent, not `aspect-ratio`, which with a minimum height also gives a minimum width. */
 @media (scripting: enabled) {
-	[data-factory]:where(:not(:has(> .tablechart-plot)))::after {
+	:where(figure)[data-chart]:where(:not(:has(> .tablechart-plot)))::after {
 		content: "";
 		display: block;
 		height: 0;
@@ -85,13 +85,13 @@ figure[data-factory] {
 	}
 
 	/* And one line of a legend, where the HTML shows there will be one. */
-	[data-factory]:where(:has(thead tr > :nth-child(3))):where([data-chart-legend]:not([data-chart-legend="false"]), :not([data-chart-legend]):is([data-factory="column"], [data-factory="bar"], :has(thead [data-axis="right"]))):where(:not(:has(> .tablechart-plot)))::after {
+	:where(figure)[data-chart]:where(:has(thead tr > :nth-child(3))):where([data-chart-legend]:not([data-chart-legend="false"]), :not([data-chart-legend]):is(:where(figure)[data-chart="column"], :where(figure)[data-chart="bar"], :has(thead [data-axis="right"]))):where(:not(:has(> .tablechart-plot)))::after {
 		padding-bottom: calc(1.5em + var(--tablechart-legend-gap, 1em) + var(--tablechart-name-size, 0.95em) * var(--tablechart-line-height, 1.25));
 	}
 }
 
 /* Bars are higher, as their layout is (SIDEWAYS_ASPECT in frame.ts). */
-[data-factory="bar"] {
+:where(figure)[data-chart="bar"] {
 	--_waiting-room: 0.5;
 }
 
@@ -153,26 +153,26 @@ figure[data-factory] {
 	--_color: var(--tablechart-series-own-color, color-mix(in oklab, var(--_own) calc(100% - var(--m, 0) * (100% - var(--tablechart-series-muted-share, 45%))), var(--_backdrop)));
 }
 
-figure[data-factory][data-series-range] :is(:where(.tablechart-plot, .tablechart-legend) [data-series], [style*="--n"]) {
+figure[data-chart][data-series-range] :is(:where(.tablechart-plot, .tablechart-legend) [data-series], [style*="--n"]) {
 	--_series-range: color-mix(in oklab, var(--_base) calc(100% - var(--n) / max(var(--_series-count, 2) - 1, 1) * 100%), var(--tablechart-series-color-end));
 }
 
 /* A slice of a donut or pie has the slice colours: each a step lighter, down to a minimum, or steps to an end colour. */
-figure:is([data-factory="donut"], [data-factory="pie"]) {
+figure:is(:where(figure)[data-chart="donut"], :where(figure)[data-chart="pie"]) {
 	--_min: var(--tablechart-slice-min, 20%);
 	--_fade: var(--tablechart-slice-fade, 15%);
 }
 
-:is([data-factory="donut"], [data-factory="pie"]) :is(:where(.tablechart-plot, .tablechart-legend) [data-series], [style*="--n"]) {
+:is(:where(figure)[data-chart="donut"], :where(figure)[data-chart="pie"]) :is(:where(.tablechart-plot, .tablechart-legend) [data-series], [style*="--n"]) {
 	--_base: var(--tablechart-slice-color, var(--tablechart-slice-color-start, currentColor));
 }
 
-figure[data-factory][data-series-range]:is([data-factory="donut"], [data-factory="pie"]) :is(:where(.tablechart-plot, .tablechart-legend) [data-series], [style*="--n"]) {
+figure[data-chart][data-series-range]:is(:where(figure)[data-chart="donut"], :where(figure)[data-chart="pie"]) :is(:where(.tablechart-plot, .tablechart-legend) [data-series], [style*="--n"]) {
 	--_series-range: color-mix(in oklab, var(--_base) calc(100% - var(--n) / max(var(--_series-count, 2) - 1, 1) * 100%), var(--tablechart-slice-color-end));
 }
 
 /* A waterfall has a colour per kind of column, in the place of the first three colours of the palette. */
-figure[data-factory="waterfall"] {
+figure[data-chart="waterfall"] {
 	--tablechart-color-1: var(--tablechart-up-color, var(--tablechart-bar-color, currentColor));
 	--tablechart-color-2: var(--tablechart-down-color, var(--tablechart-bar-color, currentColor));
 	--tablechart-color-3: var(--tablechart-total-color, var(--tablechart-bar-color, currentColor));
@@ -315,7 +315,7 @@ figure[data-factory="waterfall"] {
 }
 
 /* On a scatter chart, an edge in the background colour sets apart markers that overlap, as published; behind the fill. */
-[data-factory="scatter"] .tablechart-point {
+:where(figure)[data-chart="scatter"] .tablechart-point {
 	stroke: var(--_backdrop);
 	stroke-width: calc(2 * var(--tablechart-marker-gap, 2px));
 	stroke-linejoin: round;
@@ -385,7 +385,7 @@ figure[data-factory="waterfall"] {
 }
 
 /* The annotations as written are read, not shown. */
-[data-factory] > .chart-annotations {
+:where(figure)[data-chart] > .chart-annotations {
 	display: none;
 }
 
@@ -422,26 +422,26 @@ figure[data-factory="waterfall"] {
 }
 
 /* A trend arrow and a bracket, with their arrowheads, and the caption above a label. */
-[data-factory] .tablechart-line {
+:where(figure)[data-chart] .tablechart-line {
 	fill: none;
 	stroke: var(--tablechart-annotation-color, currentColor);
 	stroke-width: var(--tablechart-annotation-width, 1.25px);
 	stroke-linecap: var(--tablechart-annotation-cap, butt);
 }
 
-[data-factory] .tablechart-head {
+:where(figure)[data-chart] .tablechart-head {
 	fill: var(--tablechart-annotation-color, currentColor);
 	stroke: none;
 }
 
-[data-factory] .tablechart-caption {
+:where(figure)[data-chart] .tablechart-caption {
 	color: var(--tablechart-color, currentColor);
 	font-size: var(--tablechart-name-size, 0.95em);
 	white-space: nowrap;
 }
 
 /* A break: the two edges of a cut, and the gap between them in the background colour. */
-[data-factory] .tablechart-break {
+:where(figure)[data-chart] .tablechart-break {
 	fill: none;
 	stroke: var(--tablechart-break-color, currentColor);
 	stroke-width: var(--tablechart-break-width, 1px);
@@ -450,12 +450,12 @@ figure[data-factory="waterfall"] {
 	stroke-linejoin: round;
 }
 
-[data-factory] .tablechart-axis-zigzag {
+:where(figure)[data-chart] .tablechart-axis-zigzag {
 	fill: none;
 	stroke-linejoin: round;
 }
 
-[data-factory] .tablechart-break-band {
+:where(figure)[data-chart] .tablechart-break-band {
 	fill: var(--_backdrop);
 	stroke: none;
 }
@@ -650,7 +650,7 @@ figure[data-factory="waterfall"] {
 
 /* The edge of a column or bar with too little contrast, inside it; it grows with a chart that is scaled up. */
 /* The width of the edges of columns and bars, as in the published library (`--tablechart-bar-edge-width` is the name from 1.5.0). */
-figure[data-factory] {
+figure[data-chart] {
 	--_edge-width: var(--tablechart-bar-border-width, var(--tablechart-bar-edge-width, 1px));
 }
 
@@ -720,6 +720,11 @@ figure[data-factory] {
 	align-items: flex-start;
 	margin: 0;
 	padding: var(--tablechart-legend-padding, 0.4em 0.6em);
+}
+
+/* The key of a donut or pie is as close as the names under other charts, so they are on one line. */
+.tablechart-legend[data-key]:not([data-place]) {
+	margin-top: var(--tablechart-name-gap, 0.45em);
 }
 
 /* At the top, between the title and the plot: the gap is under it. */
@@ -846,14 +851,14 @@ figure[data-factory] {
 }
 
 /* The legend comes in with the build; on a chart that steps, a name in it comes with the first step of its series. */
-[data-factory] .tablechart-legend {
+:where(figure)[data-chart] .tablechart-legend {
 	transition:
 		opacity calc(0.4s / var(--tablechart-animation-speed, 1)),
 		visibility calc(0.4s / var(--tablechart-animation-speed, 1));
 }
 
 @media screen {
-	[data-factory][data-waiting] .tablechart-legend {
+	:where(figure)[data-chart][data-waiting] .tablechart-legend {
 		opacity: 0;
 		visibility: hidden;
 	}
@@ -929,35 +934,35 @@ figure[data-factory] {
 	}
 
 	/* A clipped table does not reach a PDF and would take empty pages. */
-	[data-factory] > :where(table) {
+	:where(figure)[data-chart] > :where(table) {
 		display: none;
 	}
 
 	/* The drawing stays whole, with its title above it and its names under it. */
-	[data-factory] > .tablechart-plot {
+	:where(figure)[data-chart] > .tablechart-plot {
 		break-inside: avoid;
 		page-break-inside: avoid;
 	}
 
-	[data-factory] > :where(figcaption) {
+	:where(figure)[data-chart] > :where(figcaption) {
 		break-after: avoid;
 		page-break-after: avoid;
 	}
 
-	[data-factory] > .tablechart-legend {
+	:where(figure)[data-chart] > .tablechart-legend {
 		break-before: avoid;
 		page-break-before: avoid;
 	}
 
 	/* `data-chart-table`: the table in print, or only if the chart leaves numbers out and the table is not too long. */
-	[data-factory]:is([data-table="print"], [data-table="always"], [data-table="auto"][data-left-out]:not([data-long])) > :where(table) {
+	:where(figure)[data-chart]:is([data-table="print"], [data-table="always"], [data-table="auto"][data-left-out]:not([data-long])) > :where(table) {
 		display: table;
 		position: static;
 		clip-path: none;
 	}
 
 	/* `data-chart-summary`: the summary in print, or only if the chart leaves numbers out and the table is not printed. */
-	[data-factory]:is(
+	:where(figure)[data-chart]:is(
 			[data-summary="print"],
 			[data-summary="always"],
 			[data-summary="auto"][data-left-out]:not([data-table="print"], [data-table="always"], [data-table="auto"]:not([data-long]))

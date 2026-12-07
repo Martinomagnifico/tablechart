@@ -4,9 +4,8 @@ import { resolve } from 'path';
 import { dts } from 'rolldown-plugin-dts';
 
 // Browsers that know light-dark(), so the build leaves it as it is; the stylesheet already needs oklch(from …).
-const MAIN_ENTRY = resolve(import.meta.dirname, 'src/js/index.ts');
-const CORE_ENTRY = resolve(import.meta.dirname, 'src/js/blocks.ts');
-// The modules the main entries use, worked out once per build from their imports.
+const MAIN_ENTRY = resolve(import.meta.dirname, 'src/factory/public.ts');
+// The modules the main entry uses, worked out once per build from its imports.
 let mainCode = null;
 
 const CSS_TARGET = ['chrome123', 'edge123', 'firefox120', 'safari17.5'];
@@ -44,9 +43,9 @@ const iife = (entry, fileName, rollupOptions = {}, preamble) =>
 const iifeBuild = () => ({
   name: 'iife-build',
   closeBundle: async () => {
-    await iife('src/js/index.iife.ts', 'tablechart.js', {}, APCA_NOTICE);
+    await iife('src/factory/public.iife.ts', 'tablechart.js', {}, APCA_NOTICE);
     const kit = (id) => /[/\\]kit(\.ts)?$/.test(id);
-    await iife('src/js/additional-types.iife.ts', 'tablechart-additional-types.js', {
+    await iife('src/factory/additional-types.iife.ts', 'tablechart-additional-types.js', {
       external: kit,
       output: { globals: (id) => (kit(id) ? 'Tablechart.kit' : id) }
     });
@@ -72,15 +71,13 @@ export default defineConfig({
     iifeBuild()
   ],
   build: {
-    // One ES module per entry: dist/tablechart.mjs for init() and create(),
-    // dist/tablechart-core.mjs for the building blocks under them, and
+    // One ES module per entry: dist/tablechart.mjs for init() and create(), and
     // dist/tablechart-additional-types.mjs for chart types not every page needs. The stylesheet
     // is dist/tablechart.css.
     lib: {
       entry: {
         tablechart: MAIN_ENTRY,
-        'tablechart-core': CORE_ENTRY,
-        'tablechart-additional-types': resolve(import.meta.dirname, 'src/js/additional-types.ts'),
+        'tablechart-additional-types': resolve(import.meta.dirname, 'src/factory/additional-types.ts'),
         'tablechart-summary': resolve(import.meta.dirname, 'src/js/summary.ts'),
         'tablechart-patterns': resolve(import.meta.dirname, 'src/js/patterns.ts'),
       },
@@ -89,7 +86,7 @@ export default defineConfig({
       cssFileName: 'tablechart',
     },
     rollupOptions: {
-      // All code of the two main entries is in one shared file, also the part the additional types use:
+      // All code of the main entry is in one shared file, also the part the additional types use:
       // dist/tablechart-shared.mjs. Code that only an additional type needs stays in its own entry.
       output: {
         manualChunks: (id, { getModuleInfo }) => {
@@ -101,13 +98,13 @@ export default defineConfig({
               for (const next of getModuleInfo(one)?.importedIds ?? []) walk(next);
             };
             walk(MAIN_ENTRY);
-            walk(CORE_ENTRY);
           }
           // The types of all entries share one file too.
-          if (/\.d\.[mc]?ts$/.test(id)) return /[/\\](index|blocks|additional-types|summary)\.d\.[mc]?ts$/.test(id) ? undefined : 'shared.d';
-          if (/\.[mc]?[jt]s$/.test(id) && id !== MAIN_ENTRY && id !== CORE_ENTRY && mainCode.has(id)) return 'shared';
+          if (/\.d\.[mc]?ts$/.test(id)) return /[/\\](public|additional-types|summary)\.d\.[mc]?ts$/.test(id) ? undefined : 'shared.d';
+          if (/\.[mc]?[jt]s$/.test(id) && id !== MAIN_ENTRY && mainCode.has(id)) return 'shared';
         },
-        chunkFileNames: chunk => chunk.name.endsWith('.d') ? 'tablechart-shared.d.mts' : 'tablechart-shared.mjs',
+        // The helper of the bundler for `export * as kit` is always a small file of its own.
+        chunkFileNames: chunk => chunk.name.endsWith('.d') ? 'tablechart-shared.d.mts' : chunk.name === 'rolldown-runtime' ? 'tablechart-runtime.mjs' : 'tablechart-shared.mjs',
         // Keeps the copyright notice of apca-w3, which is marked @preserve.
         comments: { legal: true },
       },

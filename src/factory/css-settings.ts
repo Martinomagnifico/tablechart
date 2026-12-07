@@ -9,7 +9,10 @@ export interface CssSettings {
 	/** The least and most height of the plot: `--tablechart-height`, `-min-height`, `-max-height` and the box it fits in. */
 	heights: [number, number];
 
-	/** The height of the plot in a box that it fills. */
+	/** The most height set in CSS (`--tablechart-height` in pixels or `--tablechart-max-height`), without the box it fits in. */
+	ownMost?: number;
+
+		/** The height of the plot in a box that it fills. */
 	fill?: number;
 
 	/** The widest a name before the bars may be (`--tablechart-name-max`): a share of the width, or pixels. */
@@ -67,9 +70,16 @@ const scatterSizes = (figure: HTMLElement): CssSettings["scatter"] => {
 	return { radius, least, most, ease };
 };
 
+// A `--tablechart-height` in percent is a share of the width, as published.
+const shareOf = (figure: HTMLElement): number | undefined => {
+	const match = cssVar(figure, "--tablechart-height").match(/^(\d+(?:\.\d+)?)%$/);
+	return match ? Number(match[1]) / 100 : undefined;
+};
+
 export const cssSettingsOf = (figure: HTMLElement): CssSettings => ({
-	room: Number.parseFloat(cssVar(figure, "--_room")) || undefined,
-	heights: heightRange(figure, 1),
+	room: shareOf(figure) ?? (Number.parseFloat(cssVar(figure, "--_room")) || undefined),
+	heights: shareOf(figure) === undefined ? heightRange(figure, 1) : [0, Number.POSITIVE_INFINITY],
+	ownMost: shareOf(figure) === undefined ? (cssLength(figure, 1, "--tablechart-height", "none") ?? cssLength(figure, 1, "--tablechart-max-height", "none") ?? undefined) : undefined,
 	fill: fillOf(figure),
 	nameMax: nameMaxOf(figure),
 	nameGap: cssLength(figure, 1, "--tablechart-name-gap", "") ?? undefined,

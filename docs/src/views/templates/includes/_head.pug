@@ -44,7 +44,7 @@ head
 			link(rel="stylesheet" href="/src/assets/styles/docs.scss")
 			//- PanelSet's stylesheet, from npm: its copy in lib/.
 			link(rel="stylesheet", href=`${basePath}lib/panelset.css`)
-			if isProd && !(typeof factoryLab !== 'undefined' && factoryLab)
+			if isProd
 				link(rel="stylesheet", href=`${basePath}lib/tablechart.css`)
 			else
 				//- Also while developing, so a table is not shown before the script has run.

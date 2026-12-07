@@ -86,13 +86,22 @@
 		justify-content: flex-end;
 	}
 
+	// The donut has only its key under it, so it can be a little higher in a box of the same size.
+	[data-chart="donut"] {
+		--tablechart-height: 86%;
+
+		@media (max-width: 480px) {
+			--tablechart-height: 84%;
+		}
+	}
+
 	// The bar chart has its names beside the bars, so it is a row of names shorter: it goes in the middle.
 	[data-chart="bar"] {
 		justify-content: center;
 	}
 
 	// The key under the donut stays on one line in a narrow box.
-	.tablechart-categories[data-place="key"] {
+	.tablechart-legend[data-key] {
 		gap: 0.2em 0.6em;
 		flex-wrap: nowrap;
 	}
@@ -129,10 +138,9 @@
 	--tablechart-value-contrast: 7;
 }
 
-// A donut or pie is as tall as it is wide, so on its own it gets a narrower box, unless the example needs the room.
+// A donut or pie on its own is no higher than this, unless the example needs the room.
 .demo:not(.wide-demo) :is([data-chart="donut"], [data-chart="pie"]) {
-	max-width: 32rem;
-	margin-inline: auto;
+	--tablechart-max-height: 21rem;
 }
 
 // The "Default" example on the styling pages: no colours from this site.

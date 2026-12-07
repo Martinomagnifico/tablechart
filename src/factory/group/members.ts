@@ -18,6 +18,9 @@ export interface Member {
 
 	/** The bottom of the plot area on the screen, above the names under it; else the bottom of the plot element. */
 	foot?: () => number | null;
+
+	/** No names under the plot, as a donut or a bar chart: the charts beside it do not line up with it. */
+	apart?: boolean;
 }
 
 const members = new WeakMap<HTMLElement, Member>();
@@ -98,11 +101,12 @@ export const lineUp = (figure: HTMLElement): void => {
 	if (!group) return;
 	for (const one of group.figures) memberOf(one).plot.style.marginBottom = "";
 
+	const figures = group.figures.filter((one) => !memberOf(one).apart);
 	const footOf = (one: HTMLElement) => memberOf(one).foot?.() ?? memberOf(one).plot.getBoundingClientRect().bottom;
-	const heights = new Map(group.figures.map((one): [HTMLElement, number] => [one, lastBottom(one) - footOf(one)]));
-	const lines = new Map(group.figures.map((one): [HTMLElement, HTMLElement[]] => [one, onLine(one, group.figures)]));
+	const heights = new Map(figures.map((one): [HTMLElement, number] => [one, lastBottom(one) - footOf(one)]));
+	const lines = new Map(figures.map((one): [HTMLElement, HTMLElement[]] => [one, onLine(one, figures)]));
 
-	for (const one of group.figures) {
+	for (const one of figures) {
 		const line = lines.get(one) ?? [];
 		const extra = line.length > 1 ? most(line.map((other) => heights.get(other) ?? 0)) - (heights.get(one) ?? 0) : 0;
 		if (extra > 0.5) memberOf(one).plot.style.marginBottom = `${Math.round(extra * 100) / 100}px`;

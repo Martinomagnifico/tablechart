@@ -53,7 +53,10 @@ const edged = (slice: Arc, series: number, ask: Ask): Arc[] => {
 export const ringScene = (data: Data, ask: Ask, layer: Element, pie: boolean): Scene => {
 	const css = ask.css ?? PLAIN_CSS;
 	const width = ask.width;
-	const [height] = plotHeightOf(css, width, ASPECT);
+	// A most height comes first, as wide as it is high; without one, a share of the width.
+	const [least, most] = css.heights;
+	const [shared] = plotHeightOf(css, width, ASPECT);
+	const height = css.fill === undefined && css.ownMost !== undefined ? Math.min(Math.max(Math.min(width, css.ownMost), least), most) : shared;
 
 	// Room all round for a number outside the ring and its leader, as in the published library.
 	const margin = textHeight(layer, "tablechart-value") * 1.2 + 10;

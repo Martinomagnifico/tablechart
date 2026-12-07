@@ -68,11 +68,22 @@ export interface FactoryType {
 	tooltip?: (data: Data, row: number, lines: TipLine[]) => TipLine[];
 }
 
+/** A type that is another type with some parts of its own, such as a diverging chart on the bar chart. */
+export type TypeOn = Partial<FactoryType> & { base: string };
+
 const types = new Map<string, FactoryType>();
 
-/** Adds a chart type, for `data-factory="name"`. */
-export const addFactoryType = (name: string, type: FactoryType): void => {
-	types.set(name, type);
+/** Adds a chart type, for `data-chart="name"`; a type with a `base` gets the parts of that type it does not have. */
+export const addFactoryType = (name: string, type: FactoryType | TypeOn): void => {
+	if (!("base" in type)) {
+		types.set(name, type);
+		return;
+	}
+
+	const { base, ...own } = type;
+	const from = types.get(base);
+	if (from) types.set(name, { ...from, ...own });
+	else console.warn(`[Tablechart] The type "${name}" needs the type "${base}", which is not there.`);
 };
 
 export const typeOf = (name: string): FactoryType | undefined => types.get(name);

@@ -29,7 +29,8 @@ export const rowsAndAxes = (frame: Frame, data: Data, ask: Ask, layer: Element, 
 	const places = data.names.map((_name, row) => (across ? frame.top : frame.left) + (slots.at(row) + (slots.isOn(row) ? 0.5 : 0)) * band);
 	const nameTop = frame.height - (frame.nameRow ?? textHeight(layer, "tablechart-name"));
 	const gap = across ? (beside?.gap ?? NAME_GAP) : (ask.css?.nameGap ?? NAMES_GAP);
-	const tick = ask.css?.tickLength ?? gap;
+	// Beside bars, half the gap, so the tick does not touch the name; under columns, the line height of the names leaves room.
+	const tick = ask.css?.tickLength ?? (across ? gap / 2 : gap);
 	const [foot, edge] = across ? [gutter, gutter - tick] : [nameTop - gap, nameTop - gap + tick];
 	// Around zero, as on a diverging chart, the line at zero is enough, without a line at the names.
 	const rowMarks = ask.ticks === false || data.stack ? [] : rowMarksOf(frame, names, { places, foot, edge, across, opacity: 1 });

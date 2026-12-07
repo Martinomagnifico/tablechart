@@ -86,9 +86,6 @@ export default defineConfig(({ mode }) => {
                 { src: '../dist/tablechart-summary.js', dest: 'lib' },
                 { src: '../dist/tablechart-patterns.js', dest: 'lib' },
                 { src: '../dist/tablechart.css', dest: 'lib' },
-                { src: '../dist/tablechart-factory.js', dest: 'lib' },
-                { src: '../dist/tablechart-factory.css', dest: 'lib' },
-                { src: '../dist/tablechart-factory-additional-types.js', dest: 'lib' },
                 { src: '../node_modules/panelset/dist/panelset.js', dest: 'lib' },
                 { src: '../node_modules/panelset/dist/panelset.css', dest: 'lib' },
                 { src: '../node_modules/@highlightjs/cdn-assets/highlight.min.js', dest: 'lib' },
@@ -137,8 +134,6 @@ export default defineConfig(({ mode }) => {
 			// project's own library: its source while developing, its build otherwise.
 			// Exact names, so the additional types do not resolve inside the main entry.
 			alias: [
-				// The source imports its own stylesheet; the docs have a copy that skips the charts of the factory.
-				...(isDev ? [{ find: /^\.\.\/\.\.\/style\/tablechart\.scss$/, replacement: resolve(import.meta.dirname, 'src/assets/styles/_tablechart-source.scss') }] : []),
 				{
 					find: /^@martinomagnifico\/tablechart\/summary$/,
 					replacement: isDev
@@ -154,13 +149,13 @@ export default defineConfig(({ mode }) => {
 				{
 					find: /^@martinomagnifico\/tablechart\/additional-types$/,
 					replacement: isDev
-						? resolve(import.meta.dirname, '../src/js/additional-types.ts')
+						? resolve(import.meta.dirname, '../src/factory/additional-types.ts')
 						: resolve(import.meta.dirname, '../dist/tablechart-additional-types.mjs')
 				},
 				{
 					find: /^@martinomagnifico\/tablechart$/,
 					replacement: isDev
-						? resolve(import.meta.dirname, '../src/js/index.ts')
+						? resolve(import.meta.dirname, '../src/factory/public.ts')
 						: resolve(import.meta.dirname, '../dist/tablechart.mjs')
 				}
 			]

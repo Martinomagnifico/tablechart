@@ -9,7 +9,7 @@ import { candleCross } from "./charts/candlestick-cross";
 import { SHAPES, scatterScene } from "./charts/scatter";
 import { leavesNamesOut, markerAreas, markerAt, markerTip } from "./charts/scatter-pointing";
 import type { Data } from "./data";
-import type { FactoryType } from "./types/registry";
+import type { FactoryType, TypeOn } from "./types/registry";
 
 /** The entry for the size of a bubble: a small and a large circle, and the header of its column. Not a toggle, so screen readers skip it. */
 const sizeEntry = (data: Data): HTMLElement | null => {
@@ -51,5 +51,5 @@ export const candlestick: FactoryType = {
 	crosshair: candleCross,
 };
 
-/** Answers on a scale as one bar per row around a line at zero: left, split across zero, or right; the bar chart of `bar`, always stacked. */
-export const divergingFrom = (bar: FactoryType): FactoryType => ({ ...bar, read: divergingOf, stacked: true, mixes: false, twoAxes: false });
+/** Answers on a scale as one bar per row around a line at zero: left, split across zero, or right; the bar chart, always stacked. */
+export const diverging: TypeOn = { base: "bar", read: divergingOf, stacked: true, mixes: false, twoAxes: false };

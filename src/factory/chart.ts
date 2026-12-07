@@ -102,11 +102,11 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): Ta
 	figure.dispatchEvent(new CustomEvent("tablechart:table", { bubbles: true }));
 	nameChart(figure);
 	markAutocontrast(figure, config);
-	const kind = figure.dataset.factory || "column";
+	const kind = figure.getAttribute("data-chart") || "column";
 	const named = typeOf(kind);
 
 	if (!named) {
-		console.warn(`[Tablechart] Unknown chart type "${kind}" in data-factory.`, figure);
+		console.warn(`[Tablechart] Unknown chart type "${kind}" in data-chart.`, figure);
 		return null;
 	}
 
@@ -432,6 +432,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): Ta
 	const listed = choice || more ? { names: choice ? legendSeries.map((one) => one.name) : [], samples: choice?.samples.slice(0, groups ?? count) ?? [] } : null;
 	const legend = listed && makeLegend({ ...listed, toggles: !!choice?.toggles, press: toggle, keys: legendSeries.map((one) => one.key), keyAttribute: data.keyAttribute });
 	if (legend && more) legend.append(more);
+	if (legend) legend.toggleAttribute("data-key", !!type.slices);
 	figure.querySelector(":scope > table")?.before(plot);
 	if (cropLine) plot.after(cropLine);
 
@@ -646,6 +647,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): Ta
 
 	join(figure, {
 		needs,
+		apart: !!type.slices || type.boxes === "bar",
 		foot: () => {
 			const bottom = move.goal()?.plot?.bottom;
 			const box = svg.getBoundingClientRect();
@@ -720,12 +722,12 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): Ta
 
 /** Builds the charts in `root` again, or `root` itself if it is a chart. */
 export const replayFactory = (root: ParentNode = document): void => {
-	const figures = root instanceof HTMLElement && replays.has(root) ? [root] : Array.from(root.querySelectorAll<HTMLElement>("figure[data-factory]"));
+	const figures = root instanceof HTMLElement && replays.has(root) ? [root] : Array.from(root.querySelectorAll<HTMLElement>("figure[data-chart]"));
 	for (const figure of figures) replays.get(figure)?.();
 };
 
 /** Renders the charts in `root` again with their texts as they are now, or `root` itself if it is a chart. */
 export const refreshFactory = (root: ParentNode = document): void => {
-	const figures = root instanceof HTMLElement && root.tablechart ? [root] : Array.from(root.querySelectorAll<HTMLElement>("figure[data-factory]"));
+	const figures = root instanceof HTMLElement && root.tablechart ? [root] : Array.from(root.querySelectorAll<HTMLElement>("figure[data-chart]"));
 	for (const figure of figures) figure.tablechart?.refresh();
 };

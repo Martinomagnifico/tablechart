@@ -38,7 +38,7 @@ export interface SummaryConfig {
 }
 
 export const summaryDefaults: SummaryConfig = {
-	selector: "[data-chart]:not(th), figure[data-factory]",
+	selector: "[data-chart]:not(th)",
 	delimiters: ["{", "}"],
 	langattribute: "data-i18n",
 	flat: TREND_FLAT,
@@ -64,8 +64,8 @@ export const ORDERED = ["line", "area", "candlestick"];
 // The column a sentence is about without `data-series`, from 1: on a candlestick, the close.
 export const FIRST_SERIES: Record<string, number> = { candlestick: 4 };
 
-/** The kind of a chart, also one of the factory. */
-export const kindOf = (figure: Element): string => figure.getAttribute("data-chart") || figure.getAttribute("data-factory") || "column";
+/** The kind of a chart. */
+export const kindOf = (figure: Element): string => figure.getAttribute("data-chart") || "column";
 
 /** A value in a sentence: text, or a name with its translation key. */
 export type Value = string | Node;

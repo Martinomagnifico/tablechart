@@ -16,10 +16,6 @@
       "types": "./dist/tablechart.d.mts",
       "import": "./dist/tablechart.mjs"
     },
-    "./core": {
-      "types": "./dist/tablechart-core.d.mts",
-      "import": "./dist/tablechart-core.mjs"
-    },
     "./additional-types": {
       "types": "./dist/tablechart-additional-types.d.mts",
       "import": "./dist/tablechart-additional-types.mjs"

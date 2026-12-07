@@ -5,10 +5,7 @@
 //   node test/speed.test.mjs                 test the current build
 //   node test/speed.test.mjs --rows 20000    only these row counts
 //   node test/speed.test.mjs --detail        also the time of each step
-//   node test/speed.test.mjs --factory       the factory instead, after `node scripts/factory.mjs`
-import { existsSync } from "node:fs";
-import { join } from "node:path";
-import { page, ROOT, run } from "./browser.mjs";
+import { page, run } from "./browser.mjs";
 
 const argument = (name) => {
 	const index = process.argv.indexOf(name);
@@ -16,51 +13,30 @@ const argument = (name) => {
 };
 const counts = (argument("--rows") ?? "1000,10000,100000").split(",").map(Number);
 const detail = process.argv.includes("--detail");
-const factory = process.argv.includes("--factory");
-const kinds = ["line", "area", "column", "bar", ...(factory ? [] : ["scatter"])];
+const kinds = ["line", "area", "column", "bar", "scatter"];
 const NAMED = 400;
 const BUDGET = { rows: 10_000, seconds: 2 };
 
-if (factory && !existsSync(join(ROOT, "dist/tablechart-factory.js"))) {
-	console.error("\n✗ The factory is not built: npm run build empties dist/. Run node scripts/factory.mjs first.\n");
-	process.exit(1);
-}
-
-// The published library in its three steps.
-const published = {
+// Reading the table and making the chart, then the build that waits until a chart is in view, at once and without motion.
+const library = {
 	setup: `
-import { addType, build, defaultConfig, layout, prepare } from "/tablechart-core.mjs";
+import { addType, create } from "/tablechart.mjs";
 import { scatter } from "/tablechart-additional-types.mjs";
 addType("scatter", scatter);
-const config = { ...defaultConfig, animate: false, tooltip: false };
-const name = "chart";`,
-	steps: `
-	let state;
-	const table = await time(() => prepare([figure], config));
-	const building = await time(() => { state = build(figure, config); });
-	const placing = await time(() => layout(state, config));`,
-};
-
-// The factory: reading the table, then the build that waits until a chart is in view, at once and without motion.
-const ofFactory = {
-	setup: `
-await new Promise((ok, no) => document.head.append(Object.assign(document.createElement("script"), { src: "/tablechart-factory.js", onload: ok, onerror: no })));
 const media = window.matchMedia.bind(window);
 window.matchMedia = (query) => (query.includes("prefers-reduced-motion") ? { matches: true, addEventListener() {} } : media(query));
-const name = "factory";`,
+const name = "chart";`,
 	steps: `
-	const table = await time(() => TablechartFactory.factory(figure));
-	const building = await time(() => TablechartFactory.replayFactory(figure));
+	const table = await time(() => create(figure, { animate: false, tooltip: false }));
+	const building = await time(() => figure.tablechart.replay());
 	const placing = await time(() => figure.getBoundingClientRect());
 	figure.tablechart.destroy();`,
 };
 
-const library = factory ? ofFactory : published;
-
 const script = `${library.setup}
 const results = [];
 const runs = ${JSON.stringify(counts)}.flatMap((rows) => ${JSON.stringify(kinds)}.map((kind) => [rows, kind]));
-for (const [rows, kind] of [...runs, ...${JSON.stringify(factory ? [] : [[NAMED, "scatter"]])}]) {
+for (const [rows, kind] of [...runs, ...${JSON.stringify([[NAMED, "scatter"]])}]) {
 	const figure = document.createElement("figure");
 	figure.dataset[name] = kind;
 	let body = "";
@@ -93,9 +69,7 @@ const stopDots = () => {
 
 let results;
 try {
-	// The stylesheet of the published library has the same class names as the factory.
-	const html = page("", script);
-	results = await run(factory ? html.replace("/tablechart.css", "/tablechart-factory.css") : html, { port: 4612, cdpPort: 9612, timeout: 900_000 });
+	results = await run(page("", script), { port: 4612, cdpPort: 9612, timeout: 900_000 });
 	stopDots();
 } catch (error) {
 	stopDots();
@@ -109,7 +83,7 @@ const seconds = (ms) => (ms < 10_000 ? `${(ms / 1000).toFixed(2)} s` : `${(ms / 
 const total = (r) => r.table + r.building + r.placing;
 const cell = 14;
 
-console.log(`\nHow fast a chart${factory ? " of the factory" : ""} is ready, in Chrome on this machine:`);
+console.log("\nHow fast a chart is ready, in Chrome on this machine:");
 console.log("reading the table, building the chart, and its first layout.\n");
 console.log(`  ${"".padEnd(8)}${counts.map((n) => rows(n).padStart(cell)).join("")}`);
 for (const kind of kinds) {

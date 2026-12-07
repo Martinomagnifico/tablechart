@@ -27,10 +27,9 @@ const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 await wait(900);
 
 const box = (id) => document.getElementById(id);
-// The height of the plot without the names under it: in the factory the names are in the same drawing, under the baseline.
+// The height of the plot without the names under it, which are in the same drawing, under the baseline.
 const plot = (id) => {
 	const element = document.querySelector("#" + id + " .tablechart-plot");
-	if (!window.TablechartFactory) return Math.round(element.offsetHeight);
 	const base = element.querySelector("svg .tablechart-rule").getBoundingClientRect().top;
 	return Math.round(base - element.querySelector("svg").getBoundingClientRect().top);
 };
