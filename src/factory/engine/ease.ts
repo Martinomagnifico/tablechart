@@ -33,13 +33,49 @@ export const pointsOf = (css: string): number[] | null => {
 	return numbers?.length === 4 && numbers.every(Number.isFinite) ? numbers : (NAMED[css.trim()] ?? NAMED["ease-in-out"]);
 };
 
-/** `linear`, a named ease or `cubic-bezier(…)`; anything else eases in and out. */
+/** The stops of a `linear(…)` curve, each a value at a time; a stop without a time is spread evenly between those around it. */
+const stopsOf = (css: string): [number, number][] | null => {
+	const inside = /^linear\((.+)\)$/.exec(css.trim())?.[1];
+	if (!inside) return null;
+	const stops: [number, number | null][] = [];
+
+	for (const part of inside.split(",")) {
+		const [value, ...times] = part.trim().split(/\s+/).map((word) => Number.parseFloat(word));
+		if (!Number.isFinite(value)) return null;
+		if (!times.length) stops.push([value, null]);
+		for (const time of times) stops.push([value, time / 100]);
+	}
+
+	if (stops.length < 2) return null;
+	stops[0][1] ??= 0;
+	stops[stops.length - 1][1] ??= 1;
+
+	for (let index = 1; index < stops.length; index++) {
+		if (stops[index][1] !== null) continue;
+		const next = stops.findIndex((stop, after) => after > index && stop[1] !== null);
+		const [from, to] = [stops[index - 1][1] ?? 0, stops[next][1] ?? 1];
+		stops[index][1] = from + (to - from) / (next - index + 1);
+	}
+
+	return stops.map(([value, time]) => [value, time ?? 0]);
+};
+
+/** A `linear(…)` curve: straight from stop to stop. */
+const piecewise = (stops: [number, number][]) => (time: number): number => {
+	const after = stops.findIndex(([, at]) => at >= time);
+	if (after <= 0) return after === 0 ? stops[0][0] : stops[stops.length - 1][0];
+	const [[fromValue, fromTime], [toValue, toTime]] = [stops[after - 1], stops[after]];
+	return toTime === fromTime ? toValue : fromValue + ((toValue - fromValue) * (time - fromTime)) / (toTime - fromTime);
+};
+
+/** `linear`, `linear(…)`, a named ease or `cubic-bezier(…)`; anything else eases in and out. */
 export const easingOf = (css: string): ((time: number) => number) => {
 	const found = known.get(css);
 	if (found) return found;
 
+	const stops = stopsOf(css);
 	const points = pointsOf(css);
-	const easing = points ? curve(points[0], points[1], points[2], points[3]) : (time: number) => time;
+	const easing = stops ? piecewise(stops) : points ? curve(points[0], points[1], points[2], points[3]) : (time: number) => time;
 	known.set(css, easing);
 	return easing;
 };

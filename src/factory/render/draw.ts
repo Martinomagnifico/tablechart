@@ -91,10 +91,15 @@ const clipOf = ({ x, y, clip, size }: Text): string => {
 /** A colour of a mark as red, green, blue and maybe alpha, in CSS. */
 export const inkCss = ([red, green, blue, alpha = 1]: number[]): string => `rgb(${[red, green, blue].map(Math.round).join(" ")} / ${rounded(alpha)})`;
 
-/** A point as a circle, a square or a diamond of the same weight. */
+/** A point as a circle, a square, a diamond or a triangle of the same weight; a triangle's box is centred on its place, as published. */
 const pointGeometry = ({ x, y, size, shape }: Point): Record<string, number | string> => {
 	if (shape === "circle") return { cx: x, cy: y, r: size };
 	if (shape === "square") return { x: x - size * 0.88, y: y - size * 0.88, width: size * 1.76, height: size * 1.76 };
+	if (shape === "triangle") {
+		const [across, up] = [size * 1.3 * 0.87, size * 1.3 * 0.75];
+		return { d: `M${rounded(x)},${rounded(y - up)}L${rounded(x + across)},${rounded(y + up)}L${rounded(x - across)},${rounded(y + up)}Z` };
+	}
+
 	const corner = size * 1.2;
 	return { d: `M${rounded(x)},${rounded(y - corner)}L${rounded(x + corner)},${rounded(y)}L${rounded(x)},${rounded(y + corner)}L${rounded(x - corner)},${rounded(y)}Z` };
 };

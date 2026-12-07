@@ -58,3 +58,10 @@ export const clearScale = (low: number, high: number, scale: Scale, length: numb
 		current = scaleOf(low, high, step);
 	}
 };
+
+/** The step from the ends of the scale, if they are whole steps of it: so a toggle that keeps the ends keeps the numbers. */
+export const steadyScale = (scale: Scale, length: number, spacing: number): Scale => {
+	const step = niceStep(scale.max - scale.min, Math.max(length / spacing, 2));
+	const whole = (value: number) => Math.abs(value / step - Math.round(value / step)) < 1e-9;
+	return step > scale.step && whole(scale.min) && whole(scale.max) ? { ...scale, step, ticks: ticksOf(scale.min, scale.max, step) } : scale;
+};

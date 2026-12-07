@@ -18,8 +18,8 @@ export const rightSeriesOf = (data: Data, type: FactoryType): ReadonlySet<number
 };
 
 /** `data-chart-axis` or the `axis` option: the numbers along the value axis, on the left unless it says `right`. */
-export const axisOf = (figure: HTMLElement, config: Config): "left" | "right" | null => {
-	const asked = figure.getAttribute("data-chart-axis") ?? (config.axis === true ? "" : config.axis || null);
+export const axisOf = (figure: HTMLElement, config: Config, always = false): "left" | "right" | null => {
+	const asked = figure.getAttribute("data-chart-axis") ?? (config.axis === true || (always && !config.axis) ? "" : config.axis || null);
 	if (asked === null || asked === "false") return null;
 	return asked === "right" ? "right" : "left";
 };

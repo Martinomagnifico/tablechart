@@ -270,6 +270,9 @@ export interface Scene {
 
 	/** From a value of a series to its place along the value axis, and whether that axis goes across, as on a bar chart. */
 	value?: { atOf: (series: number) => (value: number) => number; across: boolean; low?: number; cut?: ScaleCut | null };
+
+	/** How many rows from the start do not fit and are left out, as on a candlestick; the line under the chart says so. */
+	cropped?: number;
 }
 
 /** How long a move takes, in milliseconds. */

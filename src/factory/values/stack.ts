@@ -13,6 +13,7 @@ const allAlike = (totals: number[]): boolean => totals.length > 1 && totals.ever
 /** With `auto`, no number inside a stack of one part, which is the same as its total, and no totals that are all the same. */
 export const stackNumbers = (data: Data, on: number[], stack: Pick["stack"]): StackNumbers => {
 	if (stack !== "auto") return { parts: () => stack === "all" || stack === "parts", totals: stack === "all" || stack === "total" };
-	const totals = !allAlike(data.names.map((_name, row) => on.reduce((sum, series) => sum + (data.values[series][row] ?? 0), 0)));
+	const totalOf = (row: number) => data.stack?.total(data, row, on) ?? on.reduce((sum, series) => sum + (data.values[series][row] ?? 0), 0);
+	const totals = !allAlike(data.names.map((_name, row) => totalOf(row)));
 	return { parts: (row) => !totals || on.filter((series) => data.values[series][row]).length > 1, totals };
 };

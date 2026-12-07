@@ -11,6 +11,7 @@ import { niceStep } from "../js/scale/axis";
 import type { Series } from "../js/types";
 import { type Format, formatOf } from "./format";
 import { waterfallLevels } from "./charts/waterfall-levels";
+import type { Points } from "./readers/points";
 
 export interface Data {
 	/** The name of each row in the chart: its short one (`data-short`), if it has one. */
@@ -42,6 +43,15 @@ export interface Data {
 
 	/** A waterfall: the series are rising steps, falling steps and totals, with one value per row (`readers/kinds.ts`). */
 	waterfall?: boolean;
+
+	/** A scatter chart: the place and size of each row; the series are its groups (`readers/points.ts`). */
+	points?: Points;
+
+	/**
+	 * A stack of its own around zero, as on a diverging chart (`readers/sides.ts`): where each value starts and ends, and the total
+	 * of a row. Its scale is as wide on both sides of zero, and the numbers along it are not negative.
+	 */
+	stack?: { levels: (data: Data, ask: Ask) => Level[][]; total: (data: Data, row: number, on: number[]) => number };
 }
 
 /** What a layout is asked for: which series are off, and the empty scene that a build starts from. */
@@ -76,6 +86,10 @@ export interface Ask {
 
 	/** The scale as it is set (`data-chart-scale`): where it starts and ends, or with three numbers or more, the numbers of the axis. */
 	scale?: number[];
+
+	/** The same for the axis across a scatter chart (`data-chart-scale-x`); and whether its markers have their names beside them. */
+	scaleX?: number[];
+	names?: boolean;
 
 	/** What the charts of a group with one scale agree on: the scale, and the sizes of the plot. */
 	agreed?: Needs;
@@ -142,11 +156,18 @@ export interface Ask {
 	/** Room above the plot for a number over its mark, if a chart needs more than a line and a half of text, such as lines. */
 	headroom?: number;
 
+	/** No numbers on the marks, so only room for half the top number of the axis above the plot, as on a candlestick. */
+	unnumbered?: boolean;
+
 	/** A break in the scale of columns or bars (`data-annotation="axis-break"`). */
 	cut?: BreakSpec;
 
 	/** The CSS variables of the figure that change the layout; without, the defaults. */
 	css?: CssSettings;
+
+	/** The `aspect` and `barfill` options: the height of a plot as a share of its width, and the share of its row that a bar takes. */
+	aspect?: number;
+	barFill?: number;
 
 	/** More room past the numbers, above an upright chart or after the bars, such as for a trend arrow or a bracket. */
 	outerRoom?: number;
@@ -191,6 +212,7 @@ export const readData = (figure: HTMLElement, langattribute: string | false = fa
  */
 export const levelsOf = (data: Data, ask: Ask, floor: number | ((series: number) => number) = 0): Level[][] => {
 	if (data.waterfall) return waterfallLevels(data, ask, typeof floor === "number" ? floor : floor(0));
+	if (data.stack) return data.stack.levels(data, ask);
 	const below = data.names.map(() => 0);
 
 	return data.values.map((row, series) =>
@@ -225,11 +247,14 @@ const STEPS = 4;
 export const reachOf = (data: Data, ask: Ask): [number, number] => {
 	// The scale comes from all values, so it stays the same at each step.
 	const levels = levelsOf(data, { ...ask, empty: false, waiting: undefined });
-	const on = levels.filter((_levels, series) => !ask.off.has(series)).flat();
+	// A scale that floats fits the values there are; an empty cell is not a zero.
+	const on = levels.flatMap((level, series) => (ask.off.has(series) ? [] : ask.floats ? level.filter((_level, row) => data.values[series][row] !== null) : level));
 	const overLines = [...(ask.lines ?? [])].filter((series) => !ask.off.has(series)).flatMap((series) => data.values[series].filter((value): value is number => value !== null));
 	const ends = [...on.flatMap(({ from, to }) => (ask.floats ? [to] : [from, to])), ...overLines, ...(ask.reach ?? [])];
 	// A reduce, not Math.min(...ends): a long table has more values than a call can take.
 	const [low, high] = [ends.reduce((lowest, end) => Math.min(lowest, end), Infinity), ends.reduce((highest, end) => Math.max(highest, end), -Infinity)];
+	const far = Math.max(Math.abs(low), Math.abs(high));
+	if (data.stack) return [-far, far];
 	if (!ask.floats) return [Math.min(0, low), Math.max(0, high)];
 
 	// From a nice step under the lowest value, so the lowest line does not lie on the bottom; not below zero if no value is.

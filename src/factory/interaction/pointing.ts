@@ -1,7 +1,6 @@
 // The tooltip or crosshair of a chart, from `tooltip` and `data-chart-tooltip`, and the drag of a finger along it.
 import type { Config } from "../../js/config";
 import { attachTouchDrag } from "./touch-drag";
-import { axisOf } from "../chart-settings";
 import type { Ask, Data } from "../data";
 import type { Mover } from "../engine/mover";
 import type { Scene } from "../scene";
@@ -30,8 +29,13 @@ export interface PointingAsk {
 	stacked: boolean;
 	waiting: () => Ask["waiting"];
 
-	/** The tooltip lines of the type, if it has its own. */
+	/** The tooltip lines of the type, if it has its own; and its own rows, such as the markers of a scatter chart. */
 	own: () => FactoryType["tooltip"];
+	ownRows: () => FactoryType["pointing"];
+	ownCross: () => FactoryType["crosshair"];
+
+	/** The side of the numbers of the value axis, where the values of a crosshair go. */
+	axis: () => Ask["axis"];
 
 	/** For the keys of the series, and the colour of text on each series. */
 	keys: () => KeyAsk;
@@ -42,7 +46,7 @@ export interface PointingAsk {
 export const attachTooltip = (ask: PointingAsk): Pointing | null => {
 	const { figure, plot, layer, config, tooltip, data, move } = ask;
 	if (!tooltip) return null;
-	const crosses = tooltip === "crosshair" && ask.lines;
+	const crosses = tooltip === "crosshair" && (ask.lines || !!ask.ownCross());
 
 	// The scene under the crosshair while one shows; any other move ends it.
 	let crossed: { base: Scene; shown: Scene } | null = null;
@@ -51,8 +55,8 @@ export const attachTooltip = (ask: PointingAsk): Pointing | null => {
 	const cross = (row: number, near: number) => {
 		const base = plainGoal();
 		if (!base) return;
-		const asked = { data, row, near, layer, axis: axisOf(figure, config), inks: ask.inks(), title: titleOf(figure, data, row), text: getComputedStyle(figure).color };
-		crossed = { base, shown: withCrosshair(base, asked) };
+		const asked = { data, row, near, layer, axis: ask.axis(), inks: ask.inks(), title: titleOf(figure, data, row), text: getComputedStyle(figure).color };
+		crossed = { base, shown: (ask.ownCross() ?? withCrosshair)(base, asked) };
 		move.go(crossed.shown);
 	};
 
@@ -63,12 +67,14 @@ export const attachTooltip = (ask: PointingAsk): Pointing | null => {
 
 	const tipOf = (row: number) => {
 		const asked = { figure, data, off: ask.off, waiting: ask.waiting(), stacked: ask.stacked, totalLabel: config.totallabel, keyOf: (series: number) => tipKeyOf(ask.keys(), series), own: ask.own() };
+		const rows = ask.ownRows();
+		if (rows) return rows.tip(data, row, { off: ask.off, title: (other) => titleOf(figure, data, other), keyOf: asked.keyOf });
 		return ask.slices ? tipSliceOf(asked, row) : tipRowOf(asked, row);
 	};
 
 	const view: View = crosses ? crossView(plot, cross, uncross) : tipView(figure, plot, config, tipOf);
 	const auto = tooltip === "auto";
-	const pointing = attachPointing({ figure, plot, auto, scene: plainGoal, rows: data.names.length, across: ask.across, moving: move.moving, label: config.keyslabel, lines: crosses, slices: ask.slices }, view);
+	const pointing = attachPointing({ figure, plot, auto, scene: plainGoal, rows: data.names.length, across: ask.across, moving: move.moving, label: config.keyslabel, lines: crosses, slices: ask.slices, own: ask.ownRows }, view);
 	attachTouchDrag(plot, figure, config, () => !auto || figure.hasAttribute("data-left-out"), pointing.at);
 	return pointing;
 };

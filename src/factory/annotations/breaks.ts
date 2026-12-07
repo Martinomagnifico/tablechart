@@ -108,9 +108,9 @@ export const withBreaks = (scene: Scene, spec: BreakSpec | null, ask: Ask): Scen
 		}
 	}
 
-	// Asked for on its own, or on a scale that does not start at zero, near the corner.
+	// Asked for on its own, or on a scale that does not start at zero, near the corner; not where it fits the prices.
 	const low = value.low ?? 0;
-	const corner = (spec && spec.from === null && spec.to === null) || (!!ask.axis && low > 0);
+	const corner = (spec && spec.from === null && spec.to === null) || (!!ask.axis && low > 0 && !ask.floats);
 	// Where the axis goes on under its lowest number to the baseline, between the two; else just past the lowest number.
 	const under = across ? 0 : plot.bottom - at(low);
 	const nearCorner = under >= 2 * FROM_CORNER ? at(low) + under / 2 : at(low) + (across ? FROM_CORNER : -FROM_CORNER);

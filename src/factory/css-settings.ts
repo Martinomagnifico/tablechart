@@ -15,6 +15,10 @@ export interface CssSettings {
 	/** The widest a name before the bars may be (`--tablechart-name-max`): a share of the width, or pixels. */
 	nameMax: { share: number } | { pixels: number };
 
+	/** Between the plot and the names (`--tablechart-name-gap`), and the mark at a name (`--tablechart-tick-length`), if set. */
+	nameGap?: number;
+	tickLength?: number;
+
 	/** Half of `--tablechart-marker-size`. */
 	pointRadius: number;
 
@@ -33,10 +37,13 @@ export interface CssSettings {
 	/** The gap between slices, for a ring 500px wide (`--tablechart-slice-gap`), and their corners (`--tablechart-slice-radius`). */
 	sliceGap: number;
 	sliceRadius: number;
+
+	/** On a scatter chart: half of `--tablechart-marker-size`, of `--tablechart-bubble-min` and `-max`, and the ease of a marker. */
+	scatter: { radius: number; least: number; most: number; ease: string };
 }
 
 /** The settings without a page, such as in the tests: the defaults of factory.css. */
-export const PLAIN_CSS: CssSettings = { heights: [200, Number.POSITIVE_INFINITY], nameMax: { share: 0.4 }, pointRadius: 3, barMax: 60, stackGap: 1, barRadius: 0, legendInset: 8, sliceGap: 4, sliceRadius: 0 };
+export const PLAIN_CSS: CssSettings = { heights: [200, Number.POSITIVE_INFINITY], nameMax: { share: 0.4 }, pointRadius: 3, barMax: 60, stackGap: 1, barRadius: 0, legendInset: 8, sliceGap: 4, sliceRadius: 0, scatter: { radius: 5, least: 3, most: 12, ease: "" } };
 
 const nameMaxOf = (figure: HTMLElement): CssSettings["nameMax"] => {
 	const asked = cssVar(figure, "--tablechart-name-max");
@@ -51,11 +58,22 @@ const sliceGapOf = (figure: HTMLElement): number => {
 	return asked ? Number.parseFloat(asked) || 0 : PLAIN_CSS.sliceGap;
 };
 
+/** The markers of a scatter chart, as published: 10px, and bubbles from 1.2 times as small (6px) up to 24px. */
+const scatterSizes = (figure: HTMLElement): CssSettings["scatter"] => {
+	const radius = (cssLength(figure, 1, "--tablechart-marker-size", "10px") ?? 10) / 2;
+	const least = (cssLength(figure, 1, "--tablechart-bubble-min", "") ?? radius * 1.2) / 2;
+	const most = (cssLength(figure, 1, "--tablechart-bubble-max", "24px") ?? 24) / 2;
+	const ease = cssVar(figure, "--tablechart-animation-marker-ease") || cssVar(figure, "--tablechart-marker-ease");
+	return { radius, least, most, ease };
+};
+
 export const cssSettingsOf = (figure: HTMLElement): CssSettings => ({
 	room: Number.parseFloat(cssVar(figure, "--_room")) || undefined,
 	heights: heightRange(figure, 1),
 	fill: fillOf(figure),
 	nameMax: nameMaxOf(figure),
+	nameGap: cssLength(figure, 1, "--tablechart-name-gap", "") ?? undefined,
+	tickLength: cssLength(figure, 1, "--tablechart-tick-length", "") ?? undefined,
 	pointRadius: (cssLength(figure, 1, "--tablechart-marker-size", "6px") ?? 6) / 2,
 	barMax: cssLength(figure, 1, "--tablechart-bar-max", "60px") || Number.POSITIVE_INFINITY,
 	stackGap: cssLength(figure, 1, "--tablechart-stack-gap", "1px") || 0,
@@ -63,4 +81,5 @@ export const cssSettingsOf = (figure: HTMLElement): CssSettings => ({
 	legendInset: cssLength(figure, 1, "--tablechart-legend-inset", "8px") ?? 8,
 	sliceGap: sliceGapOf(figure),
 	sliceRadius: cornerOf(figure, 1, "--tablechart-slice-radius"),
+	scatter: scatterSizes(figure),
 });

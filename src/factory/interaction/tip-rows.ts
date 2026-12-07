@@ -41,7 +41,7 @@ export const tipRowOf = ({ figure, data, off, waiting, stacked, totalLabel, keyO
 	}));
 
 	if (stacked && lines.length > 1) {
-		const total = shown.reduce((sum, series) => sum + (data.values[series][row] ?? 0), 0);
+		const total = data.stack?.total(data, row, shown) ?? shown.reduce((sum, series) => sum + (data.values[series][row] ?? 0), 0);
 		lines.push({ name: totalLabel, value: written(total, data.formats[shown[0]]) });
 	}
 

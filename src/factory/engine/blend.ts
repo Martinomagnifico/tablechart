@@ -125,7 +125,8 @@ const textAngle = (from: Text, to: Text, progress: number): number | undefined =
 
 /** `to` at `progress` of the way from `from`, after `time` of the move; marks of another kind do not blend, and are `to` at once. */
 export const blend = (from: Mark, to: Mark, progress: number, time = progress): Mark => {
-	if (progress >= 1 || from.kind !== to.kind) return to;
+	// By time, not progress, so an ease that goes past its end, such as an elastic marker, is not cut off there.
+	if (time >= 1 || from.kind !== to.kind) return to;
 
 	if (to.kind === "text" && from.kind === "text") {
 		const [x, y] = placeOf(from, to, progress);

@@ -48,6 +48,10 @@ const touching = (part: Part, parts: Part[], end: "from" | "to"): Part | undefin
 const topped = (part: Part, parts: Part[]): boolean =>
 	parts.some((other) => other.series > part.series && other.row === part.row && other.place === part.place && Math.abs(other.from - part.to) < 0.5);
 
+/** Whether another part of the stack ends where this one starts, also one that is flat. */
+const bottomed = (part: Part, parts: Part[]): boolean =>
+	parts.some((other) => other !== part && other.row === part.row && other.place === part.place && Math.abs(other.to - part.from) < 0.5);
+
 const shown = (part: Part | undefined): part is Part => !!part && part.opacity > 0 && Math.abs(part.to - part.from) > 0.5;
 
 const segment = (key: string, ink: number[], row: number, opacity: number, across: boolean, [v1, c1, v2, c2]: Line): Segment => {
@@ -94,7 +98,8 @@ export const edgesOf = (parts: Part[], ask: EdgeAsk): Segment[] =>
 
 		// In a stack, a part that goes off keeps its edges as it flattens, so the outline stays whole; the end line is on the highest part.
 		const visible = (side: (typeof SIDES)[number]): number => {
-			if (side === "base") return !stacked && (part.floats || shown(below)) ? opacity : 0;
+			if (side === "base" && stacked) return part.floats && !bottomed(part, parts) ? part.opacity : 0;
+			if (side === "base") return part.floats || shown(below) ? opacity : 0;
 			if (!stacked) return opacity;
 			return side === "tip" && topped(part, parts) ? 0 : part.opacity;
 		};

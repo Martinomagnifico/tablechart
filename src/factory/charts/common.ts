@@ -105,14 +105,19 @@ export interface Beside {
 	/** The room for the names before the bars, and the widest a name may be before it wraps. */
 	gutter: number;
 	widest: number;
+
+	/** Between a name and the plot. */
+	gap: number;
 }
 
 /** The room for the names before the bars: as wide as the widest, but no wider than `--tablechart-name-max`, 40% of the width. */
-export const besideOf = (data: Data, width: number, layer: Element, { nameMax }: CssSettings = PLAIN_CSS): Beside => {
+export const besideOf = (data: Data, width: number, layer: Element, css: CssSettings = PLAIN_CSS): Beside => {
+	const { nameMax } = css;
 	const most = "pixels" in nameMax ? nameMax.pixels : width * nameMax.share;
 	const longest = data.names.reduce((wide, name) => Math.max(wide, textWidth(name, layer, "tablechart-name")), 0);
 	const widest = Math.min(longest, most);
-	return { gutter: widest + NAME_GAP + 4, widest };
+	const gap = css.nameGap ?? NAME_GAP;
+	return { gutter: widest + gap + 4, widest, gap };
 };
 
 /** The names before the bars, right-aligned against the gutter; a name wider than the room wraps onto more lines. */
@@ -130,7 +135,7 @@ export const namesBefore = (data: Data, ask: Ask, band: number, beside: Beside, 
 		const width = wraps ? beside.widest : wide;
 		const style = wraps ? `--_wrap: ${Math.round(beside.widest * 100) / 100}px;` : "";
 		const shown = !!nameOpacity(ask, data.series.length, row) && slots.isOn(row) && slots.at(row) % every === 0;
-		return { ...textMark(`name|${row}`, row, beside.gutter - NAME_GAP - width / 2, middle, name, shown ? 1 : 0, style), source: { row }, ...nameKey(data, row) };
+		return { ...textMark(`name|${row}`, row, beside.gutter - beside.gap - width / 2, middle, name, shown ? 1 : 0, style), source: { row }, ...nameKey(data, row) };
 	});
 };
 

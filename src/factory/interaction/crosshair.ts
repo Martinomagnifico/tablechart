@@ -24,13 +24,13 @@ export interface CrossAsk {
 }
 
 // The keys of the marks of the crosshair start with this.
-const CROSS = "cross|";
+export const CROSS = "cross|";
 
 // Between a label and the axis line, in pixels.
 const SHIFT = 1;
 
 const LINE = "tablechart-crosshair-line";
-const VALUE = "tablechart-crosshair-value";
+export const VALUE = "tablechart-crosshair-value";
 const NAME = "tablechart-crosshair-name";
 
 interface Crossed {
@@ -53,7 +53,7 @@ const crossedOf = (scene: Scene, row: number): Crossed[] => {
 	return [...found.values()];
 };
 
-const lineOf = (key: string, row: number, x1: number, y1: number, x2: number, y2: number): Segment => ({ kind: "segment", key: `${CROSS}${key}`, class: LINE, style: "", row, opacity: 1, x1, y1, x2, y2 });
+export const lineOf = (key: string, row: number, x1: number, y1: number, x2: number, y2: number): Segment => ({ kind: "segment", key: `${CROSS}${key}`, class: LINE, style: "", row, opacity: 1, x1, y1, x2, y2 });
 
 // The point of a series at the row as a dot of the crosshair, as its marker, or a circle where the line has none.
 const dotOf = (scene: Scene, { series, x, y }: Crossed, row: number): Point | null => {
@@ -65,7 +65,7 @@ const dotOf = (scene: Scene, { series, x, y }: Crossed, row: number): Point | nu
 // ---------------------------------------------------------------------------------------------------------------------------------
 
 // The size of a label with its padding (0.1em by 0.25em) and border (1px), as in factory.css; its lines are 1em high.
-const sizeOf = (text: string, layer: Element, className: string): [number, number] => {
+export const sizeOf = (text: string, layer: Element, className: string): [number, number] => {
 	const size = textSize(layer, className);
 	return [textWidth(text, layer, className) + 0.5 * size + 2, 1.2 * size + 2];
 };
@@ -85,6 +85,10 @@ const spread = (wanted: number[], height: number, top: number, bottom: number): 
 	return placed.map((y) => Math.max(top + height / 2, y - over));
 };
 
+/** The middle of a value label of `width`, against the axis line, or inside the plot without an axis. */
+export const valueX = (axis: CrossAsk["axis"], plot: NonNullable<Scene["plot"]>, width: number): number =>
+	axis === "left" ? plot.left - SHIFT - width / 2 : axis === "right" ? plot.right + SHIFT + width / 2 : plot.left + width / 2;
+
 const valuesOf = (crossed: Crossed[], ask: CrossAsk, plot: NonNullable<Scene["plot"]>, height: number): Text[] => {
 	const texts = crossed.map(({ series }) => written(ask.data.values[series][ask.row] ?? 0, ask.data.formats[series]));
 	const sizes = texts.map((text) => sizeOf(text, ask.layer, VALUE));
@@ -95,14 +99,14 @@ const valuesOf = (crossed: Crossed[], ask: CrossAsk, plot: NonNullable<Scene["pl
 
 	return crossed.map(({ series }, index) => {
 		const width = sizes[index][0];
-		const x = ask.axis === "left" ? plot.left - SHIFT - width / 2 : ask.axis === "right" ? plot.right + SHIFT + width / 2 : plot.left + width / 2;
+		const x = valueX(ask.axis, plot, width);
 		const style = `${inkOf(series)} --_ink: ${ask.inks[series] || "currentColor"};`;
 		return { kind: "text", key: `${CROSS}value|${series}`, class: VALUE, style, row: ask.row, opacity: 1, x, y: ys[index], text: texts[index] };
 	});
 };
 
 // The name of the row at the foot, where the names are, inside the chart; the names it covers are hidden while it shows.
-const nameOf = (scene: Scene, ask: CrossAsk, x: number): { name: Text; covered: Set<string> } => {
+export const nameOf = (scene: Scene, ask: CrossAsk, x: number): { name: Text; covered: Set<string> } => {
 	const under = scene.marks.find((mark): mark is Text => mark.kind === "text" && mark.key === `name|${ask.row}`);
 	const plot = scene.plot ?? { left: 0, top: 0, right: scene.width, bottom: scene.height };
 	const [width, height] = sizeOf(ask.title, ask.layer, NAME);

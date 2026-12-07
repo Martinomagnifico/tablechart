@@ -10,6 +10,9 @@ export interface Settings {
 	/** `--tablechart-animation-stagger`: the next element starts this share of the element time later. */
 	ratio: number;
 
+	/** `--tablechart-animation-waterfall-factor`: the stagger of a waterfall is this many times that of other charts. */
+	waterfall?: number;
+
 	/** `--tablechart-animation-speed`, which also sets the longest fade. */
 	speed: number;
 
@@ -37,12 +40,14 @@ export const settingsOf = (figure: HTMLElement): Settings => {
 	const read = (name: string) => cssVar(style, `--tablechart-animation-${name}`);
 	const speed = Number.parseFloat(read("speed")) || 1;
 	const ratio = Number.parseFloat(read("stagger"));
+	const waterfall = Number.parseFloat(read("waterfall-factor"));
 
 	return {
 		element: milliseconds(read("element-duration"), 400) / speed,
 		most: milliseconds(read("max"), 2000) / speed,
 		least: milliseconds(read("min"), 500) / speed,
 		ratio: Number.isFinite(ratio) ? ratio : 0.25,
+		waterfall: Number.isFinite(waterfall) ? waterfall : undefined,
 		speed,
 		ease: read("ease") || "ease-in-out",
 	};

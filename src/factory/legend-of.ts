@@ -20,6 +20,7 @@ export const samplesOf = (figure: HTMLElement, data: Data, type: FactoryType, pi
 
 	// A step line has no points, and neither has a line without values.
 	const bare = shapeOf(figure, config) === "step" || (pick.mode === "set" && !pick.keys.length && !data.pinned?.includes(true));
+	if (type.sample) return data.series.map((_one, series) => type.sample?.(series) ?? "box");
 	return data.series.map((one): Sample => (lines.includes(one) ? { ...markerOf(lines, lines.indexOf(one)), ...(bare ? { shape: "none" as const } : {}), line: one.line } : "box"));
 };
 
@@ -31,7 +32,7 @@ export const legendOf = (figure: HTMLElement, data: Data, type: FactoryType, two
 	// The `legend` option counts as the attribute: true as present, "toggle" as toggle.
 	const option = config.legend === "toggle" ? "toggle" : config.legend ? "" : null;
 	const asked = figure.getAttribute("data-chart-legend") ?? option;
-	if (data.series.length < 2 || asked === "false" || type.kinds) return null;
+	if (data.series.length < 2 || asked === "false" || type.kinds || type.legend === false) return null;
 
 	// Lines and areas have their names at the ends of the lines, unless a legend is asked for or they have two axes.
 	if (type.lines && asked === null && !twoAxes) return null;

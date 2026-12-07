@@ -169,7 +169,8 @@ export const totalsOf = ({ shows, data, ask, layer, across, height }: NumberAsk,
 	return data.names.map((_name, row) => {
 		const total = Math.max(0, ...on.map((series) => levels[series][row].to));
 		const decimals = on.reduce((most, series) => Math.max(most, data.formats[series].decimals), 0);
-		const text = written(on.reduce((sum, series) => sum + (data.values[series][row] ?? 0), 0), data.formats[on[0] ?? 0], decimals);
+		const sum = data.stack?.total(data, row, on) ?? on.reduce((all, series) => all + (data.values[series][row] ?? 0), 0);
+		const text = written(sum, data.formats[on[0] ?? 0], decimals);
 		const middle = middleOf(row);
 		const [x, y] = pastEnd(across, at, total, total < 0, middle, textWidth(text, layer, "tablechart-value"), height);
 		const anchor: [number, number] = across ? [at(total), middle] : [middle, at(total)];

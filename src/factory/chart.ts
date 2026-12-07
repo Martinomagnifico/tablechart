@@ -20,17 +20,14 @@ import { insidePlacer, type Placer } from "./legend-inside";
 import { paint } from "./render/draw";
 import { highlightOf, markMuted, mutedBy } from "./highlight";
 import { readScale } from "../js/scale/axis";
-import { assignKeys } from "../js/build/read-table";
-import { loadSources } from "../js/build/source";
-import { readMarkdownRows } from "../js/build/sources";
 import { animated, shapeOf, turnedOn } from "../js/shared/settings";
 import { ceilingOf } from "../js/shared/ceiling";
 import { entered } from "./entrance";
 import { fitAround, fitWith } from "./fit-box";
 import { type Config, defaultConfig } from "../js/config";
+import type { TablechartChart } from "../js/show/init";
 import { adjusts, measureSurface } from "../js/colour/colour";
-import { debug } from "../js/shared/debug";
-import { followScheme, onScheme } from "./colours";
+import { onScheme } from "./colours";
 import { referencesOf, setValuesOf } from "./annotations/specs";
 import { changesOf } from "./annotations/change-specs";
 import { withChanges } from "./annotations/changes";
@@ -42,11 +39,13 @@ import { noteRoomOf, withNotes } from "./annotations/notes";
 import { referenceSide } from "./annotations/side";
 import { type Colours, markLegendEdges, measureColours, sameColours } from "./chart-colours";
 import { counterOf } from "./measure";
+import { cropLineOf, fillCropLine } from "./crop-line";
 import { axisOf, labelsOf, rightSeriesOf, still, tooltipOf, valueAlignOf } from "./chart-settings";
 import type { Pointing } from "./interaction/attach";
 import { attachTooltip } from "./interaction/pointing";
 import { releaseTip } from "./interaction/tip";
 import { startChecks } from "./checks/run";
+import { markAutocontrast } from "./checks/switches";
 import { snapOf } from "./snap";
 import { paintPatterns, patternId, patternsOf } from "./patterns";
 import { withGridHalos } from "./grid-halos";
@@ -82,6 +81,7 @@ const kindAsked = (figure: HTMLElement, kind: string): string => {
 /** The data of the table; on a donut or pie, its rows as slices; on a waterfall, a series per kind of column. */
 const readTableOf = (figure: HTMLElement, type: FactoryType, config: Config): Data => {
 	const data = readData(figure, config.langattribute);
+	if (type.read) return type.read(figure, data);
 	if (type.kinds) return kindsOf(figure, data, config.langattribute);
 	return type.slices ? slicesOf(figure, data, config.langattribute) : data;
 };
@@ -97,16 +97,17 @@ const replays = new WeakMap<HTMLElement, () => void>();
 
 // ---------------------------------------------------------------------------------------------------------------------------------
 
-export const factory = (figure: HTMLElement, config: Config = defaultConfig): void => {
+export const factory = (figure: HTMLElement, config: Config = defaultConfig): TablechartChart | null => {
 	// Its table is ready, so a summary can read it, also if there is no chart of its type.
 	figure.dispatchEvent(new CustomEvent("tablechart:table", { bubbles: true }));
 	nameChart(figure);
+	markAutocontrast(figure, config);
 	const kind = figure.dataset.factory || "column";
 	const named = typeOf(kind);
 
 	if (!named) {
 		console.warn(`[Tablechart] Unknown chart type "${kind}" in data-factory.`, figure);
-		return;
+		return null;
 	}
 
 	let type: FactoryType = typeOf(kindAsked(figure, kind)) ?? named;
@@ -146,6 +147,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 	const layer = document.createElement("div");
 	layer.className = "tablechart-values";
 	plot.append(svg, layer);
+	const cropLine = type.minBand ? cropLineOf(figure, kind, config) : null;
 	// Screen readers read the table, so the drawing and its texts do not repeat its numbers; a legend inside the plot stays.
 	svg.setAttribute("aria-hidden", "true");
 	layer.setAttribute("aria-hidden", "true");
@@ -168,7 +170,9 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 
 	// A chart with series on two value axes is not stacked, and its scales reach zero.
 	const right = rightSeriesOf(data, type);
-	const stacked = figure.hasAttribute("data-chart-stack") && !right.size;
+	const stacked = (!!type.stacked || figure.hasAttribute("data-chart-stack")) && !right.size;
+	// Columns or bars side by side get `--tablechart-value-group-size` for their numbers, measured and shown.
+	plot.toggleAttribute("data-side-by-side", boxes && !stacked && !data.grouped && !data.waterfall && data.series.length - lines.size > 1);
 
 	// Without a legend, lines and areas have their names at the ends of the lines, in a colour with enough contrast.
 	const choice = legendOf(figure, data, type, right.size > 0, pick, config);
@@ -208,12 +212,12 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 		stacked,
 		smooth: shape === "smooth",
 		flat: shape === "step",
-		// Lines reach zero, as in the published library; only a type such as candlesticks will float.
-		floats: false,
+		// Lines reach zero, as in the published library; a type such as candlesticks floats.
+		floats: !!type.floats,
 		ringFill: config.ringfill,
 		right,
 		width: plot.clientWidth,
-		axis: axisOf(figure, config),
+		axis: axisOf(figure, config, type.axis),
 		grid: turnedOn(figure, "data-chart-grid", config.grid),
 		ticks: turnedOn(figure, "data-chart-ticks", config.ticks),
 		inks: colours.inks,
@@ -230,11 +234,15 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 		labels: labelsOf(figure, config),
 		pick,
 		scale: readScale(figure.dataset.chartScaleY ?? figure.dataset.chartScale) ?? undefined,
+		scaleX: readScale(figure.dataset.chartScaleX) ?? undefined,
+		names: figure.hasAttribute("data-chart-names") ? figure.getAttribute("data-chart-names") !== "false" : config.names,
 		ordered: figure.hasAttribute("data-chart-ordered"),
 		reach,
 		cut: type.boxes && !right?.size && breakSpec ? { ...breakSpec, gap: breakGapOf(figure) } : undefined,
 		snap: boxes ? snapOf(svg) : undefined,
 		css: cssSettingsOf(figure),
+		aspect: config.aspect,
+		barFill: config.barfill,
 	});
 
 	// A legend inside the plot finds its corner at a build and a resize (`search`), and keeps it at a toggle.
@@ -305,7 +313,8 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 		const { scene, asked } = changes.length ? withRoom(sided, built) : { scene: built(sided), asked: sided };
 		if (scene.needs?.plot) lastPlot = scene.needs.plot;
 		if (!empty && !partly) whole = { scene, width: asked.width };
-		if (!empty) figure.toggleAttribute("data-left-out", leavesOut(scene, data, asked));
+		if (!empty) figure.toggleAttribute("data-left-out", type.pointing ? type.pointing.leavesOut(scene) : leavesOut(scene, data, asked));
+		if (!empty && cropLine) fillCropLine(cropLine, data.names.length, scene.cropped ?? 0, config);
 		return withRowClasses(placeLegend(notesIn(scene), search && !empty, asked.css ?? PLAIN_CSS), data.classes);
 	};
 
@@ -394,8 +403,12 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 
 	if (type.slices) writeTotal(figure, data, off, config);
 	const legendSeries = data.series.slice(0, groups ?? count);
-	const legend = choice && makeLegend({ names: legendSeries.map((one) => one.name), samples: choice.samples.slice(0, groups ?? count), toggles: choice.toggles, press: toggle, keys: legendSeries.map((one) => one.key), keyAttribute: data.keyAttribute });
+	const more = figure.getAttribute("data-chart-legend") === "false" ? null : (type.legendMore?.(data) ?? null);
+	const listed = choice || more ? { names: choice ? legendSeries.map((one) => one.name) : [], samples: choice?.samples.slice(0, groups ?? count) ?? [] } : null;
+	const legend = listed && makeLegend({ ...listed, toggles: !!choice?.toggles, press: toggle, keys: legendSeries.map((one) => one.key), keyAttribute: data.keyAttribute });
+	if (legend && more) legend.append(more);
 	figure.querySelector(":scope > table")?.before(plot);
+	if (cropLine) plot.after(cropLine);
 
 	// Columns and bars with too little contrast get edges, and the squares of the legend with them.
 	colours = measureColours(figure, layer, svg, { count, classes: data.classes, boxes: boxes || !!type.slices, lines, endNames, references: [...references, ...notes].map((spec) => spec.classes) });
@@ -497,6 +510,9 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 		keys: () => ({ layer, samples: samplesOf(figure, data, type, pick, config), edges: colours.edges, edged, legend: legend || null }),
 		inks: () => colours.plainInks,
 		own: () => type.tooltip,
+		ownRows: () => type.pointing,
+		ownCross: () => type.crosshair,
+		axis: () => axisOf(figure, config, type.axis),
 	});
 
 	// A chart scaled on the screen, such as a slide deck going fullscreen, puts its columns or bars on whole pixels again, at once.
@@ -613,6 +629,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 		const next = withGroups(figure, withLooks(figure, readTableOf(figure, type, config), type, lines, config), type, kind, figure.hasAttribute("data-chart-stack")).data;
 		data.names = next.names;
 		data.keys = next.keys;
+		if (next.points) data.points = next.points;
 		for (const [series, one] of data.series.entries()) Object.assign(one, { name: next.series[series]?.name ?? one.name, key: next.series[series]?.key ?? one.key });
 		references.splice(0, references.length, ...referencesOf(figure));
 		changes.splice(0, changes.length, ...changesOf(figure));
@@ -623,7 +640,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 	// A new language, or new texts in the table or the annotations, such as from a translation script.
 	const stopTexts = followTexts(figure, () => figure.tablechart?.refresh());
 
-	figure.tablechart = chartOf(figure, stepper, {
+	const chart = chartOf(figure, stepper, {
 		refresh: () => {
 			reread();
 			whole = null;
@@ -654,6 +671,9 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): vo
 			leave(figure);
 		},
 	});
+
+	figure.tablechart = chart;
+	return chart;
 };
 
 /** Builds the charts in `root` again, or `root` itself if it is a chart. */
@@ -666,20 +686,4 @@ export const replayFactory = (root: ParentNode = document): void => {
 export const refreshFactory = (root: ParentNode = document): void => {
 	const figures = root instanceof HTMLElement && root.tablechart ? [root] : Array.from(root.querySelectorAll<HTMLElement>("figure[data-factory]"));
 	for (const figure of figures) figure.tablechart?.refresh();
-};
-
-/**
- * Every figure with `data-factory` in `root` that is not a chart yet, once the data of those with `data-chart-src` has loaded; a figure
- * whose data could not load shows a message instead. Markdown tables are read as in the published library.
- */
-export const initFactory = async (options: Partial<Config> = {}, root: ParentNode = document): Promise<void> => {
-	const config: Config = { ...defaultConfig, ...options };
-	if (config.debug) debug.enabled = true;
-	followScheme();
-	const found = Array.from(root.querySelectorAll<HTMLElement>("figure[data-factory]")).filter((figure) => !figure.tablechart);
-	const failed = await loadSources(found, config);
-	const figures = found.filter((figure) => !failed.has(figure) && !figure.tablechart);
-	readMarkdownRows(figures);
-	assignKeys(figures, config.langattribute);
-	for (const figure of figures) factory(figure, config);
 };

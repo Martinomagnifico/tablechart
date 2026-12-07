@@ -88,6 +88,7 @@ export default defineConfig(({ mode }) => {
                 { src: '../dist/tablechart.css', dest: 'lib' },
                 { src: '../dist/tablechart-factory.js', dest: 'lib' },
                 { src: '../dist/tablechart-factory.css', dest: 'lib' },
+                { src: '../dist/tablechart-factory-additional-types.js', dest: 'lib' },
                 { src: '../node_modules/panelset/dist/panelset.js', dest: 'lib' },
                 { src: '../node_modules/panelset/dist/panelset.css', dest: 'lib' },
                 { src: '../node_modules/@highlightjs/cdn-assets/highlight.min.js', dest: 'lib' },

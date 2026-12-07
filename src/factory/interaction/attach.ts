@@ -26,6 +26,9 @@ export interface PointChart {
 
 	/** The rows are the slices of a donut or pie, found by their angle round the middle. */
 	slices: boolean;
+
+	/** The rows of the type itself, such as the markers of a scatter chart. */
+	own?: () => { rowAt: (scene: Scene, x: number, y: number) => number | null; areas: (scene: Scene) => Map<number, Area> } | undefined;
 }
 
 /** What shows the values of a row: a tooltip or a crosshair. */
@@ -63,7 +66,8 @@ export const attachPointing = (chart: PointChart, view: View): Pointing => {
 	let known: { scene: Scene; areas: Map<number, Area> } | null = null;
 
 	const areasOf = (scene: Scene): Map<number, Area> => {
-		if (known?.scene !== scene) known = { scene, areas: chart.slices ? sliceAreas(scene) : rowAreas(scene, chart.rows) };
+		const own = chart.own?.();
+		if (known?.scene !== scene) known = { scene, areas: own ? own.areas(scene) : chart.slices ? sliceAreas(scene) : rowAreas(scene, chart.rows) };
 		return known.areas;
 	};
 
@@ -102,7 +106,8 @@ export const attachPointing = (chart: PointChart, view: View): Pointing => {
 		const kept = plot.hasAttribute("data-dragging");
 		const within = (value: number, low: number, high: number) => (kept ? Math.min(Math.max(value, low), high) : value);
 		const [atX, atY] = [within(x, plotArea.left, plotArea.right), within(y, plotArea.top, plotArea.bottom)];
-		const row = chart.slices ? sliceAt(scene, atX, atY) : rowAt(areasOf(scene), scene, atX, atY, chart.across());
+		const own = chart.own?.();
+		const row = own ? own.rowAt(scene, atX, atY) : chart.slices ? sliceAt(scene, atX, atY) : rowAt(areasOf(scene), scene, atX, atY, chart.across());
 		pointed = row === null ? null : [row, y];
 		if (row !== null && !chart.moving()) return [row, y];
 		close();

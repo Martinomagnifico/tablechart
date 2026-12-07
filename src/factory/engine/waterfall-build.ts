@@ -5,7 +5,7 @@ import type { Mark, Scene, Timing } from "../scene";
 import { type Settings, staggeredTime } from "../timing";
 import { cutInBuild } from "./cut-build";
 
-// The stagger of a waterfall is this many times that of other charts.
+// The stagger of a waterfall is this many times that of other charts, if `--tablechart-animation-waterfall-factor` is not set.
 const FACTOR = 2.4;
 
 // In a sweep, a column takes this share of the element time.
@@ -24,7 +24,7 @@ const partsOf = (rows: number, settings: Settings, sweep: boolean): { start: (ro
 	}
 
 	// Under the maximum, the columns get shorter with the stagger, so each still starts as the one before it is nearly done.
-	const ratio = settings.ratio * FACTOR;
+	const ratio = settings.ratio * (settings.waterfall ?? FACTOR);
 	const { duration, stagger } = staggeredTime({ ...settings, ratio }, rows);
 	const column = rows > 1 ? Math.min(duration, stagger / ratio) : duration;
 	const total = column + stagger * Math.max(rows - 1, 0);

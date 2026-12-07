@@ -42,6 +42,13 @@ export const textSize = (layer: Element, className: string): number => Number.pa
 /** The height of a line of text of `className`. */
 export const textHeight = (layer: Element, className: string): number => textSize(layer, className) * 1.25;
 
+/** The `stroke-dasharray` of a line of `className` in pixels; empty if it is solid. */
+export const dashOf = (layer: Element, className: string): number[] => {
+	const dash = getComputedStyle(probeOf(layer, className)).strokeDasharray;
+	if (!dash || dash === "none") return [];
+	return dash.split(/[\s,]+/).map(Number.parseFloat).filter(Number.isFinite);
+};
+
 // The radius of the inside of a "0" per font, as a share of the font size.
 const counters = new Map<string, number>();
 

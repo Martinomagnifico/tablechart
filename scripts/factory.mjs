@@ -19,7 +19,23 @@ await build({
 	},
 });
 
-for (const file of ["tablechart-factory.js", "tablechart-factory.css"]) {
+// The additional types in a script of their own, after the one of the factory.
+await build({
+	configFile: false,
+	logLevel: "warn",
+	build: {
+		lib: { entry: resolve(root, "src/factory/additional-types.iife.ts"), name: "TablechartFactoryTypes", formats: ["iife"], fileName: () => "tablechart-factory-additional-types.js" },
+		// The helpers of the factory come from `TablechartFactory.kit`, so this script has no copy of them.
+		rollupOptions: { external: (id) => /[/\\]factory[/\\]kit(\.ts)?$/.test(id), output: { globals: (id) => (/[/\\]kit(\.ts)?$/.test(id) ? "TablechartFactory.kit" : id) } },
+		outDir: resolve(root, "dist"),
+		emptyOutDir: false,
+		minify: "terser",
+		terserOptions: { compress: { passes: 3 } },
+		target: "es2020",
+	},
+});
+
+for (const file of ["tablechart-factory.js", "tablechart-factory.css", "tablechart-factory-additional-types.js"]) {
 	const code = readFileSync(resolve(root, "dist", file));
 	console.log(`${file}: ${(code.length / 1000).toFixed(1)} kB, ${(gzipSync(code).length / 1000).toFixed(1)} kB gzipped`);
 }

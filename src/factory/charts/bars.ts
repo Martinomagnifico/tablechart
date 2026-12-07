@@ -40,7 +40,7 @@ export const barScene = (table: Data, ask: Ask, layer: Element, across: boolean)
 	const on = data.series.flatMap((_one, series) => (ask.off.has(series) || ask.lines?.has(series) ? [] : [series]));
 	const css = ask.css ?? PLAIN_CSS;
 	// With colours by group, a row has one bar; a stack has gaps in the colour behind the chart.
-	const group = groupOf(band, data.grouped ? 1 : on.length, ask.stacked, css.barMax);
+	const group = groupOf(band, data.grouped ? 1 : on.length, ask.stacked, css.barMax, ask.barFill);
 	const thickness = group.size;
 	const stackGap = ask.stacked ? css.stackGap : 0;
 
@@ -116,7 +116,7 @@ export const barScene = (table: Data, ask: Ask, layer: Element, across: boolean)
 
 			// Before the build, or the step of its row, no edge shows, also not the end line of a flat stack; it comes as its part grows.
 			const waits = ask.empty || rowWaits(ask, data.series.length, row);
-			parts.push({ ...partOf(box, series, row, snapValue(at(from)), snapValue(at(to)), across, waits || gone ? 0 : 1), floats: data.waterfall && from !== floor });
+			parts.push({ ...partOf(box, series, row, snapValue(at(from)), snapValue(at(to)), across, waits || gone ? 0 : 1), floats: (data.waterfall || !!data.stack) && from !== floor });
 			cells.push({ series, row, value, from, to, at, box, middle: place + size / 2, size });
 		})
 	);
@@ -161,7 +161,7 @@ export const barScene = (table: Data, ask: Ask, layer: Element, across: boolean)
 	// A number of a line over the columns takes its other side only inside one column or clear of them.
 	const columns = boxes.flatMap((box) => (box.opacity > 0 && box.height > 0 ? [{ ...box, series: box.source?.series ?? 0, row: box.row }] : []));
 	const size = (text: Text): [number, number] => [textWidth(text.text, layer, text.class), height];
-	const lineTexts = lined ? placesOverColumns(lines.texts, columns, groupOf(band, data.series.length - (ask.lines?.size ?? 0), ask.stacked, css.barMax).size, size) : lines.texts;
+	const lineTexts = lined ? placesOverColumns(lines.texts, columns, groupOf(band, data.series.length - (ask.lines?.size ?? 0), ask.stacked, css.barMax, ask.barFill).size, size) : lines.texts;
 
 	const marks: Mark[] = [...axes.under, ...rowMarks, ...boxes, ...edges, ...over, ...lines.halos, ...lines.lines, ...texts, ...lineTexts, ...axes.texts, ...names];
 	const scene = sceneIn(frame, marks, { widthOf, line: height * fit, inOrder: clear === null, overColumns: lined, lines: lines.paths, whole: ask.whole });

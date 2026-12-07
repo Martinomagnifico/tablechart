@@ -69,8 +69,9 @@ const lineOf = (name: string, value: string, title = false, key?: TipKey): HTMLE
 /** The elements of a tooltip. With one value and no series name, the name of the row and its value share a line. */
 export const tipNodes = ({ title, lines, note }: TipRow): Node[] => {
 	const single = lines.length === 1 && !lines[0].name;
-	const head = lineOf(title, single ? lines[0].value : "", true);
+	// Without a title, such as names with the keys of their groups.
+	const head = title ? [lineOf(title, single ? lines[0].value : "", true)] : [];
 	const rest = single ? [] : lines.map((line) => lineOf(line.name, line.value, false, line.key));
 	const noted = note ? [Object.assign(document.createElement("div"), { className: `${TIP_CLASS}-note`, textContent: note })] : [];
-	return [head, ...rest, ...noted];
+	return [...head, ...rest, ...noted];
 };

@@ -1,9 +1,10 @@
 // The size of the plot, the room for the names and the numbers of the axis, and the value scale, in pixels.
 import type { Ask, Data } from "./data";
 import type { Needs } from "./group/members";
+import { SINGLE } from "./charts/group";
 import { reachOf } from "./data";
 import { written } from "./format";
-import { clearScale, clearTicks, niceScale, setScale } from "./scale";
+import { clearScale, clearTicks, niceScale, setScale, steadyScale } from "./scale";
 import { askOf, type BothScales, bothScales, numberedFor, onRight, seriesOn, valuesOf } from "./sides";
 import type { Scale } from "../js/scale/axis";
 import { decimalsIn } from "../js/shared/format";
@@ -103,11 +104,15 @@ export const TICK_GAP = 8;
 const STEP_UP = 3 / 1.3;
 const STEP_ACROSS = 9 / 1.3;
 
-/** How the numbers of the axis are written: as its first series writes its numbers, with the decimals the steps need. */
-const tickTextOf = (data: Data, ticks: number[], first = 0): ((value: number) => string) => {
+/**
+ * How the numbers of the axis are written: as its first series writes its numbers, with the decimals the steps need. A scale that
+ * floats, as for prices, has the decimals of the table too, as published.
+ */
+const tickTextOf = (data: Data, ticks: number[], first = 0, floats = false): ((value: number) => string) => {
 	const format = data.formats[first] ?? { prefix: "", suffix: "", decimals: 0 };
-	const decimals = ticks.reduce((most, value) => Math.max(most, decimalsIn(String(value))), 0);
-	return (value) => written(value, format, decimals);
+	const inTable = floats ? data.formats.reduce((most, one) => Math.max(most, one.decimals), 0) : 0;
+	const decimals = ticks.reduce((most, value) => Math.max(most, decimalsIn(String(value))), inTable);
+	return (value) => written(data.stack ? Math.abs(value) : value, format, decimals);
 };
 
 /** The room for the numbers of an axis: the widest one that is shown, and the gap to the axis. */
@@ -171,9 +176,9 @@ const reachNeeds = (data: Data, ask: Ask): Pick<Needs, "low" | "high"> => {
 /** Columns and lines: the values go up, with room above for a number, under the plot for the names, and beside it for the axis. */
 export const upright = (data: Data, ask: Ask, layer: Element): Frame => {
 	const line = lineHeight(layer);
-	const [own, shaped] = plotHeightOf(ask.css ?? PLAIN_CSS, ask.width);
+	const [own, shaped] = plotHeightOf(ask.css ?? PLAIN_CSS, ask.width, ask.aspect);
 	const plot = Math.max(own, ask.agreed?.plot ?? 0);
-	const height = plot + NAMES_GAP + textHeight(layer, "tablechart-name");
+	const height = plot + (ask.css?.nameGap ?? NAMES_GAP) + textHeight(layer, "tablechart-name");
 
 	// With series on the right, the numbers are on both sides; with the series of one side all off, on the side that is on.
 	const twoSided = (ask.right?.size ?? 0) > 0;
@@ -184,7 +189,7 @@ export const upright = (data: Data, ask: Ask, layer: Element): Frame => {
 	// Below zero, a column has its number under it, inside the plot. With two axes, their titles go above the plot.
 	const under = !ask.floats && reachOf(data, ask)[0] < 0 ? textHeight(layer, "tablechart-value") + 4 : 0;
 	const titles = both ? textHeight(layer, "tablechart-axis-title") + 4 : 0;
-	const needs: Needs = { ...reachNeeds(data, ask), plot: own, above: Math.max(line * 1.4, ask.headroom ?? 0) + titles + (ask.outerRoom ?? 0) + (ask.noteRoom ?? 0), below: FLOOR + under + (ask.footroom ?? 0) };
+	const needs: Needs = { ...reachNeeds(data, ask), plot: own, above: (ask.unnumbered ? line / 2 : Math.max(line * 1.4, ask.headroom ?? 0)) + titles + (ask.outerRoom ?? 0) + (ask.noteRoom ?? 0), below: FLOOR + under + (ask.footroom ?? 0) };
 	const below = Math.max(needs.below, ask.agreed?.below ?? 0);
 	const [start, end] = [plot - below, Math.max(needs.above, ask.agreed?.above ?? 0)];
 
@@ -193,7 +198,7 @@ export const upright = (data: Data, ask: Ask, layer: Element): Frame => {
 	const scale = sides?.left ?? oneScale(data, twoSided ? { ...askOf(data, ask, axis === "right"), scale: axis === "right" ? undefined : ask.scale } : ask, !!axis, height, start - end, line);
 	const cut = sides || scale.min !== 0 ? null : cutOf(ask, scale.max, ...reachOf(data, ask));
 	const ticks = (sides?.leftTicks ?? scale.ticks).filter((value) => outsideCut(cut, value));
-	const tickText = tickTextOf(data, ticks, twoSided ? ((axis === "right" ? rightOn : leftOn)[0] ?? 0) : 0);
+	const tickText = tickTextOf(data, ticks, twoSided ? ((axis === "right" ? rightOn : leftOn)[0] ?? 0) : 0, ask.floats);
 	const numbered = both ? numberedFor(valuesOf(data, leftOn)) : () => true;
 	const second = sides && secondOf(data, ask, sides, start, end, layer);
 
@@ -219,7 +224,7 @@ const SIDEWAYS_ASPECT = 0.5;
 const rowHeightOf = (data: Data, ask: Ask, layer: Element, tallest: number): number => {
 	const bar = textHeight(layer, "tablechart-value") * 1.1;
 	const count = data.grouped ? 1 : data.series.length;
-	const band = count > 1 && !ask.stacked ? (bar * (count + 0.15 * (count - 1))) / 0.7 : ask.stacked ? bar / 0.58 : bar;
+	const band = count > 1 && !ask.stacked ? (bar * (count + 0.15 * (count - 1))) / 0.7 : ask.stacked ? bar / (ask.barFill ?? SINGLE) : bar;
 	return Math.max(band, textHeight(layer, "tablechart-name") * 1.2, tallest * 1.1);
 };
 
@@ -233,7 +238,9 @@ export const sideways = (data: Data, ask: Ask, layer: Element, gutter: number, t
 	const format = data.formats[0] ?? { prefix: "", suffix: "", decimals: 0 };
 	const roomAfter = textWidth(written(high, format), layer, "tablechart-value") + line;
 	const end = ask.width - roomAfter - (ask.outerRoom ?? 0);
-	const nice = niceScale(low, high, ask.width, line * STEP_ACROSS);
+	const free = niceScale(low, high, ask.width, line * STEP_ACROSS);
+	// A scale of its own is the same on both sides, so its ends hardly change when a series goes off.
+	const nice = data.stack ? steadyScale(free, ask.width, line * STEP_ACROSS) : free;
 	const tickText = tickTextOf(data, ask.scale && ask.scale.length > 2 ? ask.scale : nice.ticks);
 	const sizeOf = (value: number) => textWidth(tickText(value), layer, "tablechart-tick") + TICK_GAP;
 
@@ -247,7 +254,8 @@ export const sideways = (data: Data, ask: Ask, layer: Element, gutter: number, t
 		ask.axis || ask.grid ? clearScale(low, high, nice, end - start, sizeOf) : bareScale(low, high, 1);
 
 	// Below zero, a bar has its number before its end, apart from the bar and the names; the plot starts later only as far as that needs.
-	const needed = low < 0 ? textWidth(written(low, format), layer, "tablechart-value") + 2 * BAR_VALUE_GAP : 0;
+	// A stack of its own, as on a diverging chart, has its total after its end.
+	const needed = low < 0 && !data.stack ? textWidth(written(low, format), layer, "tablechart-value") + 2 * BAR_VALUE_GAP : 0;
 	const share = (scale: Scale) => (low - scale.min) / (scale.max - scale.min);
 	const startFor = (scale: Scale) => Math.max(gutter, (needed + gutter - share(scale) * end) / (1 - share(scale)));
 	const start = startFor(scaleFor(gutter));

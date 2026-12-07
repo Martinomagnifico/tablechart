@@ -24,23 +24,26 @@ export interface LegendAsk {
 }
 
 /** The point of a sample, as large as on the chart, in the middle of the 36 by 12 sample. */
-const pointOf = (marker: Marker): string => {
+const pointOf = (marker: Marker, radius = 3): string => {
 	const kind = `class="tablechart-sample-point"${marker.open ? " data-open" : ""}`;
-	const corner = 3 * 1.2;
+	const [corner, half, tip] = [radius * 1.2, radius * 0.88, radius * 1.3];
 	if (marker.shape === "none") return "";
-	if (marker.shape === "square") return `<rect ${kind} x="15.36" y="3.36" width="5.28" height="5.28"/>`;
+	if (marker.shape === "square") return `<rect ${kind} x="${18 - half}" y="${6 - half}" width="${2 * half}" height="${2 * half}"/>`;
 	if (marker.shape === "diamond") return `<path ${kind} d="M18,${6 - corner}L${18 + corner},6L18,${6 + corner}L${18 - corner},6Z"/>`;
-	return `<circle ${kind} cx="18" cy="6" r="3"/>`;
+	if (marker.shape === "triangle") return `<path ${kind} d="M18,${6 - tip * 0.75}L${18 + tip * 0.87},${6 + tip * 0.75}L${18 - tip * 0.87},${6 + tip * 0.75}Z"/>`;
+	return `<circle ${kind} cx="18" cy="6" r="${radius}"/>`;
 };
 
-/** A line with its point, the point filled or open, as on the chart. */
+/** A line with its point, the point filled or open, as on the chart; with `line: "none"`, the point alone, as on a scatter chart. */
 export const lineSample = (marker: Marker & { line?: string | null }): SVGSVGElement => {
 	const svg = document.createElementNS(SVG, "svg");
+	const alone = marker.line === "none";
 	svg.setAttribute("class", "tablechart-sample");
-	svg.setAttribute("viewBox", "0 0 36 12");
+	svg.setAttribute("viewBox", alone ? "12 0 12 12" : "0 0 36 12");
 	svg.setAttribute("aria-hidden", "true");
+	svg.toggleAttribute("data-alone", alone);
 	const dashes = marker.line && SAMPLE_DASHES[marker.line] ? ` stroke-dasharray="${SAMPLE_DASHES[marker.line]}"${marker.line === "dash-dot" ? ' stroke-dashoffset="2"' : ""}` : "";
-	svg.innerHTML = `<path class="tablechart-sample-line" d="M0 6H36"${dashes}/>${pointOf(marker)}`;
+	svg.innerHTML = alone ? pointOf(marker, 4.2) : `<path class="tablechart-sample-line" d="M0 6H36"${dashes}/>${pointOf(marker)}`;
 	return svg;
 };
 
@@ -90,7 +93,7 @@ export const renameLegend = (legend: HTMLElement, names: string[]): void => {
 /** Shows which series are off, and which one is the last that is on. */
 export const markLegend = (legend: HTMLElement, off: ReadonlySet<number>): void => {
 	const items = Array.from(legend.children);
-	const last = items.length - off.size === 1;
+	const last = items.filter((item) => item instanceof HTMLButtonElement).length - off.size === 1;
 
 	items.forEach((item, series) => {
 		if (!(item instanceof HTMLButtonElement)) return;

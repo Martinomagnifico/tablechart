@@ -1,7 +1,10 @@
 // The chart types of the factory: each turns the data into a scene. Columns, bars, lines and areas are added as a user's type would be.
 import type { Ask, Data } from "../data";
 import type { Scene } from "../scene";
-import type { TipLine } from "../interaction/tip-content";
+import type { TipKey, TipLine, TipRow } from "../interaction/tip-content";
+import type { Area } from "../interaction/rows";
+import type { CrossAsk } from "../interaction/crosshair";
+import type { Sample } from "../legend";
 
 export interface FactoryType {
 	/** The scene of one state of the chart; `layer` is where text is measured. */
@@ -27,6 +30,39 @@ export interface FactoryType {
 
 	/** Each row is a rising step, a falling step or a total, each kind with its colour and pattern, as on a waterfall; no legend. */
 	kinds?: boolean;
+
+	/** Always stacked, as a diverging chart. */
+	stacked?: boolean;
+
+	/** The scale fits the values without zero, the numbers along the value axis are on unless turned off, and there is no legend, as on a candlestick. */
+	floats?: boolean;
+	axis?: boolean;
+	legend?: false;
+
+	/** The least width of a row in pixels: rows that do not fit are cropped from the start, with a line under the chart. */
+	minBand?: number;
+
+	/** Its own reading of the table, after the plain one, such as the place and size of each row of a scatter chart. */
+	read?: (figure: HTMLElement, data: Data) => Data;
+
+	/** The sample of a series in the legend and the tooltip, if not a square or a line, such as a marker alone. */
+	sample?: (series: number) => Sample;
+
+	/** An entry at the end of the legend that is no series, such as the size of a bubble; with it, a chart of one series gets a legend too. */
+	legendMore?: (data: Data) => HTMLElement | null;
+
+	/** Its own rows for a tooltip, such as the markers of a scatter chart: the row at a place, the box of each row, and what shows. */
+	pointing?: {
+		rowAt: (scene: Scene, x: number, y: number) => number | null;
+		areas: (scene: Scene) => Map<number, Area>;
+		tip: (data: Data, row: number, ask: { off: ReadonlySet<number>; title: (row: number) => string; keyOf: (series: number) => TipKey | undefined }) => TipRow | null;
+
+		/** Whether the scene leaves something out that the tooltip shows, such as a name without room. */
+		leavesOut: (scene: Scene) => boolean;
+	};
+
+	/** Its own crosshair (`data-chart-tooltip="crosshair"`): the scene with the crosshair of a row, as on a candlestick. */
+	crosshair?: (scene: Scene, ask: CrossAsk) => Scene;
 
 	/** The lines of the tooltip of a row, from those it would have: a value per series that shows, and the total of a stack. */
 	tooltip?: (data: Data, row: number, lines: TipLine[]) => TipLine[];
