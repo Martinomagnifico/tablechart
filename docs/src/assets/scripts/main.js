@@ -21,10 +21,20 @@ document.querySelectorAll('.width-toggle').forEach((group) => {
 	});
 });
 
-// The buttons of the example of a chart that fits in a tile: the height of the tile.
+// The buttons of the example of a chart that fits in a tile: the height of the tile, and the size of the figure in its corner.
 document.querySelectorAll('.tile-toggle').forEach((group) => {
 	const tile = group.closest('.card')?.querySelector('.tile');
 	if (!tile) return;
+	const figure = tile.querySelector('figure');
+	if (figure) {
+		const size = document.createElement('span');
+		size.className = 'figure-size';
+		size.setAttribute('aria-hidden', 'true');
+		figure.append(size);
+		new ResizeObserver(() => {
+			size.textContent = `Figure: ${figure.offsetWidth} × ${figure.offsetHeight} px`;
+		}).observe(figure);
+	}
 	group.querySelectorAll('button').forEach((button) => {
 		button.addEventListener('click', () => {
 			group.querySelectorAll('button').forEach((other) => other.setAttribute('aria-pressed', String(other === button)));

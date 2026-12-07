@@ -611,7 +611,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): Ta
 			scale = now;
 			if (!stillBuilding()) go(sceneOf(waiting));
 		},
-	}, config.threshold);
+	}, config.threshold, config.watch);
 	rest = watching.rest;
 	if (figure.classList.contains(BUILT_CLASS) && !config.replay) rest();
 
@@ -706,6 +706,23 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): Ta
 			wait(true);
 			go(sceneOf(true));
 			watching.again();
+		},
+		show: (now = false) => {
+			if (!waiting) return;
+			wait(false);
+			measureSurface(figure);
+			recolour();
+			if (!now) return rebuild();
+			const scene = sceneOf(false, true);
+			checkText(scene);
+			fitAround(figure);
+			go(scene);
+		},
+		hide: (now = false) => {
+			if (waiting || atOnce()) return;
+			wait(true);
+			const target = sceneOf(true);
+			go(target, null, now ? null : timing(target));
 		},
 		destroy: () => {
 			watching.stop();

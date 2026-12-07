@@ -1,5 +1,5 @@
-// `data-chart-fit` on an element with a height: its charts keep their natural height as long as they fit, and get lower just enough
-// if it would overflow, as in the published library. After a build, a resize, and when the fonts have loaded.
+// `data-chart-fit` on a figure with a height from CSS: the chart fits in it after a build, a resize, and when the fonts have loaded.
+// As a photo with `object-fit`: `fit` makes the chart smaller with its shape, in the middle; `fill` gives it the height of the figure.
 import { LIBRARY_NAME } from "../js/config";
 import { ceilingOf, setCeiling } from "../js/shared/ceiling";
 import { debug } from "../js/shared/debug";
@@ -18,141 +18,148 @@ export interface Fitting {
 
 const charts = new WeakMap<HTMLElement, Fitting>();
 
-// `data-chart-fit="fill"`: the height of the plot of each chart, so its box is filled, whatever its aspect or its minimum.
+// `data-chart-fit="fill"`: the height of the plot of each chart, so its figure is filled, whatever its aspect or its minimum.
 const fills = new WeakMap<HTMLElement, number>();
 
-/** The height that fills its box, for a chart in a box with `data-chart-fit="fill"`. */
+// `data-chart-fit`: the width of the chart inside its figure, when it is smaller than the figure.
+const widths = new WeakMap<HTMLElement, number>();
+
+// The size of a figure its chart could not fit in, so it does not try again until the figure gets another size.
+const tooSmall = new WeakMap<HTMLElement, string>();
+
+/** The height that fills its figure, for a chart with `data-chart-fit="fill"`. */
 export const fillOf = (figure: Element | null): number | undefined => (figure instanceof HTMLElement ? fills.get(figure) : undefined);
 
-// A plot is never lower than this, in pixels, also in a box that is too small.
+// A plot is never lower than this, in pixels, also in a figure that is too small.
 const LEAST = 20;
 
-// Each try lowers the charts by what is still too much; text that wraps can need a second one.
+// Each try scales the chart by what is still too much; text that wraps can need another one.
 const TRIES = 4;
-
-// Within a few pixels is the same row of the box.
-const SAME_ROW = 4;
 
 export const fitWith = (figure: HTMLElement, fitting: Fitting): void => {
 	charts.set(figure, fitting);
 };
 
-/** A chart with one height at every width keeps it. */
-const fixed = (figure: HTMLElement): boolean => !!cssVar(figure, "--tablechart-height");
+// ---------------------------------------------------------------------------------------------------------------------------------
 
-const plotOf = (figure: HTMLElement): HTMLElement | undefined => charts.get(figure)?.plot;
-
-/** The figures by row of the box: charts next to each other share a row, charts above each other each have one. */
-const rowsOf = (figures: HTMLElement[]): HTMLElement[][] => {
-	const placed = figures.map((figure) => ({ figure, top: plotOf(figure)?.getBoundingClientRect().top ?? 0 })).sort((first, second) => first.top - second.top);
-	const rows: HTMLElement[][] = [];
-	let rowTop = Number.NEGATIVE_INFINITY;
-
-	for (const { figure, top } of placed) {
-		if (top - rowTop >= SAME_ROW) {
-			rows.push([]);
-			rowTop = top;
-		}
-		rows[rows.length - 1].push(figure);
-	}
-
-	return rows;
-};
-
-/** How far the content of a box runs past its padding. */
-const overflowOf = (box: HTMLElement): number => {
-	const style = getComputedStyle(box);
-	const rect = box.getBoundingClientRect();
-	const scale = box.offsetHeight ? rect.height / box.offsetHeight : 1;
+/** How far the content of a figure runs past its padding: more than 0 overflows, less than 0 is room left. */
+const overflowOf = (figure: HTMLElement): number => {
+	const style = getComputedStyle(figure);
+	const rect = figure.getBoundingClientRect();
+	const scale = figure.offsetHeight ? rect.height / figure.offsetHeight : 1;
 	const inner = rect.bottom - (Number.parseFloat(style.borderBottomWidth) + Number.parseFloat(style.paddingBottom)) * scale;
-	const children = Array.from(box.children).filter(inFlow);
+	const children = Array.from(figure.children).filter(inFlow);
 	if (!children.length) return 0;
 	return (Math.max(...children.map((child) => bottomOf(child, scale))) - inner) / scale;
 };
 
-/** The charts in a box that fills them: higher or lower, until the box is full without overflowing. */
-const fillIn = (box: HTMLElement, figures: HTMLElement[], again: (figure: HTMLElement) => void): void => {
-	const rows = rowsOf(figures);
-
-	for (let tries = 0; tries < TRIES; tries++) {
-		const over = overflowOf(box);
-		if (Math.abs(over) <= 1) return;
-
-		for (const row of rows) {
-			const tallest = Math.max(...row.map((figure) => fills.get(figure) ?? charts.get(figure)?.plotHeight() ?? 0));
-
-			for (const figure of row) {
-				fills.set(figure, Math.max(LEAST, tallest - over / rows.length));
-				again(figure);
-			}
-		}
-	}
+/** The width inside the padding of the figure, which a chart that is not smaller has. */
+const innerWidth = (figure: HTMLElement): number => {
+	const style = getComputedStyle(figure);
+	return figure.clientWidth - Number.parseFloat(style.paddingLeft) - Number.parseFloat(style.paddingRight);
 };
 
-/** Lowers the charts in `box` just enough for it not to overflow, and gives a chart its natural height back if there is room. */
-const fitIn = (box: HTMLElement): void => {
-	const all = [box, ...Array.from(box.querySelectorAll<HTMLElement>("figure"))];
-	const figures = all.filter((figure) => charts.has(figure) && (plotOf(figure)?.clientWidth ?? 0) > 0 && !fixed(figure));
-	if (!figures.length) return;
-	const again = (figure: HTMLElement) => charts.get(figure)?.again();
-	if (box.getAttribute("data-chart-fit") === "fill") return fillIn(box, figures, again);
+// ---------------------------------------------------------------------------------------------------------------------------------
 
-	// From the natural height, so a box that got more room gives it back.
-	for (const figure of figures) {
-		if (ceilingOf(figure) === undefined) continue;
+/**
+ * Scales a chart from the size it has now, with its shape: the plot gets `scale` of its height, and the chart as much less wide.
+ * At a scale that reaches the width of the figure, or with null, it has its natural size again.
+ */
+const scaleTo = (figure: HTMLElement, fitting: Fitting, scale: number | null): void => {
+	const full = innerWidth(figure);
+	const width = (widths.get(figure) ?? full) - fitting.plot.clientWidth * (1 - (scale ?? 1));
+
+	if (scale === null || width >= full - 1) {
+		if (!widths.has(figure) && ceilingOf(figure) === undefined) return;
+		widths.delete(figure);
+		figure.removeAttribute("data-fitted");
+		figure.style.removeProperty("--_fit-width");
 		setCeiling(figure, null);
-		again(figure);
+	} else {
+		widths.set(figure, width);
+		figure.setAttribute("data-fitted", "");
+		figure.style.setProperty("--_fit-width", `${width}px`);
+		// Also under the least height of the chart, so it keeps its shape.
+		setCeiling(figure, Math.max(LEAST, fitting.plotHeight() * scale));
 	}
 
-	const rows = rowsOf(figures);
+	fitting.again();
+};
+
+/** `fill`: the plot higher or lower, until the figure is full without overflowing. */
+const fill = (figure: HTMLElement, fitting: Fitting): void => {
+	for (let tries = 0; tries < TRIES; tries++) {
+		const over = overflowOf(figure);
+		if (Math.abs(over) <= 1) return;
+		fills.set(figure, Math.max(LEAST, (fills.get(figure) ?? fitting.plotHeight()) - over));
+		fitting.again();
+	}
+};
+
+/** `fit`: the chart smaller with its shape, just enough not to overflow; with room, back to its natural size. */
+const fit = (figure: HTMLElement, fitting: Fitting): void => {
+	const size = `${figure.clientWidth}x${figure.clientHeight}`;
+	if (tooSmall.get(figure) === size) return;
+	tooSmall.delete(figure);
 
 	for (let tries = 0; tries < TRIES; tries++) {
-		const over = overflowOf(box);
-		if (over <= 1) return;
-		const before = figures.map((figure) => plotOf(figure)?.offsetHeight ?? 0);
+		const over = overflowOf(figure);
+		if (over <= 1 && (over >= -1 || !widths.has(figure))) break;
+		const height = fitting.plotHeight();
+		if (!height) return;
+		const before = fitting.plot.offsetHeight;
+		scaleTo(figure, fitting, Math.max(LEAST, height - over) / height);
 
-		// Charts next to each other get one ceiling; charts above each other share what is too much.
-		for (const row of rows) {
-			const tallest = Math.max(...row.map((figure) => charts.get(figure)?.plotHeight() ?? 0));
-			const ceiling = Math.max(0, tallest - over / rows.length);
-
-			for (const figure of row) {
-				setCeiling(figure, ceiling);
-				again(figure);
-			}
+		// A chart that cannot get lower, such as a bar chart with many rows, keeps its width.
+		if (over > 1 && fitting.plot.offsetHeight === before) {
+			scaleTo(figure, fitting, null);
+			break;
 		}
-
-		// A chart that cannot get lower, such as a bar chart with many rows, stays as it is.
-		if (figures.every((figure, index) => (plotOf(figure)?.offsetHeight ?? 0) === before[index])) break;
 	}
 
-	const left = overflowOf(box);
-	if (debug.enabled && left > 1) console.warn(`[${LIBRARY_NAME}] The charts in this box cannot get low enough: ${Math.round(left)}px too high.`, box);
+	const left = overflowOf(figure);
+	if (left > 1) tooSmall.set(figure, size);
+	if (debug.enabled && left > 1) console.warn(`[${LIBRARY_NAME}] This chart cannot get small enough for its figure: ${Math.round(left)}px too high.`, figure);
 };
+
+/** Fits the chart in its figure, as `data-chart-fit` asks; a chart with one height at every width keeps it. */
+const fitIn = (figure: HTMLElement): void => {
+	const fitting = charts.get(figure);
+	if (!fitting || !fitting.plot.clientWidth || cssVar(figure, "--tablechart-height")) return;
+
+	if (figure.getAttribute("data-chart-fit") === "fill") {
+		scaleTo(figure, fitting, null);
+		return fill(figure, fitting);
+	}
+
+	fills.delete(figure);
+	fit(figure, fitting);
+};
+
+// ---------------------------------------------------------------------------------------------------------------------------------
 
 const queued = new Set<HTMLElement>();
 const watched = new WeakSet<HTMLElement>();
 const heights = new WeakMap<HTMLElement, number>();
-const boxes = new Set<HTMLElement>();
+const figures = new Set<HTMLElement>();
 
-/** Once a frame per box, so the charts rendered in the same frame fit as one. */
-const fitSoon = (box: HTMLElement): void => {
-	if (queued.has(box)) return;
-	queued.add(box);
+/** Once a frame per figure, after what else is rendered in that frame. */
+const fitSoon = (figure: HTMLElement): void => {
+	if (queued.has(figure)) return;
+	queued.add(figure);
 
 	requestAnimationFrame(() => {
-		queued.delete(box);
-		if (box.isConnected) fitIn(box);
+		queued.delete(figure);
+		if (figure.isConnected) fitIn(figure);
 	});
 };
 
 let resizer: ResizeObserver | null = null;
 let fontsWatched = false;
 
-/** After a chart is rendered: the box with `data-chart-fit` around it fits its charts, and keeps doing so when it gets another height. */
+/** After a chart is rendered: a figure with `data-chart-fit` fits its chart, and keeps doing so when it gets another height. */
 export const fitAround = (figure: HTMLElement): void => {
-	const box = figure.closest<HTMLElement>("[data-chart-fit]");
-	if (!box) return;
+	if (!figure.hasAttribute("data-chart-fit")) return;
 
 	resizer ??= new ResizeObserver((entries) => {
 		for (const { target, contentRect } of entries) {
@@ -162,17 +169,17 @@ export const fitAround = (figure: HTMLElement): void => {
 		}
 	});
 
-	if (!watched.has(box)) {
-		watched.add(box);
-		boxes.add(box);
-		resizer.observe(box);
+	if (!watched.has(figure)) {
+		watched.add(figure);
+		figures.add(figure);
+		resizer.observe(figure);
 	}
 
 	// Text in a web font can take another height than in the fallback that was measured.
 	if (!fontsWatched) {
 		fontsWatched = true;
-		void document.fonts?.ready.then(() => boxes.forEach((one) => one.isConnected && fitSoon(one)));
+		void document.fonts?.ready.then(() => figures.forEach((one) => one.isConnected && fitSoon(one)));
 	}
 
-	fitSoon(box);
+	fitSoon(figure);
 };

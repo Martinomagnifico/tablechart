@@ -145,6 +145,9 @@ export interface Config {
 	/** Build again each time a chart scrolls back into view, not only the first time. */
 	replay: boolean;
 
+	/** With `false`, a chart does not build in view; a script such as a presentation calls `show` and `hide`. */
+	watch: boolean;
+
 	/** The attribute for translation keys, for a translation script. `false` turns keys off. */
 	langattribute: string | false;
 
@@ -197,6 +200,7 @@ export const defaultConfig: Config = {
 	stephint: "step of the chart",
 	threshold: 0.5,
 	replay: false,
+	watch: true,
 	langattribute: "data-i18n",
 	transforms: {},
 	transform: null,

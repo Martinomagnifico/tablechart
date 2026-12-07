@@ -71,7 +71,9 @@ export const attachKeys = (chart: KeyChart, view: View): void => {
 		const scene = chart.scene();
 		if (!scene || chart.moving() || event.altKey || event.ctrlKey || event.metaKey) return;
 
+		// Escape counts as used only when a row was shown, so a presentation still gets the next one.
 		if (event.key === "Escape") {
+			if (current) event.preventDefault();
 			current = null;
 			return view.hide();
 		}

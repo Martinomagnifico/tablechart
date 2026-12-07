@@ -10,6 +10,9 @@ export interface Stepper {
 	readonly step: number;
 	readonly count: number;
 
+	/** The `data-fragment-index` of each step, or null for a step without one. */
+	readonly indexes: (string | null)[];
+
 	/** Per cell, whether it still waits; none while printing, where every step is shown. */
 	waiting: () => ((series: number, row: number) => boolean) | undefined;
 
@@ -72,6 +75,7 @@ export const stepperOf = (figure: HTMLElement, config: Config, legend: HTMLEleme
 			return step;
 		},
 		count: plan.count,
+		indexes: plan.indexes,
 		waiting: () => {
 			const waits = waitingAt(plan, step);
 			return printed ? undefined : (series, row) => waits(...cellOf(series, row));

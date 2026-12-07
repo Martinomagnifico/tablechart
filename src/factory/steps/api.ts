@@ -6,6 +6,8 @@ export interface ChartCalls {
 	refresh: () => void;
 	replay: () => void;
 	reset: () => void;
+	show: (now?: boolean) => void;
+	hide: (now?: boolean) => void;
 	destroy: () => void;
 }
 
@@ -15,6 +17,8 @@ export const chartOf = (figure: HTMLElement, stepper: Stepper | null, calls: Cha
 		refresh: calls.refresh,
 		replay: calls.replay,
 		reset: calls.reset,
+		show: calls.show,
+		hide: calls.hide,
 		next: () => stepper?.to(stepper.step + 1),
 		previous: () => stepper?.to(stepper.step - 1),
 		stepTo: (step) => stepper?.to(step),
@@ -23,6 +27,9 @@ export const chartOf = (figure: HTMLElement, stepper: Stepper | null, calls: Cha
 		},
 		get steps() {
 			return stepper?.count ?? 0;
+		},
+		get stepIndexes() {
+			return stepper?.indexes ?? [];
 		},
 		destroy: () => {
 			calls.destroy();

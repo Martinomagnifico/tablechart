@@ -20,9 +20,9 @@ export interface Watch {
 	stop: () => void;
 }
 
-export const watch = (figure: HTMLElement, plot: HTMLElement, on: Watchers, threshold: number): Watch => {
+export const watch = (figure: HTMLElement, plot: HTMLElement, on: Watchers, threshold: number, view = true): Watch => {
 	// It builds with `threshold` of it in view, and only a chart with nothing in view ends its move, not one that just got taller.
-	const view = new IntersectionObserver((entries) => {
+	const inView = new IntersectionObserver((entries) => {
 		const entry = entries[entries.length - 1];
 		if (!entry.isIntersecting) on.outOfView();
 		else if (entry.intersectionRatio >= threshold) on.inView();
@@ -44,7 +44,7 @@ export const watch = (figure: HTMLElement, plot: HTMLElement, on: Watchers, thre
 	// Once the page is laid out for paper, the plot has its width there, so the chart is rendered for that width.
 	const paper = matchMedia("print");
 	const onPaper = (event: MediaQueryListEvent) => event.matches && on.paper();
-	const observers = [view, middle];
+	const observers = view ? [inView, middle] : [];
 	for (const observer of observers) observer.observe(figure);
 	resizer.observe(plot);
 	window.addEventListener("resize", on.scaled);

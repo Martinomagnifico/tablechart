@@ -213,6 +213,8 @@ export const readData = (figure: HTMLElement, langattribute: string | false = fa
 export const levelsOf = (data: Data, ask: Ask, floor: number | ((series: number) => number) = 0): Level[][] => {
 	if (data.waterfall) return waterfallLevels(data, ask, typeof floor === "number" ? floor : floor(0));
 	if (data.stack) return data.stack.levels(data, ask);
+	// A stack goes up from zero with the values above it, and down with the values below it.
+	const above = data.names.map(() => 0);
 	const below = data.names.map(() => 0);
 
 	return data.values.map((row, series) =>
@@ -223,9 +225,10 @@ export const levelsOf = (data: Data, ask: Ask, floor: number | ((series: number)
 
 			if (!ask.stacked) return { from: base, to: rests || value === null ? base : value };
 
-			const from = below[index];
-			below[index] += rests ? 0 : (value ?? 0);
-			return { from, to: below[index] };
+			const side = (value ?? 0) < 0 ? below : above;
+			const from = side[index];
+			side[index] += rests ? 0 : (value ?? 0);
+			return { from, to: side[index] };
 		})
 	);
 };

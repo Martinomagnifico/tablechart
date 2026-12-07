@@ -11,6 +11,7 @@ const table = (rows) => `<table><thead><tr><th>Team</th><th>A</th><th>B</th><th>
 const mixed = table([["North", 20, 30, 10], ["South", 15, "", ""], ["East", 10, 10, 25]]);
 const tipped = table([["North", 20, 30, 10], ["South", 15, "", ""], ["East", 5, 10, 25]]);
 const shares = table([["North", 20, 30, 50], ["South", 40, 40, 20]]);
+const split = table([["North", 12, -4, 6], ["South", -5, 8, -3]]);
 const single = table([["North", 20, "", ""], ["South", "", 35, ""], ["East", "", "", 12]]);
 
 const charts = {
@@ -22,6 +23,7 @@ const charts = {
 	none: `<figure data-chart="column" data-chart-stack data-chart-values="none">${mixed}</figure>`,
 	single: `<figure data-chart="bar" data-chart-stack style="width: 600px">${single}</figure>`,
 	tip: `<figure data-chart="column" data-chart-stack data-chart-values="parts">${tipped}</figure>`,
+	split: `<figure data-chart="column" data-chart-stack>${split}</figure>`,
 };
 
 const body = Object.entries(charts)
@@ -47,6 +49,11 @@ const read = (figure) => ({
 	}, [...figure.querySelectorAll("tbody tr")].map(() => 0)),
 });
 
+// Per row of a stack with values on both sides of zero: the top and bottom of each part, in the order of the series.
+const edges = (id, row) => [...document.querySelectorAll(\`#\${id} .tablechart-bar[data-row="\${row}"]\`)]
+	.sort((first, second) => Number(first.dataset.series) - Number(second.dataset.series))
+	.map((bar) => { const box = bar.getBoundingClientRect(); return [Math.round(box.top), Math.round(box.bottom)]; });
+
 const done = Object.fromEntries([...document.querySelectorAll("figure")].map((figure) => [figure.id, read(figure)]));
 
 // A total the chart does not show is still in the tooltip.
@@ -57,6 +64,7 @@ const part = document.querySelector('#tip :is(.tablechart-piece, .tablechart-bar
 plot.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, pointerType: "mouse", clientX: part.left + part.width / 2, clientY: part.top + part.height / 2 }));
 await frames(5);
 done.tip = document.querySelector(".tablechart-tooltip:not([hidden])")?.textContent ?? "";
+done.split = [edges("split", 1), edges("split", 2)];
 window.done = done;
 `;
 
@@ -78,8 +86,15 @@ check(/60/.test(result.tip), `The tooltip has no total when the chart shows none
 check(!result.single.leftOut, "Stacks of one part count as leaving values out, so they get a tooltip they do not need.");
 check(result.none.totals === 0 && same(result.none.parts, [0, 0, 0]), `"none" still shows numbers: ${JSON.stringify(result.none)}.`);
 
+// A part above zero goes on the parts above zero, and a part below zero under the parts below zero.
+const near = (first, second) => Math.abs(first - second) <= 3;
+const [[north12, north4, north6], [south5, south8, south3]] = result.split;
+check(near(north12[1], north4[0]) && north4[1] > north12[1] && near(north6[1], north12[0]), `A part below zero does not hang from the baseline: ${JSON.stringify(result.split[0])}.`);
+check(near(south5[0], south8[1]) && near(south3[0], south5[1]) && south8[1] < south5[1], `A part above zero does not stand on the baseline: ${JSON.stringify(result.split[1])}.`);
+
 if (failures.length) {
 	for (const failure of failures) console.error(`✗ ${failure}`);
 	process.exit(1);
 }
 console.log("✓ A stacked chart shows the numbers that data-chart-values asks for, and by default no number twice and no totals that are all alike.");
+console.log("✓ In a stack, the parts above zero go up from the baseline and the parts below zero go down from it.");

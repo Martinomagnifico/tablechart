@@ -24,11 +24,20 @@ export interface TablechartChart {
 	/** Takes the chart back to its start, to build when it scrolls into view. */
 	reset(): void;
 
+	/** Builds the chart, or with `now` shows it whole at once. For a chart with `watch: false`, such as on a slide. */
+	show(now?: boolean): void;
+
+	/** Takes the chart back to its start, or with `now` at once. For a chart with `watch: false`. */
+	hide(now?: boolean): void;
+
 	/** How many steps are shown. */
 	readonly step: number;
 
 	/** How many steps the chart has; 0 for a chart that does not step. */
 	readonly steps: number;
+
+	/** The `data-fragment-index` of each step, or null, so a presentation can make a fragment for each. */
+	readonly stepIndexes: (string | null)[];
 }
 
 export interface TablechartInstance {

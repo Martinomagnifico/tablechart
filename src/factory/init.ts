@@ -56,7 +56,7 @@ export const initFactory = async (options: Partial<Config> = {}, root: ParentNod
 	const config = configOf(options);
 	starting += 1;
 	document.documentElement.removeAttribute(READY);
-	const found = Array.from(root.querySelectorAll<HTMLElement>(options.selector ?? SELECTOR)).filter((figure) => !figure.tablechart);
+	const found = Array.from(root.querySelectorAll<HTMLElement>(options.selector ?? SELECTOR)).filter((figure) => !figure.tablechart && figure.tagName !== "TH");
 	const charts = await make(found, config);
 	starting -= 1;
 

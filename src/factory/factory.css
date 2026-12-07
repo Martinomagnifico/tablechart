@@ -15,6 +15,13 @@ figure[data-chart] {
 	line-height: var(--tablechart-line-height, 1.25);
 }
 
+/* In a figure with `data-chart-fit` that is too low, the chart gets less wide, as a photo does, in the middle of the figure. The title
+   keeps the width of the figure, at its start. */
+figure[data-chart][data-fitted] > :not(table, .chart-summary, figcaption) {
+	max-width: var(--_fit-width);
+	margin-inline: auto;
+}
+
 :where(:where(figure)[data-chart] > figcaption) {
 	margin-bottom: var(--tablechart-caption-gap, 0.5em);
 	text-align: var(--tablechart-caption-align, left);

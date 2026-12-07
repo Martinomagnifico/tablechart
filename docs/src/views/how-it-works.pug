@@ -100,7 +100,7 @@ block content
 
 	+section("Size")
 
-		p A chart is as wide as its parent. Its height is the width times #[code data-chart-aspect], between #[code --tablechart-min-height] (#[code 200px] by default) and #[code --tablechart-max-height]. If #[code --tablechart-height] is a length, the chart has that height at every width. If an element around the chart has #[code data-chart-fit], the chart gets lower if it would not fit in that element. If the width changes, the chart is rendered again.
+		p A chart is as wide as its parent. Its height is the width times #[code data-chart-aspect], between #[code --tablechart-min-height] (#[code 200px] by default) and #[code --tablechart-max-height]. If #[code --tablechart-height] is a length, the chart has that height at every width. If the figure has #[code data-chart-fit] and a height from CSS, the chart gets smaller (with its shape) if it would not fit in the figure. If the width changes, the chart is rendered again.
 
 		p See #[a(href=url('/styling/size.html')) Size and layout].
 

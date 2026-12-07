@@ -528,6 +528,21 @@
 	margin: 0;
 }
 
+// The figure in the examples of fit and fill: its box, with its size in a corner.
+.tile figure[data-chart-fit] {
+	outline: 2px dashed var(--color-info);
+	outline-offset: 4px;
+	background: color-mix(in oklab, var(--color-info) 8%, transparent);
+}
+.figure-size {
+	position: absolute;
+	right: 0.4rem;
+	bottom: 0.25rem;
+	font-size: 0.75rem;
+	font-variant-numeric: tabular-nums;
+	color: var(--color-info);
+}
+
 // A chart next to its explanation: on a wide screen the chart stays as narrow as on a phone.
 .side-by-side {
 	display: grid;

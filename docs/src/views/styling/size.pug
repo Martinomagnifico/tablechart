@@ -14,7 +14,11 @@ block content
 
 	+section("Settings")
 
-		p A chart is as wide as its parent. The height follows from these settings. The heights are for the chart itself: the title, a legend at the top or under the chart, and the names under the chart come on top of them.
+		p A chart gets its size in two steps. First it gets its own size, from its width. Then, if the figure has #[code data-chart-fit] and a height from CSS, the chart can get another size, so it fits in the figure.
+
+		h3#the-chart The chart
+
+		p A chart is as wide as its parent. Its height comes from these settings. The heights are for the chart itself: the title, a legend at the top or under the chart, and the names under the chart come on top of them.
 
 		table
 			thead
@@ -29,26 +33,39 @@ block content
 					td #[code 0.38], #[code 0.5] for a bar chart, #[code 0.66] for a donut and a pie, #[code 0.62] for a scatter chart
 				tr
 					td: code --tablechart-min-height
-					td The least height, for a narrow chart, or #[code none] for no minimum
+					td The least height that the aspect gives, for a narrow chart, or #[code none] for no minimum
 					td: code 200px
 				tr
 					td: code --tablechart-max-height
-					td The most height, for a wide chart. Above it, the chart only gets wider
+					td The most height that the aspect gives, for a wide chart. Above it, the chart only gets wider
 					td: code none
 				tr
 					td: code --tablechart-height
 					td One height at every width. The aspect, the minimum and the maximum do not count
 					td: code none
-				tr
-					td: code data-chart-fit
-					td On an element with a height: its charts get lower if it would overflow, just enough to fit
-					td
 
 		p The lengths can be in #[code px], #[code em] or #[code rem]. If the bars of a bar chart need more room than the height gives, the chart gets that room. If the width changes, the chart is rendered again.
 
+		h3#a-figure-with-a-height A figure with a height
+
+		p A figure is as high as its content. If it gets a height from CSS (such as with #[code height], with #[code flex: 1] in a dashboard tile, or with #[code aspect-ratio]), #[code data-chart-fit] on the figure makes the chart fit in that height.
+
+		table
+			thead
+				tr
+					th Attribute
+					th Does
+			tbody
+				tr
+					td: code data-chart-fit
+					td If the chart would overflow the figure, it gets smaller, as a photo does: less wide and less high, with the shape it has in the step before, in the middle of the figure. It can be lower than the minimum. If the chart fits, nothing changes. See #[a(href='#fit-in-the-figure') Fit in the figure]
+				tr
+					td: code data-chart-fit="fill"
+					td The chart keeps its width and gets the height of the figure. The aspect, the minimum and the maximum do not count. See #[a(href='#fill-the-figure') Fill the figure]
+
 	+section("Height from the width")
 
-		p The height of a chart is its width times #[code data-chart-aspect]. #[code --tablechart-min-height] and #[code --tablechart-max-height] limit that height: the chart is never lower than the minimum height, and never higher than the maximum height.
+		p The height of a chart is its width times #[code data-chart-aspect]. #[code --tablechart-min-height] and #[code --tablechart-max-height] limit that height: the chart is never lower than the minimum height, and never higher than the maximum height. Only #[code data-chart-fit] on a figure with a height can change that.
 
 		p In this example, #[code data-chart-aspect] is #[code 1], the minimum height is #[code(data-clamp="min") 200px] and the maximum height is #[code(data-clamp="max") 250px]. If you move the slider, the width of the chart changes, and the text under it shows what happens to the height.
 
@@ -121,11 +138,13 @@ block content
 								th= row[0]
 								td= row[1]
 
-	+section("Fit in a box")
+	+section("Fit in the figure")
 
-		p If an element has #[code data-chart-fit] and a height from CSS (such as a dashboard tile or a card), the charts in it keep their natural height as long as they fit. If the element would overflow, the charts get lower, just enough to fit. If the element gets more room, the charts get their natural height back.
+		p If a figure has #[code data-chart-fit] and a height from CSS, the chart keeps its size as long as it fits. If the chart would overflow the figure, it gets smaller, as a photo does: less wide and less high, with the same shape, in the middle of the figure. The text keeps its size. If the figure gets more room, the chart gets its size back.
 
-		p In this example, the tile is 300px high, with a heading and a sentence above the chart. If you pick another height for the tile, the chart fits again. At 600px, the chart has its natural height.
+		p This is the other way round from the example in #[a(href='#height-from-the-width') Height from the width]. There, the width leads and the height follows, and the minimum stops it. Here, the height of the figure leads and the width follows, and the minimum does not stop it.
+
+		p In this example, the tile is 300px high, and the figure has #[code height: 100%]. The title and the sentence are in the #[code figcaption], so they are part of the figure, and the chart gets the height that is left under them. If you pick 220px, the chart gets narrower and lower. At 600px, the chart has its full size, and the figure has room left.
 
 		+chartStyle.
 			.tile {
@@ -135,11 +154,17 @@ block content
 				border-radius: 0.5rem;
 			}
 
-		+chart(null, '1', { class: 'tile-toggle', label: 'Height of the tile', buttons: [{ text: '300px', attrs: { 'data-height': '' } }, { text: '220px', attrs: { 'data-height': '220px' } }, { text: '600px', attrs: { 'data-height': '600px' } }] })
-			.tile(data-chart-fit)
-				h4 Apples per season
-				p The north picked more apples in every season.
-				figure(data-chart="column" data-chart-legend)
+			.tile figure {
+				height: 100%;
+			}
+
+		+chart(null, '2', { class: 'tile-toggle', label: 'Height of the tile', buttons: [{ text: '300px', attrs: { 'data-height': '' } }, { text: '220px', attrs: { 'data-height': '220px' } }, { text: '600px', attrs: { 'data-height': '600px' } }] })
+			.tile
+				figure(data-chart="column" data-chart-legend data-chart-fit)
+					figcaption
+						b Apples per season
+						br
+						span The north picked more apples in every season.
 					table
 						thead
 							tr
@@ -153,11 +178,39 @@ block content
 									td= row[1]
 									td= row[2]
 
-		p Under a ceiling, the chart can be lower than #[code --tablechart-min-height]. The variables of the figure stay as you set them. A chart with #[code --tablechart-height] keeps that height. Charts next to each other get the same height, and charts above each other share what is too much. A legend toggle keeps the height, so the chart does not jump.
+		p The variables of the figure stay as you set them. A chart with #[code --tablechart-height] keeps that height. A legend toggle keeps the size, so the chart does not jump.
 
-		p If a chart cannot get low enough (such as a bar chart with many rows), the element overflows. With the #[code debug] option, the console shows how much.
+		p If a chart cannot get low enough (such as a bar chart with many rows), it keeps its width, and the figure overflows. With the #[code debug] option, the console shows how much.
 
-		p In a script, #[code fitIn()] from the building blocks does the same for any element. See #[a(href=url('/reference/api.html#building-blocks')) Building blocks].
+		p If the chart needs the full width of the figure and its height, see #[a(href='#fill-the-figure') Fill the figure].
+
+	+section("Fill the figure")
+
+		p If a figure has #[code data-chart-fit="fill"] and a height from CSS, the chart keeps its width and gets higher or lower, so the figure is always full. The aspect, the minimum and the maximum do not count.
+
+		p This example has the same tile as #[a(href='#fit-in-the-figure') Fit in the figure]. Here the chart keeps the width of the tile at every height: at 220px it gets lower, and at 600px it gets higher, so the tile is full.
+
+		+chart(null, '2', { class: 'tile-toggle', label: 'Height of the tile', buttons: [{ text: '300px', attrs: { 'data-height': '' } }, { text: '220px', attrs: { 'data-height': '220px' } }, { text: '600px', attrs: { 'data-height': '600px' } }] })
+			.tile
+				figure(data-chart="column" data-chart-legend data-chart-fit="fill")
+					figcaption
+						b Apples per season
+						br
+						span The north picked more apples in every season.
+					table
+						thead
+							tr
+								th Season
+								th North
+								th South
+						tbody
+							each row in [['Spring', '58', '30'], ['Summer', '72', '44'], ['Autumn', '70', '41'], ['Winter', '91', '60']]
+								tr
+									th= row[0]
+									td= row[1]
+									td= row[2]
+
+		p A square figure (with #[code aspect-ratio: 1]) and #[code data-chart-fit="fill"] gives a square chart. In the reveal.js plugin, a chart with Reveal's #[code r-stretch] class and #[code data-chart-fit="fill"] fills the room under the text of its slide.
 
 	+section("Inside a grid or a flex container")
 

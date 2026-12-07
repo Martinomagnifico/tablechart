@@ -4,7 +4,7 @@
 
 ### Added
 - `legendPlace` and `data-chart-legend-place` put the legend at the top, or inside the chart in a free corner.
-- `data-chart-fit`, `fitIn()` and `fitAround()`: charts get lower, just enough to fit in their box.
+- `data-chart-fit` on a figure with a height: the chart gets smaller with its shape, as a photo, to fit in it. With `fill`, it gets the height of the figure.
 - `data-chart-group` also lines up the baselines of charts with a legend under one of them.
 - Patterns, to tell series apart without colour alone.
 - Diverging chart, an additional type.
