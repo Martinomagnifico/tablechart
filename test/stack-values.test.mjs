@@ -8,7 +8,8 @@ const table = (rows) => `<table><thead><tr><th>Team</th><th>A</th><th>B</th><th>
 	.map(([name, ...cells]) => `<tr><th>${name}</th>${cells.map((cell) => `<td>${cell}</td>`).join("")}</tr>`)
 	.join("")}</tbody></table>`;
 
-const mixed = table([["North", 20, 30, 10], ["South", 15, "", ""], ["East", 5, 10, 25]]);
+const mixed = table([["North", 20, 30, 10], ["South", 15, "", ""], ["East", 10, 10, 25]]);
+const tipped = table([["North", 20, 30, 10], ["South", 15, "", ""], ["East", 5, 10, 25]]);
 const shares = table([["North", 20, 30, 50], ["South", 40, 40, 20]]);
 const single = table([["North", 20, "", ""], ["South", "", 35, ""], ["East", "", "", 12]]);
 
@@ -20,6 +21,7 @@ const charts = {
 	all: `<figure data-chart="column" data-chart-stack data-chart-values="all">${shares}</figure>`,
 	none: `<figure data-chart="column" data-chart-stack data-chart-values="none">${mixed}</figure>`,
 	single: `<figure data-chart="bar" data-chart-stack style="width: 600px">${single}</figure>`,
+	tip: `<figure data-chart="column" data-chart-stack data-chart-values="parts">${tipped}</figure>`,
 };
 
 const body = Object.entries(charts)
@@ -32,29 +34,34 @@ await init({ threshold: 0, animate: false });
 const frames = (n) => new Promise((ok) => { const step = () => (n-- ? requestAnimationFrame(step) : ok()); step(); });
 await frames(10);
 
-// Per chart: the totals that are made, and per row the numbers inside the parts that are placed.
+// Per chart: the totals that are shown, and per row the numbers inside the parts that are shown. A number that is left out has
+// data-place="none" in the published library, and data-hidden or no element in the factory, where a total has no series.
+const placed = (value) => !value.hasAttribute("data-hidden") && !!value.dataset.place && value.dataset.place !== "none";
 const read = (figure) => ({
 	leftOut: figure.hasAttribute("data-left-out"),
-	totals: figure.querySelectorAll('.tablechart-value[data-kind="total"]').length,
+	totals: [...figure.querySelectorAll('.tablechart-value:not(.tablechart-probe):is([data-kind="total"], :not([data-series]))')].filter((total) => !total.hasAttribute("data-hidden") && total.dataset.place !== "none").length,
 	parts: [...figure.querySelectorAll(".tablechart-value[data-series]")].reduce((rows, value) => {
 		const row = Number(value.dataset.row) - 1;
-		rows[row] = (rows[row] ?? 0) + (value.dataset.place && value.dataset.place !== "none" ? 1 : 0);
+		rows[row] = (rows[row] ?? 0) + (placed(value) ? 1 : 0);
 		return rows;
-	}, []),
+	}, [...figure.querySelectorAll("tbody tr")].map(() => 0)),
 });
 
 const done = Object.fromEntries([...document.querySelectorAll("figure")].map((figure) => [figure.id, read(figure)]));
 
 // A total the chart does not show is still in the tooltip.
-const plot = document.querySelector("#parts .tablechart-plot");
-const part = document.querySelector('#parts .tablechart-piece[data-row="1"]').getBoundingClientRect();
+document.querySelector("#tip").scrollIntoView();
+await new Promise((ok) => setTimeout(ok, 300));
+const plot = document.querySelector("#tip .tablechart-plot");
+const part = document.querySelector('#tip :is(.tablechart-piece, .tablechart-bar)[data-row="1"]').getBoundingClientRect();
 plot.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, pointerType: "mouse", clientX: part.left + part.width / 2, clientY: part.top + part.height / 2 }));
 await frames(5);
 done.tip = document.querySelector(".tablechart-tooltip:not([hidden])")?.textContent ?? "";
 window.done = done;
 `;
 
-const result = await run(page(body, script), { port: 4618, cdpPort: 9618 });
+// High enough that every number fits in its part, so only data-chart-values decides which numbers show; the tooltip chart as it is.
+const result = await run(page(body, script, "figure:not(#tip) { --tablechart-height: 500px; }"), { port: 4618, cdpPort: 9618 });
 
 const failures = [];
 const check = (ok, text) => ok || failures.push(text);

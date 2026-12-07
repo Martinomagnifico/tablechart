@@ -27,7 +27,7 @@ const broken = () => "text";
 const instance = await init({ threshold: 0, transforms: { perMonth, broken } });
 const byId = (id) => document.getElementById(id);
 const message = (id) => byId(id).querySelector(".tablechart-load-error");
-const built = (id) => byId(id).hasAttribute("data-chart-made");
+const built = (id) => !!byId(id).tablechart;
 const bodyRows = (id) => byId(id).querySelectorAll("tbody tr").length;
 const failed = ["unknown", "missing", "wrong", "uneven"];
 window.done = {

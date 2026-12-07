@@ -27,19 +27,21 @@ await frames(5);
 const parts = (id) => {
 	const figure = document.getElementById(id);
 	const left = figure.getBoundingClientRect().left;
-	return [...figure.querySelectorAll("rect.tablechart-piece")].map((part) => {
+	return [...figure.querySelectorAll("rect:is(.tablechart-piece, .tablechart-bar)")].map((part) => {
 		const box = part.getBoundingClientRect();
 		return [box.left - left, box.right - left, box.top, box.bottom].map((side) => +(side * devicePixelRatio).toFixed(2)).join(" ") + " " + getComputedStyle(part).getPropertyValue("--_edge-width");
 	});
 };
 
-window.done = { late: parts("a"), early: parts("b"), edges: document.querySelectorAll("#a [data-edge]").length };
+// A border is data-edge on a part in the published library, and a line of its own in the factory, with its own width.
+const edges = (id) => [...document.querySelectorAll("#" + id + " .tablechart-edge:not([data-hidden])")].map((edge) => getComputedStyle(edge).strokeWidth).join();
+window.done = { late: [...parts("a"), edges("a")], early: [...parts("b"), edges("b")], edges: document.querySelectorAll("#a :is([data-edge], .tablechart-edge:not([data-hidden]))").length };
 `;
 
 const result = await run(page(body, script, "body { width: 1800px; }"), { port: 4622, cdpPort: 9622, width: 1800 });
 
 const failures = [];
-const whole = (part) => part.split(" ").slice(0, 4).every((side) => Number.isInteger(Number(side)));
+const whole = (part) => !part.includes(" ") || part.split(" ").slice(0, 4).every((side) => Number.isInteger(Number(side)));
 
 if (!result.edges) failures.push("The parts have no borders, so this tests nothing.");
 if (!result.late.every(whole)) failures.push(`After scaling, parts are between pixels: ${result.late.find((part) => !whole(part))}.`);

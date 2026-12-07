@@ -2,6 +2,8 @@
 import type { Ask, Data } from "./data";
 import type { Needs } from "./group/members";
 import { SINGLE } from "./charts/group";
+import { NAMES_LEAST, wrapOf } from "./charts/names-wrap";
+import { slotsOf } from "./row-groups";
 import { reachOf } from "./data";
 import { written } from "./format";
 import { clearScale, clearTicks, niceScale, setScale, steadyScale } from "./scale";
@@ -16,8 +18,9 @@ export interface Frame {
 	width: number;
 	height: number;
 
-	/** The height of a line of text. */
+	/** The height of a line of text, and of the row of names under columns, higher if a name wraps. */
 	line: number;
+	nameRow?: number;
 
 	/** From a value to its place along the value axis. */
 	at: (value: number) => number;
@@ -178,7 +181,9 @@ export const upright = (data: Data, ask: Ask, layer: Element): Frame => {
 	const line = lineHeight(layer);
 	const [own, shaped] = plotHeightOf(ask.css ?? PLAIN_CSS, ask.width, ask.aspect);
 	const plot = Math.max(own, ask.agreed?.plot ?? 0);
-	const height = plot + (ask.css?.nameGap ?? NAMES_GAP) + textHeight(layer, "tablechart-name");
+	const gap = ask.css?.nameGap ?? NAMES_GAP;
+	// The scale counts its steps from the height with one line of names.
+	const height = plot + gap + textHeight(layer, "tablechart-name");
 
 	// With series on the right, the numbers are on both sides; with the series of one side all off, on the side that is on.
 	const twoSided = (ask.right?.size ?? 0) > 0;
@@ -207,7 +212,11 @@ export const upright = (data: Data, ask: Ask, layer: Element): Frame => {
 	const at = cut ? cutScale(cut, scale.max, start, start - end, -1) : heightOf(scale, start, end);
 	const atOf = (series: number) => (second && onRight(ask, series) ? second.at : at);
 	const grid = ticks.filter((value) => outsideCut(cut, value));
-	return { width: ask.width, height, line, start, end, low: scale.min, high: scale.max, at, left, right, top: end, bottom: start + (ask.footroom ?? 0), ticks, grid, tickText, axis, numbered, atOf, second, across: false, needs: both || cut ? undefined : needs, cut };
+	// Names that repeat, such as a year over its months, take the room of their run and do not wrap.
+	const repeats = data.names.some((name, row) => row > 0 && name === data.names[row - 1]);
+	const wrap = repeats ? null : wrapOf(data.names, (right - left) / slotsOf(data.names.length, ask.hidden).count, layer, NAMES_LEAST);
+	const nameRow = Math.max(textHeight(layer, "tablechart-name"), wrap?.tallest ?? 0);
+	return { width: ask.width, height: plot + gap + nameRow, line, nameRow, start, end, low: scale.min, high: scale.max, at, left, right, top: end, bottom: start + (ask.footroom ?? 0), ticks, grid, tickText, axis, numbered, atOf, second, across: false, needs: both || cut ? undefined : needs, cut };
 };
 
 /** Bars: the values go to the right, with the names before them, room after them for a number, and under them for the axis. */

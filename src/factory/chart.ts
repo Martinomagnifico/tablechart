@@ -24,7 +24,7 @@ import { animated, shapeOf, turnedOn } from "../js/shared/settings";
 import { ceilingOf } from "../js/shared/ceiling";
 import { entered } from "./entrance";
 import { fitAround, fitWith } from "./fit-box";
-import { type Config, defaultConfig } from "../js/config";
+import { BUILT_CLASS, type Config, defaultConfig, SHOWN_CLASS } from "../js/config";
 import type { TablechartChart } from "../js/show/init";
 import { adjusts, measureSurface } from "../js/colour/colour";
 import { onScheme } from "./colours";
@@ -291,6 +291,8 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): Ta
 			placed = withChanges(built(asked), { specs: changes, data, ask: asked, layer });
 		}
 
+		// A group with one scale follows a new room, so its plots stay as high; after this layout, not inside it.
+		if (!base.empty && changeRoom !== (asked.outerRoom ?? 0)) queueMicrotask(() => tellOthers(figure));
 		if (!base.empty) changeRoom = asked.outerRoom ?? 0;
 		return { scene: placed.scene, asked };
 	};
@@ -321,7 +323,27 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): Ta
 	const canvas = { svg, layer };
 	// A tooltip that waits for its row shows once a move has ended.
 	let pointing: Pointing | null = null;
-	const move = mover((scene) => paint(canvas, scene), () => pointing?.settled());
+	// `is-shown` once the build starts and `is-built` once it has ended, as in the published library.
+	// A chart that builds once no longer watches the scroll after that (the `replay` option).
+	let rest = () => {};
+
+	const markBuilt = () => {
+		const built = figure.classList.contains(SHOWN_CLASS);
+		figure.classList.toggle(BUILT_CLASS, built);
+		if (built && !config.replay) rest();
+	};
+
+	const moved = mover((scene) => paint(canvas, scene), () => {
+		pointing?.settled();
+		markBuilt();
+	});
+	const move: Mover = {
+		...moved,
+		go: (target, from, moving) => {
+			moved.go(target, from, moving);
+			if (!moved.moving()) markBuilt();
+		},
+	};
 
 	// The build that runs: when it began and when it ends, by `performance.now()`. Any other move ends it.
 	let building: { began: number; ends: number } | null = null;
@@ -331,16 +353,19 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): Ta
 		move.go(target, from, moving);
 	};
 
-	// A toggle or resize takes the element time, with the ease of a toggle; the build its own time and ease.
+	// A toggle or resize takes the element time, with the ease of a toggle; the build its own time and ease. Without animation, nothing moves.
 	const timing = (target: Scene, build?: Timing): Timing | null =>
-		still() || shownCount(target) > MOST_MOVING ? null : (build ?? { duration: settingsOf(figure).element });
+		still() || !animated(figure, config) || shownCount(target) > MOST_MOVING ? null : (build ?? { duration: settingsOf(figure).element });
 
 	// A build goes to the chart with columns and bars one row after the other; no text moves. With `since`, the build that
 	// runs goes on at its new size, on its own clock.
 	const rebuild = (since?: number) => {
 		const scene = sceneOf(false, true);
 		checkText(scene);
-		if (since === undefined) fitAround(figure);
+		if (since === undefined) {
+			fitAround(figure);
+			figure.classList.remove(BUILT_CLASS);
+		}
 
 		// With `data-chart-animate="false"` or the `animate` option off, the chart is there whole at once.
 		if (!animated(figure, config)) return go(scene);
@@ -472,6 +497,8 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): Ta
 	const wait = (on: boolean) => {
 		waiting = on;
 		figure.toggleAttribute("data-waiting", on && animated(figure, config));
+		figure.classList.toggle(SHOWN_CLASS, !on);
+		if (on) figure.classList.remove(BUILT_CLASS);
 	};
 
 	let entering = false;
@@ -531,6 +558,9 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): Ta
 				entering = false;
 				if (!waiting || !seen) return;
 				wait(false);
+				// The background can change between making and showing, such as on a slide after a dark one.
+				measureSurface(figure);
+				recolour();
 				rebuild();
 			});
 		},
@@ -538,6 +568,10 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): Ta
 			seen = false;
 			building = null;
 			move.finish();
+			if (!config.replay || waiting || atOnce()) return;
+			stepper?.to(0);
+			wait(true);
+			go(sceneOf(true));
 		},
 		print: (on) => {
 			stepper?.printing(on);
@@ -576,7 +610,9 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): Ta
 			scale = now;
 			if (!stillBuilding()) go(sceneOf(waiting));
 		},
-	});
+	}, config.threshold);
+	rest = watching.rest;
+	if (figure.classList.contains(BUILT_CLASS) && !config.replay) rest();
 
 	// From the empty scene again, as the first build, at the first step.
 	const replay = () => {
@@ -592,8 +628,9 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): Ta
 	let needed: { key: string; needs: Needs | null } | null = null;
 
 	const needs = (): Needs | null => {
-		const key = `${plot.clientWidth}|${ceilingOf(figure)}|${[...off].join()}`;
-		if (needed?.key !== key) needed = { key, needs: plot.clientWidth ? (type.scene(data, { ...ask(), agreed: undefined }, layer).needs ?? null) : null };
+		const key = `${plot.clientWidth}|${ceilingOf(figure)}|${[...off].join()}|${changeRoom}`;
+		// With the room of its trend arrows and brackets, so the plots of a group with one scale stay as high.
+		if (needed?.key !== key) needed = { key, needs: plot.clientWidth ? (type.scene(data, { ...ask(), agreed: undefined, outerRoom: changeRoom }, layer).needs ?? null) : null };
 		return needed.needs;
 	};
 
@@ -609,6 +646,11 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): Ta
 
 	join(figure, {
 		needs,
+		foot: () => {
+			const bottom = move.goal()?.plot?.bottom;
+			const box = svg.getBoundingClientRect();
+			return bottom === undefined || !svg.viewBox.baseVal?.height ? null : box.top + (bottom * box.height) / svg.viewBox.baseVal.height;
+		},
 		follow: () => {
 			if (!agree()) return;
 			const target = sceneOf(waiting);

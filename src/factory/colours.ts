@@ -1,5 +1,5 @@
 // A switch between light and dark changes the background behind the charts, so it is measured again; the rest follows in CSS.
-import { measureSurface } from "../js/colour/colour";
+import { lookOf, measureSurface } from "../js/colour/colour";
 
 const CHARTS = "figure[data-factory]";
 
@@ -7,6 +7,9 @@ let following = false;
 
 // What each chart does once its background is measured again, such as choosing the colours of its numbers again.
 const followers = new Map<HTMLElement, () => void>();
+
+// The colours of each chart at the last change, so a class around it that gives its columns another colour counts too.
+const looks = new WeakMap<HTMLElement, string>();
 
 /** Calls `follower` after every switch between light and dark, and after a change around `figure` that gives it another background. */
 export const onScheme = (figure: HTMLElement, follower: () => void): void => {
@@ -34,7 +37,10 @@ export const followScheme = (): void => {
 
 			for (const figure of document.querySelectorAll<HTMLElement>(CHARTS)) {
 				const changed = measureSurface(figure);
-				if (changed || all) followers.get(figure)?.();
+				const look = lookOf(figure);
+				const recoloured = looks.has(figure) && looks.get(figure) !== look;
+				looks.set(figure, look);
+				if (changed || all || recoloured) followers.get(figure)?.();
 			}
 		});
 	};

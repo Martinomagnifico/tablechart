@@ -6,7 +6,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT, page, run } from "./browser.mjs";
 
-const SNAPSHOT = join(ROOT, "test/snapshots/layout.txt");
+const NAME = process.env.TABLECHART_FACTORY ? "layout-factory.txt" : "layout.txt";
+const SNAPSHOT = join(ROOT, "test/snapshots", NAME);
 
 const table = (rows, heads) => {
 	const head = heads ? `<thead><tr><th></th>${heads.map((h) => `<th>${h}</th>`).join("")}</tr></thead>` : "";
@@ -156,7 +157,7 @@ const output = await run(page(figures.join("\n"), script), { port: 4611, cdpPort
 if (process.argv.includes("--update") || !existsSync(SNAPSHOT)) {
 	mkdirSync(join(ROOT, "test/snapshots"), { recursive: true });
 	writeFileSync(SNAPSHOT, output);
-	console.log(`Saved the snapshot of ${figures.length} charts: test/snapshots/layout.txt`);
+	console.log(`Saved the snapshot of ${figures.length} charts: test/snapshots/${NAME}`);
 	process.exit(0);
 }
 

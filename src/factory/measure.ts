@@ -116,11 +116,7 @@ export const textWidth = (text: string, layer: Element, className: string): numb
 const heights = new Map<string, number>();
 const blocks = new WeakMap<Element, HTMLElement>();
 
-/** The height of a text of `className` that wraps within `width`, as it shows; measured on the page, so only for texts that wrap. */
-export const wrappedHeight = (text: string, layer: Element, className: string, width: number): number => {
-	const key = `${fontOf(probeOf(layer, className))}|${Math.round(width)}|${text}`;
-	const known = heights.get(key);
-	if (known !== undefined) return known;
+const blockOf = (layer: Element, className: string, text: string, width: number): HTMLElement => {
 	let block = blocks.get(layer);
 
 	if (!block) {
@@ -132,10 +128,26 @@ export const wrappedHeight = (text: string, layer: Element, className: string, w
 
 	block.className = `${className} tablechart-probe`;
 	block.style.setProperty("--_wrap", `${width}px`);
+	block.style.removeProperty("--_break");
 	block.textContent = text;
-	const height = block.getBoundingClientRect().height;
+	return block;
+};
+
+/** The height of a text of `className` that wraps within `width`, as it shows; measured on the page, so only for texts that wrap. */
+export const wrappedHeight = (text: string, layer: Element, className: string, width: number): number => {
+	const key = `${fontOf(probeOf(layer, className))}|${Math.round(width)}|${text}`;
+	const known = heights.get(key);
+	if (known !== undefined) return known;
+	const height = blockOf(layer, className, text, width).getBoundingClientRect().height;
 	heights.set(key, height);
 	return height;
+};
+
+/** Whether a text that wraps within `width` stays inside it: a long word only with a hyphen, where the browser knows the language. */
+export const wrapFits = (text: string, layer: Element, className: string, width: number): boolean => {
+	const block = blockOf(layer, className, text, width);
+	block.style.setProperty("--_break", "normal");
+	return block.scrollWidth <= width + 0.5;
 };
 
 // One hidden label per layer, so a label is measured with its own font, padding and border.

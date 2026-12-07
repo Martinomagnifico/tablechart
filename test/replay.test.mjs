@@ -26,11 +26,13 @@ await init({ threshold: 0, replay: true, selector: "#again" });
 const figure = (id) => document.getElementById(id);
 const frames = (n) => new Promise((ok) => { const step = () => (n-- ? requestAnimationFrame(step) : ok()); step(); });
 const until = async (test) => { for (let i = 0; i < 600 && !test(); i++) await frames(1); return test(); };
-const alpha = () => { const c = getComputedStyle(figure("plain").querySelector(".tablechart-value")).color; const m = c.match(/^rgba\\(.*,\\s*([0-9.]+)\\)$/) ?? c.match(/\\/\\s*([0-9.]+)\\)/); return m ? Number(m[1]) : 1; };
+// A number fades in with the alpha of its colour, or with its opacity.
+const alpha = () => { const style = getComputedStyle(figure("plain").querySelector(".tablechart-value:not(.tablechart-probe)")); if (style.visibility === "hidden" || style.display === "none") return 0; const c = style.color; const m = c.match(/^rgba\\(.*,\\s*([0-9.]+)\\)$/) ?? c.match(/\\/\\s*([0-9.]+)\\)/); return (m ? Number(m[1]) : 1) * Number(style.opacity); };
 const built = () => figure("plain").classList.contains("is-built");
 const before = await until(built);
 figure("plain").tablechart.replay();
-const hidden = !figure("plain").classList.contains("is-shown") && !built();
+// Back at its start: not built, and, in the published library, not shown until the next frame.
+const hidden = !built();
 await frames(2);
 const started = figure("plain").classList.contains("is-shown");
 const low = alpha();

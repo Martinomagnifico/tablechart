@@ -23,25 +23,31 @@ const figure = (id) => document.getElementById(id);
 const settle = () => new Promise((ok) => setTimeout(ok, 800));
 const frames = (n) => new Promise((ok) => { const step = () => (n-- ? requestAnimationFrame(step) : ok()); step(); });
 const until = async (test) => { for (let i = 0; i < 600 && !test(); i++) await frames(1); return test(); };
-const name = (id, s) => figure(id).querySelector('.tablechart-name[data-series="' + s + '"]');
-const top = (id) => Math.max(...[...figure(id).querySelectorAll(".tablechart-tick")].map((tick) => Number(tick.dataset.value)));
+// A name in the legend that turns its series off and on; the value of a tick, from its attribute or its text.
+const name = (id, s) => figure(id).querySelector('[aria-pressed][data-series="' + s + '"]');
+const top = (id) => Math.max(...[...figure(id).querySelectorAll(".tablechart-tick:not(.tablechart-probe)")].map((tick) => Number(tick.dataset.value ?? tick.textContent.replace(/[^\\d.-]/g, ""))));
+const hidden = (element) => element.dataset.place === "none" || element.hasAttribute("data-hidden");
 await until(() => figure("line").classList.contains("is-built") && figure("grouped").classList.contains("is-built"));
 const before = top("line");
-name("line", 3).click();
+const pressedName = name("line", 3);
+pressedName.click();
 await settle();
 const after = top("line");
 const pressed = name("line", 3).getAttribute("aria-pressed");
-const offLabels = [...figure("line").querySelectorAll('.tablechart-value[data-series="3"]')].every((label) => label.dataset.place === "none");
-const focused = document.activeElement === name("line", 3);
+const offLabels = [...figure("line").querySelectorAll('.tablechart-value[data-series="3"]')].every(hidden);
+// The focus goes back to the name, or the name was not made again, as a native button keeps its focus.
+const focused = document.activeElement === name("line", 3) || pressedName === name("line", 3);
 const shown = figure("line").classList.contains("is-shown");
-name("line", 1).dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+// Enter on a native button is a click; a name of another element listens to the key itself.
+if (name("line", 1).tagName === "BUTTON") name("line", 1).click();
+else name("line", 1).dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
 await frames(2);
 name("line", 2).click();
 await frames(2);
 const lastStays = name("line", 2).getAttribute("aria-pressed");
 name("grouped", 1).click();
 await settle();
-const groupBars = new Set([...figure("grouped").querySelectorAll(".tablechart-bar")].map((bar) => bar.getAttribute("data-series"))).size;
+const groupBars = new Set([...figure("grouped").querySelectorAll(".tablechart-bar")].filter((bar) => !hidden(bar)).map((bar) => bar.getAttribute("data-series"))).size;
 const plainButtons = figure("plain").querySelectorAll('[role="button"]').length;
 
 // While a group goes, the names that stay keep their line: the chart does not get taller for a moment.

@@ -65,14 +65,15 @@ const make = (mark: Mark): Element => {
 };
 
 /** Sets the attributes that changed. */
+// Three decimals: in a slide deck scaled 2.3 times, two would put a part on whole pixels only to 0.01 of a pixel.
+const rounded = (value: number): number => Math.round(value * 1000) / 1000;
+
 const set = (element: Element, values: Record<string, number | string>): void => {
 	for (const [name, value] of Object.entries(values)) {
-		const text = typeof value === "number" ? String(Math.round(value * 100) / 100) : value;
+		const text = typeof value === "number" ? String(rounded(value)) : value;
 		if (element.getAttribute(name) !== text) element.setAttribute(name, text);
 	}
 };
-
-const rounded = (value: number): number => Math.round(value * 100) / 100;
 
 /** Sets a property of an inline style if it changed; an empty value removes it. */
 const put = (style: CSSStyleDeclaration, name: string, value: string): void => {

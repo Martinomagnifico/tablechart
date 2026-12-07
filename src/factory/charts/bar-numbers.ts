@@ -125,10 +125,14 @@ export interface Cell {
 }
 
 /** The number of one box: side by side past its end, in a stack inside its part if it fits, under a line inside its column. */
-export const barNumber = ({ within, widest, shows, important, data, ask, layer, across, height, fit, inside, underLine }: NumberAsk, { series, row, value, from, to, at, box, middle, size }: Cell): Text => {
+export const barNumber = (numberAsk: NumberAsk, { series, row, value, from, to, at, box, middle, size }: Cell): Text => {
+	const { within, widest, shows, important, data, ask, layer, across, height, fit, underLine } = numberAsk;
 	const text = written(value ?? 0, data.formats[series]);
 	const width = textWidth(text, layer, "tablechart-value") * fit;
 	const length = Math.abs(at(to) - at(from));
+
+	// Under a line, the number of a column too short for it goes past its end, as in the published library.
+	const inside = numberAsk.inside && (ask.stacked || length >= height * 1.6);
 
 	// In whole pixels, as the published library measures a text.
 	const [wide, high] = [Math.round(width), Math.round(height)];

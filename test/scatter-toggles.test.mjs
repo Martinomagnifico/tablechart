@@ -28,27 +28,31 @@ const frames = (n) => new Promise((ok) => { const step = () => (n-- ? requestAni
 const until = async (test) => { for (let i = 0; i < 600 && !test(); i++) await frames(1); return test(); };
 await until(() => figure.classList.contains("is-built"));
 
+// What is shown: a mark or name that is gone has data-ghost or hidden in the published library, and data-hidden in the factory.
+const shown = (element) => !element.hidden && !element.hasAttribute("data-ghost") && !element.hasAttribute("data-hidden");
+const groups = () => [...figure.querySelectorAll('.tablechart-legend :is([role="button"], button)')];
+const group = (name) => groups().find((button) => button.textContent.trim() === name);
 const read = () => ({
-	points: [...figure.querySelectorAll(".tablechart-point:not([data-ghost])")].map((point) => Number(point.dataset.row)).sort(),
-	names: [...figure.querySelectorAll(".tablechart-categories > *")].filter((name) => !name.hidden).map((name) => name.textContent),
-	ticks: [...figure.querySelectorAll(".tablechart-tick")].map((tick) => tick.textContent).join(" "),
-	buttons: [...figure.querySelectorAll('.tablechart-legend [role="button"]')].map((name) => name.textContent + ":" + name.getAttribute("aria-pressed") + (name.getAttribute("aria-disabled") ? ":disabled" : "")),
+	points: [...figure.querySelectorAll(".tablechart-point")].filter(shown).map((point) => Number(point.dataset.row)).sort(),
+	names: [...figure.querySelectorAll(".tablechart-categories > *, .tablechart-values .tablechart-name")].filter(shown).map((name) => name.textContent),
+	ticks: [...figure.querySelectorAll(".tablechart-tick:not(.tablechart-probe)")].map((tick) => tick.textContent).join(" "),
+	buttons: groups().map((name) => name.textContent.trim() + ":" + name.getAttribute("aria-pressed") + (name.getAttribute("aria-disabled") === "true" || name.disabled ? ":disabled" : "")),
 	legendHidden: figure.querySelector(".tablechart-legend")?.getAttribute("aria-hidden"),
 });
 
 // A real click reaches a group only if it is not inert.
-const button = figure.querySelector('.tablechart-legend [data-group="Cooking"]');
+const button = group("Cooking");
 const box = button.getBoundingClientRect();
-const reachable = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2) === button;
+const reachable = button.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2));
 
 const before = { ...read(), reachable };
 button.click();
 await settle();
 const cookingOff = read();
-figure.querySelector('.tablechart-legend [data-group="Eating"]').click();
+group("Eating").click();
 await settle();
 const lastOn = read();
-figure.querySelector('.tablechart-legend [data-group="Cooking"]').click();
+group("Cooking").click();
 await settle();
 window.done = { before, cookingOff, lastOn, after: read() };
 `;

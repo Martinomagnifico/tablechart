@@ -47,7 +47,7 @@ const top = legendOf("top");
 const before = { parent: legendOf("inside").parentElement.className, corner: legendOf("inside").dataset.corner, clear: clear() };
 
 // A click on a name in the legend turns its series off, and opens no tooltip.
-legendOf("inside").querySelector("[role=button]").click();
+legendOf("inside").querySelector(":is([role=button], button)").click();
 await settle();
 const tips = [...document.querySelectorAll("[class*=tablechart-tip]")].filter((tip) => tip.offsetParent).length;
 
@@ -56,7 +56,7 @@ const spot = (id) => legendOf(id).dataset.corner ?? "below";
 const kept = {};
 for (const id of ["falls", "valley"]) {
 	const was = spot(id);
-	legendOf(id).querySelector("[role=button]").click();
+	legendOf(id).querySelector(":is([role=button], button)").click();
 	await settle();
 	kept[id] = [was, spot(id)];
 }

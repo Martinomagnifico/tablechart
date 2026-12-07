@@ -22,6 +22,9 @@ import { overHeadroom, overLines } from "./over-lines";
 import { overColumns, placesOverColumns } from "./over-columns";
 import { rowsAndAxes, sceneIn } from "./rows-and-axes";
 
+// The share of the height of a line of text that its digits take, with a little room.
+const DIGITS = 0.7;
+
 export const barScene = (table: Data, ask: Ask, layer: Element, across: boolean): Scene => {
 	const data = compact(table, ask, groupSizeOf(table.names.length, table.series.length, across ? null : ask.width));
 	const beside = across ? besideOf(data, ask.width, layer, ask.css) : null;
@@ -51,7 +54,7 @@ export const barScene = (table: Data, ask: Ask, layer: Element, across: boolean)
 
 	// Under a line, the numbers of the columns go inside them, as in the published library, unless one is wider than its column.
 	const xs = data.names.map((_name, row) => frame.left + (row + 0.5) * band);
-	const lines = overLines(data, ask, { xs, atOf: frame.atOf, floor, baseline: frame.at(floor), numberHeight: height }, layer);
+	const lines = overLines(data, ask, { xs, atOf: frame.atOf, floor, bottom: frame.bottom, numberHeight: height }, layer);
 	const lined = !!ask.lines?.size && !across;
 	const inside = lined && !ask.stacked && ask.labels !== "outside" && fitInside(data, on, layer, thickness);
 	const pick = ask.pick ?? AUTO;
@@ -169,6 +172,8 @@ export const barScene = (table: Data, ask: Ask, layer: Element, across: boolean)
 
 	// Once placed, a number of a line over the columns gets the colour of the numbers inside the column it is in, or a halo.
 	const ofLines = new Set(lines.texts.map((text) => text.key));
-	const placed = new Map(overColumns(scene.marks.filter((mark): mark is Text => ofLines.has(mark.key)), columns, ask.overInks, ask.halos ?? true, size).map((text) => [text.key, text]));
+	// By its digits, not its line height, so half a pixel of snapping does not decide it differently per browser.
+	const digits = (text: Text): [number, number] => [textWidth(text.text, layer, text.class), height * DIGITS];
+	const placed = new Map(overColumns(scene.marks.filter((mark): mark is Text => ofLines.has(mark.key)), columns, ask.overInks, ask.halos ?? true, digits).map((text) => [text.key, text]));
 	return { ...scene, marks: scene.marks.map((mark) => placed.get(mark.key) ?? mark) };
 };

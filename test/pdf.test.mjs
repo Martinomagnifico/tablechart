@@ -22,7 +22,9 @@ import { Summary } from "/tablechart-summary.mjs";
 const html = document.documentElement;
 const roles = () => [...document.querySelectorAll("figure")].map((figure) => {
 	const svg = figure.querySelector("svg");
-	return [figure.getAttribute("role"), figure.querySelector(".tablechart-plot").getAttribute("aria-hidden"), svg.getAttribute("role"), svg.getAttribute("aria-labelledby")];
+	// Hidden from screen readers on the web: the whole plot, or the drawing, so a legend inside the plot is still read.
+	const hidden = figure.querySelector(".tablechart-plot").getAttribute("aria-hidden") ?? svg.getAttribute("aria-hidden");
+	return [figure.getAttribute("role"), hidden, svg.getAttribute("role"), svg.getAttribute("aria-labelledby")];
 });
 const before = [html.hasAttribute("data-tablechart-ready"), html.hasAttribute("data-summary-ready")];
 let filled = false;

@@ -28,22 +28,30 @@ const frames = (n) => new Promise((ok) => { const step = () => (n-- ? requestAni
 const until = async (test) => { for (let i = 0; i < 600 && !test(); i++) await frames(1); return test(); };
 await until(() => figure.classList.contains("is-built"));
 
+// What is shown: a mark that is gone has data-ghost in the published library, and data-hidden in the factory. In the factory a bar
+// of a group has its group as its series; a bar without a group a series after the groups. Its names are in the layer of texts.
+const shown = (element) => !element.hidden && !element.hasAttribute("data-ghost") && !element.hasAttribute("data-hidden") && !element.classList.contains("tablechart-probe");
+const groupCount = (chart) => chart.querySelectorAll(".tablechart-legend :is(.tablechart-name, button)").length;
+const groupOfBar = (chart, bar) => bar.dataset.groupIndex ?? (chart.querySelector(".tablechart-legend button") && Number(bar.dataset.series) <= groupCount(chart) ? bar.dataset.series : "-");
+// The text of a label as it is seen: in the factory, the text in brackets is still there, closed to no width.
+const seen = (badge) => [...badge.childNodes].filter((part) => !(part instanceof Element && part.classList.contains("tablechart-bracket") && part.getBoundingClientRect().width < 0.5)).map((part) => part.textContent).join("").trim();
 const read = (chart) => ({
-	bars: [...chart.querySelectorAll("rect.tablechart-bar:not([data-ghost])")].map((bar) => (bar.dataset.groupIndex ?? "-") + ":" + getComputedStyle(bar).fill),
-	values: [...chart.querySelectorAll(".tablechart-value:not([data-ghost])")].length,
-	names: [...chart.querySelectorAll(".tablechart-categories > *")].map((name) => name.textContent),
-	legend: [...chart.querySelectorAll(".tablechart-legend .tablechart-name")].map((name) => name.textContent + ":" + (name.getAttribute("aria-pressed") ?? "-")),
+	bars: [...chart.querySelectorAll("rect.tablechart-bar")].filter(shown).sort((first, second) => Number(first.getAttribute("y")) - Number(second.getAttribute("y"))).map((bar) => groupOfBar(chart, bar) + ":" + getComputedStyle(bar).fill),
+	values: [...chart.querySelectorAll(".tablechart-value")].filter(shown).length,
+	names: [...chart.querySelectorAll(".tablechart-categories > *, .tablechart-values .tablechart-name")].filter(shown).map((name) => name.textContent),
+	legend: [...chart.querySelectorAll(".tablechart-legend :is(.tablechart-name, button)")].map((name) => name.textContent.trim() + ":" + (name.getAttribute("aria-pressed") ?? "-")),
 	rows: chart.querySelectorAll("tbody tr").length,
-	start: Number(chart.querySelector("rect.tablechart-bar:not([data-ghost])")?.getAttribute("x")),
-	labels: [...chart.querySelectorAll(".tablechart-badge:not([hidden])")].map((badge) => badge.innerText).join(" | "),
+	start: Number([...chart.querySelectorAll("rect.tablechart-bar")].find(shown)?.getAttribute("x")),
+	labels: [...chart.querySelectorAll(".tablechart-badge")].filter(shown).map((badge) => (badge.querySelector(".tablechart-bracket") ? seen(badge) : badge.innerText)).sort().join(" | "),
 	lines: chart.querySelectorAll(".tablechart-reference:not([data-kind]):not([data-gap]):not([data-joined])").length,
 });
 
 const before = read(figure);
-figure.querySelector('.tablechart-legend [data-group="DIA"]').click();
+const group = (name) => [...figure.querySelectorAll(".tablechart-legend :is([data-group], button)")].find((button) => button.textContent.trim() === name);
+group("DIA").click();
 await settle();
 const off = read(figure);
-figure.querySelector('.tablechart-legend [data-group="DIA"]').click();
+group("DIA").click();
 await settle();
 window.done = { before, off, after: read(figure), stacked: read(document.getElementById("stacked")) };
 `;

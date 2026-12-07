@@ -63,6 +63,17 @@ const keptPlaces = (numbers: Text[], whole: Scene | null | undefined): Text[] =>
 	});
 };
 
+// How far a number with one place may move inwards at an edge of the chart, as a share of its width.
+const MOST_INWARDS = 0.25;
+
+/** A number with one place that just reaches past an edge, moved inwards so it still shows over its own column. */
+const inwards = (text: Text, width: number, frameWidth: number): Text => {
+	if (text.places) return text;
+	const half = (width + (text.importance === undefined ? 0 : SMALL_GAP)) / 2;
+	const x = Math.min(Math.max(text.x, half), frameWidth - half);
+	return Math.abs(x - text.x) > width * MOST_INWARDS ? text : { ...text, x };
+};
+
 // The series of a number, from its key such as `value|1|4`; the totals of stacks are a group of their own.
 const seriesOf = (mark: Mark): string => (mark.key.startsWith("total|") ? "total" : mark.key.split("|")[1]);
 
@@ -147,7 +158,7 @@ const leftOutFirst = (group: Text[], crowded: boolean, step: number): Text[] => 
 export const placeNumbers = (scene: Scene, ask: PlaceAsk): Scene => {
 	const shown = scene.marks.filter((mark): mark is Text => mark.kind === "text" && mark.class === "tablechart-value" && mark.opacity > 0 && !decided(mark));
 	if (!shown.length) return scene;
-	const numbers = keptPlaces(shown, ask.whole);
+	const numbers = keptPlaces(shown, ask.whole).map((text) => inwards(text, ask.widthOf(text), scene.width));
 	const numberOf = new Map<Mark, Text>(shown.map((text, index) => [text, numbers[index]]));
 
 	const boxOf = (text: Text, place: Place): Box => boxAt(place.x, place.y, ask.widthOf(text), ask.line);

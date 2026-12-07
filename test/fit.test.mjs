@@ -27,7 +27,13 @@ const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 await wait(900);
 
 const box = (id) => document.getElementById(id);
-const plot = (id) => Math.round(document.querySelector("#" + id + " .tablechart-plot").offsetHeight);
+// The height of the plot without the names under it: in the factory the names are in the same drawing, under the baseline.
+const plot = (id) => {
+	const element = document.querySelector("#" + id + " .tablechart-plot");
+	if (!window.TablechartFactory) return Math.round(element.offsetHeight);
+	const base = element.querySelector("svg .tablechart-rule").getBoundingClientRect().top;
+	return Math.round(base - element.querySelector("svg").getBoundingClientRect().top);
+};
 const fits = (id) => box(id).scrollHeight <= box(id).clientHeight + 1;
 const end = (id) => Math.round(box(id).getBoundingClientRect().bottom - box(id).lastElementChild.getBoundingClientRect().bottom);
 
@@ -40,10 +46,10 @@ const result = {
 };
 
 // A toggle keeps the ceiling.
-document.querySelector("#one [role=button]").click();
+document.querySelector("#one :is([role=button], .tablechart-legend button)").click();
 await wait(900);
 result.toggled = { fits: fits("small"), plot: plot("one") };
-document.querySelector("#one [role=button]").click();
+document.querySelector("#one :is([role=button], .tablechart-legend button)").click();
 await wait(600);
 
 // More room gives the natural height back; less room lowers the chart again.

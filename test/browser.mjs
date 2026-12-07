@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { dirname, extname, join, resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
+import { factoryFile } from "./factory-shim.mjs";
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -34,7 +35,13 @@ const serve = (html, port) => {
 			res.end(html);
 			return;
 		}
-		const file = join(ROOT, "dist", path);
+		const swapped = factoryFile(path);
+		if (swapped?.text) {
+			res.setHeader("Content-Type", "text/javascript");
+			res.end(swapped.text);
+			return;
+		}
+		const file = join(ROOT, "dist", swapped?.file ?? path);
 		res.setHeader("Content-Type", MIME[extname(file)] ?? "application/octet-stream");
 		createReadStream(file)
 			.on("error", () => {

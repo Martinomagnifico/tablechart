@@ -15,6 +15,9 @@ export interface Member {
 	/** Makes the chart again if what its group agrees on has changed. */
 	follow: () => void;
 	plot: HTMLElement;
+
+	/** The bottom of the plot area on the screen, above the names under it; else the bottom of the plot element. */
+	foot?: () => number | null;
 }
 
 const members = new WeakMap<HTMLElement, Member>();
@@ -95,7 +98,8 @@ export const lineUp = (figure: HTMLElement): void => {
 	if (!group) return;
 	for (const one of group.figures) memberOf(one).plot.style.marginBottom = "";
 
-	const heights = new Map(group.figures.map((one): [HTMLElement, number] => [one, lastBottom(one) - memberOf(one).plot.getBoundingClientRect().bottom]));
+	const footOf = (one: HTMLElement) => memberOf(one).foot?.() ?? memberOf(one).plot.getBoundingClientRect().bottom;
+	const heights = new Map(group.figures.map((one): [HTMLElement, number] => [one, lastBottom(one) - footOf(one)]));
 	const lines = new Map(group.figures.map((one): [HTMLElement, HTMLElement[]] => [one, onLine(one, group.figures)]));
 
 	for (const one of group.figures) {

@@ -99,9 +99,12 @@ figure[data-factory] {
 	position: relative;
 }
 
+/* No wider than its plot, so a chart in a narrow grid column does not keep the width it was first rendered at. */
 .tablechart-plot svg {
 	display: block;
 	overflow: visible;
+	max-width: 100%;
+	height: auto;
 }
 
 .tablechart-values {
@@ -234,9 +237,7 @@ figure[data-factory="waterfall"] {
 
 /* A number on a pattern gets an edge in the colour of its part, so the pattern stops around its digits. */
 .tablechart-value[data-on-pattern] {
-	-webkit-text-stroke: calc(2 * var(--tablechart-halo-width, var(--_text-halo))) var(--_color);
-	paint-order: stroke fill;
-	stroke-linejoin: round;
+	--_halo-ink: var(--_color);
 }
 
 /* A legend square with a pattern: one shape of it, in the colour of the series, a little larger. */
@@ -567,14 +568,35 @@ figure[data-factory="waterfall"] {
 
 .tablechart-value[style*="--_halo"],
 .tablechart-name[style*="--_halo"] {
-	-webkit-text-stroke: calc(2 * var(--tablechart-halo-width, var(--_text-halo))) color-mix(in oklab, var(--_backdrop) calc(var(--_halo) * 100%), transparent);
-	paint-order: stroke fill;
-	stroke-linejoin: round;
+	--_halo-ink: color-mix(in oklab, var(--_backdrop) calc(var(--_halo) * 100%), transparent);
 }
 
 /* Inside a part, in the colour of the part, so a reference line seems to stop at the number. */
 .tablechart-value[data-place="inside"][style*="--_halo"] {
-	-webkit-text-stroke-color: color-mix(in oklab, var(--_color) calc(var(--_halo) * 100%), transparent);
+	--_halo-ink: color-mix(in oklab, var(--_color) calc(var(--_halo) * 100%), transparent);
+}
+
+/* The halo is a ring of shadows (a text stroke in Chromium has spikes at the corners of digits); it grows as it fades in. */
+.tablechart-value:is([style*="--_halo"], [data-on-pattern]),
+.tablechart-name[style*="--_halo"] {
+	--_r: calc(var(--tablechart-halo-width, var(--_text-halo)) * var(--_halo, 1));
+	text-shadow:
+		var(--_r) 0 0.5px var(--_halo-ink),
+		calc(0.924 * var(--_r)) calc(0.383 * var(--_r)) 0.5px var(--_halo-ink),
+		calc(0.707 * var(--_r)) calc(0.707 * var(--_r)) 0.5px var(--_halo-ink),
+		calc(0.383 * var(--_r)) calc(0.924 * var(--_r)) 0.5px var(--_halo-ink),
+		0 var(--_r) 0.5px var(--_halo-ink),
+		calc(-0.383 * var(--_r)) calc(0.924 * var(--_r)) 0.5px var(--_halo-ink),
+		calc(-0.707 * var(--_r)) calc(0.707 * var(--_r)) 0.5px var(--_halo-ink),
+		calc(-0.924 * var(--_r)) calc(0.383 * var(--_r)) 0.5px var(--_halo-ink),
+		calc(-1 * var(--_r)) 0 0.5px var(--_halo-ink),
+		calc(-0.924 * var(--_r)) calc(-0.383 * var(--_r)) 0.5px var(--_halo-ink),
+		calc(-0.707 * var(--_r)) calc(-0.707 * var(--_r)) 0.5px var(--_halo-ink),
+		calc(-0.383 * var(--_r)) calc(-0.924 * var(--_r)) 0.5px var(--_halo-ink),
+		0 calc(-1 * var(--_r)) 0.5px var(--_halo-ink),
+		calc(0.383 * var(--_r)) calc(-0.924 * var(--_r)) 0.5px var(--_halo-ink),
+		calc(0.707 * var(--_r)) calc(-0.707 * var(--_r)) 0.5px var(--_halo-ink),
+		calc(0.924 * var(--_r)) calc(-0.383 * var(--_r)) 0.5px var(--_halo-ink);
 }
 
 /* A long name before a bar wraps within the room for the names, hyphenated where the browser knows the language. */
@@ -583,10 +605,10 @@ figure[data-factory="waterfall"] {
 	width: var(--_wrap, max-content);
 	white-space: normal;
 	line-height: var(--tablechart-line-height, 1.25);
-	text-align: end;
+	text-align: var(--_align, end);
 	text-wrap: balance;
 	hyphens: auto;
-	overflow-wrap: break-word;
+	overflow-wrap: var(--_break, break-word);
 }
 
 /* Names that do not fit get smaller together, by `--_text-size`. */

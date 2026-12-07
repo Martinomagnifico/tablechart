@@ -19,9 +19,9 @@ export interface OverAsk {
 	xs: number[];
 	atOf: (series: number) => (value: number) => number;
 
-	/** Where a line rests before the build: the baseline, and its height on the page, which a number under a point stays above. */
+	/** Where a line rests before the build, and the foot of the plot, which a number under a point stays above. */
 	floor: number;
-	baseline: number;
+	bottom: number;
 	numberHeight: number;
 }
 
@@ -82,7 +82,7 @@ export const overLines = (data: Data, ask: Ask, over: OverAsk, layer: Element): 
 			const sides: Side[] = (value ?? 0) < 0 ? ["below", "above"] : ["above", "below"];
 			const text = written(value ?? 0, data.formats[one]);
 			const turn = turnAt(values, row);
-			const number = { text, sides, gap, width: textWidth(text, layer, "tablechart-value"), height: over.numberHeight, opacity: shown && (pick.mode !== "set" || keys.has(row)) && (!runs || runs[row][0] === row) ? 1 : 0, turn, drawn, lowest: over.baseline };
+			const number = { text, sides, gap, width: textWidth(text, layer, "tablechart-value"), height: over.numberHeight, opacity: shown && (pick.mode !== "set" || keys.has(row)) && (!runs || runs[row][0] === row) ? 1 : 0, turn, drawn, lowest: over.bottom };
 			marks.texts.push({ ...pointNumberOf({ ...look, xs: centres }, row, number), ...(runs ? { until: runs[row][1] } : {}), rank: turn ? 0.5 : 1, importance: pick.mode === "all" ? undefined : (keys.get(row) ?? null) });
 		});
 	}

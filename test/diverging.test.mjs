@@ -27,25 +27,31 @@ const frames = (n) => new Promise((ok) => { const step = () => (n-- ? requestAni
 const until = async (test) => { for (let i = 0; i < 600 && !test(); i++) await frames(1); return test(); };
 await until(() => figure.classList.contains("is-built"));
 
-// Where each part of the first row is, from left to right, by its series and side.
-const parts = () => [...figure.querySelectorAll('rect.tablechart-piece[data-row="1"]:not([data-ghost])')]
-	.map((part) => ({ series: part.dataset.series, side: part.dataset.side ?? "", x: Number(part.getAttribute("x")), end: Number(part.getAttribute("x")) + Number(part.getAttribute("width")) }))
+// Places on the screen, so the published library (two halves of the middle answer) and the factory (one part across zero) compare.
+const centre = (element) => { const box = element.getBoundingClientRect(); return box.left + box.width / 2; };
+const shown = (element) => !element.hasAttribute("data-ghost") && !element.hasAttribute("data-hidden") && element.getBoundingClientRect().width > 0;
+const parts = () => [...figure.querySelectorAll('rect:is(.tablechart-piece, .tablechart-bar)[data-row="1"]')].filter(shown)
+	.map((part) => { const box = part.getBoundingClientRect(); return { series: part.dataset.series, x: box.left, end: box.right }; })
 	.sort((first, second) => first.x - second.x);
-const zero = Number(figure.querySelector("line.tablechart-rule").getAttribute("x1"));
-const totals = () => [...figure.querySelectorAll('.tablechart-value[data-kind="total"]')].map((total) => Number(total.dataset.value));
-const ticks = [...figure.querySelectorAll(".tablechart-tick")].map((tick) => ({ value: Number(tick.dataset.value), text: tick.textContent }));
+const zero = centre(figure.querySelector(".tablechart-rule"));
+const number = (text) => Number(text.replace("−", "-").replace(/[^\\d.-]/g, ""));
+// A total has data-kind="total" in the published library, and no series in the factory.
+const totals = () => [...figure.querySelectorAll('.tablechart-value:not(.tablechart-probe):is([data-kind="total"], :not([data-series]))')].filter(shown)
+	.map((total) => (total.dataset.value === undefined ? number(total.textContent) : Number(total.dataset.value)));
+// A tick has no minus sign, so its value has the sign of its side of zero.
+const ticks = [...figure.querySelectorAll(".tablechart-tick:not(.tablechart-probe)")].map((tick) => ({ value: tick.dataset.value === undefined ? Math.sign(centre(tick) - zero) * number(tick.textContent) : Number(tick.dataset.value), text: tick.textContent }));
 
 const before = parts();
 const totalsBefore = totals();
 const middleValue = figure.querySelector('.tablechart-value[data-row="1"][data-series="3"]');
-const middlePlace = middleValue ? Number.parseFloat(middleValue.style.left) : null;
-figure.querySelector('.tablechart-name[data-series="3"]').click();
+const middlePlace = middleValue ? centre(middleValue) : null;
+figure.querySelector('[aria-pressed][data-series="3"]').click();
 await settle();
 const middleOff = parts().filter((part) => part.series === "3").length;
 const totalsMiddleOff = totals();
-figure.querySelector('.tablechart-name[data-series="5"]').click();
+figure.querySelector('[aria-pressed][data-series="5"]').click();
 await settle();
-window.done = { before, zero, totalsBefore, middlePlace, middleOff, totalsMiddleOff, totalsVeryOff: totals(), ticks, width: Number(figure.querySelector("svg").viewBox.baseVal.width) };
+window.done = { before, zero, totalsBefore, middlePlace, middleOff, totalsMiddleOff, totalsVeryOff: totals(), ticks };
 `;
 
 const result = await run(page(body, script), { port: 4617, cdpPort: 9617 });
@@ -54,13 +60,14 @@ const failures = [];
 const check = (ok, text) => ok || failures.push(text);
 const near = (first, second) => Math.abs(first - second) < 0.6;
 
-// From left to right: Not at all, Not very, the left half of Somewhat, its right half, Important, Very.
-const order = result.before.map((part) => part.series + part.side).join(" ");
-check(order === "1 2 3left 3right 4 5", `The parts are not in the order of a diverging chart: ${order}.`);
-const [, , leftHalf, rightHalf] = result.before;
-check(leftHalf && near(leftHalf.end, result.zero) && rightHalf && near(rightHalf.x, result.zero), "The middle answer is not split at zero.");
-check(leftHalf && rightHalf && near(leftHalf.end - leftHalf.x, rightHalf.end - rightHalf.x), "The two halves of the middle answer are not the same size.");
-check(result.middlePlace !== null && near((result.middlePlace / 100) * result.width, result.zero), "The value of the middle answer is not in the middle of its halves.");
+// From left to right: Not at all, Not very, Somewhat (in two halves or as one part), Important, Very.
+const order = result.before.map((part) => part.series).filter((series, index, all) => series !== all[index - 1]).join(" ");
+check(order === "1 2 3 4 5", `The parts are not in the order of a diverging chart: ${order}.`);
+const middle = result.before.filter((part) => part.series === "3");
+const [from, to] = [Math.min(...middle.map((part) => part.x)), Math.max(...middle.map((part) => part.end))];
+// Within a pixel: parts are on whole pixels of the screen, so each side can move up to half a pixel.
+check(middle.length && Math.abs((from + to) / 2 - result.zero) <= 1, "The middle answer is not split evenly at zero.");
+check(result.middlePlace !== null && near(result.middlePlace, result.zero), "The value of the middle answer is not in the middle of its halves.");
 
 // The net share: the right side minus the left side, without the middle answer.
 check(near(result.totalsBefore[0], 86) && near(result.totalsBefore[1], -38), `The totals are not the net shares 86 and -38, but ${result.totalsBefore.join(" and ")}.`);

@@ -24,10 +24,10 @@ export interface RowsAndAxes {
 }
 
 export const rowsAndAxes = (frame: Frame, data: Data, ask: Ask, layer: Element, { across, band, gutter, beside }: RowsAsk): RowsAndAxes => {
-	const names = across && beside ? namesBefore(data, ask, band, beside, layer) : namesUnder(data, ask, band, frame.height, frame.line, layer, frame.left);
+	const names = across && beside ? namesBefore(data, ask, band, beside, layer) : namesUnder(data, ask, band, frame.height, frame.line, layer, frame.left, frame.nameRow);
 	const slots = slotsOf(data.names.length, ask.hidden);
 	const places = data.names.map((_name, row) => (across ? frame.top : frame.left) + (slots.at(row) + (slots.isOn(row) ? 0.5 : 0)) * band);
-	const nameTop = frame.height - textHeight(layer, "tablechart-name");
+	const nameTop = frame.height - (frame.nameRow ?? textHeight(layer, "tablechart-name"));
 	const gap = across ? (beside?.gap ?? NAME_GAP) : (ask.css?.nameGap ?? NAMES_GAP);
 	const tick = ask.css?.tickLength ?? gap;
 	const [foot, edge] = across ? [gutter, gutter - tick] : [nameTop - gap, nameTop - gap + tick];

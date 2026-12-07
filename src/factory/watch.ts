@@ -14,18 +14,19 @@ export interface Watchers {
 }
 
 export interface Watch {
-	/** Watches the view again, so the chart builds again once it is in view. */
+	/** Watches the view again, so the chart builds again once it is in view; or no longer, once it has built. */
 	again: () => void;
+	rest: () => void;
 	stop: () => void;
 }
 
-export const watch = (figure: HTMLElement, plot: HTMLElement, on: Watchers): Watch => {
-	// It builds with 30% in view, and only a chart with nothing in view ends its move, not one that just got taller.
+export const watch = (figure: HTMLElement, plot: HTMLElement, on: Watchers, threshold: number): Watch => {
+	// It builds with `threshold` of it in view, and only a chart with nothing in view ends its move, not one that just got taller.
 	const view = new IntersectionObserver((entries) => {
 		const entry = entries[entries.length - 1];
 		if (!entry.isIntersecting) on.outOfView();
-		else if (entry.intersectionRatio >= 0.3) on.inView();
-	}, { threshold: [0, 0.3] });
+		else if (entry.intersectionRatio >= threshold) on.inView();
+	}, { threshold: [0, threshold] });
 
 	// A chart taller than about three screens never has 30% of it in view, so it also builds once it reaches the middle of the screen.
 	const middle = new IntersectionObserver((entries) => entries.some((entry) => entry.isIntersecting) && on.inView(), { rootMargin: "-35% 0px -35% 0px" });
@@ -57,6 +58,9 @@ export const watch = (figure: HTMLElement, plot: HTMLElement, on: Watchers): Wat
 				observer.unobserve(figure);
 				observer.observe(figure);
 			}
+		},
+		rest: () => {
+			for (const observer of observers) observer.unobserve(figure);
 		},
 		stop: () => {
 			for (const observer of [...observers, resizer]) observer.disconnect();

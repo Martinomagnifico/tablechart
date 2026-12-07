@@ -25,7 +25,16 @@ const body = [
 
 const script = `
 import { init } from "/tablechart.mjs";
-const heights = (selector) => [...document.querySelectorAll(selector + " .tablechart-categories")].map((row) => row.offsetHeight);
+// The height of the row of names: in the factory, the room from the baseline to the bottom of the drawing.
+const nameRow = (figure) => {
+	const row = figure.querySelector(".tablechart-categories");
+	if (row) return row.offsetHeight;
+	// With the room that lines up the charts of a group, under the plot.
+	const plot = figure.querySelector(".tablechart-plot");
+	const under = plot.getBoundingClientRect().bottom + Number.parseFloat(getComputedStyle(plot).marginBottom);
+	return Math.round(under - figure.querySelector("svg .tablechart-rule").getBoundingClientRect().top);
+};
+const heights = (selector) => [...document.querySelectorAll(selector + " figure")].map(nameRow);
 await init({ threshold: 0, animate: false });
 const frames = (n) => new Promise((ok) => { const step = () => (n-- ? requestAnimationFrame(step) : ok()); step(); });
 await frames(5);
@@ -55,7 +64,9 @@ check(new Set(stacked).size > 1, `Charts under each other were still lined up: $
 
 const perValue = (charts) => charts.flat().map(([value, tall]) => tall / Math.abs(value));
 const spread = (list) => Math.max(...list) / Math.min(...list);
-check(spread(perValue(scale)) < 1.02, `With a shared scale, a value is not the same height in each chart: ${perValue(scale).map((v) => v.toFixed(2))}.`);
+// Within a pixel: each side of a column is on a whole pixel, which in a small chart is a few percent of its height.
+const pixelPerValue = perValue(scale).sort((first, second) => first - second)[Math.floor(perValue(scale).length / 2)];
+check(scale.flat().every(([value, tall]) => Math.abs(tall - Math.abs(value) * pixelPerValue) <= 1), `With a shared scale, a value is not the same height in each chart: ${perValue(scale).map((v) => v.toFixed(2))}.`);
 check(spread(perValue(apart)) > 1.1, `Without a shared scale, the charts should keep their own scale: ${perValue(apart).map((v) => v.toFixed(2))}.`);
 const zero = scale.map((chart) => Math.round(Math.max(...chart.filter(([value]) => value > 0).map(([, , bottom]) => bottom))));
 check(new Set(zero).size === 1, `With a shared scale, the zero lines differ: ${zero}.`);

@@ -5,6 +5,7 @@ import { textHeight, textSize, textWidth, wrappedHeight } from "../measure";
 import { type CssSettings, PLAIN_CSS } from "../css-settings";
 import { fitOf, thinNames } from "../place/fit";
 import { slotsOf } from "../row-groups";
+import { NAME_PADDING, NAMES_LEAST, wrapOf } from "./names-wrap";
 
 /** The colour of series `series`: `--tablechart-color-n`, or else a step of the range of the chart; fainter if another one stands out. */
 export const inkOf = (series: number): string => `--n:${series}; --m: var(--_muted-${series + 1}, 0); --palette: var(--tablechart-color-${series + 1});`;
@@ -40,9 +41,6 @@ export const textMark = (key: string, row: number, x: number, y: number, text: s
 	frame: key.startsWith("name"),
 });
 
-// The room a name keeps to the next one, in em, and how small names get before some are left out, as in the published library.
-const NAME_PADDING = 0.2;
-const NAMES_LEAST = 0.7;
 
 // Between the place of the first row of a run and its name, in em.
 const RUN_PADDING = 0.3;
@@ -72,28 +70,38 @@ const withoutCutEnds = (runs: Run[]): Run[] => {
 	return runs.filter(({ length }, index) => (index > 0 && index < runs.length - 1) || length >= longest / 2);
 };
 
-/** The names under the columns or points, smaller or thinned out if they do not fit; they show once the chart is built. */
-export const namesUnder = (data: Data, ask: Ask, band: number, height: number, line: number, layer: Element, left = 0): Text[] => {
-	const y = height - textHeight(layer, "tablechart-name") / 2;
+/**
+ * The names under the columns or points, wrapped if a word fits its column, else smaller or thinned out; they show once the chart is
+ * built. Each hangs from the top of the row of names, `row` high.
+ */
+export const namesUnder = (data: Data, ask: Ask, band: number, height: number, line: number, layer: Element, left = 0, row = textHeight(layer, "tablechart-name")): Text[] => {
+	const single = textHeight(layer, "tablechart-name");
+	const top = height - row;
 	const slots = slotsOf(data.names.length, ask.hidden);
 	const right = left + band * slots.count;
 	const shown = data.names.flatMap((name, row) => (slots.isOn(row) ? [{ name, row }] : []));
 	const runs = withoutCutEnds(runsOf(shown.map(({ name }) => name)).map(({ row, length }) => ({ row: shown[row].row, length })));
 	const size = textSize(layer, "tablechart-name");
 	const widths = runs.map(({ row }) => textWidth(data.names[row], layer, "tablechart-name"));
-	const fit = fitOf(runs.map(({ length }, index) => (widths[index] + size * NAME_PADDING) / length), band, NAMES_LEAST);
+	const wrap = runs.every(({ length }) => length === 1) ? wrapOf(runs.map(({ row }) => data.names[row]), band, layer, NAMES_LEAST) : null;
+	const wraps = (index: number) => !!wrap && widths[index] * wrap.scale > wrap.room;
+	const fit = wrap ? wrap.scale : fitOf(runs.map(({ length }, index) => (widths[index] + size * NAME_PADDING) / length), band, NAMES_LEAST);
 	const scale = fit || 1;
 
 	// A name at an end stays inside the chart, rather than centred under its row past the edge. The name of a run starts at its first row.
 	const names = runs.map(({ row, length }, index) => {
-		const half = (widths[index] * scale) / 2;
+		const width = wrap && wraps(index) ? wrap.room : widths[index] * scale;
+		const tall = wrap && wraps(index) ? wrappedHeight(data.names[row], layer, "tablechart-name", wrap.room / wrap.scale) * wrap.scale : single * scale;
+		const style = wrap && wraps(index) ? `--_wrap: ${Math.round(wrap.room * 100) / 100}px; --_align: center; --_break: normal;` : "";
+		const y = top + tall / 2;
+		const half = width / 2;
 		const middle = left + (slots.at(row) + 0.5) * band + (length > 1 ? size * RUN_PADDING + half : 0);
 		const x = Math.min(Math.max(middle, left + half), right - half);
-		return { ...textMark(`name|${row}`, row, x, y, data.names[row], nameOpacity(ask, data.series.length, row)), fit: scale < 1 ? scale : undefined, source: { row }, ...nameKey(data, row) };
+		return { ...textMark(`name|${row}`, row, x, y, data.names[row], nameOpacity(ask, data.series.length, row), style), fit: scale < 1 ? scale : undefined, source: { row }, ...nameKey(data, row) };
 	});
 
 	// The name of a hidden row is between the names around it, unseen.
-	const unseen = data.names.flatMap((name, row) => (slots.isOn(row) ? [] : [{ ...textMark(`name|${row}`, row, left + slots.at(row) * band, y, name, 0), source: { row }, ...nameKey(data, row) }]));
+	const unseen = data.names.flatMap((name, row) => (slots.isOn(row) ? [] : [{ ...textMark(`name|${row}`, row, left + slots.at(row) * band, top + single / 2, name, 0), source: { row }, ...nameKey(data, row) }]));
 	const fitting = fit ? names : thinNames(names, (name) => textWidth(name.text, layer, "tablechart-name"), line);
 	return [...fitting, ...unseen];
 };
