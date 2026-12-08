@@ -56,7 +56,8 @@ export const attachTooltip = (ask: PointingAsk): Pointing | null => {
 		const base = plainGoal();
 		if (!base) return;
 		const asked = { data, row, near, layer, axis: ask.axis(), inks: ask.inks(), title: titleOf(figure, data, row), text: getComputedStyle(figure).color };
-		crossed = { base, shown: (ask.ownCross() ?? withCrosshair)(base, asked) };
+		const own = ask.ownCross();
+		crossed = { base, shown: (typeof own === "function" ? own : withCrosshair)(base, asked) };
 		move.go(crossed.shown);
 	};
 
@@ -68,7 +69,7 @@ export const attachTooltip = (ask: PointingAsk): Pointing | null => {
 	const tipOf = (row: number) => {
 		const asked = { figure, data, off: ask.off, waiting: ask.waiting(), stacked: ask.stacked, totalLabel: config.totallabel, keyOf: (series: number) => tipKeyOf(ask.keys(), series), own: ask.own() };
 		const rows = ask.ownRows();
-		if (rows) return rows.tip(data, row, { off: ask.off, title: (other) => titleOf(figure, data, other), keyOf: asked.keyOf });
+		if (rows?.tip) return rows.tip(data, row, { off: ask.off, title: (other) => titleOf(figure, data, other), keyOf: asked.keyOf });
 		return ask.slices ? tipSliceOf(asked, row) : tipRowOf(asked, row);
 	};
 

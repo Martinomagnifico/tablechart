@@ -28,8 +28,9 @@ const areasOf = (scene: Scene, rows: number): Map<number, Area[]> => {
 	};
 
 	for (const mark of scene.marks) {
-		if (mark.kind !== "box" || !shows(mark) || mark.source?.row === undefined) continue;
-		add(mark.source.row, { left: mark.x, top: mark.y, right: mark.x + mark.width, bottom: mark.y + mark.height });
+		if (!shows(mark) || mark.source?.row === undefined) continue;
+		if (mark.kind === "box") add(mark.source.row, { left: mark.x, top: mark.y, right: mark.x + mark.width, bottom: mark.y + mark.height });
+		if (mark.kind === "point") add(mark.source.row, { left: mark.x - mark.size, top: mark.y - mark.size, right: mark.x + mark.size, bottom: mark.y + mark.size });
 	}
 
 	for (const run of runsOf(scene, rows)) {

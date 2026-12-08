@@ -130,6 +130,11 @@
                     "text": "Chart types | Diverging",
                     "label": "Diverging",
                     "href": "/types/diverging.html"
+                },
+                {
+                    "text": "Chart types | Your own type",
+                    "label": "Your own type",
+                    "href": "/types/your-own-type.html"
                 }
             ]
         },

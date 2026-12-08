@@ -52,6 +52,9 @@ export interface Data {
 	 * of a row. Its scale is as wide on both sides of zero, and the numbers along it are not negative.
 	 */
 	stack?: { levels: (data: Data, ask: Ask) => Level[][]; total: (data: Data, row: number, on: number[]) => number };
+
+	/** A drawn type with `series`: the columns after those series, such as a size, which are no series of their own. */
+	more?: { names: string[]; values: (number | null)[][]; formats: Format[] };
 }
 
 /** What a layout is asked for: which series are off, and the empty scene that a build starts from. */

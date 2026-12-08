@@ -5,6 +5,8 @@ import type { TipKey, TipLine, TipRow } from "../interaction/tip-content";
 import type { Area } from "../interaction/rows";
 import type { CrossAsk } from "../interaction/crosshair";
 import type { Sample } from "../legend";
+import { drawType } from "../draw/type";
+import type { DrawType } from "../draw/types";
 
 export interface FactoryType {
 	/** The scene of one state of the chart; `layer` is where text is measured. */
@@ -15,6 +17,9 @@ export interface FactoryType {
 
 	/** Boxes along a value axis: edges where the contrast is too low, whole pixels, patterns and the checks of bars. */
 	boxes?: "column" | "bar";
+
+	/** The rows go down, as on a bar chart, without boxes of its own. */
+	across?: boolean;
 
 	/** Lines: a look per series, names at the ends without a legend, and a line (or, for an area, a square) in the legend. */
 	lines?: "line" | "area";
@@ -51,18 +56,20 @@ export interface FactoryType {
 	/** An entry at the end of the legend that is no series, such as the size of a bubble; with it, a chart of one series gets a legend too. */
 	legendMore?: (data: Data) => HTMLElement | null;
 
-	/** Its own rows for a tooltip, such as the markers of a scatter chart: the row at a place, the box of each row, and what shows. */
+	/** Its own rows for a tooltip, such as the markers of a scatter chart: the row at a place, the box of each row, and what shows; each part has a default. */
 	pointing?: {
-		rowAt: (scene: Scene, x: number, y: number) => number | null;
-		areas: (scene: Scene) => Map<number, Area>;
-		tip: (data: Data, row: number, ask: { off: ReadonlySet<number>; title: (row: number) => string; keyOf: (series: number) => TipKey | undefined }) => TipRow | null;
+		rowAt?: (scene: Scene, x: number, y: number) => number | null;
+
+		/** Per row, the box the tooltip goes above (or beside, if there is no room), in pixels of the plot. */
+		areas?: (scene: Scene) => Map<number, Area>;
+		tip?: (data: Data, row: number, ask: { off: ReadonlySet<number>; title: (row: number) => string; keyOf: (series: number) => TipKey | undefined }) => TipRow | null;
 
 		/** Whether the scene leaves something out that the tooltip shows, such as a name without room. */
-		leavesOut: (scene: Scene) => boolean;
+		leavesOut?: (scene: Scene) => boolean;
 	};
 
-	/** Its own crosshair (`data-chart-tooltip="crosshair"`): the scene with the crosshair of a row, as on a candlestick. */
-	crosshair?: (scene: Scene, ask: CrossAsk) => Scene;
+	/** A crosshair (`data-chart-tooltip="crosshair"`): `true` for the one of lines, through each point `point|series|row`; or its own, as on a candlestick. */
+	crosshair?: boolean | ((scene: Scene, ask: CrossAsk) => Scene);
 
 	/** The lines of the tooltip of a row, from those it would have: a value per series that shows, and the total of a stack. */
 	tooltip?: (data: Data, row: number, lines: TipLine[]) => TipLine[];
@@ -73,8 +80,15 @@ export type TypeOn = Partial<FactoryType> & { base: string };
 
 const types = new Map<string, FactoryType>();
 
-/** Adds a chart type, for `data-chart="name"`; a type with a `base` gets the parts of that type it does not have. */
-export const addFactoryType = (name: string, type: FactoryType | TypeOn): void => {
+/**
+ * Adds a chart type, for `data-chart="name"`: with `draw`, a sketch per row; with a `base`, the parts of that type it does not have.
+ */
+export const addFactoryType = (name: string, type: FactoryType | TypeOn | DrawType): void => {
+	if ("draw" in type) {
+		types.set(name, drawType(type));
+		return;
+	}
+
 	if (!("base" in type)) {
 		types.set(name, type);
 		return;
@@ -87,3 +101,6 @@ export const addFactoryType = (name: string, type: FactoryType | TypeOn): void =
 };
 
 export const typeOf = (name: string): FactoryType | undefined => types.get(name);
+
+/** Whether the rows of a type go down, as on a bar chart. */
+export const goesAcross = (type: FactoryType): boolean => type.boxes === "bar" || !!type.across;

@@ -1,6 +1,6 @@
 // One chart: a scene for every state, and one driver that moves between them, for the build, a toggle and a resize alike.
 import { addBuiltInTypes } from "./types/built-in";
-import { type FactoryType, typeOf } from "./types/registry";
+import { type FactoryType, goesAcross, typeOf } from "./types/registry";
 import { type Ask, type Data, readData } from "./data";
 import { slicesOf } from "./readers/slices";
 import { kindsOf } from "./readers/kinds";
@@ -303,11 +303,11 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): Ta
 		const partly = !empty && !isWhole();
 		const base = { ...ask(empty), whole: partly ? wholeScene() : null };
 		// The side of the labels as with every series on, so a toggle does not move them, or the legend under them.
-		const allOn = referenceSide(references, data, { ...base, off: new Set(), hidden: undefined }, layer, type.boxes === "bar");
-		const now = referenceSide(references, data, base, layer, type.boxes === "bar");
+		const allOn = referenceSide(references, data, { ...base, off: new Set(), hidden: undefined }, layer, goesAcross(type));
+		const now = referenceSide(references, data, base, layer, goesAcross(type));
 		const side = allOn.side;
 		const room = side === "beside" ? Math.max(allOn.room, now.room) : 0;
-		const noted = notes.length && type.boxes !== "bar" ? { ...base, noteRoom: noteRoomOf(layer) } : base;
+		const noted = notes.length && !goesAcross(type) ? { ...base, noteRoom: noteRoomOf(layer) } : base;
 		const sided = room ? { ...noted, endRoom: Math.max(base.endRoom ?? 0, room) } : noted;
 		const referred = (given: Ask) => withReferences(withBreaks(shapesOf(given), breakSpec, given), { specs: references, data, ask: given, layer, covered: colours.covers, side });
 		const annotated = (given: Ask) => withNotes(referred(given), { specs: notes, ask: given, count: data.series.length, layer, covered: colours.covers.slice(references.length) });
@@ -315,7 +315,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): Ta
 		const { scene, asked } = changes.length ? withRoom(sided, built) : { scene: built(sided), asked: sided };
 		if (scene.needs?.plot) lastPlot = scene.needs.plot;
 		if (!empty && !partly) whole = { scene, width: asked.width };
-		if (!empty) figure.toggleAttribute("data-left-out", type.pointing ? type.pointing.leavesOut(scene) : leavesOut(scene, data, asked));
+		if (!empty) figure.toggleAttribute("data-left-out", type.pointing?.leavesOut ? type.pointing.leavesOut(scene) : leavesOut(scene, data, asked));
 		if (!empty && cropLine) fillCropLine(cropLine, data.names.length, scene.cropped ?? 0, config);
 		return withRowClasses(placeLegend(notesIn(scene), search && !empty, asked.css ?? PLAIN_CSS), data.classes);
 	};
@@ -531,7 +531,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): Ta
 		move,
 		lines: !!type.lines,
 		slices: !!type.slices,
-		across: () => type.boxes === "bar",
+		across: () => goesAcross(type),
 		off,
 		stacked,
 		waiting: waitingCells,
@@ -647,7 +647,7 @@ export const factory = (figure: HTMLElement, config: Config = defaultConfig): Ta
 
 	join(figure, {
 		needs,
-		apart: !!type.slices || type.boxes === "bar",
+		apart: !!type.slices || goesAcross(type),
 		foot: () => {
 			const bottom = move.goal()?.plot?.bottom;
 			const box = svg.getBoundingClientRect();

@@ -9,6 +9,7 @@
 - Patterns, to tell series apart without colour alone.
 - Diverging chart, an additional type.
 - Colours by group on bar and column charts, with `data-group`.
+- Your own chart types, with `addType()` and a sketch per row. The docs have a page that starts from a table of two rows.
 
 ### Some more additions:
 - Legend toggles on donuts and pies: a click on a slice name turns that slice off and on.

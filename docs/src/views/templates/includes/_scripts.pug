@@ -8,6 +8,7 @@ block scripts
 		script(src=`${basePath}assets/scripts/install-wizard.js` vite-ignore defer)
 		script(src=`${basePath}assets/scripts/main.js` vite-ignore defer data-highlighter=highlighter data-line-numbers=lineNumbers)
 		script(src=`${basePath}assets/scripts/transforms.js` vite-ignore defer)
+		script(src=`${basePath}assets/scripts/own-types.js` vite-ignore defer)
 		script(src=`${basePath}lib/panelset.js` vite-ignore defer)
 		script(src=`${basePath}lib/tablechart.js` vite-ignore defer)
 		script(src=`${basePath}lib/tablechart-additional-types.js` vite-ignore defer)
@@ -18,6 +19,7 @@ block scripts
 				Panel.init('.docs-sidebar [data-panel]', { returnFocus: false });
 				PanelSet.init();
 				PanelControl.init();
+				Object.entries(window.docsTypes).forEach(([name, type]) => Tablechart.addType(name, type));
 				Tablechart.Summary.init();
 				Tablechart.init({ transforms: window.docsTransforms });
 			});
@@ -28,6 +30,7 @@ block scripts
 		script(type="module" src="/src/assets/scripts/install-wizard.js")
 		script(type="module" src="/src/assets/scripts/main.js" data-highlighter=highlighter data-line-numbers=lineNumbers)
 		script(type="module" src="/src/assets/scripts/transforms.js")
+		script(type="module" src="/src/assets/scripts/own-types.js")
 		//- PanelSet for the sidebar and any tabs on a page, and Tablechart for the charts.
 		script(type="module").
 			import { Panel, PanelSet, PanelControl } from 'panelset';
@@ -41,6 +44,7 @@ block scripts
 			addType('scatter', scatter);
 			addType('candlestick', candlestick);
 			addType('diverging', diverging);
+			Object.entries(window.docsTypes).forEach(([name, type]) => addType(name, type));
 			usePatterns(patterns);
 			Summary.init();
 			init({ debug: true, transforms: window.docsTransforms });

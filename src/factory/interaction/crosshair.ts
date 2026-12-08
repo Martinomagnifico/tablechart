@@ -50,6 +50,13 @@ const crossedOf = (scene: Scene, row: number): Crossed[] => {
 		found.set(mark.source.series, { series: mark.source.series, x: run.xs[row], y: run.tops[row] });
 	}
 
+	// The points of a type without lines, by their key.
+	for (const mark of scene.marks) {
+		const series = mark.source?.series;
+		if (mark.kind !== "point" || mark.opacity <= 0 || series === undefined || found.has(series) || mark.key !== `point|${series}|${row}`) continue;
+		found.set(series, { series, x: mark.x, y: mark.y });
+	}
+
 	return [...found.values()];
 };
 
