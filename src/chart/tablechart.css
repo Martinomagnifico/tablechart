@@ -561,7 +561,16 @@ figure[data-chart="waterfall"] {
 }
 
 .tablechart-values > [style*="--_x"] {
-	transform: translate(var(--_x), var(--_y)) translate(-50%, -50%) rotate(var(--_turn, 0deg));
+	transform: translate(calc(var(--_x) * 1px), calc(var(--_y) * 1px)) translate(-50%, -50%) rotate(var(--_turn, 0deg));
+}
+
+/* On paper, a share of the drawing: Safari prints the screen layout and only shrinks the drawing to the page. */
+@media print {
+	.tablechart-values > [style*="--_x"] {
+		left: calc(var(--_x) / var(--_w) * 100%);
+		top: calc(var(--_y) / var(--_h) * 100%);
+		transform: translate(-50%, -50%) rotate(var(--_turn, 0deg));
+	}
 }
 
 .tablechart-bracket {
@@ -815,6 +824,8 @@ figure[data-chart] {
 	border-radius: 0.15em;
 	background: var(--_color);
 	box-shadow: inset 0 0 0 var(--tablechart-bar-border-width, 1px) var(--_border, transparent);
+	/* A legend square is content: it is printed also without background graphics. */
+	print-color-adjust: exact;
 }
 
 .tablechart-sample {

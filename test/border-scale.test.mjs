@@ -3,6 +3,7 @@
 //
 //   npm run test:border-scale                  test the current build (run npm run build first)
 import { page, run } from "./browser.mjs";
+import { counted, fail, pass } from "./report.mjs";
 
 const chart = (id) => `<figure id="${id}" data-chart="column" data-chart-stack style="width: 340px; --tablechart-color-1: #f3e6b0; --tablechart-color-2: #e8f0c8; --tablechart-color-3: #f6d6d6">
 	<table><thead><tr><th>Year</th><th>A</th><th>B</th><th>C</th></tr></thead>
@@ -47,8 +48,9 @@ if (!result.edges) failures.push("The parts have no borders, so this tests nothi
 if (!result.late.every(whole)) failures.push(`After scaling, parts are between pixels: ${result.late.find((part) => !whole(part))}.`);
 if (JSON.stringify(result.late) !== JSON.stringify(result.early)) failures.push(`Scaled after rendering differs from rendered at that scale: ${result.late[0]} and ${result.early[0]}.`);
 
+counted(3);
 if (failures.length) {
-	for (const failure of failures) console.error(`✗ ${failure}`);
+	for (const failure of failures) fail(`${failure}`);
 	process.exit(1);
 }
-console.log("✓ A chart scaled after it is rendered has its parts on whole pixels, with borders as on a chart rendered at that scale.");
+pass("A chart scaled after it is rendered has its parts on whole pixels, with borders as on a chart rendered at that scale.");

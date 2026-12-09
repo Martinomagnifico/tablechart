@@ -3,6 +3,7 @@
 //   npm run test:scale
 import assert from "node:assert/strict";
 import { createServer } from "vite";
+import { counted, fail, pass } from "./report.mjs";
 
 const vite = await createServer({ configFile: false, logLevel: "error", server: { middlewareMode: true }, appType: "custom" });
 const { along, reachOf, squeezeOf } = await vite.ssrLoadModule("/src/chart/scale/scale.ts");
@@ -82,9 +83,10 @@ for (const [name, test] of Object.entries(tests)) {
 		test();
 	} catch (error) {
 		failed += 1;
-		console.error(`✗ ${name}: ${error.message.split("\n")[0]}`);
+		fail(`${name}: ${error.message.split("\n")[0]}`);
 	}
 }
 await vite.close();
 if (failed) process.exit(1);
-console.log(`✓ ${Object.keys(tests).length} sums of the scale are right.`);
+counted(Object.keys(tests).length);
+pass(`${Object.keys(tests).length} sums of the scale are right.`);

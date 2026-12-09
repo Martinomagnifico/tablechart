@@ -12,6 +12,9 @@ export interface Patterns {
 	/** The tile of a pattern over a fill, and one shape of it for a legend square, with the figure's sizes. */
 	tile?: (figure: HTMLElement, pattern: string, fill: string, id: string, loaded: () => void) => { size: number; markup: string } | null;
 	square?: (figure: HTMLElement, pattern: string, fill: string, id: string, loaded: () => void) => string | null;
+
+	/** On paper, the patterns as vectors over the marks (`on`), or as `<pattern>` fills again. */
+	paper?: (svg: SVGSVGElement, on: boolean) => void;
 }
 
 let patterns: Patterns | null = null;

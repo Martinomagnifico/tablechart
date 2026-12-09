@@ -11,7 +11,7 @@
 
 ## Start
 
-- [Intro](https://martinomagnifico.github.io/tablechart/intro.html): Tablechart makes a chart from a table on your page. Different chart types, with annotations, that build when they scroll into view.
+- [Intro](https://martinomagnifico.github.io/tablechart/intro.html): Tablechart makes a chart from a table on your page. Different chart types, with annotations, that build when they scroll into view. Accessible and AI-ready.
 - [Get started](https://martinomagnifico.github.io/tablechart/get-started.html): Install Tablechart, write the markup for a chart, and start it.
 - [How it works](https://martinomagnifico.github.io/tablechart/how-it-works.html): How Tablechart turns a table into a chart, and when the chart builds.
 - [In the page](https://martinomagnifico.github.io/tablechart/data.html): Where a chart's data comes from in Tablechart: a table in your HTML, or a table from Markdown.
@@ -69,6 +69,7 @@
 - [Contrast](https://martinomagnifico.github.io/tablechart/accessibility/contrast.html): Contrast in Tablechart: the minimums of WCAG 2 and APCA, the borders and text colours that Tablechart adjusts, and the warnings in the console.
 - [Overview](https://martinomagnifico.github.io/tablechart/accessibility/index.html): Accessibility in Tablechart: contrast, colour vision, screen readers, keyboard, motion and print, along the four principles of WCAG.
 - [Keyboard, motion and print](https://martinomagnifico.github.io/tablechart/accessibility/keyboard-and-print.html): Keyboard use, reduced motion, print and PDF, zoom, and charts without JavaScript in Tablechart.
+- [Orchard report 2025](https://martinomagnifico.github.io/tablechart/accessibility/report.html): A sample report with three charts, for a PDF made in the browser.
 - [Screen readers](https://martinomagnifico.github.io/tablechart/accessibility/screen-readers.html): Screen readers and Tablechart: every chart is also a real table, a long table can have a summary, and text is read in the language of the page.
 
 ## Reference

@@ -208,8 +208,8 @@ const write = (svg: SVGSVGElement, element: Element, mark: Mark): void => {
 		put(style, "--_text-size", mark.fit && mark.fit !== 1 ? String(Math.round(mark.fit * 1000) / 1000) : "");
 		put(style, "--_halo", mark.halo ? String(rounded(mark.halo)) : "");
 		writeOver(style, mark);
-		put(style, "--_x", `${rounded(mark.x)}px`);
-		put(style, "--_y", `${rounded(mark.y)}px`);
+		put(style, "--_x", String(rounded(mark.x)));
+		put(style, "--_y", String(rounded(mark.y)));
 		put(style, "clip-path", mark.clip && mark.size ? clipOf(mark) : "");
 	}
 };
@@ -286,6 +286,8 @@ export const paint = (canvas: Canvas, scene: Scene): void => {
 
 	if (canvas.svg.getAttribute("width") !== String(scene.width) || canvas.svg.getAttribute("height") !== String(scene.height)) {
 		set(canvas.svg, { viewBox: `0 0 ${scene.width} ${scene.height}`, width: scene.width, height: scene.height });
+		canvas.layer.style.setProperty("--_w", String(scene.width));
+		canvas.layer.style.setProperty("--_h", String(scene.height));
 	}
 
 	const keys = new Set<string>();

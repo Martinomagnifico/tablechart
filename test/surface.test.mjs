@@ -4,6 +4,7 @@
 //
 //   npm run test:surface                     test the current build (run npm run build first)
 import { page, run } from "./browser.mjs";
+import { counted, fail, pass } from "./report.mjs";
 
 const body = `
 <section id="top" data-background-color="#003646" style="padding: 20px">
@@ -68,8 +69,9 @@ if (result.onLight) failures.push(`Shown on a light background, ${result.onLight
 if (!result.light) failures.push("Columns in the colour of the background get no border.");
 if (result.dark) failures.push(`After a class around the chart makes the columns dark, ${result.dark} keep their border.`);
 
+counted(4);
 if (failures.length) {
-	for (const failure of failures) console.error(`✗ ${failure}`);
+	for (const failure of failures) fail(`${failure}`);
 	process.exit(1);
 }
-console.log("✓ The borders of a chart follow the background it is shown on, and a class around it that changes the colour of its columns.");
+pass("The borders of a chart follow the background it is shown on, and a class around it that changes the colour of its columns.");

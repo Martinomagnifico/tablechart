@@ -2,6 +2,7 @@
 //
 //   npm run test:label-scale                  test the current build (run npm run build first)
 import { page, run } from "./browser.mjs";
+import { counted, fail, pass } from "./report.mjs";
 
 const rows = [["North", "26"], ["South", "20"], ["East", "14"], ["West", "9"], ["Centre", "3"]];
 const table = `<table><thead><tr><th>Team</th><th>Sources</th></tr></thead><tbody>${rows.map(([name, value]) => `<tr><th>${name}</th><td>${value}</td></tr>`).join("")}</tbody></table>`;
@@ -36,8 +37,9 @@ if (result.plain.lines.length < 2 || result.plain.labels.length < 2) failures.pu
 if (JSON.stringify(result.plain.lines) !== JSON.stringify(result.scaled.lines)) failures.push(`The lines differ in a scaled element: ${result.plain.lines.join(" | ")} and ${result.scaled.lines.join(" | ")}.`);
 if (JSON.stringify(result.plain.labels) !== JSON.stringify(result.scaled.labels)) failures.push(`The labels differ in a scaled element: ${result.plain.labels.join(" | ")} and ${result.scaled.labels.join(" | ")}.`);
 
+counted(3);
 if (failures.length) {
-	for (const failure of failures) console.error(`✗ ${failure}`);
+	for (const failure of failures) fail(`${failure}`);
 	process.exit(1);
 }
-console.log("✓ In a scaled element, reference labels and the lines to them are as on a chart that is not scaled.");
+pass("In a scaled element, reference labels and the lines to them are as on a chart that is not scaled.");

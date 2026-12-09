@@ -3,6 +3,7 @@
 //
 //   npm run test:diverging                   test the current build (run npm run build first)
 import { page, run } from "./browser.mjs";
+import { checkerOf, fail, pass } from "./report.mjs";
 
 // The order of the left side is from the middle outwards: "Not very" is next to zero, "Not at all" outside it.
 const body = `
@@ -57,7 +58,7 @@ window.done = { before, zero, totalsBefore, middlePlace, middleOff, totalsMiddle
 const result = await run(page(body, script), { port: 4617, cdpPort: 9617 });
 
 const failures = [];
-const check = (ok, text) => ok || failures.push(text);
+const check = checkerOf(failures);
 const near = (first, second) => Math.abs(first - second) < 0.6;
 
 // From left to right: Not at all, Not very, Somewhat (in two halves or as one part), Important, Very.
@@ -81,7 +82,7 @@ check(near(Math.min(...values), -Math.max(...values)), `The scale is not as wide
 check(result.ticks.length > 2 && result.ticks.every((tick) => !/[-−]/.test(tick.text)), "A number along the axis has a minus sign.");
 
 if (failures.length) {
-	for (const failure of failures) console.error(`✗ ${failure}`);
+	for (const failure of failures) fail(`${failure}`);
 	process.exit(1);
 }
-console.log("✓ A diverging chart splits the middle answer at zero, stacks each side outwards, totals the net share, and toggles the middle answer as a whole.");
+pass("A diverging chart splits the middle answer at zero, stacks each side outwards, totals the net share, and toggles the middle answer as a whole.");

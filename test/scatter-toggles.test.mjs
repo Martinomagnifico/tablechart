@@ -3,6 +3,7 @@
 //
 //   npm run test:scatter-toggles             test the current build (run npm run build first)
 import { page, run } from "./browser.mjs";
+import { checkerOf, fail, pass } from "./report.mjs";
 
 const body = `
 <figure id="chart" data-chart="scatter" data-chart-legend="toggle" data-chart-axis>
@@ -60,7 +61,7 @@ window.done = { before, cookingOff, lastOn, after: read() };
 const result = await run(page(body, script), { port: 4619, cdpPort: 9619 });
 
 const failures = [];
-const check = (ok, text) => ok || failures.push(text);
+const check = checkerOf(failures);
 const same = (first, second) => JSON.stringify(first) === JSON.stringify(second);
 
 check(same(result.before.points, [1, 2, 3, 4]), `Before a toggle, not every point is there: ${result.before.points}.`);
@@ -75,7 +76,7 @@ check(same(result.lastOn.points, [1, 3]), "The last group that is on was turned 
 check(same(result.after.points, [1, 2, 3, 4]), `Turning Cooking on again does not bring back its points: ${result.after.points}.`);
 
 if (failures.length) {
-	for (const failure of failures) console.error(`✗ ${failure}`);
+	for (const failure of failures) fail(`${failure}`);
 	process.exit(1);
 }
-console.log("✓ A scatter legend with toggles turns groups off and on, keeps the scale, and keeps the last group on.");
+pass("A scatter legend with toggles turns groups off and on, keeps the scale, and keeps the last group on.");

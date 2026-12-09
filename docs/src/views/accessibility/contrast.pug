@@ -18,15 +18,23 @@ block content
 		ul
 			li The parts of a stack and the slices of a donut have a gap in the background colour between them. So they only need contrast with the background, not with each other.
 			li Without a palette, each next line, part or slice gets lighter than the one before it. With many of them, the last ones can have less than 3:1. If you want more contrast, set a palette or a range of colours. If both ends of a range have 3:1 with the background, every step between them has too. See #[a(href=url('/styling/colours.html#a-range-of-colours')) A range of colours].
-		h3#autocontrast Autocontrast
 
-		p With #[code autocontrast], which is on by default:
-		ul
-			li A value inside a bar or column gets 5:1 with it where possible, a little more than the 4.5:1 that is needed. It is in one of two colours that you can set, or else black or white. #[code --tablechart-value-contrast] sets the 5:1. See #[a(href=url('/styling/text.html#values-inside-bars-or-columns')) Values inside bars or columns].
-			li A column, bar or slice with less than 3:1 gets a border that has enough. A line gets no border, so its colour still needs 3:1. See #[a(href=url('/styling/colours.html#colours-with-low-contrast')) Colours with low contrast].
-			li A name next to a line also gets 5:1. It has the same colour as its line, only as much darker or lighter as needed. If you want the names in the text colour, set #[code --tablechart-series-name-color: currentColor].
 
-		p With APCA, the 5:1 is Lc 60, see below. If you want to choose these colours yourself, set #[code autocontrast] to #[code false], or turn off only some of its parts, such as #[code textcolor]. See #[a(href=url('/styling/colours.html#autocontrast')) Autocontrast].
+		.card
+			h3#autocontrast Autocontrast
+
+			p Tablechart adjusts some colours for contrast. If a part of a chart has too little contrast, it gets a border, a halo (an outline in the background colour), or another colour. This is #[code autocontrast], and it is on by default. See #[a(href=url('/styling/colours.html#autocontrast')) Autocontrast] for how it can be applied. Autocontrast does this:
+
+			ul
+				li A value inside a bar or column gets 5:1 with it where possible, a little more than the 4.5:1 that is needed. It is in one of two colours that you can set, or else black or white. #[code --tablechart-value-contrast] sets the 5:1. See #[a(href=url('/styling/text.html#values-inside-bars-or-columns')) Values inside bars or columns].
+				li A column, bar or slice with less than 3:1 gets a border that has enough. A line gets no border, so its colour still needs 3:1. See #[a(href=url('/styling/colours.html#colours-with-low-contrast')) Colours with low contrast].
+				li A name next to a line also gets 5:1. It has the same colour as its line, only as much darker or lighter as needed. If you want the names in the text colour, set #[code --tablechart-series-name-color: currentColor].
+				li A line over columns gets a halo (an outline in the background colour), and so do its markers and the values if they touch a column.
+				li The values of the crosshair get enough contrast with their boxes. See #[a(href=url('/features/tooltips.html#crosshair')) Crosshair].
+				li If a label of an annotation has a background, its text gets the colour with enough contrast. Over a column on which it has too little contrast, the line of a reference or a note gets the background colour. See #[a(href=url('/styling/parts.html#annotation-labels')) Annotation labels] and #[a(href=url('/features/annotations.html#reference-line')) Reference line].
+				li The borders follow the background the chart is shown on, also if it changes later.
+
+			p With APCA, the 5:1 is Lc 60, see below. If you want to choose these colours yourself, set #[code autocontrast] to #[code false], or turn off only some of its parts, such as #[code textcolor]. See #[a(href=url('/styling/colours.html#autocontrast')) Autocontrast].
 
 		h3#warnings-in-the-console Warnings in the console
 

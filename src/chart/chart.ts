@@ -49,7 +49,7 @@ import { releaseTip } from "./interaction/tip";
 import { startChecks } from "./checks/run";
 import { markAutocontrast } from "./checks/switches";
 import { snapOf } from "./snap";
-import { paintPatterns, patternId, patternsOf } from "./patterns";
+import { paintPatterns, paperPatterns, patternId, patternsOf } from "./patterns";
 import { withGridHalos } from "./grid-halos";
 import { cssSettingsOf, PLAIN_CSS } from "./css-settings";
 import { type Scene, type Timing, withRowClasses } from "./scene";
@@ -332,7 +332,15 @@ export const makeChart = (figure: HTMLElement, config: Config = defaultConfig): 
 		if (built && !config.replay) rest();
 	};
 
-	const moved = mover((scene) => paint(canvas, scene), () => {
+	// On paper, the patterns are vectors over the marks, drawn again after each paint.
+	let onPaper = false;
+
+	const painted = (scene: Scene) => {
+		paint(canvas, scene);
+		if (patterns && onPaper) paperPatterns(svg, true);
+	};
+
+	const moved = mover(painted, () => {
 		pointing?.settled();
 		markBuilt();
 	});
@@ -615,9 +623,14 @@ export const makeChart = (figure: HTMLElement, config: Config = defaultConfig): 
 			// Also a chart that was not in view yet, which waits again after. A chart from a wide window is rendered for the paper, at
 			// most 700px wide, as in the published library; its plot keeps that width until the page is printed.
 			plot.style.maxWidth = on ? `${PAPER}px` : "";
+			onPaper = on;
+			if (patterns && !on) paperPatterns(svg, false);
 			go(sceneOf(waiting && !on));
 		},
-		paper: () => {
+		paper: (on) => {
+			onPaper = on;
+			if (patterns && !on) paperPatterns(svg, false);
+			if (!on) return;
 			plot.style.maxWidth = "";
 			go(sceneOf(false));
 		},
@@ -704,9 +717,11 @@ export const makeChart = (figure: HTMLElement, config: Config = defaultConfig): 
 	// The texts again, such as after a translation: the names of the rows and the series, and the annotations.
 	const reread = (): void => {
 		const next = withGroups(figure, withLooks(figure, readTableOf(figure, type, config), type, lines, config), type, kind, figure.hasAttribute("data-chart-stack")).data;
-		data.names = next.names;
-		data.keys = next.keys;
-		if (next.points) data.points = next.points;
+		// New values too, such as from a script that changes the table; the series keep their place, as their looks do.
+		const { names, keys, values, formats, classes, pinned, rowGroups, slices, points, more } = next;
+		Object.assign(data, { names, keys, values, formats, classes, pinned, rowGroups, slices, more });
+		if (points) data.points = points;
+		if (type.slices) writeTotal(figure, data, off, config);
 		for (const [series, one] of data.series.entries()) Object.assign(one, { name: next.series[series]?.name ?? one.name, key: next.series[series]?.key ?? one.key });
 		references.splice(0, references.length, ...referencesOf(figure));
 		changes.splice(0, changes.length, ...changesOf(figure));

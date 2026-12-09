@@ -46,6 +46,10 @@ block content
 
 		p If people who use a keyboard must be able to read every value without the tooltip, set #[code data-chart-table="always"]. Then the table is shown under the chart.
 
+		h3#on-a-touch-screen On a touch screen
+
+		p If a finger stays still on a chart with a tooltip or crosshair for a moment, or starts to move sideways, the tooltip or crosshair follows the finger and the page does not scroll. With the crosshair, the name of the category goes above the plot, so the thumb does not cover it. See #[a(href=url('/features/tooltips.html#on-a-touch-screen')) On a touch screen].
+
 	+section("Motion")
 
 		p If the visitor has asked for reduced motion in their system settings, charts are shown without animation.
@@ -84,6 +88,23 @@ block content
 
 		p Whether a chart has to omit values depends on its width on the page.
 
+		h3#make-a-pdf Make a PDF
+
+		p This small report has three charts. Their figures have #[code data-chart-table="auto"], and the line chart has a summary. If you choose #[strong Random numbers], the charts, the tables and the summary get new numbers. If you choose #[strong Make a PDF], the browser makes a PDF of only the report:
+
+		ul
+			li The stacked chart shows only its totals, so its table is printed under it.
+			li The table of the line chart has 24 values, too many to listen to. Its summary is printed instead.
+			li The donut shows all its values, so it needs neither.
+
+		p The charts are vectors, so the PDF is small and sharp at every zoom. In Chrome and Edge, the PDF is tagged: a screen reader reads the summary and the tables in it. Safari makes a PDF without tags.
+
+		.card
+			iframe.report-frame(src=url('/accessibility/report.html') title="Orchard report 2025, a sample report")
+			.demo-actions.is-last
+				button.btn.solid(type="button" data-random) Random numbers
+				button.btn.solid(type="button" data-make-pdf) Make a PDF
+
 		h3#a-long-table A long table
 
 		p With #[code auto], a table with more than 15 values is not printed, and the summary is printed instead. A chart that has neither on paper has no alternative in the PDF. See #[a(href=url('/accessibility/screen-readers.html#a-summary-for-a-long-table')) A summary for a long table].
@@ -102,3 +123,43 @@ block content
 	+section("Next")
 
 		p For the kinds of chart, see #[a(href=url('/types/index.html')) Chart types].
+
+	script.
+		// The frame gets the height of the report in it; the button prints only the report.
+		(function () {
+			var frame = document.querySelector('.report-frame');
+			var fit = function () {
+				var page = frame.contentDocument && frame.contentDocument.documentElement;
+				if (page) frame.style.setProperty('--report-height', page.scrollHeight + 'px');
+			};
+			frame.addEventListener('load', function () {
+				fit();
+				new ResizeObserver(fit).observe(frame.contentDocument.documentElement);
+			});
+			var between = function (low, high) {
+				return String(low + Math.floor(Math.random() * (high - low + 1)));
+			};
+			var rowsOf = function (id) {
+				return frame.contentDocument.querySelectorAll('#' + id + ' tbody tr');
+			};
+			// New numbers in the tables of the report; the share gets the sum of the two pickings, and sales peak in autumn.
+			document.querySelector('[data-random]').addEventListener('click', function () {
+				var shares = rowsOf('report-share');
+				rowsOf('report-harvest').forEach(function (row, index) {
+					var cells = row.querySelectorAll('td');
+					cells[0].textContent = between(15, 50);
+					cells[1].textContent = between(5, 25);
+					shares[index].querySelector('td').textContent = String(Number(cells[0].textContent) + Number(cells[1].textContent));
+				});
+				rowsOf('report-sales').forEach(function (row, month) {
+					var season = 10 + 25 * Math.max(0, Math.sin((month - 5) / 6 * Math.PI));
+					row.querySelectorAll('td').forEach(function (cell) {
+						cell.textContent = between(Math.round(season * 0.8), Math.round(season * 1.2));
+					});
+				});
+			});
+			document.querySelector('[data-make-pdf]').addEventListener('click', function () {
+				frame.contentWindow.focus();
+				frame.contentWindow.print();
+			});
+		})();

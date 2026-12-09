@@ -7,6 +7,10 @@
 //   node test/speed.test.mjs --rows 20000    only these row counts
 //   node test/speed.test.mjs --detail        also the time of each step
 import { page, run } from "./browser.mjs";
+import { counted, fail, green, pass } from "./report.mjs";
+
+const say = (text) => console.log(green(text));
+const write = (text) => process.stdout.write(green(text));
 
 const argument = (name) => {
 	const index = process.argv.indexOf(name);
@@ -81,11 +85,11 @@ window.done = results;
 
 // A dot every half second while Chrome works, so the wait shows. It stops before the results are printed.
 const listed = counts.map((n) => n.toLocaleString("en"));
-process.stdout.write(`\nTesting charts with ${listed.length > 1 ? `${listed.slice(0, -1).join(", ")} and ${listed.at(-1)}` : listed[0]} rows `);
-const dots = setInterval(() => process.stdout.write("."), 500);
+write(`\nTesting charts with ${listed.length > 1 ? `${listed.slice(0, -1).join(", ")} and ${listed.at(-1)}` : listed[0]} rows `);
+const dots = setInterval(() => write("."), 500);
 const stopDots = () => {
 	clearInterval(dots);
-	process.stdout.write(" done\n");
+	write(" done\n");
 };
 
 let results;
@@ -94,7 +98,8 @@ try {
 	stopDots();
 } catch (error) {
 	stopDots();
-	console.error(`\n✗ ${error.message}\n`);
+	console.error("");
+	fail(`${error.message}\n`);
 	process.exit(1);
 }
 
@@ -104,20 +109,20 @@ const seconds = (ms) => (ms < 10_000 ? `${(ms / 1000).toFixed(2)} s` : `${(ms / 
 const total = (r) => r.table + r.building + r.placing;
 const width = 14;
 
-console.log("\nHow fast a chart is ready, in Chrome on this machine:");
-console.log("reading the table, building the chart, and its first layout.\n");
-console.log(`  ${"".padEnd(13)}${counts.map((n) => rows(n).padStart(width)).join("")}`);
+say("\nHow fast a chart is ready, in Chrome on this machine:");
+say("reading the table, building the chart, and its first layout.\n");
+say(`  ${"".padEnd(13)}${counts.map((n) => rows(n).padStart(width)).join("")}`);
 for (const kind of kinds) {
 	const times = counts.map((n) => results.find((r) => r.kind === kind && r.rows === n));
-	console.log(`  ${name(kind).padEnd(13)}${times.map((r) => seconds(total(r)).padStart(width)).join("")}`);
+	say(`  ${name(kind).padEnd(13)}${times.map((r) => seconds(total(r)).padStart(width)).join("")}`);
 }
 const named = results.find((r) => r.kind === "scatter" && r.rows === NAMED && !counts.includes(NAMED));
-if (named) console.log(`\n  A scatter with ${rows(NAMED)}, each with its name: ${seconds(total(named))}`);
+if (named) say(`\n  A scatter with ${rows(NAMED)}, each with its name: ${seconds(total(named))}`);
 
 if (detail) {
-	console.log("\nEach step:\n");
+	say("\nEach step:\n");
 	for (const r of results) {
-		console.log(`  ${name(r.kind).padEnd(13)}${rows(r.rows).padStart(width)}   table ${seconds(r.table)}, build ${seconds(r.building)}, layout ${seconds(r.placing)}`);
+		say(`  ${name(r.kind).padEnd(13)}${rows(r.rows).padStart(width)}   table ${seconds(r.table)}, build ${seconds(r.building)}, layout ${seconds(r.placing)}`);
 	}
 }
 
@@ -125,10 +130,11 @@ const measured = results.filter((r) => r.rows === BUDGET.rows);
 const slow = measured.filter((r) => total(r) > BUDGET.seconds * 1000);
 console.log("");
 if (!measured.length) {
-	console.log(`(No charts with ${rows(BUDGET.rows)} were measured, so there is no pass or fail.)\n`);
+	say(`(No charts with ${rows(BUDGET.rows)} were measured, so there is no pass or fail.)\n`);
 } else if (slow.length) {
-	console.error(`✗ With ${rows(BUDGET.rows)}, ${slow.map((r) => `${name(r.kind)} took ${seconds(total(r))}`).join(", ")}: more than ${BUDGET.seconds} seconds.\n`);
+	fail(`With ${rows(BUDGET.rows)}, ${slow.map((r) => `${name(r.kind)} took ${seconds(total(r))}`).join(", ")}: more than ${BUDGET.seconds} seconds.`);
 	process.exit(1);
 } else {
-	console.log(`✓ Every chart with ${rows(BUDGET.rows)} was ready within ${BUDGET.seconds} seconds.\n`);
+	counted(measured.length);
+	pass(`Every chart with ${rows(BUDGET.rows)} was ready within ${BUDGET.seconds} seconds.`);
 }

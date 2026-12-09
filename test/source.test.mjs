@@ -2,6 +2,7 @@
 //
 //   npm run test:source                      test the current build (run npm run build first)
 import { page, run } from "./browser.mjs";
+import { checkerOf, fail, pass } from "./report.mjs";
 
 const json = (value) => `data:application/json,${encodeURIComponent(JSON.stringify(value))}`;
 const head = "<table><thead><tr><th>Month</th><th>Rain</th></tr></thead></table>";
@@ -46,7 +47,7 @@ window.done = {
 const result = await run(page(body, script), { port: 4616, cdpPort: 9616 });
 
 const failures = [];
-const check = (ok, text) => ok || failures.push(text);
+const check = checkerOf(failures);
 check(result.plain, "A JSON file with a list of rows did not make a chart.");
 check(result.transformed, "A transform did not turn other JSON into the rows of a chart.");
 check(result.headKept, "The header row written in the figure was not kept with a transform.");
@@ -58,7 +59,7 @@ check(result.text === "The data for this chart could not be loaded.", `The messa
 check(result.headStays, "The table written in the figure did not stay as it was when its data failed the checks.");
 
 if (failures.length) {
-	for (const failure of failures) console.error(`✗ ${failure}`);
+	for (const failure of failures) fail(`${failure}`);
 	process.exit(1);
 }
-console.log("✓ A transform turns other JSON into rows, and data that cannot load gives a message instead of a chart.");
+pass("A transform turns other JSON into rows, and data that cannot load gives a message instead of a chart.");

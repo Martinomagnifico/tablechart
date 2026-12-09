@@ -2,6 +2,7 @@
 //
 //   npm run test:replay                      test the current build (run npm run build first)
 import { page, run } from "./browser.mjs";
+import { checkerOf, fail, pass } from "./report.mjs";
 
 const table = "<table><tbody><tr><th>A</th><td>41</td></tr><tr><th>B</th><td>52</td></tr></tbody></table>";
 const body = `
@@ -67,7 +68,7 @@ window.done = { hiddenAtFirst, scrolled, stoppedWatching, replayKeepsWatching, r
 const result = await run(page(body, script), { port: 4614, cdpPort: 9614 });
 
 const failures = [];
-const check = (ok, text) => ok || failures.push(text);
+const check = checkerOf(failures);
 check(result.before, "The chart did not finish its first build.");
 check(result.hidden, "replay() did not take the chart back to its start.");
 check(result.started, "replay() did not start the build.");
@@ -83,7 +84,7 @@ check(result.resetHidden, "reset() did not take the chart back and watch the scr
 check(result.rebuilt2, "After reset(), the chart did not build when scrolled to.");
 
 if (failures.length) {
-	for (const failure of failures) console.error(`✗ ${failure}`);
+	for (const failure of failures) fail(`${failure}`);
 	process.exit(1);
 }
-console.log("✓ replay() and reset() build a chart again, and a chart that built once stops watching the scroll.");
+pass("replay() and reset() build a chart again, and a chart that built once stops watching the scroll.");

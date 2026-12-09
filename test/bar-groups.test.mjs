@@ -3,6 +3,7 @@
 //
 //   npm run test:bar-groups                  test the current build (run npm run build first)
 import { page, run } from "./browser.mjs";
+import { checkerOf, fail, pass } from "./report.mjs";
 
 const table = `<table>
 	<thead><tr><th>Team</th><th>Sources</th><th data-group>Department</th></tr></thead>
@@ -59,7 +60,7 @@ window.done = { before, off, after: read(figure), stacked: read(document.getElem
 const result = await run(page(body, script), { port: 4623, cdpPort: 9623 });
 
 const failures = [];
-const check = (ok, text) => ok || failures.push(text);
+const check = checkerOf(failures);
 const same = (first, second) => JSON.stringify(first) === JSON.stringify(second);
 const groupOf = (bar) => bar.split(":")[0];
 const fillOf = (bar) => bar.split(":").slice(1).join(":");
@@ -80,7 +81,7 @@ check(same(result.after.names, result.before.names), `Turning DIA on again does 
 check(result.stacked.bars.every((bar) => groupOf(bar) === "-"), "A stacked chart colours its bars by group.");
 
 if (failures.length) {
-	for (const failure of failures) console.error(`✗ ${failure}`);
+	for (const failure of failures) fail(`${failure}`);
 	process.exit(1);
 }
-console.log("✓ A bar chart with a group column colours its bars by group, shows the groups in the legend, and closes up when a group is off.");
+pass("A bar chart with a group column colours its bars by group, shows the groups in the legend, and closes up when a group is off.");

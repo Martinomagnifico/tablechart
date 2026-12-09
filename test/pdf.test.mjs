@@ -3,6 +3,7 @@
 //   npm run test:pdf                         test the current build (run npm run build first)
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { page, run } from "./browser.mjs";
+import { checkerOf, fail, pass } from "./report.mjs";
 
 const rows = "<tr><th>2021</th><td>120</td></tr><tr><th>2022</th><td>135</td></tr><tr><th>2023</th><td>128</td></tr><tr><th>2024</th><td>160</td></tr>";
 const table = `<table><thead><tr><th>Year</th><th>Value</th></tr></thead><tbody>${rows}</tbody></table>`;
@@ -42,7 +43,7 @@ window.done = { before, ready: [html.hasAttribute("data-tablechart-ready"), html
 const { value, pdf } = await run(page(body, script), { port: 4612, cdpPort: 9612, pdf: true });
 
 const failures = [];
-const check = (ok, text) => ok || failures.push(text);
+const check = checkerOf(failures);
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 check(same(value.before, [false, false]), "The ready signals are there before the charts are.");
@@ -74,7 +75,7 @@ check(nodes.some(({ role }) => role === "Table"), "The printed table is not a ta
 check(/highest value was\s*160/.test(text.replace(/\s+/g, " ")), "The summary is not text in the PDF.");
 
 if (failures.length) {
-	for (const failure of failures) console.error(`✗ ${failure}`);
+	for (const failure of failures) fail(`${failure}`);
 	process.exit(1);
 }
-console.log("✓ A tagged PDF has the drawing as a figure, and its summary and table outside it.");
+pass("A tagged PDF has the drawing as a figure, and its summary and table outside it.");

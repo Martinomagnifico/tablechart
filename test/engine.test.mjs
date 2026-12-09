@@ -3,6 +3,7 @@
 //   node test/engine.test.mjs
 import assert from "node:assert/strict";
 import { createServer } from "vite";
+import { counted, fail, pass } from "./report.mjs";
 
 // A clock that moves only when the test says so.
 let frames = [];
@@ -890,10 +891,11 @@ for (const [name, test] of Object.entries(tests)) {
 		test();
 	} catch (error) {
 		failed++;
-		console.error(`✗ ${name}\n  ${error.message.split("\n")[0]}`);
+		fail(`${name}\n  ${error.message.split("\n")[0]}`);
 	}
 }
 
 await vite.close();
 if (failed) process.exit(1);
-console.log(`✓ ${Object.keys(tests).length} rules of the engine hold.`);
+counted(Object.keys(tests).length);
+pass(`${Object.keys(tests).length} rules of the engine hold.`);

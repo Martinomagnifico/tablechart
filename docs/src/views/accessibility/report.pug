@@ -1,0 +1,79 @@
+extends /views/templates/layouts/_bare
+
+append variables
+	- pagetitle = "Orchard report 2025"
+	- pagedescription = "A sample report with three charts, for a PDF made in the browser."
+	- noindex = true
+	-
+		const months = [['January', '18', '21'], ['February', '16', '19'], ['March', '15', '17'], ['April', '12', '14'], ['May', '10', '12'], ['June', '9', '10'], ['July', '11', '12'], ['August', '19', '23'], ['September', '30', '36'], ['October', '34', '41'], ['November', '27', '31'], ['December', '24', '26']]
+		const kinds = [['Elstar', 42, 18], ['Jonagold', 35, 22], ['Braeburn', 28, 15], ['Gala', 24, 11]]
+
+block content
+	main.report
+		h1 Orchard report 2025
+
+		p.report-lead The harvest of four kinds of apples in 2025, and what was sold.
+
+		h2 The harvest
+
+		p Each kind is picked twice. The patterns tell the two pickings apart, also on paper without colour.
+
+		.report-pair
+			figure#report-harvest(data-chart="column" data-chart-stack data-chart-values="total" data-chart-patterns data-chart-legend data-chart-table="auto")
+				figcaption
+					b Harvest per kind
+					br
+					span tonnes
+				table
+					thead
+						tr
+							th Kind
+							th First picking
+							th Second picking
+					tbody
+						each kind in kinds
+							tr
+								th= kind[0]
+								td= kind[1]
+								td= kind[2]
+
+			figure#report-share(data-chart="donut" data-chart-patterns data-chart-legend data-chart-table="auto")
+				figcaption
+					b Share of the harvest
+					br
+					span tonnes
+				table
+					thead
+						tr
+							th Kind
+							th Tonnes
+					tbody
+						each kind in kinds
+							tr
+								th= kind[0]
+								td= kind[1] + kind[2]
+
+		h2 Sales
+
+		p The line chart shows no numbers. On paper, its table has too many values to read, so the summary is printed instead.
+
+		figure#report-sales.report-wide(data-chart="line" data-chart-values="none" data-chart-legend data-chart-table="auto")
+			figcaption
+				b Apples sold per month
+				br
+				span tonnes
+			table
+				thead
+					tr
+						th Month
+						th(data-line="dashed" data-marker="square") 2024
+						th 2025
+				tbody
+					each month in months
+						tr
+							th(data-short=month[0].slice(0, 3))= month[0]
+							td= month[1]
+							td= month[2]
+			.chart-summary
+				p(data-series="2") In 2025, most apples were sold in {highest.name}: {highest.value} tonnes. The fewest in {lowest.name}: {lowest.value} tonnes.
+				p(data-series="1") In 2024, most were sold in {highest.name}: {highest.value} tonnes.

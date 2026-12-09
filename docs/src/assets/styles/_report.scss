@@ -1,0 +1,144 @@
+// The sample report in a frame on Keyboard and print, and the frame around it.
+
+.bare {
+	margin: 0;
+}
+
+.report {
+	--tablechart-corner-radius: 3px;
+	// As wide as A4 inside its margins, so a browser that prints the screen layout puts the numbers in the same place.
+	max-width: calc(186mm + 3rem);
+	margin: 0 auto;
+	padding: 1.5rem;
+
+	> * + * {
+		margin-top: 1rem;
+	}
+
+	h2 {
+		margin-top: 2rem;
+	}
+
+	// A frame round each chart.
+	figure[data-chart] {
+		margin-top: 1.5rem;
+		padding: 0.75rem 1rem;
+		border: 1px solid var(--border-default);
+		border-radius: 0.5rem;
+	}
+}
+
+// Two charts side by side, also on paper; under each other on a narrow screen.
+.report-pair {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 2rem;
+	figure[data-chart] {
+		margin-top: 0;
+		--tablechart-height: 52%;
+	}
+
+	@media (max-width: 34rem) {
+		grid-template-columns: 1fr;
+	}
+}
+
+// A low line chart across the page, also lower than the least height of a chart.
+.report-wide {
+	--tablechart-height: 20%;
+}
+
+// A table under a chart: thin lines between the rows, and numbers right-aligned in even figures.
+.report figure table {
+	width: 100%;
+	margin-top: 0.75rem;
+	border-collapse: collapse;
+	font-variant-numeric: tabular-nums;
+
+	th,
+	td {
+		padding: 0.25rem 0.5rem;
+		border-bottom: 1px solid var(--border-default);
+		text-align: right;
+	}
+
+	th:first-child {
+		padding-left: 0;
+		text-align: left;
+	}
+
+	thead th {
+		border-bottom: 1.5px solid currentColor;
+		font-weight: 600;
+	}
+
+	tbody th {
+		font-weight: 400;
+	}
+}
+
+.report-lead {
+	font-size: 1.125em;
+}
+
+// The frame on the docs page: as high as the report in it, which sets --report-height.
+.report-frame {
+	display: block;
+	box-sizing: content-box;
+	width: calc(100% - 2px);
+	height: var(--report-height, 60rem);
+	border: 1px solid var(--border-default);
+	border-radius: 0.5rem;
+	background: var(--bg-surface);
+}
+
+@media print {
+	@page {
+		size: A4;
+		margin: 12mm;
+	}
+
+	// Smaller on paper, the charts too: their numbers are placed in percent of the drawing there.
+	.report {
+		max-width: none;
+		padding: 0;
+		font-size: 0.8125rem;
+
+		> * + * {
+			margin-top: 0.5rem;
+		}
+
+		h1 {
+			font-size: 1.5rem;
+		}
+
+		h2 {
+			margin-top: 1rem;
+			font-size: 1.125rem;
+		}
+	}
+
+	.report figure table {
+		margin-top: 0.5rem;
+
+		th,
+		td {
+			padding: 0.125rem 0.5rem;
+		}
+	}
+
+	// Inline blocks: Safari splits grid items over pages, but never an inline block.
+	.report-pair {
+		display: block;
+
+		> figure[data-chart] {
+			display: inline-block;
+			width: calc(50% - 1rem);
+			vertical-align: top;
+
+			& + figure {
+				margin-left: 1.5rem;
+			}
+		}
+	}
+}

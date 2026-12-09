@@ -3,6 +3,7 @@
 //
 //   npm run test:stack-values                test the current build (run npm run build first)
 import { page, run } from "./browser.mjs";
+import { checkerOf, fail, pass } from "./report.mjs";
 
 const table = (rows) => `<table><thead><tr><th>Team</th><th>A</th><th>B</th><th>C</th></tr></thead><tbody>${rows
 	.map(([name, ...cells]) => `<tr><th>${name}</th>${cells.map((cell) => `<td>${cell}</td>`).join("")}</tr>`)
@@ -72,7 +73,7 @@ window.done = done;
 const result = await run(page(body, script, "figure:not(#tip) { --tablechart-height: 500px; }"), { port: 4618, cdpPort: 9618 });
 
 const failures = [];
-const check = (ok, text) => ok || failures.push(text);
+const check = checkerOf(failures);
 const same = (first, second) => JSON.stringify(first) === JSON.stringify(second);
 
 check(result.auto.totals === 3, `By default a chart with different totals shows them, not ${result.auto.totals}.`);
@@ -93,8 +94,8 @@ check(near(north12[1], north4[0]) && north4[1] > north12[1] && near(north6[1], n
 check(near(south5[0], south8[1]) && near(south3[0], south5[1]) && south8[1] < south5[1], `A part above zero does not stand on the baseline: ${JSON.stringify(result.split[1])}.`);
 
 if (failures.length) {
-	for (const failure of failures) console.error(`✗ ${failure}`);
+	for (const failure of failures) fail(`${failure}`);
 	process.exit(1);
 }
-console.log("✓ A stacked chart shows the numbers that data-chart-values asks for, and by default no number twice and no totals that are all alike.");
-console.log("✓ In a stack, the parts above zero go up from the baseline and the parts below zero go down from it.");
+pass("A stacked chart shows the numbers that data-chart-values asks for, and by default no number twice and no totals that are all alike.");
+pass("In a stack, the parts above zero go up from the baseline and the parts below zero go down from it.");

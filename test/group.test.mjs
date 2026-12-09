@@ -3,6 +3,7 @@
 //
 //   npm run test:group                       test the current build (run npm run build first)
 import { page, run } from "./browser.mjs";
+import { checkerOf, fail, pass } from "./report.mjs";
 
 const chart = (names) => `<figure data-chart="column"><table><tbody>${names.map((name, i) => `<tr><th>${name}</th><td>${i + 3}</td></tr>`).join("")}</tbody></table></figure>`;
 const long = ["Private Clients Nederland", "Private Clients België", "Investment Management Clients"];
@@ -54,7 +55,7 @@ window.done = { wide, none, named, stacked: heights("#group"), scale, apart };
 const { wide, none, named, stacked, scale, apart } = await run(page(body, script), { port: 4613, cdpPort: 9613 });
 
 const failures = [];
-const check = (ok, text) => ok || failures.push(text);
+const check = checkerOf(failures);
 check(wide[0] > wide[3], `The test needs names on two lines in the first chart: ${wide}.`);
 check(new Set(wide.slice(0, 3)).size === 1, `Charts on one line have rows of different heights: ${wide.slice(0, 3)}.`);
 check(wide[3] < wide[0] && new Set(wide.slice(3)).size === 1, `A second line of charts did not keep its own height: ${wide.slice(3)}.`);
@@ -72,7 +73,7 @@ const zero = scale.map((chart) => Math.round(Math.max(...chart.filter(([value]) 
 check(new Set(zero).size === 1, `With a shared scale, the zero lines differ: ${zero}.`);
 
 if (failures.length) {
-	for (const failure of failures) console.error(`✗ ${failure}`);
+	for (const failure of failures) fail(`${failure}`);
 	process.exit(1);
 }
-console.log("✓ Charts side by side in a group have rows of names of one height, per line of the page.");
+pass("Charts side by side in a group have rows of names of one height, per line of the page.");

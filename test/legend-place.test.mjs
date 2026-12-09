@@ -3,6 +3,7 @@
 //
 //   node test/legend-place.test.mjs          test the current build (run npm run build first)
 import { page, run } from "./browser.mjs";
+import { checkerOf, fail, pass } from "./report.mjs";
 
 const lines = `<table><thead><tr><th>Year</th><th>North</th><th>South</th><th>East</th></tr></thead><tbody>
 	<tr><th>2016</th><td>41</td><td>30</td><td>22</td></tr><tr><th>2019</th><td>58</td><td>39</td><td>35</td></tr>
@@ -74,7 +75,7 @@ window.done = {
 const result = await run(page(body, script), { port: 4624, cdpPort: 9624 });
 
 const failures = [];
-const check = (ok, text) => ok || failures.push(text);
+const check = checkerOf(failures);
 
 check(result.top[0] === "top" && result.top[1], `The legend at the top is not before the plot: ${result.top}.`);
 check(result.before.parent.includes("tablechart-plot") && result.before.corner === "top left", `The legend is not inside the plot, top left: ${JSON.stringify(result.before)}.`);
@@ -87,7 +88,7 @@ check(result.kept.falls[0] === "top right" && result.kept.falls[1] === "top righ
 check(result.kept.valley[0] === "below" && result.kept.valley[1] === "below", `A toggle moves the legend from under the chart into it: ${result.kept.valley}.`);
 
 if (failures.length) {
-	for (const failure of failures) console.error(`✗ ${failure}`);
+	for (const failure of failures) fail(`${failure}`);
 	process.exit(1);
 }
-console.log("✓ The legend goes at the top, or inside the plot in a free corner, or under the chart if no corner is free; a toggle keeps it where it is.");
+pass("The legend goes at the top, or inside the plot in a free corner, or under the chart if no corner is free; a toggle keeps it where it is.");

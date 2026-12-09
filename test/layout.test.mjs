@@ -5,6 +5,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT, page, run } from "./browser.mjs";
+import { counted, fail, pass } from "./report.mjs";
 
 const SNAPSHOT = join(ROOT, "test/snapshots/layout.txt");
 
@@ -162,7 +163,8 @@ if (process.argv.includes("--update") || !existsSync(SNAPSHOT)) {
 
 const expected = readFileSync(SNAPSHOT, "utf8");
 if (output === expected) {
-	console.log(`✓ ${figures.length} charts draw as in the snapshot, before and after a resize.`);
+	counted(figures.length);
+	pass(`${figures.length} charts draw as in the snapshot, before and after a resize.`);
 	process.exit(0);
 }
 
@@ -170,7 +172,7 @@ const got = output.split("\n");
 const want = expected.split("\n");
 const line = got.findIndex((text, i) => text !== want[i]);
 const chart = [...want.slice(0, line + 1)].reverse().find((text) => text.startsWith("#"));
-console.error(`✗ The drawing differs from the snapshot, first at line ${line + 1}, in chart ${chart?.split(" ")[0] ?? "?"}:`);
+fail(`The drawing differs from the snapshot, first at line ${line + 1}, in chart ${chart?.split(" ")[0] ?? "?"}:`);
 console.error(`  expected: ${(want[line] ?? "(nothing)").slice(0, 300)}`);
 console.error(`  got:      ${(got[line] ?? "(nothing)").slice(0, 300)}`);
 console.error("If the change is intended, save a new snapshot with: node test/layout.test.mjs --update");

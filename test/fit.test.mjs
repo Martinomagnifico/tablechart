@@ -4,6 +4,7 @@
 //
 //   node test/fit.test.mjs          test the current build (run npm run build first)
 import { page, run } from "./browser.mjs";
+import { checkerOf, fail, pass } from "./report.mjs";
 
 const seasons = `<table><thead><tr><th>Season</th><th>North</th><th>South</th></tr></thead><tbody>
 	<tr><th>Spring</th><td>58</td><td>30</td></tr><tr><th>Summer</th><td>72</td><td>44</td></tr>
@@ -77,7 +78,7 @@ window.done = result;
 const result = await run(page(body, script, style), { port: 4637, cdpPort: 9637 });
 
 const failures = [];
-const check = (ok, text) => ok || failures.push(text);
+const check = checkerOf(failures);
 const near = (a, b, margin = 2) => Math.abs(a - b) <= margin;
 
 check(result.small.fits && result.small.end <= 2, `A chart in a box of 300px does not end at the bottom of the box: ${JSON.stringify(result.small)}.`);
@@ -95,7 +96,7 @@ check(result.grown > result.small.plot + 20 && result.grownWidth === 600, `A box
 check(result.shrunk.fits && near(result.shrunk.plot, result.small.plot), `A box with less room again does not fit: ${JSON.stringify(result.shrunk)}.`);
 
 if (failures.length) {
-	for (const failure of failures) console.error(`✗ ${failure}`);
+	for (const failure of failures) fail(`${failure}`);
 	process.exit(1);
 }
-console.log("✓ A chart with data-chart-fit gets smaller in its figure with its shape, as a photo, just enough to fit, gets its natural size back with room, and keeps its size after a toggle.");
+pass("A chart with data-chart-fit gets smaller in its figure with its shape, as a photo, just enough to fit, gets its natural size back with room, and keeps its size after a toggle.");

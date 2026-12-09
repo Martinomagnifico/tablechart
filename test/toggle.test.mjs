@@ -2,6 +2,7 @@
 //
 //   npm run test:toggle                      test the current build (run npm run build first)
 import { page, run } from "./browser.mjs";
+import { checkerOf, fail, pass } from "./report.mjs";
 
 const rows = [["Jan", 67, 30, 120], ["Feb", 56, 35, 140], ["Mar", 53, 32, 180]];
 const table = `<table><thead><tr><th>Month</th><th>Rain</th><th>Sun</th><th>Visitors</th></tr></thead><tbody>${rows
@@ -63,7 +64,7 @@ window.done = { before, after, pressed, offLabels, focused, shown, keyed: name("
 const result = await run(page(body, script), { port: 4615, cdpPort: 9615 });
 
 const failures = [];
-const check = (ok, text) => ok || failures.push(text);
+const check = checkerOf(failures);
 check(result.before >= 120 && result.after < 120, `The scale did not fit what is left: its top went from ${result.before} to ${result.after}.`);
 check(result.pressed === "false", "A pressed name did not say that its series is off.");
 check(result.offLabels, "A series that is off still shows numbers.");
@@ -76,7 +77,7 @@ check(result.tallest === result.treeHeight, `While a group went off, the chart g
 check(result.plainButtons === 0, 'A chart without data-chart-legend="toggle" has toggles.');
 
 if (failures.length) {
-	for (const failure of failures) console.error(`✗ ${failure}`);
+	for (const failure of failures) fail(`${failure}`);
 	process.exit(1);
 }
-console.log("✓ A legend with toggles turns series off and on, the scale fits what is left, and the last series stays on.");
+pass("A legend with toggles turns series off and on, the scale fits what is left, and the last series stays on.");

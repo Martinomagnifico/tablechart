@@ -2,6 +2,7 @@
 //
 //   npm run test:summary                     test the current build (run npm run build first)
 import { page, run } from "./browser.mjs";
+import { checkerOf, fail, pass } from "./report.mjs";
 
 const stack = `<figure id="stack" data-chart="column" data-chart-stack data-chart-summary="always"><table>
 <thead><tr><th>Year</th><th>North</th><th>South</th></tr></thead>
@@ -59,7 +60,7 @@ const all = page(stack + donut + below + ranked + own + changing, script);
 const result = await run(all, { port: 4615, cdpPort: 9615 });
 
 const failures = [];
-const check = (ok, text) => ok || failures.push(text);
+const check = checkerOf(failures);
 check(result.again.join(";") === "Most: 5.5 in May|Up;Meest: 5.5 in May|Up;Meest: 9.5 in Jan;Meest: 9,5 in Jan", `A summary is not filled again: ${JSON.stringify(result.again)}.`);
 check(result.stack[0] === "2024 95.5|2025 45.0|210.5", `The totals of the stacks are wrong: "${result.stack[0]}".`);
 check(result.stack[1] === "2024 45.5", `A sentence without data-series no longer reads the first column: "${result.stack[1]}".`);
@@ -71,7 +72,7 @@ check(result.own[0] === "flat|50%" && result.ownGroups.join() === "M1,M7", `An a
 check(result.parent[0] === "rising" && result.parentGroups.join() === "M1,M5,M9", `Options on a parent should count: "${result.parent[0]}", ${JSON.stringify(result.parentGroups)}.`);
 
 if (failures.length) {
-	for (const failure of failures) console.error(`✗ ${failure}`);
+	for (const failure of failures) fail(`${failure}`);
 	process.exit(1);
 }
-console.log("✓ A summary reads the totals of a stack, shares of a whole, ranks and groups, and the settings of a chart.");
+pass("A summary reads the totals of a stack, shares of a whole, ranks and groups, and the settings of a chart.");

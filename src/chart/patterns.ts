@@ -25,6 +25,9 @@ export const patternsOf = (figure: HTMLElement, data: Data, type: ChartType, con
 	return module.order(figure, config, data.series, type.boxes ?? "slice", data.names.length);
 };
 
+/** On paper, the patterns as vectors (`on`), as Chrome makes a picture of a `<pattern>`; or as fills again. */
+export const paperPatterns = (svg: SVGSVGElement, on: boolean): void => module?.paper?.(svg, on);
+
 /** The id of the `<pattern>` of a series, for `fill: url(#…)`. */
 export const patternId = (figure: HTMLElement, series: number): string => {
 	if (!prefixes.has(figure)) prefixes.set(figure, `tf-pattern-${++figures}`);
