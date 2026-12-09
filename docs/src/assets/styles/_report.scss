@@ -17,11 +17,16 @@
 
 	h2 {
 		margin-top: 2rem;
+		font-size: 1.375em;
+	}
+
+	// A heading close to its paragraph.
+	h2 + p {
+		margin-top: 0.25rem;
 	}
 
 	// A frame round each chart.
 	figure[data-chart] {
-		margin-top: 1.5rem;
 		padding: 0.75rem 1rem;
 		border: 1px solid var(--border-default);
 		border-radius: 0.5rem;
@@ -48,7 +53,7 @@
 	--tablechart-height: 20%;
 }
 
-// A table under a chart: thin lines between the rows, and numbers right-aligned in even figures.
+// A table under a chart: quiet lines between the rows, and numbers right-aligned in even figures.
 .report figure table {
 	width: 100%;
 	margin-top: 0.75rem;
@@ -58,22 +63,32 @@
 	th,
 	td {
 		padding: 0.25rem 0.5rem;
-		border-bottom: 1px solid var(--border-default);
+		border-bottom: 1px solid color-mix(in oklab, var(--border-default) 45%, transparent);
 		text-align: right;
 	}
 
-	th:first-child {
+	:is(th, td):first-child {
 		padding-left: 0;
 		text-align: left;
 	}
 
+	:is(th, td):last-child {
+		padding-right: 0;
+	}
+
 	thead th {
-		border-bottom: 1.5px solid currentColor;
-		font-weight: 600;
+		border-bottom-color: var(--border-default);
+		color: var(--text-muted);
+		font-size: 0.875em;
+		font-weight: 400;
 	}
 
 	tbody th {
 		font-weight: 400;
+	}
+
+	tbody tr:last-child > * {
+		border-bottom: 0;
 	}
 }
 
@@ -101,20 +116,25 @@
 	// Smaller on paper, the charts too: their numbers are placed in percent of the drawing there.
 	.report {
 		max-width: none;
-		padding: 0;
-		font-size: 0.8125rem;
+		// 1px at the sides, so the right line of a frame is not cut off at the edge of the page.
+		padding: 0 1px;
+		font-size: 0.75rem;
 
 		> * + * {
 			margin-top: 0.5rem;
 		}
 
 		h1 {
-			font-size: 1.5rem;
+			font-size: 1.75em;
 		}
 
 		h2 {
 			margin-top: 1rem;
-			font-size: 1.125rem;
+			font-size: 1.25em;
+		}
+
+		h2 + p {
+			margin-top: 0.125rem;
 		}
 	}
 
