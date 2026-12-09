@@ -14,7 +14,37 @@ block content
 
 	+section("Keyboard")
 
-		p A screen reader reads the values from the table. Its users move through the table with the keys of their screen reader. The tooltip only works with a pointer or a tap. If people who use a keyboard without a screen reader must be able to read every value, set #[code data-chart-table="always"]. Then the table is shown under the chart.
+		p A screen reader reads the values from the table. Its users move through the table with the keys of their screen reader.
+
+		p A chart with a tooltip or crosshair is also in the tab order. With #[code tooltip: "auto"], that is only while the chart has to omit values. If the chart has focus, the arrow keys go from category to category and show the tooltip:
+
+		ul
+			li Left and Right go to the category before and after. On a bar chart, Up and Down do that.
+			li With a crosshair on a line or area chart, Up and Down go from line to line.
+			li On a donut or pie, the arrow keys go round the slices, in the order of the table.
+			li Home and End go to the first and the last category, and Escape closes the tooltip.
+
+		p This chart has a tooltip and a legend with toggles. Tab goes to the chart, and the arrow keys show the tooltip of each year. The next Tab goes to the names in the legend, and Enter or Space turns a series off and on. The last series that is on cannot be turned off, so its name is not in the tab order.
+
+		+chart(null, '1')
+			figure(data-chart="column" data-chart-tooltip="true" data-chart-legend="toggle")
+				figcaption: b Apples per tree
+				table
+					thead
+						tr
+							th Year
+							th North
+							th South
+					tbody
+						each row in [['2023', '58', '57'], ['2024', '61', '60'], ['2025', '64', '66']]
+							tr
+								th= row[0]
+								td= row[1]
+								td= row[2]
+
+		p A screen reader hears the name of the chart, which says how to use it: "Chart. The arrow keys show the values of each row; the table has all values." If the page is in another language, the #[code keyslabel] option sets that text. The focus ring is #[code --tablechart-plot-focus-color], #[code --tablechart-plot-focus-width] and #[code --tablechart-plot-focus-offset].
+
+		p If people who use a keyboard must be able to read every value without the tooltip, set #[code data-chart-table="always"]. Then the table is shown under the chart.
 
 	+section("Motion")
 

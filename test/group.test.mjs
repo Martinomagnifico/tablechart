@@ -25,7 +25,7 @@ const body = [
 
 const script = `
 import { init } from "/tablechart.mjs";
-// The height of the row of names: in the factory, the room from the baseline to the bottom of the drawing.
+// The height of the row of names: in 2.0, the room from the baseline to the bottom of the drawing.
 const nameRow = (figure) => {
 	const row = figure.querySelector(".tablechart-categories");
 	if (row) return row.offsetHeight;

@@ -1,0 +1,15 @@
+// The package: the same names as the published library, for `import` and for `Tablechart` of a script tag.
+import "./tablechart.css";
+
+export { create, init } from "./init";
+export { defaultConfig } from "./config";
+export { usePatterns } from "./patterns";
+export { addType } from "./types/registry";
+export * as kit from "./kit";
+export type { ChartType, TypeOn } from "./types/registry";
+export type { DrawChart, DrawRow, DrawShape, DrawType } from "./draw/types";
+export type { Ask, Data } from "./data";
+export type { Frame } from "./frame";
+export type { Mark, Scene } from "./scene";
+export type { TablechartChart, TablechartInstance } from "./chart-api";
+export type { Config as TablechartConfig } from "./config";

@@ -16,7 +16,7 @@ Tablechart makes simple charts from a table: an HTML table, a Markdown table or 
 * **Real text:** names and numbers are HTML, so they use the font of the page. *No more Times New Roman labels.* Text does not scale, but just uses the font size of the page or a size you define.
 * **CSS styling:** colours, sizes and animation are CSS variables. Light and dark mode follow the page.
 * **Annotations:** badges, brackets, trend arrows, reference lines and a break in the scale
-* **Tooltips:** if a chart has to omit numbers, a tooltip shows all values of a row when you hover over its place in the chart (or tap it on a touch device)
+* **Tooltips:** if a chart has to omit numbers, a tooltip shows all values of a row when you hover over its place in the chart (or tap it on a touch device, or go to it with the arrow keys)
 * **Summary:** sometimes a table is just too large, for example when a screen reader talks through it, You try to remember the number that was said 4 sentences ago. In print too. A summary deals with that. See [Summary](https://martinomagnifico.github.io/tablechart/features/summary.html).
 * **Print and PDF:** tablechart in a PDF flow builds the charts immediately
 * **Step by step:** show the rows one at a time, with Previous and Next buttons
@@ -118,7 +118,7 @@ const chart = await create(document.querySelector("#sales"));
 chart.refresh();
 ```
 
-For a script that decides itself when a chart builds, `@martinomagnifico/tablechart/core` has the separate steps. See the [API reference](https://martinomagnifico.github.io/tablechart/reference/api.html).
+If a script decides when a chart builds, it can use `watch: false` with `show()` and `hide()`. See the [API reference](https://martinomagnifico.github.io/tablechart/reference/api.html#build-from-a-script).
 
 ## Styling
 

@@ -4,9 +4,13 @@
 	color: var(--text-default);
 }
 
-// The charts on the start page, each in a box of its own, with the donut in the middle.
+// The charts on the start page, each in a box, with the donut in the middle.
 .hero-charts {
 	--tablechart-corner-radius: 2px;
+	// The boxes come in one after the other, and slide up.
+	--tablechart-animation-sequence-delay: 0.25s;
+	--tablechart-animation-sequence-duration: 1s;
+	--tablechart-animation-sequence-translate: 0 2rem;
 	// Square boxes, at most as wide as the row needs; if the row is wider, the boxes are in the middle.
 	display: grid;
 	grid-template-columns: repeat(5, minmax(0, 13rem));
@@ -50,33 +54,6 @@
 
 		border: 1px solid color-mix(in oklab, currentColor 25%, transparent);
 		border-radius: 1rem;
-		// One after the other, border and all. Tablechart waits until a box is halfway in, then builds its chart.
-		animation: hero-chart-in 1s ease both;
-
-		&:nth-child(2) {
-			animation-delay: 0.25s;
-		}
-
-		&:nth-child(3) {
-			animation-delay: 0.5s;
-		}
-
-		&:nth-child(4) {
-			animation-delay: 0.75s;
-		}
-
-		&:nth-child(5) {
-			animation-delay: 1s;
-		}
-
-		@media (prefers-reduced-motion: reduce) {
-			animation: none;
-		}
-	}
-
-	// After the first entrance, a box that is shown again on a resize does not come in again.
-	&.is-settled [data-chart] {
-		animation: none;
 	}
 
 	// The boxes in a row are as tall as the tallest. Each chart goes to the bottom of its box, so the names and the key of the donut are on one line.
@@ -107,13 +84,6 @@
 	}
 }
 
-@keyframes hero-chart-in {
-	from {
-		opacity: 0;
-		transform: translateY(2rem);
-	}
-}
-
 // The shapes use the accent colour of the site. Text keeps the text colour. The
 // accent is read on the root: a demo card sets the site's colours to its own hue,
 // so a variable read inside the card would give the card's colour.
@@ -123,7 +93,7 @@
 	--chart-ink: light-dark(var(--color-tint-600), var(--color-tint-400));
 }
 
-:where(.tablechart, [data-chart], [data-factory]) {
+:where(.tablechart, [data-chart]) {
 	--tablechart-bar-color: var(--chart-ink);
 	--tablechart-slice-color: var(--chart-ink);
 	--tablechart-series-fade: 15%;

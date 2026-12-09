@@ -93,7 +93,7 @@ block content
 
 		p Columns, bars and slices have no markers, so their colour tells them apart. If the colours of a palette or a range differ only a little, they can look the same to someone with a colour vision deficiency, and in a printout in grey. A pattern on each series (such as stripes or dots) tells them apart without colour.
 
-		p A pattern is light by default, at a strength of 0.2. If the pattern is the only difference between two series, it needs a contrast of 3:1 with its colour (WCAG 1.4.11). That is a strength of about 0.5, with #[code --tablechart-pattern-opacity]. A value on a pattern then gets an edge in the colour of its bar, so it stays readable.
+		p A pattern is light by default, at a strength of 0.2. If the pattern is the only difference between two series, it needs a contrast of 3:1 with its colour (WCAG 1.4.11). That is a strength of about 0.5, with #[code --tablechart-pattern-opacity]. A value on a pattern then gets a halo (an outline in the colour of its bar), so it stays readable.
 
 		p With the #[code debug] option, a warning in the console shows the series of a chart that look nearly the same, to everyone or with a colour vision deficiency, and that have no different patterns, or patterns with less than 3:1. Lines have markers and dashes, and the columns of a waterfall show their direction, so they are left out. #[code { similarcolours: false }] in the #[code checks] option turns this warning off.
 

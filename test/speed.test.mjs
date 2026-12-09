@@ -1,5 +1,6 @@
 // How fast a chart with 1,000, 10,000 and 100,000 rows is ready. Fails on an error, or if 10,000 rows take more than 2 seconds.
-// A scatter places names only up to 400 markers, so it is also measured with 400, where finding room for the names costs most.
+// The additional types (scatter, candlestick and diverging) are measured too. A scatter places names only up to 400 markers, so it is
+// also measured with 400, where finding room for the names costs most.
 //
 //   npm test                                 build, then test
 //   node test/speed.test.mjs                 test the current build
@@ -13,7 +14,7 @@ const argument = (name) => {
 };
 const counts = (argument("--rows") ?? "1000,10000,100000").split(",").map(Number);
 const detail = process.argv.includes("--detail");
-const kinds = ["line", "area", "column", "bar", "scatter"];
+const kinds = ["line", "area", "column", "bar", "scatter", "candlestick", "diverging"];
 const NAMED = 400;
 const BUDGET = { rows: 10_000, seconds: 2 };
 
@@ -21,8 +22,10 @@ const BUDGET = { rows: 10_000, seconds: 2 };
 const library = {
 	setup: `
 import { addType, create } from "/tablechart.mjs";
-import { scatter } from "/tablechart-additional-types.mjs";
+import { candlestick, diverging, scatter } from "/tablechart-additional-types.mjs";
 addType("scatter", scatter);
+addType("candlestick", candlestick);
+addType("diverging", diverging);
 const media = window.matchMedia.bind(window);
 window.matchMedia = (query) => (query.includes("prefers-reduced-motion") ? { matches: true, addEventListener() {} } : media(query));
 const name = "chart";`,
@@ -35,18 +38,36 @@ const name = "chart";`,
 
 const script = `${library.setup}
 const results = [];
+
+// A candlestick has an open, a high, a low and a close; a diverging chart has series on both sides of zero, with a neutral one.
+const heads = {
+	candlestick: "<thead><tr><th></th><th>Open</th><th>High</th><th>Low</th><th>Close</th></tr></thead>",
+	diverging: '<thead><tr><th></th><th data-side="left">No</th><th data-side="left">Hardly</th><th data-side="middle">Neutral</th><th>Some</th><th>Yes</th></tr></thead>',
+};
+const cell = (value) => "<td>" + value.toFixed(1) + "</td>";
+const cellsOf = (kind, value, i) => {
+	// A scatter needs a second number, for the axis up.
+	if (kind === "scatter") return cell(value) + cell(i % 97);
+	if (kind === "candlestick") {
+		const close = value + ((i % 9) - 4);
+		return cell(value) + cell(Math.max(value, close) + 2 + (i % 3)) + cell(Math.min(value, close) - 2 - (i % 4)) + cell(close);
+	}
+	if (kind === "diverging") {
+		const shares = [5 + (i % 7), 10 + (i % 11), 15 + (i % 5), 30 + (i % 13), 20 + (i % 9)];
+		return shares.map(cell).join("");
+	}
+	return cell(value);
+};
 const runs = ${JSON.stringify(counts)}.flatMap((rows) => ${JSON.stringify(kinds)}.map((kind) => [rows, kind]));
 for (const [rows, kind] of [...runs, ...${JSON.stringify([[NAMED, "scatter"]])}]) {
 	const figure = document.createElement("figure");
 	figure.dataset[name] = kind;
 	let body = "";
 	for (let i = 0; i < rows; i++) {
-		body += "<tr><th>" + i + "</th><td>" + (50 + 40 * Math.sin(i / 7) + (i % 13)).toFixed(1) + "</td>";
-		// A scatter needs a second number, for the axis up.
-		if (kind === "scatter") body += "<td>" + (i % 97).toFixed(1) + "</td>";
-		body += "</tr>";
+		const value = 50 + 40 * Math.sin(i / 7) + (i % 13);
+		body += "<tr><th>" + i + "</th>" + cellsOf(kind, value, i) + "</tr>";
 	}
-	figure.innerHTML = "<table><tbody>" + body + "</tbody></table>";
+	figure.innerHTML = "<table>" + (heads[kind] ?? "") + "<tbody>" + body + "</tbody></table>";
 	document.body.append(figure);
 
 	const time = async (work) => { const start = performance.now(); await work(); return performance.now() - start; };
@@ -81,14 +102,14 @@ const name = (kind) => kind[0].toUpperCase() + kind.slice(1);
 const rows = (n) => `${n.toLocaleString("en")} rows`;
 const seconds = (ms) => (ms < 10_000 ? `${(ms / 1000).toFixed(2)} s` : `${(ms / 1000).toFixed(1)} s`);
 const total = (r) => r.table + r.building + r.placing;
-const cell = 14;
+const width = 14;
 
 console.log("\nHow fast a chart is ready, in Chrome on this machine:");
 console.log("reading the table, building the chart, and its first layout.\n");
-console.log(`  ${"".padEnd(8)}${counts.map((n) => rows(n).padStart(cell)).join("")}`);
+console.log(`  ${"".padEnd(13)}${counts.map((n) => rows(n).padStart(width)).join("")}`);
 for (const kind of kinds) {
 	const times = counts.map((n) => results.find((r) => r.kind === kind && r.rows === n));
-	console.log(`  ${name(kind).padEnd(8)}${times.map((r) => seconds(total(r)).padStart(cell)).join("")}`);
+	console.log(`  ${name(kind).padEnd(13)}${times.map((r) => seconds(total(r)).padStart(width)).join("")}`);
 }
 const named = results.find((r) => r.kind === "scatter" && r.rows === NAMED && !counts.includes(NAMED));
 if (named) console.log(`\n  A scatter with ${rows(NAMED)}, each with its name: ${seconds(total(named))}`);
@@ -96,7 +117,7 @@ if (named) console.log(`\n  A scatter with ${rows(NAMED)}, each with its name: $
 if (detail) {
 	console.log("\nEach step:\n");
 	for (const r of results) {
-		console.log(`  ${name(r.kind).padEnd(8)}${rows(r.rows).padStart(cell)}   table ${seconds(r.table)}, build ${seconds(r.building)}, layout ${seconds(r.placing)}`);
+		console.log(`  ${name(r.kind).padEnd(13)}${rows(r.rows).padStart(width)}   table ${seconds(r.table)}, build ${seconds(r.building)}, layout ${seconds(r.placing)}`);
 	}
 }
 

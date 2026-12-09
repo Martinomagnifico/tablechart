@@ -45,7 +45,13 @@
 	--color-special-helptext: light-dark(oklch(0.25 0.009 var(--special-hue)), oklch(0.90 0.009 var(--special-hue)));
 	--color-error: light-dark(oklch(0.60 0.25 30), oklch(60% 0.18 25));
 	--color-info: light-dark(oklch(67.354% 0.14743 240.125), oklch(60% 0.18 210));
-	
+
+	// AI: from the main hue through violet to the special hue, as AI features often look.
+	--color-ai-from: light-dark(oklch(0.62 0.16 var(--main-hue)), oklch(0.74 0.12 var(--main-hue)));
+	--color-ai-via: light-dark(oklch(0.56 0.20 290), oklch(0.72 0.15 290));
+	--color-ai-to: light-dark(oklch(0.62 0.20 var(--special-hue)), oklch(0.76 0.14 var(--special-hue)));
+	--color-ai: var(--color-ai-via);
+	--gradient-ai: linear-gradient(in oklch 120deg, var(--color-ai-from), var(--color-ai-via), var(--color-ai-to));
 }
 
 // Each colour is light-dark(light, dark). It follows color-scheme, set on :root at the top.

@@ -18,6 +18,8 @@ block content
 
 		p A chart that shows all its values has no tooltip: it would only repeat the value you hover over, and cover it. If the chart gets narrower and has to omit values, its tooltip comes on.
 
+		p A chart with a tooltip is also in the tab order, and the arrow keys show the tooltip of each category. See #[a(href=url('/accessibility/keyboard-and-print.html#keyboard')) Keyboard].
+
 		p This chart has three lines close together, so it has to omit values. If you hover over it (or tap it on a touch device), the tooltip shows.
 
 		+chart(null, '1')
@@ -78,7 +80,7 @@ block content
 		});
 	+section("Crosshair")
 
-		p With #[code data-chart-tooltip="crosshair"], a line or area chart shows a crosshair instead of a tooltip: a thin line down through the place you hover over, and one across through the marker nearest to the pointer. Each line gets a dot, and its value at the side of the value axis, in the colour of its line. The name of the row is under the line down. Values that would touch are pushed apart.
+		p With #[code data-chart-tooltip="crosshair"], a line or area chart shows a crosshair instead of a tooltip: a thin line down through the place you hover over, and one across through the marker nearest to the pointer. Each line gets a dot, and its value at the side of the value axis, in the colour of its line. The name of the row is under the line down. With a finger, the name goes above the plot instead, so the thumb does not cover it. Values that would touch are pushed apart.
 
 		p Together with #[code data-chart-values="none"] and #[code data-chart-axis], the chart shows clean lines, and exact values only where you hover or tap. This chart has #[code data-chart-axis="right"], so the values go over the numbers on the right. See #[a(href=url('/styling/axes.html')) Axes and gridlines].
 
@@ -114,60 +116,39 @@ block content
 
 	+section("On a touch screen")
 
-		.threegrid
-			+illustration2
-			.paragraph-1
-				p If a finger touches a chart (with a tooltip or crosshair needed or just enabled) and starts a dragging movement, the behaviour that follows depends on how the user starts to move. 
-				ul
-					li If the finger starts the drag with a mostly horizontal move, the chart takes over the drag and uses it for tooltips or crosshairs. If the finger does not lift, the tooltip or crosshair then follows it (also if it then moves up or down), and the page will not scroll. 
-					li If the finger starts the drag with a mostly vertical move, the page scrolls.
+		p If a finger touches a chart (with a tooltip or crosshair needed or just enabled), the chart can take over the drag in two ways. Then the page will not scroll, and the tooltip or crosshair follows the finger until it lifts (also if it then moves up or down).
+
+		.grid-2
+			div
+				.card
+					h3 A sideways start
+					p If the finger starts the drag with a mostly horizontal move, the chart takes over the drag and uses it for tooltips or crosshairs.
+					p If the finger starts the drag with a mostly vertical move, the page scrolls.
+			div
+				.card
+					h3 A press
+					p If the finger stays still on the chart for a moment (0.3s), the chart takes over the drag, and the tooltip or crosshair shows at once.
+					p After that, the finger can move in any direction, also up and down.
+
+		h3#vertical-or-horizontal Sideways start: adjusting the angle and distance
+		p The direction of the first 4 pixels counts. When it is measured to be mostly horizontally, then it is considered a horizontal drag. 'Mostly horizontal' means within the angle set by #[code touchdrag]: 90° by default, so up to 45° above or below horizontal. If you want another angle or distance, set #[code touchdrag]. If you want the page to scroll in every direction, set it to #[code false].
+
+		p With an angle of 180°, every drag that starts on the chart goes to the chart, in any direction. The page then only scrolls if the finger starts outside the chart.
+
+		h3#press Press start: adjusting the time
+
+		p The time of the press is #[code hold], in milliseconds: 300 by default. With #[code 0], a press does not take over the drag.
+
+		hr
+
+		h3 Tweaking the touch drag
+		+setting('init({ touchdrag: { angle: 45, distance: 8, hold: 500 } });', `<figure data-chart-touchdrag='{"angle": 45, "distance": 8, "hold": 500}'>`)
 
 
-		h3#vertical-or-horizontal When is a drag vertical and when is it horizontal? 
-		p The direction of the first 4 pixels counts. When it is measured to be mostly horizontally, then it is considered a horizontal drag. 'Mostly horizontal' means within the angle set by #[code touchdrag]. If you want another angle or distance, set #[code touchdrag]. If you want the page to scroll in every direction, set it to #[code false].
 
-
-
-
-		+setting('init({ touchdrag: { angle: 45, distance: 8 } });', `<figure data-chart-touchdrag='{"angle": 45, "distance": 8}'>`)
 
 		p While the chart has the drag, the plot has #[code data-dragging]. In a presentation, a sideways drag that starts on a chart does not go to the next slide.
 
-		p With an angle of 90°, every drag that starts on the chart goes to the chart, in any direction. The page then only scrolls if the finger starts outside the chart.
-
-		.card
-			.demo
-				figure(data-chart="line" data-chart-tooltip="crosshair" data-chart-touchdrag='{"angle": 90}' data-chart-values="none" data-chart-axis data-chart-grid data-chart-legend data-chart-scale="1.2 2.2" data-chart-shape="smooth")
-					figcaption
-						b The price of apples
-						br
-						span euro per kilo
-					table
-						thead
-							tr
-								th Month
-								th North
-								th(data-line="dashed") South
-						tbody
-							each row in markets
-								tr
-									th(data-short=row[1])= row[0]
-									td= row[2]
-									td= row[3]
-
-			+codeblock('HTML', null, '1').
-				<figure data-chart="line" data-chart-tooltip="crosshair" data-chart-touchdrag='{"angle": 90}' data-chart-values="none" data-chart-axis data-chart-grid data-chart-legend data-chart-scale="1.2 2.2" data-chart-shape="smooth">
-					<figcaption><b>The price of apples</b><br><span>euro per kilo</span></figcaption>
-					<table>
-						<thead>
-							<tr><th>Month</th><th>North</th><th data-line="dashed">South</th></tr>
-						</thead>
-						<tbody>
-							<tr><th data-short="2023">Jan 2023</th><td>1.72</td><td>1.52</td></tr>
-							…
-						</tbody>
-					</table>
-				</figure>
 
 	+section("Style it")
 

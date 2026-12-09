@@ -28,7 +28,7 @@ const frames = (n) => new Promise((ok) => { const step = () => (n-- ? requestAni
 const until = async (test) => { for (let i = 0; i < 600 && !test(); i++) await frames(1); return test(); };
 await until(() => figure.classList.contains("is-built"));
 
-// What is shown: a mark or name that is gone has data-ghost or hidden in the published library, and data-hidden in the factory.
+// What is shown: a mark or name that is gone has data-ghost or hidden in the published library, and data-hidden in 2.0.
 const shown = (element) => !element.hidden && !element.hasAttribute("data-ghost") && !element.hasAttribute("data-hidden");
 const groups = () => [...figure.querySelectorAll('.tablechart-legend :is([role="button"], button)')];
 const group = (name) => groups().find((button) => button.textContent.trim() === name);

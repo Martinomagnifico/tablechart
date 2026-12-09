@@ -49,11 +49,15 @@ block content
 				tr
 					td: code animate
 					td: code true
-					td How a chart builds. #[code false] shows it whole, without animation. #[code "grow"] grows each element from zero, #[code "sweep"] reveals a line, area or donut in one movement. #[code data-chart-animate] on a figure sets it for one chart.
+					td How a chart builds. #[code false] shows it whole, without animation. #[code "grow"] grows each element from zero, #[code "sweep"] reveals the chart in one movement. #[code data-chart-animate] on a figure sets it for one chart.
 				tr
 					td: code entrance
 					td: code 0.5
-					td How far an element that animates in is in before its chart builds: #[code 0] when it starts moving, #[code 1] when it is in. #[code data-chart-entrance] on a figure sets it for one chart.
+					td How far an element that animates in is in before its chart builds: #[code 0] when it starts moving, #[code 1] when it is in. #[code data-entrance-at] on the element sets it for one element.
+				tr
+					td: code namesEntrance
+					td: code "together"
+					td When the names of the rows come: #[code "together"], before the build, or #[code "in-sequence"], each with its row. #[code data-chart-names-entrance] on a figure sets it for one chart. See #[a(href=url('/styling/animation.html#names-with-their-rows')) Names with their rows].
 				tr
 					td: code labels
 					td: code "outside"
@@ -109,7 +113,7 @@ block content
 				tr
 					td: code touchdrag
 					td: code true
-					td With a tooltip or crosshair, a finger that starts to move sideways over the chart drags along the chart (also up and down), and the page does not scroll. #[code false] turns it off. An object changes the angle and the distance, such as #[code { angle: 45, distance: 8 }]. #[code data-chart-touchdrag] on a figure sets it for one chart. See #[a(href=url('/features/tooltips.html#on-a-touch-screen')) On a touch screen].
+					td With a tooltip or crosshair, a finger that starts to move sideways over the chart, or presses it for a moment, drags along the chart (also up and down), and the page does not scroll. #[code false] turns it off. An object changes the angle, the distance and the time of the press, such as #[code { angle: 45, distance: 8, hold: 500 }]. #[code data-chart-touchdrag] on a figure sets it for one chart. See #[a(href=url('/features/tooltips.html#on-a-touch-screen')) On a touch screen].
 				tr
 					td: code tooltipparent
 					td: code null
@@ -155,6 +159,10 @@ block content
 					td: code "step of the chart"
 					td Text for screen readers after the text of each button, so they hear "Next step of the chart"
 				tr
+					td: code keyslabel
+					td: code "Chart. The arrow keys show the values of each row; the table has all values."
+					td The name of a chart with a tooltip or crosshair for screen readers, when the chart is in the tab order. See #[a(href=url('/accessibility/keyboard-and-print.html#keyboard')) Keyboard].
+				tr
 					td: code threshold
 					td: code 0.5
 					td How much of a chart must be in view before it builds, from #[code 0] to #[code 1]
@@ -162,6 +170,10 @@ block content
 					td: code replay
 					td: code false
 					td If #[code true], a chart builds again each time it scrolls back into view
+				tr
+					td: code watch
+					td: code true
+					td If #[code false], a chart does not build when it scrolls into view. A script then calls #[code show()] and #[code hide()]. See #[a(href=url('/reference/api.html#build-from-a-script')) Build from a script].
 				tr
 					td: code locale
 					td Not set

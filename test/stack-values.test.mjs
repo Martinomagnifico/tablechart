@@ -37,7 +37,7 @@ const frames = (n) => new Promise((ok) => { const step = () => (n-- ? requestAni
 await frames(10);
 
 // Per chart: the totals that are shown, and per row the numbers inside the parts that are shown. A number that is left out has
-// data-place="none" in the published library, and data-hidden or no element in the factory, where a total has no series.
+// data-place="none" in the published library, and data-hidden or no element in 2.0, where a total has no series.
 const placed = (value) => !value.hasAttribute("data-hidden") && !!value.dataset.place && value.dataset.place !== "none";
 const read = (figure) => ({
 	leftOut: figure.hasAttribute("data-left-out"),

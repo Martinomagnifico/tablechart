@@ -41,7 +41,7 @@ block content
 					td: code none
 				tr
 					td: code --tablechart-height
-					td One height at every width. The aspect, the minimum and the maximum do not count
+					td One height at every width, or in percent a share of the width. The aspect, the minimum and the maximum do not count
 					td: code none
 
 		p The lengths can be in #[code px], #[code em] or #[code rem]. If the bars of a bar chart need more room than the height gives, the chart gets that room. If the width changes, the chart is rendered again.
@@ -124,6 +124,8 @@ block content
 
 		p If #[code --tablechart-height] is a length, the chart has that height at every width. In this example, the bar chart is 200px high. If the page gets wider, the bars only get longer.
 
+		p If #[code --tablechart-height] is a percentage, the height is that share of the width: #[code 50%] is half as high as wide. This is like #[code data-chart-aspect], but without the minimum and the maximum height, so a small chart (like in a narrow box) can also be low.
+
 		+chartStyle.
 			.fixed-chart {
 				--tablechart-height: 200px;
@@ -187,6 +189,7 @@ block content
 	+section("Fill the figure")
 
 		p If a figure has #[code data-chart-fit="fill"] and a height from CSS, the chart keeps its width and gets higher or lower, so the figure is always full. The aspect, the minimum and the maximum do not count.
+		p If the figure is in a flex column (such as a card with a heading above the chart), it gets the rest of the height of that column. The column needs a height.
 
 		p This example has the same tile as #[a(href='#fit-in-the-figure') Fit in the figure]. Here the chart keeps the width of the tile at every height: at 220px it gets lower, and at 600px it gets higher, so the tile is full.
 

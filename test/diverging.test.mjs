@@ -27,7 +27,7 @@ const frames = (n) => new Promise((ok) => { const step = () => (n-- ? requestAni
 const until = async (test) => { for (let i = 0; i < 600 && !test(); i++) await frames(1); return test(); };
 await until(() => figure.classList.contains("is-built"));
 
-// Places on the screen, so the published library (two halves of the middle answer) and the factory (one part across zero) compare.
+// Places on the screen, so the published library (two halves of the middle answer) and 2.0 (one part across zero) compare.
 const centre = (element) => { const box = element.getBoundingClientRect(); return box.left + box.width / 2; };
 const shown = (element) => !element.hasAttribute("data-ghost") && !element.hasAttribute("data-hidden") && element.getBoundingClientRect().width > 0;
 const parts = () => [...figure.querySelectorAll('rect:is(.tablechart-piece, .tablechart-bar)[data-row="1"]')].filter(shown)
@@ -35,7 +35,7 @@ const parts = () => [...figure.querySelectorAll('rect:is(.tablechart-piece, .tab
 	.sort((first, second) => first.x - second.x);
 const zero = centre(figure.querySelector(".tablechart-rule"));
 const number = (text) => Number(text.replace("−", "-").replace(/[^\\d.-]/g, ""));
-// A total has data-kind="total" in the published library, and no series in the factory.
+// A total has data-kind="total" in the published library, and no series in 2.0.
 const totals = () => [...figure.querySelectorAll('.tablechart-value:not(.tablechart-probe):is([data-kind="total"], :not([data-series]))')].filter(shown)
 	.map((total) => (total.dataset.value === undefined ? number(total.textContent) : Number(total.dataset.value)));
 // A tick has no minus sign, so its value has the sign of its side of zero.

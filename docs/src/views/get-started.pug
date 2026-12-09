@@ -12,6 +12,29 @@ block content
 
 				p.lead How to install Tablechart, write the markup and start it.
 
+			.callout.ai
+				+ai
+
+				p If you use an AI tool to make charts (such as from a spreadsheet), it can read #[a(href=url('/ai/charts.md')) charts.md]. It has the markup, the rules for the table, which type fits which data, and every attribute and option, in one Markdown file.
+
+				+collapse('h3', 'A prompt for a spreadsheet')
+					p This prompt gives an AI tool what it needs. The parts in square brackets are yours to fill in. If the AI tool cannot open links, the file can go with the prompt as an attachment instead.
+
+					+codeblock('plaintext', 'Prompt').
+						I want to show a chart on my web page with Tablechart. Its instructions for AI tools are here:
+						https://martinomagnifico.github.io/tablechart/ai/charts.md
+
+						My data is below, copied from a spreadsheet. I would like:
+						- the HTML for one chart: a figure with a table and a title,
+						- the type that fits this data best, and one sentence on why,
+						- the lines that load Tablechart, if my page does not have them yet.
+
+						What the chart is about: [for example: apples picked per month in 2025]
+						What it should show: [for example: which month was best, or how two regions compare]
+						The language of my page: [for example: English]
+
+						[paste the cells here]
+
 	+section("Install")
 		+installWizard('Tablechart', 'init')
 

@@ -39,7 +39,7 @@ block content
 			['--tablechart-margin', '<code>0</code>', 'The space around a chart'],
 			['--tablechart-min-height', '<code>200px</code>', 'The least height that the aspect gives, for a narrow chart. A box with <code>data-chart-fit</code> can make a chart lower'],
 			['--tablechart-max-height', '<code>none</code>', 'The most height that the aspect gives, for a wide chart. Above it, a chart only gets wider'],
-			['--tablechart-height', '<code>none</code>', 'One height at every width. The aspect, the minimum and the maximum do not count'],
+			['--tablechart-height', '<code>none</code>', 'One height at every width, or in percent a share of the width. The aspect, the minimum and the maximum do not count'],
 			['--tablechart-surface', 'The measured background', 'The background colour, for lighter lines and slices. Only needed on an image or a gradient'],
 			['--tablechart-type', 'None', 'Shows a column chart as a bar chart, or a bar chart as a column chart: <code>bar</code> or <code>column</code>'],
 		])
@@ -125,7 +125,7 @@ block content
 			['--tablechart-series-own-color', 'From the palette or the series colour', 'The colour of one line, set on <code>[data-series="2"]</code> and so on'],
 			['--tablechart-series-width', '<code>2px</code>', 'The width of a line'],
 			['--tablechart-series-cap', '<code>round</code>', 'The ends of a line, also in the legend, as <code>stroke-linecap</code>'],
-			['--tablechart-halo-width', '<code>2.5px</code>', 'The edge in the background colour around a value of a line that touches a column, so they stand out from a column of a similar colour, and around a number that crosses a line. The line and its markers get 60% of it'],
+			['--tablechart-halo-width', '<code>2.5px</code>', 'The halo (an outline in the background colour) around a value of a line that touches a column, so they stand out from a column of a similar colour, and around a number that crosses a line. The line and its markers get 60% of it'],
 		])
 
 	+section("Donut")
@@ -225,7 +225,7 @@ block content
 			['--tablechart-bubble-max', '<code>24px</code>', 'How wide the largest bubble is'],
 			['--tablechart-bubble-min', '<code>6px</code>', 'How wide the smallest bubble is, so a small value stays visible'],
 			['--tablechart-marker-size', '<code>10px</code>', 'How wide a marker is, on a chart without a column for the size'],
-			['--tablechart-marker-gap', '<code>2px</code>', 'The edge in the background colour around a marker, so it stands apart from the lines and markers under it'],
+			['--tablechart-marker-gap', '<code>2px</code>', 'The halo (an outline in the background colour) around a marker, so it stands apart from the lines and markers under it'],
 			['--tablechart-animation-marker-ease', 'The easing of the chart', 'How a marker grows as the chart builds, such as an elastic <code>linear()</code> curve'],
 		])
 
@@ -298,6 +298,8 @@ block content
 			['--tablechart-animation-speed', '<code>1</code>', 'Faster or slower than the defaults of each chart type, as a factor, such as <code>1.25</code>'],
 			['--tablechart-animation-stagger', '<code>0.25</code>', 'When the next element starts, as a share of the element time'],
 			['--tablechart-animation-waterfall-factor', '<code>2.4</code>', 'How many times the stagger a waterfall has, so it builds column by column'],
-			['--tablechart-animation-queue-duration', '<code>0.4s</code>', 'How long a chart in a sequence takes to fade in'],
+			['--tablechart-animation-sequence-delay', '<code>0.3s</code>', 'The time between the starts of two charts in an element with <code>data-chart-sequence</code>, or a number: a share of the build time of the chart before (<code>1</code> is once it has finished)'],
+			['--tablechart-animation-sequence-duration', '<code>0.4s</code>', 'How long a chart in a sequence takes to fade in'],
+			['--tablechart-animation-sequence-translate', '<code>none</code>', 'The place a chart in a sequence slides in from, like <code>0 2rem</code>'],
 		])
 

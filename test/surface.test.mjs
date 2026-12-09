@@ -34,8 +34,8 @@ await init({ threshold: 0 });
 const figure = document.getElementById("chart");
 const frames = (n) => new Promise((ok) => { const step = () => (n-- ? requestAnimationFrame(step) : ok()); step(); });
 await frames(10);
-// A border is data-edge on a column in the published library, and a line of its own in the factory.
-const edgesIn = (element) => element.querySelectorAll("[data-edge], .tablechart-edge:not([data-hidden])").length;
+// A border is data-edge on a column in the published library, and a line of its own in 2.0.
+const edgesIn = (element) => element.querySelectorAll("[data-edge], .tablechart-border:not([data-hidden])").length;
 const edges = () => edgesIn(figure);
 // A chart in view builds on the dark slide; the one below it waits there, to be shown after the slide is light.
 const dark = document.getElementById("dark");

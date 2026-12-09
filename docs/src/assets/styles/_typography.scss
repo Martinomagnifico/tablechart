@@ -466,23 +466,15 @@ hr {
 .callout {
 
 	--callout-color: var(--color-error);
-
-	&.info {
-		--callout-color: var(--color-info);
-	}
-	&.error {
-		--callout-color: var(--color-error);
-	}
 	
 	border: 1.5px solid var(--callout-color);
-
 	padding: 0.5rem;
 	padding-left: 2.5rem;
 	background: oklch(from var(--callout-color) l c h / 0.05);
 	position: relative;
 	border-radius: 0.25rem;
 
-	svg {
+	> svg {
 		stroke-width: 1.5px;
 		color: var(--callout-color);
 		width: 24px;
@@ -493,6 +485,67 @@ hr {
 	a {
 		color: inherit;
 	}
+
+
+	&.info {
+		--callout-color: var(--color-info);
+	}
+	&.error {
+		--callout-color: var(--color-error);
+	}
+
+	&.ai {
+		--callout-color: var(--color-ai);
+
+		padding: 1.5rem;
+		padding-left: 3.5rem;
+
+		border-width: 3px;
+		border-color: transparent;
+		background:
+			linear-gradient(in oklch 120deg, oklch(from var(--color-ai-from) l c h / 0.08), oklch(from var(--color-ai-via) l c h / 0.06), oklch(from var(--color-ai-to) l c h / 0.08)) padding-box,
+			linear-gradient(var(--bg-surface), var(--bg-surface)) padding-box,
+			var(--gradient-ai) border-box;
+
+		> svg {
+			stroke: url(#ai-gradient);
+			width: 32px;
+			height: 32px;
+			left: 1rem;
+			top: 1rem;
+			stroke-width: 2px;
+		}
+	}
+
+
+	.card.no-padding {
+		margin-top: 0.75rem;
+		background: transparent;
+		border: 1px solid oklch(from var(--callout-color) l c h / 0.35);
+
+		&:has(> button[aria-expanded="true"]) {
+			background: transparent;
+			border-color: oklch(from var(--callout-color) l c h / 0.35);
+		}
+
+		button.card-trigger {
+			padding: 0.5rem 1rem;
+
+			h3 {
+				font-size: 1rem;
+				font-weight: 600;
+			}
+		}
+
+		.card-content {
+			padding: 0.5rem 1rem 1rem;
+		}
+	}
+
+	.code-block {
+		margin-bottom: 0;
+	}
+
 	.card & code {
 		background: var(--doc-code-transparent);
 	}

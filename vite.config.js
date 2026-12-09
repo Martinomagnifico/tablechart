@@ -4,7 +4,7 @@ import { resolve } from 'path';
 import { dts } from 'rolldown-plugin-dts';
 
 // Browsers that know light-dark(), so the build leaves it as it is; the stylesheet already needs oklch(from …).
-const MAIN_ENTRY = resolve(import.meta.dirname, 'src/factory/public.ts');
+const MAIN_ENTRY = resolve(import.meta.dirname, 'src/chart/public.ts');
 // The modules the main entry uses, worked out once per build from its imports.
 let mainCode = null;
 
@@ -43,17 +43,17 @@ const iife = (entry, fileName, rollupOptions = {}, preamble) =>
 const iifeBuild = () => ({
   name: 'iife-build',
   closeBundle: async () => {
-    await iife('src/factory/public.iife.ts', 'tablechart.js', {}, APCA_NOTICE);
+    await iife('src/chart/public.iife.ts', 'tablechart.js', {}, APCA_NOTICE);
     const kit = (id) => /[/\\]kit(\.ts)?$/.test(id);
-    await iife('src/factory/additional-types.iife.ts', 'tablechart-additional-types.js', {
+    await iife('src/chart/additional-types.iife.ts', 'tablechart-additional-types.js', {
       external: kit,
       output: { globals: (id) => (kit(id) ? 'Tablechart.kit' : id) }
     });
-    await iife('src/js/summary.iife.ts', 'tablechart-summary.js', {
+    await iife('src/summary/summary.iife.ts', 'tablechart-summary.js', {
       external: kit,
       output: { globals: (id) => (kit(id) ? 'Tablechart.kit' : id) }
     });
-    await iife('src/js/patterns.iife.ts', 'tablechart-patterns.js', {
+    await iife('src/patterns/patterns.iife.ts', 'tablechart-patterns.js', {
       external: kit,
       output: { globals: (id) => (kit(id) ? 'Tablechart.kit' : id) }
     });
@@ -77,9 +77,9 @@ export default defineConfig({
     lib: {
       entry: {
         tablechart: MAIN_ENTRY,
-        'tablechart-additional-types': resolve(import.meta.dirname, 'src/factory/additional-types.ts'),
-        'tablechart-summary': resolve(import.meta.dirname, 'src/js/summary.ts'),
-        'tablechart-patterns': resolve(import.meta.dirname, 'src/js/patterns.ts'),
+        'tablechart-additional-types': resolve(import.meta.dirname, 'src/chart/additional-types.ts'),
+        'tablechart-summary': resolve(import.meta.dirname, 'src/summary/summary.ts'),
+        'tablechart-patterns': resolve(import.meta.dirname, 'src/patterns/patterns.ts'),
       },
       formats: ['es'],
       fileName: (_format, name) => `${name}.mjs`,

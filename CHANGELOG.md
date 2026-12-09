@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.6.0] - [Unreleased]
+## [2.0.0] - [Unreleased]
 
 ### Added
 - `legendPlace` and `data-chart-legend-place` put the legend at the top, or inside the chart in a free corner.
@@ -9,7 +9,15 @@
 - Patterns, to tell series apart without colour alone.
 - Diverging chart, an additional type.
 - Colours by group on bar and column charts, with `data-group`.
-- Your own chart types, with `addType()` and a sketch per row. The docs have a page that starts from a table of two rows.
+- Your own chart types, with `addType()` and the shapes of each row. The docs have a page that starts from a table of two rows.
+- `data-chart-sequence` on an element around charts: they come in and build one after the other.
+- `--tablechart-animation-sequence-delay` can be a number: a share of the build time of the chart before, so `1` starts each chart once the one before it has finished.
+- `watch: false` with `show()` and `hide()` on a chart, for a script that decides when it builds.
+- A parent with `data-entrance`, the entrance signal of Appearance for Reveal.js: the chart builds when the parent is `shown`.
+- `data-entrance-at` on an element that animates in: the moment the charts inside it build. It replaces `data-chart-entrance` on a figure.
+- `data-chart-highlight` on a figure: the series that stand out, by name, number or a JSON list. The same table can have another highlight on another page.
+- `namesEntrance` and `data-chart-names-entrance`: with `in-sequence`, each name comes in with its row.
+- Keyboard use: a chart with a tooltip or crosshair is in the tab order, and the arrow keys show the values of each category. `keyslabel` sets its name for screen readers.
 
 ### Some more additions:
 - Legend toggles on donuts and pies: a click on a slice name turns that slice off and on.
@@ -25,14 +33,16 @@
 - `--tablechart-legend-size-gap`, the space before the size of a bubble in a scatter legend.
 - `{value}` in the label of a reference line, for the value of the line.
 - `data-chart-values` on stacked charts, to show only the values in the parts or only the totals. By default, a value is no longer shown twice.
-- `toggleSeries` and `listenToLegend` are moved to `@martinomagnifico/tablechart/core`, so code that uses the building blocks also has a legend with toggles.
+- `stepIndexes` on a chart that steps: the `data-fragment-index` of each step, so a presentation can make a step for each.
+- `--tablechart-height` in percent: a share of the width, without the minimum and the maximum height.
 - Documentation changes: a more logical structure.
+- Files for AI tools in the docs: `llms.txt`, and Markdown files for making a chart, for your own type, for full control and for styling.
 
 ### Changed
 - An open marker is filled with the colour behind the chart, instead of a hole in the lines and areas under it. It builds and moves more smoothly.
-- `--tablechart-bar-edge` and `--tablechart-bar-edge-width` are now `--tablechart-bar-border` and `--tablechart-bar-border-width`. The old names still work.
-- `--tablechart-point-color` is now `--tablechart-marker-color`. The old name still works.
-- `--tablechart-marker-ease`, `--tablechart-annotation-duration` and `--tablechart-queue-duration` now start with `--tablechart-animation-`, and `--tablechart-waterfall-stagger-factor` is `--tablechart-animation-waterfall-factor`. The old names still work.
+- `--tablechart-bar-edge` and `--tablechart-bar-edge-width` are now `--tablechart-bar-border` and `--tablechart-bar-border-width`.
+- `--tablechart-point-color` is now `--tablechart-marker-color`.
+- `--tablechart-marker-ease` and `--tablechart-annotation-duration` now start with `--tablechart-animation-`, and `--tablechart-waterfall-stagger-factor` is `--tablechart-animation-waterfall-factor`.
 - The contrast warning for a bar with a border checks the border.
 - The tooltip has a stronger shadow in dark mode.
 - On a scroll, the tooltip fades out with its row.
@@ -42,13 +52,17 @@
 - A border grows with a chart that is scaled up, such as on a slide, also when the chart is rendered at that scale.
 - Over a bar or column on which it has too little contrast, the line of a reference or a note gets the background colour.
 - The label of a reference line looks like the other annotation labels, and `--tablechart-reference-label-*` changes only those labels.
-- `--tablechart-badge-*` is now `--tablechart-label-*`, and the docs call the text box of an annotation the label. The old names still work until Tablechart 2.
+- `--tablechart-badge-*` is now `--tablechart-label-*`, and the docs call the text box of an annotation the label.
 - The text of an annotation label with a background gets the colour with enough contrast, and `--tablechart-label-color` sets it.
 - If two reference lines are at the same place, only the first shows, and its label leaves out its text in brackets.
 - The room a chart keeps before it is rendered includes a line for its legend, so the page moves less when the chart appears.
 - With legend toggles, the name of the last series that is on cannot be clicked or focused, because it cannot be turned off.
 
+### Removed
+- `@martinomagnifico/tablechart/core`, the building blocks. A script that decides when a chart builds now uses `watch: false` with `show()` and `hide()`.
+
 ### Fixed
+- In a scaled element, such as a slide in fullscreen, the line of a reference goes on to its label. The labels were measured with the scale, so the line stopped short of them.
 - The numbers around a donut or pie are all at the same distance from the ring. Numbers at the top and bottom were further out, and wide numbers on a diagonal nearly touched it.
 - On a legend toggle, points and their numbers move in step with their lines and areas, also after a quick second click. Lines and areas first made a small step back.
 - On a bar chart with several series, a reference line stays vertical after a legend toggle. It went across the chart.

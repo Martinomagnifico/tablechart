@@ -2,7 +2,7 @@ extends /views/templates/layouts/_base
 
 append variables
 	- pagetitle = "Features | Legends"
-	- pagedescription = "Legends in Tablechart: the names of lines or slices, in a row under the chart."
+	- pagedescription = "Legends in Tablechart: the names of series, in parts, lines or slices, in a row under the chart."
 
 block content
 	.lane
@@ -10,7 +10,7 @@ block content
 			.page-header
 				h1 Legends
 
-				p.lead The names of the lines or slices, in a row under the chart.
+				p.lead The names of series, in a row under the chart.
 
 	+section("Legend for several lines")
 
@@ -48,7 +48,7 @@ block content
 
 		p A donut chart always has a legend under the ring. See #[a(href=url('/types/donut.html')) Donut].
 
-	+section("Turn series off and on")
+	+section("Clickable legends")
 
 		p With #[code data-chart-legend="toggle"], each name in the legend is a button, underlined as a link is. If you click a name, or press Enter or Space on it, its series is turned off, and the name gets a line through it. If you click it again, the series is turned on again. The last series that is on cannot be turned off, so its name then has no underline, and Tab skips it.
 

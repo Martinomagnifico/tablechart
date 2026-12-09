@@ -16,20 +16,20 @@ import { fileURLToPath } from 'node:url';
 // Entries use paths relative to the repo root (the cwd of `npm run`), so Vite
 // bundles the source instead of treating it as an external import.
 const entries = {
-	'init':              { code: `export { init } from './src/factory/public';` },
-	'create':            { code: `export { create } from './src/factory/public';` },
+	'init':              { code: `export { init } from './src/chart/public';` },
+	'create':            { code: `export { create } from './src/chart/public';` },
 	// From the file itself, so its stylesheet is built too.
-	'tablechart':        { file: './src/factory/public.ts' },
+	'tablechart':        { file: './src/chart/public.ts' },
 	// Built from the file itself: package.json's `sideEffects` would drop a bare import.
-	'Script tag (IIFE)': { file: './src/factory/public.iife.ts', iife: true },
+	'Script tag (IIFE)': { file: './src/chart/public.iife.ts', iife: true },
 	// The additional types on their own, with the helpers they share with the main entry.
-	'tablechart/additional-types': { code: `export * from './src/factory/additional-types';` },
+	'tablechart/additional-types': { code: `export * from './src/chart/additional-types';` },
 	// Takes the helpers from the main script, as it ships.
-	'Additional types script tag': { file: './src/factory/additional-types.iife.ts', iife: true, kit: true },
-	'tablechart/summary': { code: `export * from './src/js/summary';` },
-	'Summary script tag': { file: './src/js/summary.iife.ts', iife: true, kit: true },
-	'tablechart/patterns': { code: `export * from './src/js/patterns';` },
-	'Patterns script tag': { file: './src/js/patterns.iife.ts', iife: true, kit: true },
+	'Additional types script tag': { file: './src/chart/additional-types.iife.ts', iife: true, kit: true },
+	'tablechart/summary': { code: `export * from './src/summary/summary';` },
+	'Summary script tag': { file: './src/summary/summary.iife.ts', iife: true, kit: true },
+	'tablechart/patterns': { code: `export * from './src/patterns/patterns';` },
+	'Patterns script tag': { file: './src/patterns/patterns.iife.ts', iife: true, kit: true },
 };
 const kit = (id) => /[/\\]kit(\.ts)?$/.test(id);
 

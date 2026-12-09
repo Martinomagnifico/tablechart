@@ -1,5 +1,18 @@
 extends /views/templates/layouts/_base
 
+//- A button that builds the charts of the example right after it again.
+mixin buildAgain()
+	.demo-actions
+		button.btn.solid(type="button" data-build-again) Build again
+
+//- Two ways to build, side by side in one card, with a button that builds both again.
+mixin compare()
+	.card.compare
+		.grid-2
+			block
+		.demo-actions.is-last
+			button.btn.solid(type="button" data-build-again) Build again
+
 append variables
 	- pagetitle = "Styling | Animation"
 	- pagedescription = "How fast a Tablechart chart builds: element time, stagger, a maximum and easing, or no animation at all."
@@ -22,6 +35,7 @@ block content
 				--tablechart-animation-stagger: 0.5;
 			}
 
+		+buildAgain
 		+chart(null, '1')
 			figure.slow(data-chart="column")
 				table
@@ -64,13 +78,12 @@ block content
 
 		p A chart builds in 0.5s to 2s, however many columns or other elements it has. Each column takes 0.4s and the next one starts 0.1s later, so 2 columns take 0.5s and 10 take 1.3s. From about 18 columns, the starts move closer together, so the chart stays within the maximum, 2s. If a chart would end before the minimum, its columns and their starts slow down together. With a stagger of 0, all columns then grow together in 0.5s. A value comes in when its column is nearly grown.
 
-		.demo-actions
-			button.btn.solid.build-both(type="button") Build again
+		+buildAgain
 		.grid-2
 			div
 				.card
 					.demo
-						figure.build-both-chart(data-chart="column")
+						figure(data-chart="column")
 							figcaption: b 4 columns
 							table
 								tbody
@@ -81,7 +94,7 @@ block content
 			div
 				.card
 					.demo
-						figure.build-both-chart(data-chart="column")
+						figure(data-chart="column")
 							figcaption: b 30 columns
 							table
 								tbody
@@ -90,10 +103,6 @@ block content
 											th= n + 1
 											td= 20 + ((n * 37) % 60)
 
-		script.
-			document.querySelector('.build-both').addEventListener('click', function () {
-				document.querySelectorAll('.build-both-chart').forEach(function (figure) { figure.tablechart.replay(); });
-			});
 
 	+section("Waterfalls")
 
@@ -101,6 +110,7 @@ block content
 
 		p If you want a waterfall to build differently, set #[code --tablechart-animation-waterfall-factor]. At #[code 1], a waterfall builds like a column chart. The factor multiplies #[code --tablechart-animation-stagger], so if you change the stagger of all charts, a waterfall changes with it.
 
+		+buildAgain
 		+chart
 			figure(data-chart="waterfall")
 				table
@@ -116,9 +126,10 @@ block content
 
 		+chartStyle.
 			.overlap {
-				--tablechart-animation-stagger: 0.25;
+				--tablechart-animation-stagger: 0.1;
 			}
 
+		+buildAgain
 		+chart(null, '1')
 			figure.overlap(data-chart="waterfall")
 				table
@@ -134,6 +145,7 @@ block content
 
 		p A donut slice is one element, like a bar: it takes the element time, and the next slice starts after the stagger. So a big slice turns faster than a small one.
 
+		+buildAgain
 		+chart
 			figure(data-chart="donut")
 				table
@@ -151,6 +163,7 @@ block content
 				--tablechart-animation-stagger: 1;
 			}
 
+		+buildAgain
 		+chart(null, '1')
 			figure.together(data-chart="donut")
 				table
@@ -177,133 +190,170 @@ block content
 					td Each element grows from zero, one after the other. The default for columns, bars, waterfalls and donuts. A waterfall's columns come one after the other.
 				tr
 					td: code sweep
-					td The chart is revealed in one movement. The default for lines and areas. A donut ring is shown in one sweep, and a waterfall builds at one speed. Columns and bars always grow.
+					td The chart is revealed in one movement. The default for lines and areas. A donut ring is shown in one sweep, and a waterfall builds at one speed. Columns and bars grow together at one speed.
+
+		+setting('init({ animate: "grow" });', '<figure data-chart-animate="grow">')
+
+		p A line or area with triggered steps (like from Reveal.js fragments) always sweeps.
+
+
+
+
+		h3 Columns and bars
+
+		p Columns and bars grow one after the other by default. With #[code sweep], they all start together and grow at one speed, as if one edge moves out from zero. A short column stops first, and its number comes when it is done. In a stack, a part starts when the edge reaches it.
+
+		+compare
+			div
+				.demo
+					figure(data-chart="column")
+						figcaption: b Grow
+						table
+							tbody
+								each row in [['Elstar', '42'], ['Jonagold', '28'], ['Braeburn', '18'], ['Gala', '12']]
+									tr
+										th= row[0]
+										td= row[1]
+				+codeblock('HTML', null, '1').
+					<figure data-chart="column">
+						<figcaption><b>Grow</b></figcaption>
+						<table>…</table>
+					</figure>
+			div
+				.demo
+					figure(data-chart="column" data-chart-animate="sweep")
+						figcaption: b Sweep
+						table
+							tbody
+								each row in [['Elstar', '42'], ['Jonagold', '28'], ['Braeburn', '18'], ['Gala', '12']]
+									tr
+										th= row[0]
+										td= row[1]
+				+codeblock('HTML', null, '1').
+					<figure data-chart="column" data-chart-animate="sweep">
+						<figcaption><b>Sweep</b></figcaption>
+						<table>…</table>
+					</figure>
 
 		h3 Lines
 
 		p A line sweeps from left to right by default. With #[code grow], it grows from zero as a whole, also below zero. The markers move with the line, and the values appear when it is done.
 
-		.grid-2
+		+compare
 			div
-				.card
-					.demo
-						figure(data-chart="line" data-chart-shape="smooth")
-							figcaption: b Sweep
-							table
-								tbody
-									each row in [['Jan', '12'], ['Feb', '18'], ['Mar', '-6'], ['Apr', '-11'], ['May', '4'], ['Jun', '15']]
-										tr
-											th= row[0]
-											td= row[1]
-					+codeblock('HTML', null, '1').
-						<figure data-chart="line" data-chart-shape="smooth">
-							<figcaption><b>Sweep</b></figcaption>
-							<table>…</table>
-						</figure>
+				.demo
+					figure(data-chart="line" data-chart-shape="smooth")
+						figcaption: b Sweep
+						table
+							tbody
+								each row in [['Jan', '12'], ['Feb', '18'], ['Mar', '-6'], ['Apr', '-11'], ['May', '4'], ['Jun', '15']]
+									tr
+										th= row[0]
+										td= row[1]
+				+codeblock('HTML', null, '1').
+					<figure data-chart="line" data-chart-shape="smooth">
+						<figcaption><b>Sweep</b></figcaption>
+						<table>…</table>
+					</figure>
 			div
-				.card
-					.demo
-						figure(data-chart="line" data-chart-shape="smooth" data-chart-animate="grow")
-							figcaption: b Grow
-							table
-								tbody
-									each row in [['Jan', '12'], ['Feb', '18'], ['Mar', '-6'], ['Apr', '-11'], ['May', '4'], ['Jun', '15']]
-										tr
-											th= row[0]
-											td= row[1]
-					+codeblock('HTML', null, '1').
-						<figure data-chart="line" data-chart-shape="smooth" data-chart-animate="grow">
-							<figcaption><b>Grow</b></figcaption>
-							<table>…</table>
-						</figure>
+				.demo
+					figure(data-chart="line" data-chart-shape="smooth" data-chart-animate="grow")
+						figcaption: b Grow
+						table
+							tbody
+								each row in [['Jan', '12'], ['Feb', '18'], ['Mar', '-6'], ['Apr', '-11'], ['May', '4'], ['Jun', '15']]
+									tr
+										th= row[0]
+										td= row[1]
+				+codeblock('HTML', null, '1').
+					<figure data-chart="line" data-chart-shape="smooth" data-chart-animate="grow">
+						<figcaption><b>Grow</b></figcaption>
+						<table>…</table>
+					</figure>
 
 		h3 Areas
 
 		p An area works the same way. Stacked areas grow together.
 
-		.grid-2
+		+compare
 			div
-				.card
-					.demo
-						figure(data-chart="area" data-chart-stack data-chart-shape="smooth" data-chart-legend)
-							figcaption: b Sweep
-							table
-								thead
+				.demo
+					figure(data-chart="area" data-chart-stack data-chart-shape="smooth" data-chart-legend)
+						figcaption: b Sweep
+						table
+							thead
+								tr
+									th
+									th North
+									th South
+							tbody
+								each row in [['2020', '42', '18'], ['2021', '55', '26'], ['2022', '38', '31'], ['2023', '61', '24'], ['2024', '49', '35']]
 									tr
-										th
-										th North
-										th South
-								tbody
-									each row in [['2020', '42', '18'], ['2021', '55', '26'], ['2022', '38', '31'], ['2023', '61', '24'], ['2024', '49', '35']]
-										tr
-											th= row[0]
-											td= row[1]
-											td= row[2]
-					+codeblock('HTML', null, '1').
-						<figure data-chart="area" data-chart-stack data-chart-shape="smooth" data-chart-legend>
-							<figcaption><b>Sweep</b></figcaption>
-							<table>…</table>
-						</figure>
+										th= row[0]
+										td= row[1]
+										td= row[2]
+				+codeblock('HTML', null, '1').
+					<figure data-chart="area" data-chart-stack data-chart-shape="smooth" data-chart-legend>
+						<figcaption><b>Sweep</b></figcaption>
+						<table>…</table>
+					</figure>
 			div
-				.card
-					.demo
-						figure(data-chart="area" data-chart-stack data-chart-shape="smooth" data-chart-animate="grow" data-chart-legend)
-							figcaption: b Grow
-							table
-								thead
+				.demo
+					figure(data-chart="area" data-chart-stack data-chart-shape="smooth" data-chart-animate="grow" data-chart-legend)
+						figcaption: b Grow
+						table
+							thead
+								tr
+									th
+									th North
+									th South
+							tbody
+								each row in [['2020', '42', '18'], ['2021', '55', '26'], ['2022', '38', '31'], ['2023', '61', '24'], ['2024', '49', '35']]
 									tr
-										th
-										th North
-										th South
-								tbody
-									each row in [['2020', '42', '18'], ['2021', '55', '26'], ['2022', '38', '31'], ['2023', '61', '24'], ['2024', '49', '35']]
-										tr
-											th= row[0]
-											td= row[1]
-											td= row[2]
-					+codeblock('HTML', null, '1').
-						<figure data-chart="area" data-chart-stack data-chart-shape="smooth" data-chart-animate="grow" data-chart-legend>
-							<figcaption><b>Grow</b></figcaption>
-							<table>…</table>
-						</figure>
+										th= row[0]
+										td= row[1]
+										td= row[2]
+				+codeblock('HTML', null, '1').
+					<figure data-chart="area" data-chart-stack data-chart-shape="smooth" data-chart-animate="grow" data-chart-legend>
+						<figcaption><b>Grow</b></figcaption>
+						<table>…</table>
+					</figure>
 
 		h3 Donuts
 
 		p A donut grows slice by slice by default. With #[code sweep], the ring is drawn in one movement at one speed, and the last slice slows to a stop. It takes as long as the slices would take one after the other.
 
-		.grid-2
+		+compare
 			div
-				.card
-					.demo
-						figure(data-chart="donut")
-							figcaption: b Grow
-							table
-								tbody
-									each row in [['Elstar', '42'], ['Jonagold', '28'], ['Braeburn', '18'], ['Gala', '12']]
-										tr
-											th= row[0]
-											td= row[1]
-					+codeblock('HTML', null, '1').
-						<figure data-chart="donut">
-							<figcaption><b>Grow</b></figcaption>
-							<table>…</table>
-						</figure>
+				.demo
+					figure(data-chart="donut")
+						figcaption: b Grow
+						table
+							tbody
+								each row in [['Elstar', '42'], ['Jonagold', '28'], ['Braeburn', '18'], ['Gala', '12']]
+									tr
+										th= row[0]
+										td= row[1]
+				+codeblock('HTML', null, '1').
+					<figure data-chart="donut">
+						<figcaption><b>Grow</b></figcaption>
+						<table>…</table>
+					</figure>
 			div
-				.card
-					.demo
-						figure(data-chart="donut" data-chart-animate="sweep")
-							figcaption: b Sweep
-							table
-								tbody
-									each row in [['Elstar', '42'], ['Jonagold', '28'], ['Braeburn', '18'], ['Gala', '12']]
-										tr
-											th= row[0]
-											td= row[1]
-					+codeblock('HTML', null, '1').
-						<figure data-chart="donut" data-chart-animate="sweep">
-							<figcaption><b>Sweep</b></figcaption>
-							<table>…</table>
-						</figure>
+				.demo
+					figure(data-chart="donut" data-chart-animate="sweep")
+						figcaption: b Sweep
+						table
+							tbody
+								each row in [['Elstar', '42'], ['Jonagold', '28'], ['Braeburn', '18'], ['Gala', '12']]
+									tr
+										th= row[0]
+										td= row[1]
+				+codeblock('HTML', null, '1').
+					<figure data-chart="donut" data-chart-animate="sweep">
+						<figcaption><b>Sweep</b></figcaption>
+						<table>…</table>
+					</figure>
 
 		h3 Waterfalls
 
@@ -314,46 +364,129 @@ block content
 				--tablechart-animation-element-duration: 1.5s;
 			}
 
-		.grid-2
+		+compare
 			div
-				.card
-					.demo
-						figure.slow-waterfall(data-chart="waterfall")
-							figcaption: b Grow
+				.demo
+					figure.slow-waterfall(data-chart="waterfall")
+						figcaption: b Grow
+						table
+							tbody
+								each row in [['Picked', '74.5', 'total'], ['Windfalls', '28.2'], ['Bruised', '-16.1'], ['Peelings', '-13.3'], ['Pressed', '73.3', 'total']]
+									tr(data-kind=row[2])
+										th= row[0]
+										td= row[1]
+				+codeblock('HTML', null, '1').
+					<figure class="slow-waterfall" data-chart="waterfall">
+						<figcaption><b>Grow</b></figcaption>
+						<table>…</table>
+					</figure>
+			div
+				.demo
+					figure.slow-waterfall(data-chart="waterfall" data-chart-animate="sweep")
+						figcaption: b Sweep
+						table
+							tbody
+								each row in [['Picked', '74.5', 'total'], ['Windfalls', '28.2'], ['Bruised', '-16.1'], ['Peelings', '-13.3'], ['Pressed', '73.3', 'total']]
+									tr(data-kind=row[2])
+										th= row[0]
+										td= row[1]
+				+codeblock('HTML', null, '1').
+					<figure class="slow-waterfall" data-chart="waterfall" data-chart-animate="sweep">
+						<figcaption><b>Sweep</b></figcaption>
+						<table>…</table>
+					</figure>
+
+
+
+	+section("One after the other")
+
+		p If charts are side by side, they can build one after the other. With #[code data-chart-sequence] on an element around the charts, the first chart builds when it comes into view, and each next chart 0.3s after the one before. If a chart comes into view later (such as further down on a phone), it builds at once.
+
+		+buildAgain
+		.card
+			.demo
+				div.chart-row(data-chart-sequence)
+					each chart in [['Apples', ['10', '14', '12']], ['Pears', ['18', '16', '21']], ['Plums', ['6', '9', '11']]]
+						figure(data-chart="column")
+							figcaption: b= chart[0]
 							table
 								tbody
-									each row in [['Picked', '74.5', 'total'], ['Windfalls', '28.2'], ['Bruised', '-16.1'], ['Peelings', '-13.3'], ['Pressed', '73.3', 'total']]
-										tr(data-kind=row[2])
-											th= row[0]
-											td= row[1]
-					+codeblock('HTML', null, '1').
-						<figure class="slow-waterfall" data-chart="waterfall">
-							<figcaption><b>Grow</b></figcaption>
-							<table>…</table>
-						</figure>
-			div
-				.card
-					.demo
-						figure.slow-waterfall(data-chart="waterfall" data-chart-animate="sweep")
-							figcaption: b Sweep
+									each year, index in ['2023', '2024', '2025']
+										tr
+											th= year
+											td= chart[1][index]
+			+codeblock('HTML', null, '1').
+				<div class="orchard" data-chart-sequence>
+					<figure data-chart="column">…</figure>
+					<figure data-chart="column">…</figure>
+					<figure data-chart="column">…</figure>
+				</div>
+
+		p If an element around the charts animates in, or the charts are on a Reveal.js slide, the charts first wait for that, and then build one after the other.
+
+		p A chart that waits for its turn is hidden. At its turn, it fades in while it builds. If you want it to slide in too, set #[code --tablechart-animation-sequence-translate] to the place it comes from (like the #[code translate] property). The time between the charts is #[code --tablechart-animation-sequence-delay], and the time of the fade is #[code --tablechart-animation-sequence-duration]. All three go on the element with #[code data-chart-sequence]:
+
+		+codeblock('CSS').
+			.orchard {
+				--tablechart-animation-sequence-delay: 0.25s;
+				--tablechart-animation-sequence-duration: 1s;
+				--tablechart-animation-sequence-translate: 0 2rem;
+			}
+
+		p The delay can also be a number instead of a time. It is then a share of the build time of the chart before. With #[code 1], each chart starts when the one before it has finished. With #[code 0.5], it starts when the one before it is halfway, and with #[code 0], all charts start together.
+
+		+style.
+			.orchard-after {
+				--tablechart-animation-sequence-delay: 1;
+			}
+
+		+buildAgain
+		.card
+			.demo
+				div.chart-row.orchard-after(data-chart-sequence)
+					each chart in [['Apples', ['10', '14', '12']], ['Pears', ['18', '16', '21']], ['Plums', ['6', '9', '11']]]
+						figure(data-chart="column")
+							figcaption: b= chart[0]
 							table
 								tbody
-									each row in [['Picked', '74.5', 'total'], ['Windfalls', '28.2'], ['Bruised', '-16.1'], ['Peelings', '-13.3'], ['Pressed', '73.3', 'total']]
-										tr(data-kind=row[2])
-											th= row[0]
-											td= row[1]
-					+codeblock('HTML', null, '1').
-						<figure class="slow-waterfall" data-chart="waterfall" data-chart-animate="sweep">
-							<figcaption><b>Sweep</b></figcaption>
-							<table>…</table>
-						</figure>
+									each year, index in ['2023', '2024', '2025']
+										tr
+											th= year
+											td= chart[1][index]
 
-		+setting('init({ animate: "grow" });', '<figure data-chart-animate="grow">')
+	+section("Names with their rows")
 
-		p A line or area with triggered steps (like from Reveal.js fragments) always sweeps.
+		p By default, the names under a chart are there before it builds. If the figure has #[code data-chart-names-entrance="in-sequence"], each name comes in with its row.
+
+		+buildAgain
+		.card
+			.demo
+				figure(data-chart="column" data-chart-names-entrance="in-sequence")
+					figcaption: b Apples
+					table
+						tbody
+							each row in [['2021', '8'], ['2022', '10'], ['2023', '14'], ['2024', '12'], ['2025', '15']]
+								tr
+									th= row[0]
+									td= row[1]
+
+		+setting('init({ namesEntrance: "in-sequence" });', '<figure data-chart-names-entrance="in-sequence">')
 
 	+section("No animation")
 
 		p If you want to show a chart without animation, set #[code animate] to #[code false]. The chart is then on the page from the start, also when it is not in view. If the visitor prefers reduced motion, charts build without animation anyway.
 
 		+setting('init({ animate: false });', '<figure data-chart-animate="false">')
+
+	script.
+		// Charts in a sequence go back to their start, so they build one after the other again.
+		document.addEventListener('click', function (event) {
+			var button = event.target.closest('[data-build-again]');
+			if (!button) return;
+			var example = button.closest('.compare') || button.parentElement.nextElementSibling;
+			var inSequence = !!example.querySelector('[data-chart-sequence]');
+			example.querySelectorAll('figure[data-chart]').forEach(function (figure) {
+				if (inSequence) figure.tablechart.reset();
+				else figure.tablechart.replay();
+			});
+		});

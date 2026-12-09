@@ -187,7 +187,7 @@ block content
 					td: code 1em
 					td The size of the squares in the legend, on a chart with patterns. Without patterns, 0.7em.
 
-		p If the pattern is the only difference between two series, it needs a contrast of 3:1 with its colour (WCAG 1.4.11). That is a strength of about 0.5. A value on a pattern gets an edge in the colour of its bar, so the pattern stops around its digits. #[code { texthalos: false }] in the #[code autocontrast] option turns that edge off. See #[a(href=url('/styling/colours.html#autocontrast')) Autocontrast].
+		p If the pattern is the only difference between two series, it needs a contrast of 3:1 with its colour (WCAG 1.4.11). That is a strength of about 0.5. A value on a pattern gets a halo (an outline in the colour of its bar), so the pattern stops around its digits. #[code { texthalos: false }] in the #[code autocontrast] option turns that halo off. See #[a(href=url('/styling/colours.html#autocontrast')) Autocontrast].
 
 		+chart(null, '1')
 			+fruitStack("", "--tablechart-pattern-opacity: 0.5")

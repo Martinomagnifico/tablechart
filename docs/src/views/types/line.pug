@@ -255,15 +255,15 @@ block content
 
 	+section("Highlight a line")
 
-		p If the header of a line has #[code data-kind="focus"], that line keeps its colour and shows its values. The other lines are shown fainter.
+		p If the figure has #[code data-chart-highlight] with the name of a line, that line keeps its colour and shows its values. The other lines are shown fainter.
 
 		+chart(null, '4')
-			figure(data-chart="line")
+			figure(data-chart="line" data-chart-highlight="North")
 				table
 					thead
 						tr
 							th Year
-							th(data-kind="focus") North
+							th North
 							th South
 							th East
 					tbody
@@ -273,6 +273,12 @@ block content
 								td= row[1]
 								td= row[2]
 								td= row[3]
+
+		p If you want more than one line to stand out, use a JSON list, such as #[code data-chart-highlight='["North", "East"]']. A number also works: #[code 1] is the first line. If a name is not in the table, the console shows a warning.
+
+		p The highlight is on the figure, so the same table can have another highlight on another page. #[code data-kind="focus"] on the header of a column does the same from the table. If both are there, #[code data-chart-highlight] counts. If you change the attribute later, #[code refresh()] on the chart shows the new highlight.
+
+		p If you want the other lines less faint or fainter, set #[code --tablechart-series-muted-share]. It is #[code 45%] by default.
 
 	+section("Steps")
 

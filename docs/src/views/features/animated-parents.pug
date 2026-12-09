@@ -18,6 +18,10 @@ block content
 
 		p So if an element around the chart has a CSS animation or a CSS transition, the chart builds when that animation is halfway. This works for the parent of the chart and for any element further up. You do not need to set anything.
 
+	+section("The entrance signal")
+
+		p A script that animates an element can also say how far it is, with #[code data-entrance] on the element (like #[a(href="https://github.com/martinomagnifico/reveal.js-appearance") Appearance] for Reveal.js). While the element has #[code data-entrance="pending"], the chart waits. When it gets #[code shown], with the event #[code entranceshown], the chart builds. The script decides that moment: halfway, or at the #[code data-entrance-at] of the element. If the element says #[code pending] but is visible and does not move (for example in a speaker view), the chart does not wait for it.
+
 	+section("Example")
 
 		p This block slides in from the right when it scrolls into view. The chart starts when the block is halfway.
@@ -80,9 +84,15 @@ block content
 
 	+section("Earlier or later")
 
-		p By default, the chart builds when the element around it is halfway. If you want another moment, set #[code entrance] from #[code 0] to #[code 1]. With #[code 0], the chart builds as soon as the element starts to move. With #[code 1], it builds when the element is in.
+		p By default, the chart builds when the element around it is halfway. If you want another moment, set #[code data-entrance-at] on the element that animates, from #[code 0] to #[code 1]. With #[code 0], the chart builds as soon as the element starts to move. With #[code 1], it builds when the element is in. Every chart inside the element builds at that moment. If you want another moment for all elements, set #[code entrance].
 
-		+setting('init({ entrance: 0.25 });', '<figure data-chart-entrance="0.25">')
+		.setting-pair
+			+codeblock('JS', 'All charts')
+				| init({ entrance: 0.25 });
+			+codeblock('HTML', 'One element')
+				| <div class="panel" data-entrance-at="0.25">…</div>
+
+		p If the element (or an element around it) also has #[code data-chart-sequence], the first chart builds at that moment, and the others follow #[a(href=url('/styling/animation.html#one-after-the-other')) one after the other].
 
 	+section("A parent that is still hidden")
 

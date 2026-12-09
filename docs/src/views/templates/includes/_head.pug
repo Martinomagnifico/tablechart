@@ -46,6 +46,8 @@ head
 			link(rel="stylesheet", href=`${basePath}lib/panelset.css`)
 			if isProd
 				link(rel="stylesheet", href=`${basePath}lib/tablechart.css`)
+				//- The script is at the end of the page; it loads early, so the charts start sooner on a slow connection.
+				link(rel="preload", href=`${basePath}lib/tablechart.js` as="script")
 			else
 				//- Also while developing, so a table is not shown before the script has run.
 				link(rel="stylesheet", href="/src/assets/styles/_tablechart-source.scss")

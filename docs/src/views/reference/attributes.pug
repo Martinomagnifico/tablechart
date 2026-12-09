@@ -21,7 +21,7 @@ block content
 			tbody
 				tr
 					td: code data-chart
-					td Makes the figure a chart: #[code column], #[code bar], #[code line], #[code area], #[code waterfall], #[code donut] or #[code pie], or #[code scatter] or #[code candlestick] from the #[a(href=url('/types/additional-types.html')) additional types]
+					td Makes the figure a chart: #[code column], #[code bar], #[code line], #[code area], #[code waterfall], #[code donut] or #[code pie], or #[code scatter], #[code candlestick] or #[code diverging] from the #[a(href=url('/types/additional-types.html')) additional types]
 				tr
 					td: code data-chart-src
 					td Reads the data from a JSON file or API endpoint. See #[a(href=url('/data-from-a-file.html')) Data from a file or API].
@@ -65,14 +65,23 @@ block content
 					td: code data-chart-patterns
 					td Patterns on columns, bars and slices, in the built-in order without a value, or in the order of a JSON list such as #[code ["stripes", "dots"]]. Also on an element around the figure. See #[a(href=url('/features/patterns.html')) Patterns].
 				tr
+					td: code data-chart-highlight
+					td The series that stand out, by name or by number from 1, or a JSON list such as #[code ["North", "East"]]. The others are shown fainter. On a chart with colours by group, the names are groups. See #[a(href=url('/types/line.html#highlight-a-line')) Highlight a line].
+				tr
 					td: code data-fragment
 					td On the figure, every row is a step; on a row, a column header or an annotation, that one is. See #[a(href=url('/features/steps.html')) Step by step].
 				tr
 					td: code data-fragment-index
 					td Categories with the same index arrive on the same step
 				tr
-					td: code data-chart-entrance="0.25"
-					td How far an element around the chart that animates in is in before the chart builds, from #[code 0] to #[code 1]. See #[a(href=url('/features/animated-parents.html')) Animated parents].
+					td: code data-entrance-at="0.25"
+					td On an element that animates in: how far it is in before the charts inside it build, from #[code 0] to #[code 1]. See #[a(href=url('/features/animated-parents.html')) Animated parents].
+				tr
+					td: code data-chart-names-entrance
+					td When the names of the rows come: #[code together] (the default), before the build, or #[code in-sequence], each with its row. See #[a(href=url('/styling/animation.html#names-with-their-rows')) Names with their rows].
+				tr
+					td: code data-chart-sequence
+					td On an element around charts: the charts build one after the other. See #[a(href=url('/styling/animation.html#one-after-the-other')) One after the other].
 				tr
 					td: code data-chart-legend
 					td Puts the names of the lines in a legend. #[code data-chart-legend="false"] turns it off. With #[code data-chart-legend="toggle"], a click on a name turns its series off and on. See #[a(href=url('/features/legends.html#turn-series-off-and-on')) Turn series off and on].
@@ -154,7 +163,7 @@ block content
 			tbody
 				tr
 					td: code data-kind="focus"
-					td Highlights the line or the bars of this column. The others are shown fainter.
+					td Highlights the line or the bars of this column. The others are shown fainter. #[code data-chart-highlight] on the figure does the same, and counts if both are there.
 				tr
 					td: code data-marker
 					td Sets the marker of the line: #[code circle], #[code square] or #[code diamond], with #[code open] for an open marker, or #[code none] for no markers. See #[a(href=url('/types/line.html#your-own-order')) Your own order]

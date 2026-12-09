@@ -5,9 +5,9 @@ import assert from "node:assert/strict";
 import { createServer } from "vite";
 
 const vite = await createServer({ configFile: false, logLevel: "error", server: { middlewareMode: true }, appType: "custom" });
-const { along, reachOf, squeezeOf } = await vite.ssrLoadModule("/src/js/scale/scale.ts");
-const { alignScales } = await vite.ssrLoadModule("/src/js/scale/align.ts");
-const { ticksOf } = await vite.ssrLoadModule("/src/js/scale/axis.ts");
+const { along, reachOf, squeezeOf } = await vite.ssrLoadModule("/src/chart/scale/scale.ts");
+const { alignScales } = await vite.ssrLoadModule("/src/chart/scale/align.ts");
+const { ticksOf } = await vite.ssrLoadModule("/src/chart/scale/axis.ts");
 const scale = (min, max, step) => ({ min, max, step, ticks: ticksOf(min, max, step) });
 const bar = (value) => ({ kind: "bar", from: 0, to: value, value });
 const step = (from, to) => ({ kind: to > from ? "up" : "down", from, to, value: to - from });

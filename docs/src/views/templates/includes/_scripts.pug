@@ -17,6 +17,7 @@ block scripts
 		script.
 			document.addEventListener('DOMContentLoaded', function () {
 				Panel.init('.docs-sidebar [data-panel]', { returnFocus: false });
+				Panel.init('.card-trigger + [data-panel]');
 				PanelSet.init();
 				PanelControl.init();
 				Object.entries(window.docsTypes).forEach(([name, type]) => Tablechart.addType(name, type));
@@ -39,6 +40,7 @@ block scripts
 			import { Summary } from '@martinomagnifico/tablechart/summary';
 			import { patterns } from '@martinomagnifico/tablechart/patterns';
 			Panel.init('.docs-sidebar [data-panel]', { returnFocus: false });
+			Panel.init('.card-trigger + [data-panel]');
 			PanelSet.init();
 			PanelControl.init();
 			addType('scatter', scatter);

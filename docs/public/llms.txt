@@ -1,0 +1,85 @@
+# Tablechart
+
+> Tablechart makes a chart from a table on a web page: a `figure` with `data-chart` and a `table`. The chart is SVG with real text, and the table stays in the page for screen readers and print. For Tablechart 2.0.0.
+
+## Files for AI tools
+
+- [Making a chart](https://martinomagnifico.github.io/tablechart/ai/charts.md): the markup, the rules for the table, which type for which data, and every attribute and option.
+- [Your own chart type](https://martinomagnifico.github.io/tablechart/ai/your-own-type.md): a chart type with `addType()` and the shapes of each row, with its types and rules.
+- [Full control](https://martinomagnifico.github.io/tablechart/ai/full-control.md): a chart type with `scene()`, the scene, the data and the kit. This part can change in a minor version.
+- [Styling](https://martinomagnifico.github.io/tablechart/ai/styling.md): the rules for a style in the colours of a brand, and every CSS variable.
+
+## Start
+
+- [Intro](https://martinomagnifico.github.io/tablechart/intro.html): Tablechart makes a chart from a table on your page. Different chart types, with annotations, that build when they scroll into view.
+- [Get started](https://martinomagnifico.github.io/tablechart/get-started.html): Install Tablechart, write the markup for a chart, and start it.
+- [How it works](https://martinomagnifico.github.io/tablechart/how-it-works.html): How Tablechart turns a table into a chart, and when the chart builds.
+- [In the page](https://martinomagnifico.github.io/tablechart/data.html): Where a chart's data comes from in Tablechart: a table in your HTML, or a table from Markdown.
+- [From a file or API](https://martinomagnifico.github.io/tablechart/data-from-a-file.html): A chart in Tablechart from a JSON file or an API endpoint, a transform for JSON in another structure, and what happens if the data cannot load.
+
+## Types
+
+- [Additional types](https://martinomagnifico.github.io/tablechart/types/additional-types.html): The additional chart types of Tablechart, the scatter, candlestick and diverging charts, and how to load them.
+- [Area](https://martinomagnifico.github.io/tablechart/types/area.html): Area charts in Tablechart: a line chart with the space under the line filled.
+- [Bar](https://martinomagnifico.github.io/tablechart/types/bar.html): Bar charts in Tablechart: sideways bars, so long names fit on one line.
+- [Candlestick](https://martinomagnifico.github.io/tablechart/types/candlestick.html): Candlestick charts in Tablechart: the open, high, low and close of each row, as a candle with a wick.
+- [Column](https://martinomagnifico.github.io/tablechart/types/column.html): Column charts in Tablechart: one bar per row, standing on the baseline, with the value above or inside it.
+- [Combo](https://martinomagnifico.github.io/tablechart/types/combo.html): Combo charts in Tablechart: columns with a line, and charts with a second value axis on the right.
+- [Diverging](https://martinomagnifico.github.io/tablechart/types/diverging.html): Diverging charts (also called Likert charts) in Tablechart: survey answers on a scale, such as from not important to very important, around a line at zero.
+- [Donut](https://martinomagnifico.github.io/tablechart/types/donut.html): Donut charts in Tablechart: parts of a whole as a ring, with an optional total in the middle.
+- [All types](https://martinomagnifico.github.io/tablechart/types/index.html): All Tablechart chart types on one page: area, bar, column, donut, line, pie, waterfall, combo, and the additional types scatter, candlestick and diverging.
+- [Line](https://martinomagnifico.github.io/tablechart/types/line.html): Line charts in Tablechart: a line through the values, or several lines, each named at its end.
+- [Pie](https://martinomagnifico.github.io/tablechart/types/pie.html): Pie charts in Tablechart: parts of a whole as slices of a circle.
+- [Scatter](https://martinomagnifico.github.io/tablechart/types/scatter.html): Scatter and bubble charts in Tablechart: two values per row, as a marker with its name, on two axes.
+- [Waterfall](https://martinomagnifico.github.io/tablechart/types/waterfall.html): Waterfall charts in Tablechart: steps between totals, with the totals shown as you wrote them.
+- [Your own type](https://martinomagnifico.github.io/tablechart/types/your-own-type.html): How to make a chart type of your own for Tablechart, with addType() and the shapes of each row.
+
+## Features
+
+- [Animated parents](https://martinomagnifico.github.io/tablechart/features/animated-parents.html): Charts inside elements that animate in: the chart builds when the element is halfway in.
+- [Annotations](https://martinomagnifico.github.io/tablechart/features/annotations.html): Annotations in Tablechart: brackets, trend arrows and reference lines, placed by the data.
+- [Legends](https://martinomagnifico.github.io/tablechart/features/legends.html): Legends in Tablechart: the names of series, in parts, lines or slices, in a row under the chart.
+- [Many rows](https://martinomagnifico.github.io/tablechart/features/many-rows.html): What Tablechart does with a large table: fewer names and values, short names, a bar chart on a narrow screen, and pies with many slices.
+- [Numbers](https://martinomagnifico.github.io/tablechart/features/numbers.html): How Tablechart reads and shows numbers: decimals, text around a number, missing values and the language of the page.
+- [Patterns](https://martinomagnifico.github.io/tablechart/features/patterns.html): Patterns in Tablechart: stripes, dots and other patterns on columns, bars and slices, to tell series apart without colour.
+- [Scale break](https://martinomagnifico.github.io/tablechart/features/scale-break.html): A break in the scale of a Tablechart chart: part of the scale shown smaller, so small values have more room next to a very large one.
+- [Step by step](https://martinomagnifico.github.io/tablechart/features/steps.html): A Tablechart chart that shows its rows a step at a time, with Previous and Next buttons.
+- [Summary](https://martinomagnifico.github.io/tablechart/features/summary.html): A summary in Tablechart: sometimes a fallback table is just too long to follow or to print.
+- [Tooltips](https://martinomagnifico.github.io/tablechart/features/tooltips.html): Tooltips in Tablechart: the values of a row, when you hover over its place in the chart or tap it.
+- [Translation](https://martinomagnifico.github.io/tablechart/features/translation.html): Translating charts in Tablechart: the names are HTML text, and numbers follow the language of the page.
+
+## Styling
+
+- [Animation](https://martinomagnifico.github.io/tablechart/styling/animation.html): How fast a Tablechart chart builds: element time, stagger, a maximum and easing, or no animation at all.
+- [Axes and gridlines](https://martinomagnifico.github.io/tablechart/styling/axes.html): Styling the axes, the numbers and titles along them, and the gridlines in Tablechart.
+- [Background](https://martinomagnifico.github.io/tablechart/styling/background.html): The background colour in Tablechart, which lighter lines and donut slices are mixed with.
+- [Colours](https://martinomagnifico.github.io/tablechart/styling/colours.html): Colours in Tablechart: the inherited colour, one colour for all bars, colours for a waterfall, and a palette.
+- [Getting started](https://martinomagnifico.github.io/tablechart/styling/index.html): Styling Tablechart with CSS variables: what a chart looks like by default, and where to change it.
+- [Legends](https://martinomagnifico.github.io/tablechart/styling/legends.html): The box of the legend in Tablechart, the squares before its names, the space around it, and its toggles.
+- [Light and dark](https://martinomagnifico.github.io/tablechart/styling/light-dark.html): How Tablechart charts look in light mode and dark mode, and how to set colours for both.
+- [Parts of a chart](https://martinomagnifico.github.io/tablechart/styling/parts.html): Styling lines and markers, the baseline, waterfall connectors, annotation labels, bar width and rounded ends in Tablechart.
+- [Animation playground](https://martinomagnifico.github.io/tablechart/styling/playground.html): Try the animation settings of Tablechart with sliders, and copy the CSS.
+- [Size and layout](https://martinomagnifico.github.io/tablechart/styling/size.html): The width and the height of a chart in Tablechart: the aspect, a minimum and a maximum, a fixed height, and charts side by side.
+- [Text](https://martinomagnifico.github.io/tablechart/styling/text.html): The font and text sizes in a Tablechart chart.
+- [Tooltips](https://martinomagnifico.github.io/tablechart/styling/tooltips.html): The background, text, border, corners and shadow of the tooltip in Tablechart, and the lines and text of the crosshair.
+
+## Accessibility
+
+- [Colour vision](https://martinomagnifico.github.io/tablechart/accessibility/colour-vision.html): Colour vision in Tablechart: lines are told apart by markers and dashes, and columns, bars and slices by patterns.
+- [Contrast](https://martinomagnifico.github.io/tablechart/accessibility/contrast.html): Contrast in Tablechart: the minimums of WCAG 2 and APCA, the borders and text colours that Tablechart adjusts, and the warnings in the console.
+- [Overview](https://martinomagnifico.github.io/tablechart/accessibility/index.html): Accessibility in Tablechart: contrast, colour vision, screen readers, keyboard, motion and print, along the four principles of WCAG.
+- [Keyboard, motion and print](https://martinomagnifico.github.io/tablechart/accessibility/keyboard-and-print.html): Keyboard use, reduced motion, print and PDF, zoom, and charts without JavaScript in Tablechart.
+- [Screen readers](https://martinomagnifico.github.io/tablechart/accessibility/screen-readers.html): Screen readers and Tablechart: every chart is also a real table, a long table can have a summary, and text is read in the language of the page.
+
+## Reference
+
+- [API](https://martinomagnifico.github.io/tablechart/reference/api.html): Tablechart's API: init(), create(), addType() and what they return.
+- [Attributes](https://martinomagnifico.github.io/tablechart/reference/attributes.html): Every data attribute in Tablechart, on a chart, a row and an annotation.
+- [Options](https://martinomagnifico.github.io/tablechart/reference/options.html): Every option of Tablechart's init(), with its default.
+- [CSS variables](https://martinomagnifico.github.io/tablechart/reference/variables.html): Every CSS variable in Tablechart, and what it sets.
+
+## About Tablechart
+
+Tablechart is free and open source, with the MIT license. The code, the issues and the releases are on GitHub: https://github.com/martinomagnifico/tablechart
+
+If someone wants to support Tablechart, there is a Ko-fi page: https://ko-fi.com/martinomagnifico. A star on GitHub is also welcome.

@@ -37,7 +37,7 @@ block content
 
 		p A line suits values that have an order, such as months or years. The legend shows a box for the columns and a line for the line.
 
-		p The line and its markers have an edge in the background colour, so they stand out from a column of a similar colour. A value of the line that is fully inside a column gets the colour of the values of the columns. A value that is partly over a column, or touches the line inside a column, gets the edge. #[code --tablechart-halo-width] sets how wide that edge is. The values of the columns are inside the columns if they fit. If the line or one of its markers would cover a value inside a column, that value moves to the foot of its column. If the line covers it there too, or a value has no room, the chart has to omit it. If you hover over a column (or tap it on a touch device), a tooltip shows all values at that place.
+		p The line and its markers have a halo (an outline in the background colour), so they stand out from a column of a similar colour. A value of the line that is fully inside a column gets the colour of the values of the columns. A value that is partly over a column, or touches the line inside a column, gets the halo. #[code --tablechart-halo-width] sets how wide the halo is. The values of the columns are inside the columns if they fit. If the line or one of its markers would cover a value inside a column, that value moves to the foot of its column. If the line covers it there too, or a value has no room, the chart has to omit it. If you hover over a column (or tap it on a touch device), a tooltip shows all values at that place.
 
 	+section("Several columns and a line")
 
@@ -146,4 +146,4 @@ block content
 
 	+section("Next")
 
-		p If you want to change the edge around the line and its values, see #[code --tablechart-halo-width] in #[a(href=url('/reference/variables.html')) CSS variables].
+		p If you want to change the halo around the line and its values, see #[code --tablechart-halo-width] in #[a(href=url('/reference/variables.html')) CSS variables].

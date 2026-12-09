@@ -137,25 +137,25 @@ export default defineConfig(({ mode }) => {
 				{
 					find: /^@martinomagnifico\/tablechart\/summary$/,
 					replacement: isDev
-						? resolve(import.meta.dirname, '../src/js/summary.ts')
+						? resolve(import.meta.dirname, '../src/summary/summary.ts')
 						: resolve(import.meta.dirname, '../dist/tablechart-summary.mjs')
 				},
 				{
 					find: /^@martinomagnifico\/tablechart\/patterns$/,
 					replacement: isDev
-						? resolve(import.meta.dirname, '../src/js/patterns.ts')
+						? resolve(import.meta.dirname, '../src/patterns/patterns.ts')
 						: resolve(import.meta.dirname, '../dist/tablechart-patterns.mjs')
 				},
 				{
 					find: /^@martinomagnifico\/tablechart\/additional-types$/,
 					replacement: isDev
-						? resolve(import.meta.dirname, '../src/factory/additional-types.ts')
+						? resolve(import.meta.dirname, '../src/chart/additional-types.ts')
 						: resolve(import.meta.dirname, '../dist/tablechart-additional-types.mjs')
 				},
 				{
 					find: /^@martinomagnifico\/tablechart$/,
 					replacement: isDev
-						? resolve(import.meta.dirname, '../src/factory/public.ts')
+						? resolve(import.meta.dirname, '../src/chart/public.ts')
 						: resolve(import.meta.dirname, '../dist/tablechart.mjs')
 				}
 			]

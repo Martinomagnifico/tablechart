@@ -105,6 +105,15 @@
     flex-direction: column;
     justify-content: center;
   }
+  // With code under the example, the code block takes the rest of the card, so the charts in a row keep the same size.
+  & > div > .card:has(> .demo + .code-block) {
+    & > .demo {
+      flex: none;
+    }
+    & > .code-block {
+      flex: 1;
+    }
+  }
   &.gap-h-1 {
     grid-column-gap: 1rem;
   }
@@ -116,6 +125,33 @@
 }
 .grid-2 {
   grid-template-columns: repeat(2, 1fr);
+}
+
+// Two ways to build in one card: the charts keep their size, the code takes the rest, and a line goes between them on a wide screen.
+.card.compare {
+  & > .grid-2 > div > .demo {
+    flex: none;
+  }
+  & > .grid-2 > div > .code-block {
+    flex: 1;
+    margin-bottom: 0;
+  }
+  & > .demo-actions {
+    display: flex;
+    justify-content: flex-end;
+  }
+  @container (min-width: 601px) {
+    & > .grid-2 {
+      grid-column-gap: 0;
+    }
+    & > .grid-2 > div:first-child {
+      padding-right: var(--standard-padding);
+    }
+    & > .grid-2 > div + div {
+      padding-left: var(--standard-padding);
+      border-left: 1px solid var(--border-default);
+    }
+  }
 }
 .grid-3 {
   grid-template-columns: repeat(3, 1fr);

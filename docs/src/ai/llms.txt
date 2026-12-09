@@ -1,0 +1,12 @@
+# Tablechart
+
+> Tablechart makes a chart from a table on a web page: a `figure` with `data-chart` and a `table`. The chart is SVG with real text, and the table stays in the page for screen readers and print. For Tablechart {{version}}.
+
+## Files for AI tools
+
+- [Making a chart]({{site}}ai/charts.md): the markup, the rules for the table, which type for which data, and every attribute and option.
+- [Your own chart type]({{site}}ai/your-own-type.md): a chart type with `addType()` and the shapes of each row, with its types and rules.
+- [Full control]({{site}}ai/full-control.md): a chart type with `scene()`, the scene, the data and the kit. This part can change in a minor version.
+- [Styling]({{site}}ai/styling.md): the rules for a style in the colours of a brand, and every CSS variable.
+
+{{pages}}

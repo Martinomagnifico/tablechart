@@ -1,4 +1,4 @@
 // While developing: the stylesheet of Tablechart's source, linked in the head. The build links lib/tablechart.css.
 @use "sass:meta";
 
-@include meta.load-css("../../../../src/factory/factory.css");
+@include meta.load-css("../../../../src/chart/tablechart.css");

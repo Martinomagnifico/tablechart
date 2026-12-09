@@ -20,8 +20,29 @@ const lollipopSized = {
 	],
 };
 
-// The same sketch on its side.
-const lollipopAcross = { ...lollipop, across: true };
+// A larger candy with the number inside, and above it where it does not fit.
+const lollipopInside = {
+	aspect: 0.5,
+	draw: (row, chart) => [
+		chart.line(row.x, chart.zero, row.x, chart.y(row.value)),
+		chart.circle(row.x, chart.y(row.value), 14),
+		chart.number("inside", "above"),
+	],
+};
+
+// The weight inside the candy where it fits, and the number of trees above it.
+const lollipopTwo = {
+	...lollipopSized,
+	draw: (row, chart) => [
+		chart.line(row.x, chart.zero, row.x, chart.y(row.value)),
+		chart.circle(row.x, chart.y(row.value), chart.size(row.more[0], 24)),
+		chart.number("above"),
+		chart.more(0, "inside"),
+	],
+};
+
+// The same shapes on their side.
+const lollipopAcross = { ...lollipop, across: true, aspect: 0.3 };
 
 // The tooltip of each row at the top of the plot, so it never covers a stick.
 const lollipopTop = {
@@ -34,4 +55,4 @@ const lollipopTop = {
 	},
 };
 
-window.docsTypes = { lollipop, "lollipop-sized": lollipopSized, "lollipop-across": lollipopAcross, "lollipop-top": lollipopTop };
+window.docsTypes = { lollipop, "lollipop-sized": lollipopSized, "lollipop-inside": lollipopInside, "lollipop-two": lollipopTwo, "lollipop-across": lollipopAcross, "lollipop-top": lollipopTop };

@@ -28,12 +28,12 @@ const frames = (n) => new Promise((ok) => { const step = () => (n-- ? requestAni
 const until = async (test) => { for (let i = 0; i < 600 && !test(); i++) await frames(1); return test(); };
 await until(() => figure.classList.contains("is-built"));
 
-// What is shown: a mark that is gone has data-ghost in the published library, and data-hidden in the factory. In the factory a bar
+// What is shown: a mark that is gone has data-ghost in the published library, and data-hidden in 2.0. In 2.0 a bar
 // of a group has its group as its series; a bar without a group a series after the groups. Its names are in the layer of texts.
 const shown = (element) => !element.hidden && !element.hasAttribute("data-ghost") && !element.hasAttribute("data-hidden") && !element.classList.contains("tablechart-probe");
 const groupCount = (chart) => chart.querySelectorAll(".tablechart-legend :is(.tablechart-name, button)").length;
 const groupOfBar = (chart, bar) => bar.dataset.groupIndex ?? (chart.querySelector(".tablechart-legend button") && Number(bar.dataset.series) <= groupCount(chart) ? bar.dataset.series : "-");
-// The text of a label as it is seen: in the factory, the text in brackets is still there, closed to no width.
+// The text of a label as it is seen: in 2.0, the text in brackets is still there, closed to no width.
 const seen = (badge) => [...badge.childNodes].filter((part) => !(part instanceof Element && part.classList.contains("tablechart-bracket") && part.getBoundingClientRect().width < 0.5)).map((part) => part.textContent).join("").trim();
 const read = (chart) => ({
 	bars: [...chart.querySelectorAll("rect.tablechart-bar")].filter(shown).sort((first, second) => Number(first.getAttribute("y")) - Number(second.getAttribute("y"))).map((bar) => groupOfBar(chart, bar) + ":" + getComputedStyle(bar).fill),
