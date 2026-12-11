@@ -179,7 +179,9 @@ p.small, span.small {
 p a,
 dl a,
 ol a,
-ul a {
+ul a,
+td a,
+th a {
 	text-decoration: underline;
 }
 
@@ -592,4 +594,20 @@ hr {
 // The row names of the comparison on the intro page are short, so they never wrap.
 .docs-content table.compare td:first-child {
 	white-space: nowrap;
+}
+
+.badge-v2 {
+	display: inline-block;
+	padding: 0.1em 0.45em;
+	margin-top: 0.15em;
+	border-radius: 999px;
+	font-size: 0.72em;
+	font-weight: 600;
+	line-height: 1.4;
+	letter-spacing: 0.01em;
+	white-space: nowrap;
+	vertical-align: 0.05em;
+	color: light-dark(var(--color-special-tint-700), var(--color-special-tint-150));
+	background: light-dark(var(--color-special-tint-100), oklch(from var(--color-special-tint-400) l c h / 0.2));
+	border: 1px solid light-dark(var(--color-special-tint-200), oklch(from var(--color-special-tint-400) l c h / 0.35));
 }

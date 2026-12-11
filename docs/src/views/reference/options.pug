@@ -31,181 +31,181 @@ block content
 					th Sets
 			tbody
 				tr
-					td: code selector
-					td: code "[data-chart]"
-					td The figures that become charts
+					td: code animate
+					td: code true
+					td How a chart builds. #[code false] shows it whole, without animation. #[code "changes"] shows it whole from the start and still animates toggles, highlights and value changes. #[code "grow"] grows each element from zero, #[code "sweep"] reveals the chart in one movement. #[code data-chart-animate] on a figure sets it for one chart.
 				tr
 					td: code aspect
 					td: code 0.38
 					td The height of a chart as a share of its width. #[code data-chart-aspect] on a figure sets it for one chart.
 				tr
-					td: code barfill
-					td: code 0.58
-					td The share of its row that a bar takes, up to #[code --tablechart-bar-max]
-				tr
-					td: code ringfill
-					td: code 0.42
-					td The share of the radius of a donut that the ring takes. A pie takes the whole radius.
-				tr
-					td: code animate
-					td: code true
-					td How a chart builds. #[code false] shows it whole, without animation. #[code "changes"] shows it whole from the start and still animates toggles, highlights and value changes. #[code "grow"] grows each element from zero, #[code "sweep"] reveals the chart in one movement. #[code data-chart-animate] on a figure sets it for one chart.
-				tr
-					td: code entrance
-					td: code 0.5
-					td How far an element that animates in is in before its chart builds: #[code 0] when it starts moving, #[code 1] when it is in. #[code data-entrance-at] on the element sets it for one element.
-				tr
-					td: code namesEntrance
-					td: code "together"
-					td When the names of the rows come: #[code "together"], before the build, or #[code "in-sequence"], each with its row. #[code data-chart-names-entrance] on a figure sets it for one chart. See #[a(href=url('/styling/animation.html#names-with-their-rows')) Names with their rows].
-				tr
-					td: code labels
-					td: code "outside"
-					td Where the number of a column or bar goes: #[code "outside"], above the column or after the bar, or #[code "inside"]. #[code data-chart-labels] on a figure sets it for one chart.
-				tr
-					td: code ticks
-					td: code true
-					td A tick above each name under a line or area chart, at the place of its row. #[code data-chart-ticks] on a figure sets it for one chart.
-				tr
-					td: code values
-					td: code "auto"
-					td The values that a chart shows. On a line or area chart: #[code "auto"], #[code "all"], #[code "none"], or a set such as #[code "first last highest lowest outliers"]. On a stacked column, bar or diverging chart: #[code "auto"], #[code "parts"], #[code "total"], #[code "all"] or #[code "none"]. #[code data-chart-values] on a figure sets it for one chart. See #[a(href=url('/types/line.html#shown-values')) Shown values] and #[a(href=url('/types/column.html#values-in-a-stack')) Values in a stack].
-				tr
-					td: code shape
-					td: code "straight"
-					td How a line or area chart runs from one point to the next: #[code "straight"], #[code "step"] or #[code "smooth"]. #[code data-chart-shape] on a figure sets it for one chart.
-				tr
-					td: code legend
-					td: code false
-					td If #[code true], the names of the lines are in a legend under the chart. If #[code "toggle"], a click on a name also turns its series off and on. #[code data-chart-legend] on a figure sets it for one chart.
-				tr
-					td: code legendPlace
-					td: code "below"
-					td Where the legend goes: #[code "below"] the chart, at the #[code "top"], or #[code "inside"] the chart, in a corner where it touches nothing (else below). #[code data-chart-legend-place] on a figure sets it for one chart. See #[a(href=url('/features/legends.html#location-of-the-legend')) Location of the legend].
-				tr
-					td: code patterns
-					td: code false
-					td Patterns on columns, bars and slices: #[code true] for the built-in order, or a list such as #[code ["stripes", "dots"]]. Needs the script of the patterns. #[code data-chart-patterns] on a figure or a parent sets it for those charts. See #[a(href=url('/features/patterns.html')) Patterns].
-				tr
-					td: code autocontrast
+					td #[code autocontrast] #[+v2]
 					td: code true
 					td What Tablechart adjusts for contrast: #[code true] all, #[code false] nothing, or an object with the parts that are off, such as #[code { textcolor: false }]. #[code data-chart-autocontrast] on a figure sets it for one chart. See #[a(href=url('/styling/colours.html#autocontrast')) Autocontrast].
-				tr
-					td: code checks
-					td: code true
-					td The warnings in the console: #[code true] all, #[code false] none, or an object with the parts that are off: #[code contrast] and #[code similarcolours]. #[code data-chart-checks] on a figure sets it for one chart.
 				tr
 					td: code axis
 					td: code false
 					td If #[code true], a column, bar, line, area or waterfall chart has numbers along its value axis. If #[code "right"], they are on the right of a column, line, area or waterfall chart. #[code data-chart-axis] on a figure sets it for one chart.
 				tr
-					td: code grid
-					td: code false
-					td If #[code true], a chart has a light line at each number of its value axis, or of both axes on a scatter chart. #[code data-chart-grid] on a figure sets it for one chart.
+					td: code barfill
+					td: code 0.58
+					td The share of its row that a bar takes, up to #[code --tablechart-bar-max]
 				tr
-					td: code names
+					td #[code checks] #[+v2]
 					td: code true
-					td If #[code false], a scatter chart shows no names next to its markers, and the tooltip shows them. #[code data-chart-names] on a figure sets it for one chart.
-				tr
-					td: code tooltip
-					td: code "auto"
-					td A tooltip with the values of a category, if you hover over its place in the chart or tap it. #[code "auto"]: only on a chart that does not show all its values. #[code true]: always. #[code false]: never. #[code "crosshair"]: on a line or area chart, a line through the place you hover over, with its values at the side; on other charts, a tooltip. #[code data-chart-tooltip] on a figure sets it for one chart.
-				tr
-					td: code touchdrag
-					td: code true
-					td With a tooltip or crosshair, a finger that starts to move sideways over the chart, or presses it for a moment, drags along the chart (also up and down), and the page does not scroll. #[code false] turns it off. An object changes the angle, the distance and the time of the press, such as #[code { angle: 45, distance: 8, hold: 500 }]. #[code data-chart-touchdrag] on a figure sets it for one chart. See #[a(href=url('/features/tooltips.html#on-a-touch-screen')) On a touch screen].
-				tr
-					td: code tooltipparent
-					td: code null
-					td Where the tooltip goes in the page: an element or a selector. By default it is the end of #[code body]. In an element that is scaled (such as the slides of a presentation), the tooltip has the same scale.
-				tr
-					td: code table
-					td: code "never"
-					td When the table is shown under the chart: #[code "always"], only in #[code "print"], in print if the table is not too long (#[code "auto"]), or #[code "never"]. #[code data-chart-table] on a figure sets it for one chart. See #[a(href=url('/accessibility/keyboard-and-print.html#in-print-and-pdf')) In print and PDF].
-				tr
-					td: code lines
-					td: code null
-					td The look of each next line, instead of the 24 default looks: a list of items with #[code marker], #[code open] and #[code line]. #[code data-chart-lines] on a figure or an element around it sets it for those charts. See #[a(href=url('/types/line.html#your-own-order')) Your own order].
-				tr
-					td: code tablelimit
-					td: code 15
-					td With #[code table: "auto"], the most values a printed table has, rows times value columns. A longer table is not printed, and the summary is printed instead. See #[a(href=url('/features/summary.html#on-paper')) Summary].
-				tr
-					td: code summary
-					td: code "auto"
-					td When the summary is shown: #[code "always"], only in #[code "print"], in print if the table is not printed (#[code "auto"]), or #[code "never"], for screen readers only. #[code data-chart-summary] on a figure sets it for one chart. See #[a(href=url('/features/summary.html')) Summary].
-				tr
-					td: code totallabel
-					td: code "Total"
-					td The name of the total of a donut without a total row, for screen readers
-				tr
-					td: code croptext
-					td: code "Showing the last {shown} of {rows} rows. The table still contains all rows."
-					td The line under a chart whose first candles are cropped, with #[code {shown}] and #[code {rows}]: a text for all charts, or an object with a text per chart type and #[code default] for the others, such as #[code { candlestick: "…", default: "…" }]. #[code data-chart-croptext] on a figure sets it for one chart. See #[a(href=url('/types/candlestick.html#the-chart-will-be-cropped')) Cropping].
+					td The warnings in the console: #[code true] all, #[code false] none, or an object with the parts that are off: #[code contrast] and #[code similarcolours]. #[code data-chart-checks] on a figure sets it for one chart.
 				tr
 					td: code controls
 					td: code true
 					td Previous and Next buttons under a chart that steps. #[code false] leaves them out. See #[a(href=url('/features/steps.html')) Step by step].
 				tr
-					td: code previouslabel
-					td: code "Previous"
-					td The text of the Previous button
+					td: code croptext
+					td: code "Showing the last {shown} of {rows} rows. The table still contains all rows."
+					td The line under a chart whose first candles are cropped, with #[code {shown}] and #[code {rows}]: a text for all charts, or an object with a text per chart type and #[code default] for the others, such as #[code { candlestick: "…", default: "…" }]. #[code data-chart-croptext] on a figure sets it for one chart. See #[a(href=url('/types/candlestick.html#the-chart-will-be-cropped')) Cropping].
 				tr
-					td: code nextlabel
-					td: code "Next"
-					td The text of the Next button
+					td: code debug
+					td: code false
+					td If #[code true], Tablechart shows messages in the console, with how long each chart takes to build and to draw. A chart that takes more than 50 ms gets a warning, and series that look nearly the same get one too. The contrast check runs without it too. See #[a(href=url('/accessibility/contrast.html')) Contrast].
 				tr
-					td: code stephint
-					td: code "step of the chart"
-					td Text for screen readers after the text of each button, so they hear "Next step of the chart"
+					td: code entrance
+					td: code 0.5
+					td How far an element that animates in is in before its chart builds: #[code 0] when it starts moving, #[code 1] when it is in. #[code data-entrance-at] on the element sets it for one element.
 				tr
-					td: code keyslabel
+					td: code grid
+					td: code false
+					td If #[code true], a chart has a light line at each number of its value axis, or of both axes on a scatter chart. #[code data-chart-grid] on a figure sets it for one chart.
+				tr
+					td #[code keyslabel] #[+v2]
 					td: code "Chart. The arrow keys show the values of each row; the table has all values."
 					td The name of a chart with a tooltip or crosshair for screen readers, when the chart is in the tab order. See #[a(href=url('/accessibility/keyboard-and-print.html#keyboard')) Keyboard].
 				tr
-					td: code menu
-					td: code false
-					td A small top-right menu with data table, CSV and (when #[code useSvg()] has been called) SVG download actions: #[code true], #[code false], or a list of #[code "table"], #[code "csv"], #[code "svg"] and #[code "plot"]. #[code data-chart-menu] on a figure sets it for one chart. See #[a(href=url('/features/export.html#chart-menu')) Chart menu].
-				tr
-					td: code menulabels
-					td: code {}
-					td Custom text for the chart menu button and its items (#[code button], #[code showTable], #[code hideTable], #[code csv], #[code svg], #[code plot]), for other languages
-				tr
-					td: code threshold
-					td: code 0.5
-					td How much of a chart must be in view before it builds, from #[code 0] to #[code 1]
-				tr
-					td: code replay
-					td: code false
-					td If #[code true], a chart builds again each time it scrolls back into view
-				tr
-					td: code watch
-					td: code true
-					td If #[code false], a chart does not build when it scrolls into view. A script then calls #[code show()] and #[code hide()]. See #[a(href=url('/reference/api.html#build-from-a-script')) Build from a script].
-				tr
-					td: code locale
-					td Not set
-					td The language for numbers, such as #[code "nl"]. If not set, the #[code lang] attribute of the page is used.
+					td: code labels
+					td: code "outside"
+					td Where the number of a column or bar goes: #[code "outside"], above the column or after the bar, or #[code "inside"]. #[code data-chart-labels] on a figure sets it for one chart.
 				tr
 					td: code langattribute
 					td: code "data-i18n"
 					td The attribute for translation keys. #[code false] adds no translation keys.
 				tr
-					td: code transforms
-					td: code {}
-					td Functions that turn JSON in another structure into rows, by name. A figure picks one with #[code data-chart-transform]. See #[a(href=url('/data-from-a-file.html#what-if-my-api-gives-other-json')) What if my API gives other JSON?]
+					td: code legend
+					td: code false
+					td If #[code true], the names of the lines are in a legend under the chart. If #[code "toggle"], a click on a name also turns its series off and on. #[code data-chart-legend] on a figure sets it for one chart.
 				tr
-					td: code transform
+					td #[code legendPlace] #[+v2]
+					td: code "below"
+					td Where the legend goes: #[code "below"] the chart, at the #[code "top"], or #[code "inside"] the chart, in a corner where it touches nothing (else below). #[code data-chart-legend-place] on a figure sets it for one chart. See #[a(href=url('/features/legends.html#location-of-the-legend')) Location of the legend].
+				tr
+					td: code lines
 					td: code null
-					td The name of the transform for every figure with #[code data-chart-src] and no #[code data-chart-transform].
+					td The look of each next line, instead of the 24 default looks: a list of items with #[code marker], #[code open] and #[code line]. #[code data-chart-lines] on a figure or an element around it sets it for those charts. See #[a(href=url('/types/line.html#your-own-order')) Your own order].
 				tr
 					td: code loaderror
 					td: code "The data for this chart could not be loaded."
 					td The message in a figure whose data could not load. See #[a(href=url('/data-from-a-file.html#data-that-cannot-load')) Data that cannot load].
 				tr
-					td: code debug
+					td: code locale
+					td Not set
+					td The language for numbers, such as #[code "nl"]. If not set, the #[code lang] attribute of the page is used.
+				tr
+					td #[code menu] #[+v2]
 					td: code false
-					td If #[code true], Tablechart shows messages in the console, with how long each chart takes to build and to draw. A chart that takes more than 50 ms gets a warning, and series that look nearly the same get one too. The contrast check runs without it too. See #[a(href=url('/accessibility/contrast.html')) Contrast].
+					td A small top-right menu with data table, CSV and (when #[code useSvg()] has been called) SVG download actions: #[code true], #[code false], or a list of #[code "table"], #[code "csv"], #[code "svg"] and #[code "plot"]. #[code data-chart-menu] on a figure sets it for one chart. See #[a(href=url('/features/export.html#chart-menu')) Chart menu].
+				tr
+					td #[code menulabels] #[+v2]
+					td: code {}
+					td Custom text for the chart menu button and its items (#[code button], #[code showTable], #[code hideTable], #[code csv], #[code svg], #[code plot]), for other languages
+				tr
+					td: code names
+					td: code true
+					td If #[code false], a scatter chart shows no names next to its markers, and the tooltip shows them. #[code data-chart-names] on a figure sets it for one chart.
+				tr
+					td #[code namesEntrance] #[+v2]
+					td: code "together"
+					td When the names of the rows come: #[code "together"], before the build, or #[code "in-sequence"], each with its row. #[code data-chart-names-entrance] on a figure sets it for one chart. See #[a(href=url('/styling/animation.html#names-with-their-rows')) Names with their rows].
+				tr
+					td: code nextlabel
+					td: code "Next"
+					td The text of the Next button
+				tr
+					td #[code patterns] #[+v2]
+					td: code false
+					td Patterns on columns, bars and slices: #[code true] for the built-in order, or a list such as #[code ["stripes", "dots"]]. Needs the script of the patterns. #[code data-chart-patterns] on a figure or a parent sets it for those charts. See #[a(href=url('/features/patterns.html')) Patterns].
+				tr
+					td: code previouslabel
+					td: code "Previous"
+					td The text of the Previous button
+				tr
+					td: code replay
+					td: code false
+					td If #[code true], a chart builds again each time it scrolls back into view
+				tr
+					td: code ringfill
+					td: code 0.42
+					td The share of the radius of a donut that the ring takes. A pie takes the whole radius.
+				tr
+					td: code selector
+					td: code "[data-chart]"
+					td The figures that become charts
+				tr
+					td: code shape
+					td: code "straight"
+					td How a line or area chart runs from one point to the next: #[code "straight"], #[code "step"] or #[code "smooth"]. #[code data-chart-shape] on a figure sets it for one chart.
+				tr
+					td: code stephint
+					td: code "step of the chart"
+					td Text for screen readers after the text of each button, so they hear "Next step of the chart"
+				tr
+					td: code summary
+					td: code "auto"
+					td When the summary is shown: #[code "always"], only in #[code "print"], in print if the table is not printed (#[code "auto"]), or #[code "never"], for screen readers only. #[code data-chart-summary] on a figure sets it for one chart. See #[a(href=url('/features/summary.html')) Summary].
+				tr
+					td: code table
+					td: code "never"
+					td When the table is shown under the chart: #[code "always"], only in #[code "print"], in print if the table is not too long (#[code "auto"]), or #[code "never"]. #[code data-chart-table] on a figure sets it for one chart. See #[a(href=url('/accessibility/keyboard-and-print.html#in-print-and-pdf')) In print and PDF].
+				tr
+					td: code tablelimit
+					td: code 15
+					td With #[code table: "auto"], the most values a printed table has, rows times value columns. A longer table is not printed, and the summary is printed instead. See #[a(href=url('/features/summary.html#on-paper')) Summary].
+				tr
+					td: code threshold
+					td: code 0.5
+					td How much of a chart must be in view before it builds, from #[code 0] to #[code 1]
+				tr
+					td: code ticks
+					td: code true
+					td A tick above each name under a line or area chart, at the place of its row. #[code data-chart-ticks] on a figure sets it for one chart.
+				tr
+					td: code tooltip
+					td: code "auto"
+					td A tooltip with the values of a category, if you hover over its place in the chart or tap it. #[code "auto"]: only on a chart that does not show all its values. #[code true]: always. #[code false]: never. #[code "crosshair"]: on a line or area chart, a line through the place you hover over, with its values at the side; on other charts, a tooltip. #[code data-chart-tooltip] on a figure sets it for one chart.
+				tr
+					td: code tooltipparent
+					td: code null
+					td Where the tooltip goes in the page: an element or a selector. By default it is the end of #[code body]. In an element that is scaled (such as the slides of a presentation), the tooltip has the same scale.
+				tr
+					td: code totallabel
+					td: code "Total"
+					td The name of the total of a donut without a total row, for screen readers
+				tr
+					td #[code touchdrag] #[+v2]
+					td: code true
+					td With a tooltip or crosshair, a finger that starts to move sideways over the chart, or presses it for a moment, drags along the chart (also up and down), and the page does not scroll. #[code false] turns it off. An object changes the angle, the distance and the time of the press, such as #[code { angle: 45, distance: 8, hold: 500 }]. #[code data-chart-touchdrag] on a figure sets it for one chart. See #[a(href=url('/features/tooltips.html#on-a-touch-screen')) On a touch screen].
+				tr
+					td: code transform
+					td: code null
+					td The name of the transform for every figure with #[code data-chart-src] and no #[code data-chart-transform].
+				tr
+					td: code transforms
+					td: code {}
+					td Functions that turn JSON in another structure into rows, by name. A figure picks one with #[code data-chart-transform]. See #[a(href=url('/data-from-a-file.html#what-if-my-api-gives-other-json')) What if my API gives other JSON?]
+				tr
+					td: code values
+					td: code "auto"
+					td The values that a chart shows. On a line or area chart: #[code "auto"], #[code "all"], #[code "none"], or a set such as #[code "first last highest lowest outliers"]. On a stacked column, bar or diverging chart: #[code "auto"], #[code "parts"], #[code "total"], #[code "all"] or #[code "none"]. #[code data-chart-values] on a figure sets it for one chart. See #[a(href=url('/types/line.html#shown-values')) Shown values] and #[a(href=url('/types/column.html#values-in-a-stack')) Values in a stack].
+				tr
+					td #[code watch] #[+v2]
+					td: code true
+					td If #[code false], a chart does not build when it scrolls into view. A script then calls #[code show()] and #[code hide()]. See #[a(href=url('/reference/api.html#build-from-a-script')) Build from a script].
 
 	+section("Next")
 

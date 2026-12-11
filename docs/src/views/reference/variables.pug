@@ -14,7 +14,11 @@ mixin vars(rows)
 		tbody
 			each row in rows
 				tr
-					td: code= row[0]
+					td
+						code= row[0]
+						if row[3]
+							= ' '
+							+v2
 					td!= row[1]
 					td!= row[2]
 
@@ -35,11 +39,11 @@ block content
 			['--tablechart-color-1', 'None', 'The palette, for donut slices and several lines. The numbers go on: <code>--tablechart-color-2</code>, <code>--tablechart-color-3</code> and so on'],
 			['--tablechart-contrast-wcag', '<code>2</code>', 'How contrast is measured: <code>2</code> for the ratio of WCAG 2, <code>3</code> for APCA'],
 			['--tablechart-font-size', '<code>1em</code>', 'All text in a chart. The other sizes are relative to it'],
+			['--tablechart-height', '<code>none</code>', 'One height at every width, or in percent a share of the width. The aspect, the minimum and the maximum do not count'],
 			['--tablechart-line-height', '<code>1.25</code>', 'The line height of all text in a chart'],
 			['--tablechart-margin', '<code>0</code>', 'The space around a chart'],
-			['--tablechart-min-height', '<code>200px</code>', 'The least height that the aspect gives, for a narrow chart. A box with <code>data-chart-fit</code> can make a chart lower'],
 			['--tablechart-max-height', '<code>none</code>', 'The most height that the aspect gives, for a wide chart. Above it, a chart only gets wider'],
-			['--tablechart-height', '<code>none</code>', 'One height at every width, or in percent a share of the width. The aspect, the minimum and the maximum do not count'],
+			['--tablechart-min-height', '<code>200px</code>', 'The least height that the aspect gives, for a narrow chart. A box with <code>data-chart-fit</code> can make a chart lower'],
 			['--tablechart-surface', 'The measured background', 'The background colour, for lighter lines and slices. Only needed on an image or a gradient'],
 			['--tablechart-type', 'None', 'Shows a column chart as a bar chart, or a bar chart as a column chart: <code>bar</code> or <code>column</code>'],
 		])
@@ -57,10 +61,10 @@ block content
 
 		+vars([
 			['--tablechart-name-color', 'The text colour', 'The colour of the names'],
-			['--tablechart-series-name-color', 'The colour of its line, with at least 5:1', 'The names next to the lines. If you want them in the text colour, set <code>currentColor</code>'],
 			['--tablechart-name-gap', '<code>0.45em</code>', 'The space between the columns and the names under them'],
 			['--tablechart-name-max', '<code>40%</code>', 'The widest a name beside a bar may be, as a share of the chart’s width. A longer name wraps'],
 			['--tablechart-name-size', '<code>0.95em</code>', 'All names'],
+			['--tablechart-series-name-color', 'The colour of its line, with at least 5:1', 'The names next to the lines. If you want them in the text colour, set <code>currentColor</code>', true],
 		])
 
 	+section("Values")
@@ -70,17 +74,17 @@ block content
 		+vars([
 			['--tablechart-value-align', '<code>end</code>, <code>center</code> on a waterfall', 'Where a value inside its bar goes: <code>start</code>, <code>center</code> or <code>end</code>'],
 			['--tablechart-value-color', 'The text colour', 'The values on the bars, outside the bars'],
-			['--tablechart-value-inside-weight', '<code>inherit</code>', 'The weight of the values inside the bars'],
 			['--tablechart-value-group-size', '<code>--tablechart-value-size</code>', 'The values of columns or bars side by side'],
+			['--tablechart-value-inside-weight', '<code>inherit</code>', 'The weight of the values inside the bars'],
 			['--tablechart-value-size', '1.3 times the name size', 'The values on the bars'],
 		])
 
 	+section("Bars and columns")
 		+vars([
-			['--tablechart-bar-color', 'The text colour', 'All bars and a single line'],
 			['--tablechart-bar-border', 'None', '<code>none</code> leaves out every border of a column, bar or slice, also your own'],
-			['--tablechart-bar-border-color', 'None', 'A border in this colour on every column, bar and slice, whatever its contrast'],
+			['--tablechart-bar-border-color', 'None', 'A border in this colour on every column, bar and slice, whatever its contrast', true],
 			['--tablechart-bar-border-width', '<code>1px</code>', 'How wide that border is'],
+			['--tablechart-bar-color', 'The text colour', 'All bars and a single line'],
 			['--tablechart-bar-max', '<code>60px</code>', 'The widest a bar may be'],
 			['--tablechart-bar-radius', '<code>--tablechart-corner-radius</code>', 'How round the end of a column or bar is, in <code>px</code> or <code>em</code>'],
 			['--tablechart-corner-radius', '<code>0</code>', 'How round the corners of columns, bars and slices are, in <code>px</code> or <code>em</code>'],
@@ -91,9 +95,9 @@ block content
 
 	+section("Patterns")
 		+vars([
-			['--tablechart-pattern-opacity', '<code>0.2</code>', 'How strong a pattern is, from 0 to 1. About 0.5 gives the 3:1 of WCAG 1.4.11'],
-			['--tablechart-pattern-size', '<code>10px</code>', 'The space between the lines or shapes of a pattern'],
-			['--tablechart-pattern-width', '<code>1px</code>', 'The width of a line of a pattern'],
+			['--tablechart-pattern-opacity', '<code>0.2</code>', 'How strong a pattern is, from 0 to 1. About 0.5 gives the 3:1 of WCAG 1.4.11', true],
+			['--tablechart-pattern-size', '<code>10px</code>', 'The space between the lines or shapes of a pattern', true],
+			['--tablechart-pattern-width', '<code>1px</code>', 'The width of a line of a pattern', true],
 		])
 
 	+section("Waterfall")
@@ -112,7 +116,9 @@ block content
 			['--tablechart-area-color', 'The colour of its line', 'The fill under a line, in an area chart'],
 			['--tablechart-area-fade', '<code>0.05</code>', 'The opacity of that fill at the baseline. Stacked areas have no fade'],
 			['--tablechart-area-opacity', '<code>0.4</code>, <code>0.5</code> when stacked', 'The opacity of that fill at the top of the chart'],
+			['--tablechart-halo-width', '<code>2.5px</code>', 'The halo (an outline in the background colour) around a value of a line that touches a column, so they stand out from a column of a similar colour, and around a number that crosses a line. The line and its markers get 60% of it'],
 			['--tablechart-marker-color', 'The colour of its line', 'The markers on a line'],
+			['--tablechart-series-cap', '<code>round</code>', 'The ends of a line, also in the legend, as <code>stroke-linecap</code>', true],
 			['--tablechart-series-color', 'The bar colour', 'Lines without a palette. Each next line gets lighter'],
 			['--tablechart-series-color-end', 'None', 'An end colour: the lines or parts then go from the first colour to this one, in even steps'],
 			['--tablechart-series-color-start', 'The bar colour', 'Another name for <code>--tablechart-series-color</code>, to go with the end colour. If both are set, <code>--tablechart-series-color</code> is used'],
@@ -124,8 +130,6 @@ block content
 			['--tablechart-series-muted-share', '<code>45%</code>', 'How much of its colour a line keeps next to a highlighted line'],
 			['--tablechart-series-own-color', 'From the palette or the series colour', 'The colour of one line, set on <code>[data-series="2"]</code> and so on'],
 			['--tablechart-series-width', '<code>2px</code>', 'The width of a line'],
-			['--tablechart-series-cap', '<code>round</code>', 'The ends of a line, also in the legend, as <code>stroke-linecap</code>'],
-			['--tablechart-halo-width', '<code>2.5px</code>', 'The halo (an outline in the background colour) around a value of a line that touches a column, so they stand out from a column of a similar colour, and around a number that crosses a line. The line and its markers get 60% of it'],
 		])
 
 	+section("Donut")
@@ -140,9 +144,9 @@ block content
 			['--tablechart-slice-color-start', 'The text colour', 'Another name for <code>--tablechart-slice-color</code>, to go with the end colour. If both are set, <code>--tablechart-slice-color</code> is used'],
 			['--tablechart-slice-fade', '<code>15%</code>', 'How much lighter each next slice is'],
 			['--tablechart-slice-gap', '<code>4</code>', 'The gap between slices. It grows with the ring'],
+			['--tablechart-slice-min', '<code>20%</code>', 'The lightest a slice may be'],
 			['--tablechart-slice-radius', '<code>--tablechart-corner-radius</code>', 'How round the corners of a slice are, in <code>px</code> or <code>em</code>'],
 			['--tablechart-stack-gap', '<code>1px</code>', 'The gap between the parts of a stacked column or bar, in the background colour'],
-			['--tablechart-slice-min', '<code>20%</code>', 'The lightest a slice may be'],
 		])
 
 	+section("Legend")
@@ -152,51 +156,51 @@ block content
 			['--tablechart-legend-focus-offset', '<code>2px</code>', 'The space between that focus ring and the name'],
 			['--tablechart-legend-focus-width', '<code>2px</code>', 'How wide that focus ring is'],
 			['--tablechart-legend-gap', '<code>0.6em</code>', 'The space between the legend and the chart, under it or at the top'],
-			['--tablechart-legend-inset', '<code>8px</code>', 'The space between a legend inside the chart and the edges of the chart, kept free of gridlines around the legend'],
+			['--tablechart-legend-inset', '<code>8px</code>', 'The space between a legend inside the chart and the edges of the chart, kept free of gridlines around the legend', true],
 			['--tablechart-legend-key-size', '<code>0.7em</code>, or <code>1em</code> with patterns', 'The square before each name in the legend of columns, bars, areas, donuts and pies'],
-			['--tablechart-legend-pattern-opacity', '<code>0.5</code>', 'How strong the shape of a pattern in a square of the legend is'],
 			['--tablechart-legend-off-opacity', '<code>0.3</code>', 'The sample of a series that is turned off in a legend with toggles'],
 			['--tablechart-legend-padding', '<code>0</code>, or <code>0.4em 0.6em</code> inside the chart', 'The padding of the legend'],
+			['--tablechart-legend-pattern-opacity', '<code>0.5</code>', 'How strong the shape of a pattern in a square of the legend is', true],
 			['--tablechart-legend-radius', '<code>0</code>', 'The corners of the legend'],
-			['--tablechart-legend-size-gap', '<code>1em</code>', 'The extra space before the size of a bubble in the legend of a scatter chart, after the groups'],
+			['--tablechart-legend-size-gap', '<code>1em</code>', 'The extra space before the size of a bubble in the legend of a scatter chart, after the groups', true],
 			['--tablechart-legend-surface', '<code>none</code>', 'The background of the legend'],
 		])
 
 	+section("Annotations")
 		+vars([
+			['--tablechart-annotation-cap', '<code>butt</code>, <code>round</code> for a dotted or dash-dot reference line', 'The ends of annotation lines and their dashes, as <code>stroke-linecap</code>', true],
 			['--tablechart-annotation-color', 'The text colour', 'Annotation lines, arrowheads and labels'],
 			['--tablechart-annotation-width', '<code>1.25px</code>', 'The width of annotation lines'],
-			['--tablechart-annotation-cap', '<code>butt</code>, <code>round</code> for a dotted or dash-dot reference line', 'The ends of annotation lines and their dashes, as <code>stroke-linecap</code>'],
 			['--tablechart-label-border-width', '<code>1px</code>', 'The border of the label of an annotation'],
+			['--tablechart-label-color', 'The annotation colour, or with a background, the colour with enough contrast', 'The text of the label of an annotation', true],
 			['--tablechart-label-padding', '<code>0.4em 0.8em</code>', 'The padding of the label of an annotation'],
 			['--tablechart-label-radius', '<code>0.4em</code>', 'The corners of the label of an annotation. <code>50%</code> makes it an ellipse.'],
 			['--tablechart-label-surface', '<code>none</code>', 'The background of the label of an annotation'],
-			['--tablechart-label-color', 'The annotation colour, or with a background, the colour with enough contrast', 'The text of the label of an annotation'],
-			['--tablechart-reference-label-border-width', '<code>--tablechart-label-border-width</code>', 'The border of the label of a reference line'],
-			['--tablechart-reference-label-padding', '<code>--tablechart-label-padding</code>', 'The padding of the label of a reference line'],
-			['--tablechart-reference-label-radius', '<code>--tablechart-label-radius</code>', 'The corners of the label of a reference line'],
-			['--tablechart-reference-label-surface', '<code>--tablechart-label-surface</code>', 'The background of the label of a reference line'],
-			['--tablechart-reference-label-color', '<code>--tablechart-label-color</code>', 'The text of the label of a reference line'],
 			['--tablechart-quadrant-color', 'The annotation colour', 'The lines of a quadrant'],
-			['--tablechart-quadrant-width', '<code>1.5px</code>', 'The width of the lines of a quadrant'],
 			['--tablechart-quadrant-dash', '<code>6 4</code>', 'The dashes of the lines of a quadrant, as <code>stroke-dasharray</code>. <code>none</code> makes them solid.'],
-			['--tablechart-quadrant-opacity', '<code>0.7</code>', 'How strong the lines of a quadrant are'],
 			['--tablechart-quadrant-name-color', 'The text colour, lighter', 'The names in the corners of a quadrant'],
 			['--tablechart-quadrant-name-size', '<code>0.85em</code>', 'The size of those names'],
 			['--tablechart-quadrant-name-weight', '<code>600</code>', 'The weight of those names'],
+			['--tablechart-quadrant-opacity', '<code>0.7</code>', 'How strong the lines of a quadrant are'],
+			['--tablechart-quadrant-width', '<code>1.5px</code>', 'The width of the lines of a quadrant'],
+			['--tablechart-reference-label-border-width', '<code>--tablechart-label-border-width</code>', 'The border of the label of a reference line', true],
+			['--tablechart-reference-label-color', '<code>--tablechart-label-color</code>', 'The text of the label of a reference line', true],
+			['--tablechart-reference-label-padding', '<code>--tablechart-label-padding</code>', 'The padding of the label of a reference line', true],
+			['--tablechart-reference-label-radius', '<code>--tablechart-label-radius</code>', 'The corners of the label of a reference line', true],
+			['--tablechart-reference-label-surface', '<code>--tablechart-label-surface</code>', 'The background of the label of a reference line', true],
 		])
 
 	+section("Baseline and scale breaks")
 		+vars([
+			['--tablechart-baseline-cap', '<code>butt</code>', 'The ends of the baseline, as <code>stroke-linecap</code>', true],
 			['--tablechart-baseline-color', 'The text colour', 'The baseline'],
 			['--tablechart-baseline-opacity', '<code>0.45</code>', 'The opacity of the baseline'],
 			['--tablechart-baseline-width', '<code>1px</code>', 'The width of the baseline'],
-			['--tablechart-baseline-cap', '<code>butt</code>', 'The ends of the baseline, as <code>stroke-linecap</code>'],
+			['--tablechart-break-cap', '<code>round</code>', 'The ends of those lines, as <code>stroke-linecap</code>', true],
 			['--tablechart-break-color', 'The text colour', 'The lines of a break in the scale'],
 			['--tablechart-break-gap', '1.3% of the chart width', 'The empty space between the two lines of a break'],
 			['--tablechart-break-opacity', '<code>1</code>', 'The opacity of those lines'],
 			['--tablechart-break-width', '<code>1px</code>', 'The width of those lines'],
-			['--tablechart-break-cap', '<code>round</code>', 'The ends of those lines, as <code>stroke-linecap</code>'],
 		])
 
 	+section("Axes and gridlines")
@@ -204,29 +208,29 @@ block content
 		p On a #[a(href=url('/types/scatter.html')) scatter chart], and on the other types with #[code data-chart-axis] or #[code data-chart-grid]. See #[a(href=url('/styling/axes.html')) Axes and gridlines].
 
 		+vars([
+			['--tablechart-axis-cap', '<code>butt</code>', 'The ends of the lines of the axes, as <code>stroke-linecap</code>', true],
 			['--tablechart-axis-color', 'The text colour, at 55%', 'The lines of the axes'],
 			['--tablechart-axis-size', 'The name size', 'The numbers and titles along the axes'],
 			['--tablechart-axis-text-color', 'The text colour', 'The colour of the numbers and titles along the axes'],
 			['--tablechart-axis-width', '<code>1px</code>', 'The width of the lines of the axes'],
-			['--tablechart-axis-cap', '<code>butt</code>', 'The ends of the lines of the axes, as <code>stroke-linecap</code>'],
+			['--tablechart-grid-cap', '<code>butt</code>', 'The ends of the gridlines and their dashes, as <code>stroke-linecap</code>', true],
+			['--tablechart-grid-color', 'The text colour', 'The gridlines, with <code>data-chart-grid</code>'],
+			['--tablechart-grid-opacity', '<code>0.09</code>', 'The opacity of the gridlines'],
+			['--tablechart-grid-width', '<code>1px</code>', 'The width of the gridlines'],
+			['--tablechart-tick-cap', 'As the gridlines', 'The ends of those ticks, as <code>stroke-linecap</code>', true],
 			['--tablechart-tick-color', 'The gridline colour, at <code>--tablechart-tick-opacity</code>', 'The colour of the ticks above the names under a line or area chart'],
 			['--tablechart-tick-length', 'From the baseline to the names', 'The length of those ticks'],
 			['--tablechart-tick-opacity', '<code>0.22</code>', 'How strong those ticks are, if <code>--tablechart-tick-color</code> is not set'],
 			['--tablechart-tick-width', 'As the gridlines', 'The width of those ticks'],
-			['--tablechart-tick-cap', 'As the gridlines', 'The ends of those ticks, as <code>stroke-linecap</code>'],
-			['--tablechart-grid-color', 'The text colour', 'The gridlines, with <code>data-chart-grid</code>'],
-			['--tablechart-grid-opacity', '<code>0.09</code>', 'The opacity of the gridlines'],
-			['--tablechart-grid-width', '<code>1px</code>', 'The width of the gridlines'],
-			['--tablechart-grid-cap', '<code>butt</code>', 'The ends of the gridlines and their dashes, as <code>stroke-linecap</code>'],
 		])
 
 	+section("Scatter")
 		+vars([
+			['--tablechart-animation-marker-ease', 'The easing of the chart', 'How a marker grows as the chart builds, such as an elastic <code>linear()</code> curve'],
 			['--tablechart-bubble-max', '<code>24px</code>', 'How wide the largest bubble is'],
 			['--tablechart-bubble-min', '<code>6px</code>', 'How wide the smallest bubble is, so a small value stays visible'],
-			['--tablechart-marker-size', '<code>10px</code>', 'How wide a marker is, on a chart without a column for the size'],
 			['--tablechart-marker-gap', '<code>2px</code>', 'The halo (an outline in the background colour) around a marker, so it stands apart from the lines and markers under it'],
-			['--tablechart-animation-marker-ease', 'The easing of the chart', 'How a marker grows as the chart builds, such as an elastic <code>linear()</code> curve'],
+			['--tablechart-marker-size', '<code>10px</code>', 'How wide a marker is, on a chart without a column for the size'],
 		])
 
 	+section("Candlestick")
@@ -234,12 +238,12 @@ block content
 		p See #[a(href=url('/types/candlestick.html#colours')) Candlestick].
 
 		+vars([
-			['--tablechart-candle-up-color', '<code>--tablechart-up-color</code>', 'The colour of a rising candle'],
 			['--tablechart-candle-down-color', '<code>--tablechart-down-color</code>', 'The colour of a falling candle'],
-			['--tablechart-candle-up-fill', 'The background', 'The inside of a rising body, hollow by default'],
 			['--tablechart-candle-line-width', '<code>1px</code>', 'How thick the wicks and the outlines of the bodies are'],
-			['--tablechart-crop-size', '<code>0.85em</code>', 'The size of the line under a chart whose first rows are cropped'],
+			['--tablechart-candle-up-color', '<code>--tablechart-up-color</code>', 'The colour of a rising candle'],
+			['--tablechart-candle-up-fill', 'The background', 'The inside of a rising body, hollow by default'],
 			['--tablechart-crop-color', 'The text colour', 'The colour of that line'],
+			['--tablechart-crop-size', '<code>0.85em</code>', 'The size of the line under a chart whose first rows are cropped'],
 		])
 
 	+section("Tooltip")
@@ -247,15 +251,15 @@ block content
 		p See #[a(href=url('/styling/tooltips.html')) Styling tooltips]. The tooltip gets these from the chart when it opens.
 
 		+vars([
+			['--tablechart-plot-focus-color', 'As the legend focus ring', 'The focus ring of a chart whose rows you can go through with the keyboard', true],
+			['--tablechart-plot-focus-offset', 'As the legend focus ring', 'The space between that focus ring and the chart', true],
+			['--tablechart-plot-focus-width', 'As the legend focus ring', 'How wide that focus ring is', true],
 			['--tablechart-tooltip-border', 'A thin line in the text colour', 'The border of the tooltip'],
 			['--tablechart-tooltip-color', 'The text colour of the chart', 'The text colour of the tooltip'],
 			['--tablechart-tooltip-padding', '<code>0.45em 0.7em</code>', 'The space inside the tooltip'],
 			['--tablechart-tooltip-radius', '<code>0.4em</code>', 'The corners of the tooltip'],
 			['--tablechart-tooltip-shadow', 'A shadow, so it stands out', 'The shadow under the tooltip'],
 			['--tablechart-tooltip-surface', 'White; in dark mode the background of the chart', 'The background of the tooltip'],
-			['--tablechart-plot-focus-color', 'As the legend focus ring', 'The focus ring of a chart whose rows you can go through with the keyboard'],
-			['--tablechart-plot-focus-offset', 'As the legend focus ring', 'The space between that focus ring and the chart'],
-			['--tablechart-plot-focus-width', 'As the legend focus ring', 'How wide that focus ring is'],
 		])
 
 	+section("Crosshair")
@@ -263,14 +267,14 @@ block content
 		p See #[a(href=url('/features/tooltips.html#crosshair')) Crosshair].
 
 		+vars([
-			['--tablechart-crosshair-color', 'The text colour, half see-through', 'The lines of the crosshair'],
-			['--tablechart-crosshair-width', '<code>1px</code>', 'How thick those lines are'],
-			['--tablechart-crosshair-size', 'The size of the numbers of the axis, and of the names', 'The size of the values and the name of the row'],
-			['--tablechart-crosshair-radius', '<code>0.25em</code>', 'The corners of the values and the name of the row'],
-			['--tablechart-crosshair-padding', '<code>0.1em 0.25em</code>', 'The space inside the values and the name of the row'],
 			['--tablechart-crosshair-border', '<code>1px</code> in the background colour', 'The border of the values and the name of the row'],
-			['--tablechart-crosshair-name-surface', 'The text colour', 'The background of the name of the row'],
+			['--tablechart-crosshair-color', 'The text colour, half see-through', 'The lines of the crosshair'],
 			['--tablechart-crosshair-name-color', 'The background colour', 'The text of the name of the row'],
+			['--tablechart-crosshair-name-surface', 'The text colour', 'The background of the name of the row'],
+			['--tablechart-crosshair-padding', '<code>0.1em 0.25em</code>', 'The space inside the values and the name of the row'],
+			['--tablechart-crosshair-radius', '<code>0.25em</code>', 'The corners of the values and the name of the row'],
+			['--tablechart-crosshair-size', 'The size of the numbers of the axis, and of the names', 'The size of the values and the name of the row'],
+			['--tablechart-crosshair-width', '<code>1px</code>', 'How thick those lines are'],
 		])
 
 	+section("Previous and Next buttons")
@@ -291,11 +295,11 @@ block content
 		p See #[a(href=url('/features/export.html#chart-menu')) Chart menu].
 
 		+vars([
-			['--tablechart-menu-border', 'A line in the text colour at 20%', 'The border of the menu button and dropdown'],
-			['--tablechart-menu-hover', 'The first series colour at 8%', 'The hover background of a menu item'],
-			['--tablechart-menu-radius', '<code>0.4em</code>', 'The corners of the menu button and dropdown'],
-			['--tablechart-menu-surface', 'White; in dark mode the background of the chart', 'The background of the menu dropdown'],
-			['--tablechart-menu-table-max-height', '<code>18rem</code>', 'The maximum height of a data table opened from the menu before it scrolls'],
+			['--tablechart-menu-border', 'A line in the text colour at 20%', 'The border of the menu button and dropdown', true],
+			['--tablechart-menu-hover', 'The first series colour at 8%', 'The hover background of a menu item', true],
+			['--tablechart-menu-radius', '<code>0.4em</code>', 'The corners of the menu button and dropdown', true],
+			['--tablechart-menu-surface', 'White; in dark mode the background of the chart', 'The background of the menu dropdown', true],
+			['--tablechart-menu-table-max-height', '<code>18rem</code>', 'The maximum height of a data table opened from the menu before it scrolls', true],
 		])
 
 	+section("Animation")
@@ -307,11 +311,10 @@ block content
 			['--tablechart-animation-element-duration', '<code>0.4s</code>', 'How long one bar, column, marker or donut slice takes'],
 			['--tablechart-animation-max', '<code>2s</code>', 'The longest a chart may take to build'],
 			['--tablechart-animation-min', '<code>0.5s</code>', 'The shortest a chart takes to build'],
+			['--tablechart-animation-sequence-delay', '<code>0.3s</code>', 'The time between the starts of two charts in an element with <code>data-chart-sequence</code>, or a number: a share of the build time of the chart before (<code>1</code> is once it has finished)', true],
+			['--tablechart-animation-sequence-duration', '<code>0.4s</code>', 'How long a chart in a sequence takes to fade in', true],
+			['--tablechart-animation-sequence-translate', '<code>none</code>', 'The place a chart in a sequence slides in from, like <code>0 2rem</code>', true],
 			['--tablechart-animation-speed', '<code>1</code>', 'Faster or slower than the defaults of each chart type, as a factor, such as <code>1.25</code>'],
 			['--tablechart-animation-stagger', '<code>0.25</code>', 'When the next element starts, as a share of the element time'],
 			['--tablechart-animation-waterfall-factor', '<code>2.4</code>', 'How many times the stagger a waterfall has, so it builds column by column'],
-			['--tablechart-animation-sequence-delay', '<code>0.3s</code>', 'The time between the starts of two charts in an element with <code>data-chart-sequence</code>, or a number: a share of the build time of the chart before (<code>1</code> is once it has finished)'],
-			['--tablechart-animation-sequence-duration', '<code>0.4s</code>', 'How long a chart in a sequence takes to fade in'],
-			['--tablechart-animation-sequence-translate', '<code>none</code>', 'The place a chart in a sequence slides in from, like <code>0 2rem</code>'],
 		])
-

@@ -23,107 +23,68 @@ block content
 					td: code data-chart
 					td Makes the figure a chart: #[code column], #[code bar], #[code line], #[code area], #[code waterfall], #[code donut] or #[code pie], or #[code scatter], #[code candlestick] or #[code diverging] from the #[a(href=url('/types/additional-types.html')) additional types]
 				tr
-					td: code data-chart-src
-					td Reads the data from a JSON file or API endpoint. See #[a(href=url('/data-from-a-file.html')) Data from a file or API].
+					td: code data-chart-animate="grow"
+					td How the chart builds: #[code grow], each element from zero, #[code sweep], in one movement, or #[code changes], from the start with animation only on later changes. #[code false] turns off all animation. See #[a(href=url('/styling/animation.html')) Animation].
 				tr
-					td: code data-chart-transform
-					td The transform for the JSON of #[code data-chart-src], by its name in the #[code transforms] option. #[code none] reads the JSON as it is. See #[a(href=url('/data-from-a-file.html#what-if-my-api-gives-other-json')) What if my API gives other JSON?]
+					td: code data-chart-aspect
+					td Sets the height of the chart as a share of its width, such as #[code 0.5]
 				tr
-					td: code data-chart-stack
-					td Puts the values of a category on top of each other, in a column, bar, line or area chart
+					td #[code data-chart-autocontrast] #[+v2]
+					td What Tablechart adjusts for contrast: #[code false], or the parts that are off as JSON, such as #[code {"textcolor": false}]. See #[a(href=url('/styling/colours.html#autocontrast')) Autocontrast].
 				tr
-					td: code data-chart-shape="step"
-					td Makes each value flat across its row, in a line or area chart
+					td: code data-chart-axis
+					td Adds numbers along the value axis of a column, bar, line, area or waterfall chart; a candlestick chart has them by default. #[code data-chart-axis="right"] puts them on the right of an upright chart, and #[code "left"] on the left. #[code data-chart-axis="false"] turns them off when the #[code axis] option is #[code true].
+				tr
+					td #[code data-chart-checks] #[+v2]
+					td The warnings in the console for this chart: #[code "false"], or the parts that are off as JSON, such as #[code {"similarcolours": false}].
+				tr
+					td: code data-chart-croptext
+					td The line under a candlestick chart whose first candles are cropped, with #[code {shown}] and #[code {rows}]. It overrides the #[code croptext] option. See #[a(href=url('/types/candlestick.html#the-chart-will-be-cropped')) Cropping].
+				tr
+					td #[code data-chart-fit] #[+v2]
+					td On a figure with a height from CSS: the chart gets smaller if it would overflow, as a photo does (less wide and less high, with its shape). With #[code fill], it gets the height of the figure, and its aspect does not count. See #[a(href=url('/styling/size.html#fit-in-the-figure')) Fit in the figure] and #[a(href=url('/styling/size.html#fill-the-figure')) Fill the figure]
+				tr
+					td: code data-chart-grid
+					td Adds a light line at each number of the value axis, or of both axes on a scatter chart. #[code data-chart-grid="false"] turns it off when the #[code grid] option is #[code true].
 				tr
 					td: code data-chart-group
 					td On a figure or an element around it: charts side by side get the same room under the chart (for the names and the legend), so their baselines line up. With a name, such as #[code data-chart-group="sales"], charts in different places are one group. See #[a(href=url('/styling/size.html#charts-side-by-side')) Charts side by side]
 				tr
-					td: code data-chart-fit
-					td On a figure with a height from CSS: the chart gets smaller if it would overflow, as a photo does (less wide and less high, with its shape). With #[code fill], it gets the height of the figure, and its aspect does not count. See #[a(href=url('/styling/size.html#fit-in-the-figure')) Fit in the figure] and #[a(href=url('/styling/size.html#fill-the-figure')) Fill the figure]
-				tr
 					td: code data-chart-group-scale
 					td Next to #[code data-chart-group]: the charts of the group share one scale, so the same value is the same height
 				tr
-					td: code data-chart-ticks="false"
-					td Omits the ticks above the names under a line or area chart
-				tr
-					td: code data-chart-values="auto"
-					td The values that a line or area chart shows: #[code auto], #[code all], #[code none], or a set such as #[code first last highest lowest outliers]. #[code auto last] shows all if they fit, and else the last. See #[a(href=url('/types/line.html#shown-values')) Shown values]. On a stacked column, bar or diverging chart: #[code auto], #[code parts], #[code total], #[code all] or #[code none]. See #[a(href=url('/types/column.html#values-in-a-stack')) Values in a stack].
-				tr
-					td: code data-chart-shape="smooth"
-					td Makes a line or area chart a curve through every point. #[code data-chart-shape="straight"] makes it straight when the #[code shape] option is #[code "smooth"].
-				tr
-					td: code data-chart-animate="grow"
-					td How the chart builds: #[code grow], each element from zero, #[code sweep], in one movement, or #[code changes], from the start with animation only on later changes. #[code false] turns off all animation. See #[a(href=url('/styling/animation.html')) Animation].
-				tr
-					td: code data-chart-autocontrast
-					td What Tablechart adjusts for contrast: #[code false], or the parts that are off as JSON, such as #[code {"textcolor": false}]. See #[a(href=url('/styling/colours.html#autocontrast')) Autocontrast].
-				tr
-					td: code data-chart-checks
-					td The warnings in the console for this chart: #[code "false"], or the parts that are off as JSON, such as #[code {"similarcolours": false}].
-				tr
-					td: code data-chart-patterns
-					td Patterns on columns, bars and slices, in the built-in order without a value, or in the order of a JSON list such as #[code ["stripes", "dots"]]. Also on an element around the figure. See #[a(href=url('/features/patterns.html')) Patterns].
-				tr
-					td: code data-chart-highlight
+					td #[code data-chart-highlight] #[+v2]
 					td The series that stand out, by name or by number from 1, or a JSON list such as #[code ["North", "East"]]. The others are shown fainter. On a chart with colours by group, the names are groups. See #[a(href=url('/types/line.html#highlight-a-line')) Highlight a line].
 				tr
-					td: code data-fragment
-					td On the figure, every row is a step; on a row, a column header or an annotation, that one is. See #[a(href=url('/features/steps.html')) Step by step].
+					td: code data-chart-keys
+					td Adds translation keys to the names, starting with its value. See #[a(href=url('/features/translation.html')) Translation].
 				tr
-					td: code data-fragment-index
-					td Categories with the same index arrive on the same step
-				tr
-					td: code data-entrance-at="0.25"
-					td On an element that animates in: how far it is in before the charts inside it build, from #[code 0] to #[code 1]. See #[a(href=url('/features/animated-parents.html')) Animated parents].
-				tr
-					td: code data-chart-names-entrance
-					td When the names of the rows come: #[code together] (the default), before the build, or #[code in-sequence], each with its row. See #[a(href=url('/styling/animation.html#names-with-their-rows')) Names with their rows].
-				tr
-					td: code data-chart-sequence
-					td On an element around charts: the charts build one after the other. See #[a(href=url('/styling/animation.html#one-after-the-other')) One after the other].
+					td: code data-chart-labels
+					td Puts the values of a column or bar chart #[code inside] or #[code outside] the columns or bars. On a pie, the values are inside where they fit; #[code outside] puts them all next to their slices.
 				tr
 					td: code data-chart-legend
 					td Puts the names of the lines in a legend. #[code data-chart-legend="false"] turns it off. With #[code data-chart-legend="toggle"], a click on a name turns its series off and on. See #[a(href=url('/features/legends.html#clickable-legends')) Clickable legends].
 				tr
-					td: code data-chart-legend-place
+					td #[code data-chart-legend-place] #[+v2]
 					td Where the legend goes: #[code below] (the default), #[code top] or #[code inside], in a corner of the chart where it touches nothing. See #[a(href=url('/features/legends.html#location-of-the-legend')) Location of the legend].
 				tr
 					td: code data-chart-lines
 					td The look of each next line, as a JSON list, also on an element around the figure. See #[a(href=url('/types/line.html#your-own-order')) Your own order]
 				tr
-					td: code data-chart-labels
-					td Puts the values of a column or bar chart #[code inside] or #[code outside] the columns or bars. On a pie, the values are inside where they fit; #[code outside] puts them all next to their slices.
-				tr
-					td: code data-chart-aspect
-					td Sets the height of the chart as a share of its width, such as #[code 0.5]
-				tr
-					td: code data-chart-tooltip="auto"
-					td The tooltip of the chart: #[code auto] only when the chart does not show all its values, #[code false] never, #[code true] always, #[code crosshair] a line through the place you hover over, with its values at the side, on a line, area or candlestick chart.
-				tr
-					td: code data-chart-touchdrag
-					td Sets the #[code touchdrag] option for this chart: #[code false], or JSON such as #[code {"angle": 45}]. See #[a(href=url('/features/tooltips.html#on-a-touch-screen')) On a touch screen].
-				tr
-					td: code data-chart-croptext
-					td The line under a candlestick chart whose first candles are cropped, with #[code {shown}] and #[code {rows}]. It overrides the #[code croptext] option. See #[a(href=url('/types/candlestick.html#the-chart-will-be-cropped')) Cropping].
-				tr
-					td: code data-chart-table="auto"
-					td When the table is shown under the chart: #[code always], #[code print], #[code auto] (in print, if the table is not too long) or #[code never]
-				tr
-					td: code data-chart-menu
+					td #[code data-chart-menu] #[+v2]
 					td Adds a top-right menu with table toggle, CSV export and (when #[code useSvg()] has been called) SVG downloads. Pass a space-separated list such as #[code "table csv"] to pick actions, or #[code "false"] to turn it off for one chart. See #[a(href=url('/features/export.html#chart-menu')) Chart menu].
+				tr
+					td: code data-chart-names="false"
+					td Turns off the names next to the markers of a scatter chart
+				tr
+					td #[code data-chart-names-entrance] #[+v2]
+					td When the names of the rows come: #[code together] (the default), before the build, or #[code in-sequence], each with its row. See #[a(href=url('/styling/animation.html#names-with-their-rows')) Names with their rows].
 				tr
 					td: code data-chart-ordered
 					td Says that the categories are in order (such as months), so a summary can have a change, a trend and outliers. Line, area and candlestick charts are always in order.
 				tr
-					td: code data-chart-summary="auto"
-					td When the summary is shown: #[code always], #[code print], #[code auto] (in print, if the table is not printed) or #[code never]. See #[a(href=url('/features/summary.html')) Summary].
-				tr
-					td: code data-chart-axis
-					td Adds numbers along the value axis of a column, bar, line, area or waterfall chart; a candlestick chart has them by default. #[code data-chart-axis="right"] puts them on the right of an upright chart, and #[code "left"] on the left. #[code data-chart-axis="false"] turns them off when the #[code axis] option is #[code true].
-				tr
-					td: code data-chart-grid
-					td Adds a light line at each number of the value axis, or of both axes on a scatter chart. #[code data-chart-grid="false"] turns it off when the #[code grid] option is #[code true].
+					td #[code data-chart-patterns] #[+v2]
+					td Patterns on columns, bars and slices, in the built-in order without a value, or in the order of a JSON list such as #[code ["stripes", "dots"]]. Also on an element around the figure. See #[a(href=url('/features/patterns.html')) Patterns].
 				tr
 					td: code data-chart-scale="0 100"
 					td Where the value axis starts and ends, or with three numbers or more, the numbers along it. On a scatter chart it is the axis up, and #[code data-chart-scale-y] is another name for it. See #[a(href=url('/styling/axes.html#the-scale')) The scale].
@@ -131,11 +92,50 @@ block content
 					td: code data-chart-scale-x="0 100"
 					td The same, for the axis across
 				tr
-					td: code data-chart-names="false"
-					td Turns off the names next to the markers of a scatter chart
+					td #[code data-chart-sequence] #[+v2]
+					td On an element around charts: the charts build one after the other. See #[a(href=url('/styling/animation.html#one-after-the-other')) One after the other].
 				tr
-					td: code data-chart-keys
-					td Adds translation keys to the names, starting with its value. See #[a(href=url('/features/translation.html')) Translation].
+					td: code data-chart-shape="smooth"
+					td Makes a line or area chart a curve through every point. #[code data-chart-shape="straight"] makes it straight when the #[code shape] option is #[code "smooth"].
+				tr
+					td: code data-chart-shape="step"
+					td Makes each value flat across its row, in a line or area chart
+				tr
+					td: code data-chart-src
+					td Reads the data from a JSON file or API endpoint. See #[a(href=url('/data-from-a-file.html')) Data from a file or API].
+				tr
+					td: code data-chart-stack
+					td Puts the values of a category on top of each other, in a column, bar, line or area chart
+				tr
+					td: code data-chart-summary="auto"
+					td When the summary is shown: #[code always], #[code print], #[code auto] (in print, if the table is not printed) or #[code never]. See #[a(href=url('/features/summary.html')) Summary].
+				tr
+					td: code data-chart-table="auto"
+					td When the table is shown under the chart: #[code always], #[code print], #[code auto] (in print, if the table is not too long) or #[code never]
+				tr
+					td: code data-chart-ticks="false"
+					td Omits the ticks above the names under a line or area chart
+				tr
+					td: code data-chart-tooltip="auto"
+					td The tooltip of the chart: #[code auto] only when the chart does not show all its values, #[code false] never, #[code true] always, #[code crosshair] a line through the place you hover over, with its values at the side, on a line, area or candlestick chart.
+				tr
+					td #[code data-chart-touchdrag] #[+v2]
+					td Sets the #[code touchdrag] option for this chart: #[code false], or JSON such as #[code {"angle": 45}]. See #[a(href=url('/features/tooltips.html#on-a-touch-screen')) On a touch screen].
+				tr
+					td: code data-chart-transform
+					td The transform for the JSON of #[code data-chart-src], by its name in the #[code transforms] option. #[code none] reads the JSON as it is. See #[a(href=url('/data-from-a-file.html#what-if-my-api-gives-other-json')) What if my API gives other JSON?]
+				tr
+					td: code data-chart-values="auto"
+					td The values that a line or area chart shows: #[code auto], #[code all], #[code none], or a set such as #[code first last highest lowest outliers]. #[code auto last] shows all if they fit, and else the last. See #[a(href=url('/types/line.html#shown-values')) Shown values]. On a stacked column, bar or diverging chart: #[code auto], #[code parts], #[code total], #[code all] or #[code none]. See #[a(href=url('/types/column.html#values-in-a-stack')) Values in a stack].
+				tr
+					td #[code data-entrance-at="0.25"] #[+v2]
+					td On an element that animates in: how far it is in before the charts inside it build, from #[code 0] to #[code 1]. See #[a(href=url('/features/animated-parents.html')) Animated parents].
+				tr
+					td: code data-fragment
+					td On the figure, every row is a step; on a row, a column header or an annotation, that one is. See #[a(href=url('/features/steps.html')) Step by step].
+				tr
+					td: code data-fragment-index
+					td Categories with the same index arrive on the same step
 
 	+section("On a row")
 		table
@@ -145,17 +145,17 @@ block content
 					th Does
 			tbody
 				tr
-					td: code data-kind="total"
-					td Makes the row a total, in a waterfall or a donut
-				tr
 					td: code class
 					td Is copied to the bar, the value and the name of the row
 				tr
-					td: code data-value="show"
-					td On the #[code tr] of a row: on a line or area chart, its value is always shown
+					td: code data-kind="total"
+					td Makes the row a total, in a waterfall or a donut
 				tr
 					td: code data-short
 					td On the #[code th] of the row: a short name for under the chart, such as #[code Nov ’21] for #[code November 2021]. See #[a(href=url('/features/summary.html#short-names')) Short names].
+				tr
+					td: code data-value="show"
+					td On the #[code tr] of a row: on a line or area chart, its value is always shown
 
 	+section("On a column header")
 		table
@@ -165,32 +165,32 @@ block content
 					th Does
 			tbody
 				tr
-					td: code data-kind="focus"
-					td Highlights the line or the bars of this column. The others are shown fainter. #[code data-chart-highlight] on the figure does the same, and counts if both are there.
-				tr
-					td: code data-marker
-					td Sets the marker of the line: #[code circle], #[code square] or #[code diamond], with #[code open] for an open marker, or #[code none] for no markers. See #[a(href=url('/types/line.html#your-own-order')) Your own order]
-				tr
-					td: code data-line
-					td Makes the line #[code dashed], #[code dotted] or #[code dash-dot]. See #[a(href=url('/types/line.html#your-own-order')) Your own order]
-				tr
-					td: code data-pattern
-					td Sets the pattern of the columns, bars or parts of this column: #[code stripes], #[code backstripes], #[code cross], #[code dots], #[code rings], #[code triangles], #[code none], or an image with #[code url()]: an SVG, or a PNG or WebP with a transparent background. See #[a(href=url('/features/patterns.html#one-series')) One series]
+					td: code data-axis="right"
+					td On a column, line or area chart: this column gets a separate value axis, on the right, with a separate scale. See #[a(href=url('/types/combo.html#two-value-axes')) Two value axes].
 				tr
 					td: code data-chart="line"
 					td On a column chart: shows this column as a line over the columns, on the same scale. See #[a(href=url('/types/combo.html#columns-and-a-line')) Columns and a line].
 				tr
-					td: code data-axis="right"
-					td On a column, line or area chart: this column gets a separate value axis, on the right, with a separate scale. See #[a(href=url('/types/combo.html#two-value-axes')) Two value axes].
+					td: code data-group
+					td The cells of this column name the groups. On a bar or column chart with one series, each bar gets the colour of its group. See #[a(href=url('/types/bar.html#colours-by-group')) Colours by group]. On a scatter chart, each group has its own colour and shape. See #[a(href=url('/types/scatter.html#groups')) Scatter].
 				tr
-					td: code data-side
-					td On a diverging chart: #[code left] puts this column to the left of zero, #[code middle] makes it the neutral answer, split across zero. Without it, the column goes to the right. See #[a(href=url('/types/diverging.html#the-sides')) The sides].
+					td: code data-kind="focus"
+					td Highlights the line or the bars of this column. The others are shown fainter. #[code data-chart-highlight] on the figure does the same, and counts if both are there.
+				tr
+					td: code data-line
+					td Makes the line #[code dashed], #[code dotted] or #[code dash-dot]. See #[a(href=url('/types/line.html#your-own-order')) Your own order]
+				tr
+					td: code data-marker
+					td Sets the marker of the line: #[code circle], #[code square] or #[code diamond], with #[code open] for an open marker, or #[code none] for no markers. See #[a(href=url('/types/line.html#your-own-order')) Your own order]
 				tr
 					td: code data-note
 					td The cells of this column are notes, not values: each one is a note at its row on the chart. See #[a(href=url('/features/annotations.html#notes')) Notes].
 				tr
-					td: code data-group
-					td The cells of this column name the groups. On a bar or column chart with one series, each bar gets the colour of its group. See #[a(href=url('/types/bar.html#colours-by-group')) Colours by group]. On a scatter chart, each group has its own colour and shape. See #[a(href=url('/types/scatter.html#groups')) Scatter].
+					td #[code data-pattern] #[+v2]
+					td Sets the pattern of the columns, bars or parts of this column: #[code stripes], #[code backstripes], #[code cross], #[code dots], #[code rings], #[code triangles], #[code none], or an image with #[code url()]: an SVG, or a PNG or WebP with a transparent background. See #[a(href=url('/features/patterns.html#one-series')) One series]
+				tr
+					td #[code data-side] #[+v2]
+					td On a diverging chart: #[code left] puts this column to the left of zero, #[code middle] makes it the neutral answer, split across zero. Without it, the column goes to the right. See #[a(href=url('/types/diverging.html#the-sides')) The sides].
 
 	+section("On a sentence of a summary")
 
@@ -203,20 +203,20 @@ block content
 					th Does
 			tbody
 				tr
+					td: code data-each="outliers"
+					td On an element in the sentence: repeats it for each outlier, or with #[code data-each="notes"] for each note, joined as a list
+				tr
+					td: code data-none
+					td With #[code data-summary]: shows the sentence only if there is no result
+				tr
 					td: code data-series="2"
 					td Makes the sentence about the second series. Without it, it is about the first.
 				tr
 					td: code data-summary="range"
 					td Shows the sentence only if that part of the summary has a result: #[code extremes], #[code range], #[code change], #[code trend], #[code outliers] or #[code notes]
 				tr
-					td: code data-none
-					td With #[code data-summary]: shows the sentence only if there is no result
-				tr
 					td: code data-when="up"
 					td With #[code data-summary="change"] or #[code "trend"]: shows the sentence only for #[code up], #[code down] or #[code flat], or for a trend also #[code unclear]
-				tr
-					td: code data-each="outliers"
-					td On an element in the sentence: repeats it for each outlier, or with #[code data-each="notes"] for each note, joined as a list
 
 	+section("On an annotation")
 
@@ -230,37 +230,29 @@ block content
 					th Sets
 			tbody
 				tr
-					td: code bracket
-					td: code data-from, data-to
-					td The categories the bracket runs between. The first category is #[code 1].
-				tr
-					td: code trend
-					td: code data-at
-					td Where the label is along the arrow, from #[code 0] to #[code 1]
-				tr
-					td: code trend
-					td: code data-years
-					td The number of years, to check the yearly rate you wrote
-				tr
 					td: code axis-break
 					td: code data-from, data-to
 					td The part of the scale that is made smaller
 				tr
 					td: code axis-break
-					td: code data-size
-					td The share of the height that part gets, as a percentage
-				tr
-					td: code axis-break
 					td: code data-mark
 					td How the break is shown: two slanted lines by default, or #[code zigzag]. See #[a(href=url('/features/scale-break.html')) Scale break].
 				tr
-					td: code reference
-					td: code data-value
-					td A line at a value on the value axis: a number, #[code mean] or #[code median] of the values
+					td: code axis-break
+					td: code data-size
+					td The share of the height that part gets, as a percentage
 				tr
-					td: code reference
-					td: code data-name
-					td A line among names that are numbers: a number, #[code mean] or #[code median], with each name counted as often as its value
+					td: code bracket
+					td: code data-from, data-to
+					td The categories the bracket runs between. The first category is #[code 1].
+				tr
+					td: code quadrant
+					td: code data-corner
+					td On an element in the annotation: the corner of its name, such as #[code top right]
+				tr
+					td: code quadrant
+					td: code data-x, data-y
+					td On a scatter chart: where the line up and the line across are, as a number, #[code mean] or #[code median]. Without them, the middle of the axis.
 				tr
 					td: code reference
 					td: code data-axis="y"
@@ -270,13 +262,21 @@ block content
 					td: code data-line
 					td #[code dotted] makes the line dotted. It is dashed by default.
 				tr
-					td: code quadrant
-					td: code data-x, data-y
-					td On a scatter chart: where the line up and the line across are, as a number, #[code mean] or #[code median]. Without them, the middle of the axis.
+					td: code reference
+					td: code data-name
+					td A line among names that are numbers: a number, #[code mean] or #[code median], with each name counted as often as its value
 				tr
-					td: code quadrant
-					td: code data-corner
-					td On an element in the annotation: the corner of its name, such as #[code top right]
+					td: code reference
+					td: code data-value
+					td A line at a value on the value axis: a number, #[code mean] or #[code median] of the values
+				tr
+					td: code trend
+					td: code data-at
+					td Where the label is along the arrow, from #[code 0] to #[code 1]
+				tr
+					td: code trend
+					td: code data-years
+					td The number of years, to check the yearly rate you wrote
 				tr
 					td All
 					td: code data-series
@@ -294,6 +294,14 @@ block content
 					th Says
 			tbody
 				tr
+					td: code data-left-out
+					td Values
+					td The chart has to omit the value, for lack of room
+				tr
+					td: code data-marker, data-open
+					td Markers
+					td The shape of the marker, and if it is open
+				tr
 					td: code data-row
 					td Bars, values
 					td The category, counted from 1
@@ -305,14 +313,6 @@ block content
 					td: code data-slice
 					td Donut slices
 					td The slice, counted from 1
-				tr
-					td: code data-marker, data-open
-					td Markers
-					td The shape of the marker, and if it is open
-				tr
-					td: code data-left-out
-					td Values
-					td The chart has to omit the value, for lack of room
 
 	+section("Next")
 

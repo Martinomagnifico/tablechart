@@ -46,11 +46,11 @@ A style works if:
 | `--tablechart-color-1` | None | The palette, for donut slices and several lines. The numbers go on: `--tablechart-color-2`, `--tablechart-color-3` and so on |
 | `--tablechart-contrast-wcag` | `2` | How contrast is measured: `2` for the ratio of WCAG 2, `3` for APCA |
 | `--tablechart-font-size` | `1em` | All text in a chart. The other sizes are relative to it |
+| `--tablechart-height` | `none` | One height at every width, or in percent a share of the width. The aspect, the minimum and the maximum do not count |
 | `--tablechart-line-height` | `1.25` | The line height of all text in a chart |
 | `--tablechart-margin` | `0` | The space around a chart |
-| `--tablechart-min-height` | `200px` | The least height that the aspect gives, for a narrow chart. A box with `data-chart-fit` can make a chart lower |
 | `--tablechart-max-height` | `none` | The most height that the aspect gives, for a wide chart. Above it, a chart only gets wider |
-| `--tablechart-height` | `none` | One height at every width, or in percent a share of the width. The aspect, the minimum and the maximum do not count |
+| `--tablechart-min-height` | `200px` | The least height that the aspect gives, for a narrow chart. A box with `data-chart-fit` can make a chart lower |
 | `--tablechart-surface` | The measured background | The background colour, for lighter lines and slices. Only needed on an image or a gradient |
 | `--tablechart-type` | None | Shows a column chart as a bar chart, or a bar chart as a column chart: `bar` or `column` |
 
@@ -67,10 +67,10 @@ A style works if:
 | Variable | Default | Sets |
 | --- | --- | --- |
 | `--tablechart-name-color` | The text colour | The colour of the names |
-| `--tablechart-series-name-color` | The colour of its line, with at least 5:1 | The names next to the lines. If you want them in the text colour, set `currentColor` |
 | `--tablechart-name-gap` | `0.45em` | The space between the columns and the names under them |
 | `--tablechart-name-max` | `40%` | The widest a name beside a bar may be, as a share of the chart’s width. A longer name wraps |
 | `--tablechart-name-size` | `0.95em` | All names |
+| `--tablechart-series-name-color` | The colour of its line, with at least 5:1 | The names next to the lines. If you want them in the text colour, set `currentColor` |
 
 ### Values
 
@@ -78,18 +78,18 @@ A style works if:
 | --- | --- | --- |
 | `--tablechart-value-align` | `end`, `center` on a waterfall | Where a value inside its bar goes: `start`, `center` or `end` |
 | `--tablechart-value-color` | The text colour | The values on the bars, outside the bars |
-| `--tablechart-value-inside-weight` | `inherit` | The weight of the values inside the bars |
 | `--tablechart-value-group-size` | `--tablechart-value-size` | The values of columns or bars side by side |
+| `--tablechart-value-inside-weight` | `inherit` | The weight of the values inside the bars |
 | `--tablechart-value-size` | 1.3 times the name size | The values on the bars |
 
 ### Bars and columns
 
 | Variable | Default | Sets |
 | --- | --- | --- |
-| `--tablechart-bar-color` | The text colour | All bars and a single line |
 | `--tablechart-bar-border` | None | `none` leaves out every border of a column, bar or slice, also your own |
 | `--tablechart-bar-border-color` | None | A border in this colour on every column, bar and slice, whatever its contrast |
 | `--tablechart-bar-border-width` | `1px` | How wide that border is |
+| `--tablechart-bar-color` | The text colour | All bars and a single line |
 | `--tablechart-bar-max` | `60px` | The widest a bar may be |
 | `--tablechart-bar-radius` | `--tablechart-corner-radius` | How round the end of a column or bar is, in `px` or `em` |
 | `--tablechart-corner-radius` | `0` | How round the corners of columns, bars and slices are, in `px` or `em` |
@@ -124,7 +124,9 @@ A style works if:
 | `--tablechart-area-color` | The colour of its line | The fill under a line, in an area chart |
 | `--tablechart-area-fade` | `0.05` | The opacity of that fill at the baseline. Stacked areas have no fade |
 | `--tablechart-area-opacity` | `0.4`, `0.5` when stacked | The opacity of that fill at the top of the chart |
+| `--tablechart-halo-width` | `2.5px` | The halo (an outline in the background colour) around a value of a line that touches a column, so they stand out from a column of a similar colour, and around a number that crosses a line. The line and its markers get 60% of it |
 | `--tablechart-marker-color` | The colour of its line | The markers on a line |
+| `--tablechart-series-cap` | `round` | The ends of a line, also in the legend, as `stroke-linecap` |
 | `--tablechart-series-color` | The bar colour | Lines without a palette. Each next line gets lighter |
 | `--tablechart-series-color-end` | None | An end colour: the lines or parts then go from the first colour to this one, in even steps |
 | `--tablechart-series-color-start` | The bar colour | Another name for `--tablechart-series-color`, to go with the end colour. If both are set, `--tablechart-series-color` is used |
@@ -136,8 +138,6 @@ A style works if:
 | `--tablechart-series-muted-share` | `45%` | How much of its colour a line keeps next to a highlighted line |
 | `--tablechart-series-own-color` | From the palette or the series colour | The colour of one line, set on `[data-series="2"]` and so on |
 | `--tablechart-series-width` | `2px` | The width of a line |
-| `--tablechart-series-cap` | `round` | The ends of a line, also in the legend, as `stroke-linecap` |
-| `--tablechart-halo-width` | `2.5px` | The halo (an outline in the background colour) around a value of a line that touches a column, so they stand out from a column of a similar colour, and around a number that crosses a line. The line and its markers get 60% of it |
 
 ### Donut
 
@@ -153,9 +153,9 @@ A style works if:
 | `--tablechart-slice-color-start` | The text colour | Another name for `--tablechart-slice-color`, to go with the end colour. If both are set, `--tablechart-slice-color` is used |
 | `--tablechart-slice-fade` | `15%` | How much lighter each next slice is |
 | `--tablechart-slice-gap` | `4` | The gap between slices. It grows with the ring |
+| `--tablechart-slice-min` | `20%` | The lightest a slice may be |
 | `--tablechart-slice-radius` | `--tablechart-corner-radius` | How round the corners of a slice are, in `px` or `em` |
 | `--tablechart-stack-gap` | `1px` | The gap between the parts of a stacked column or bar, in the background colour |
-| `--tablechart-slice-min` | `20%` | The lightest a slice may be |
 
 ### Legend
 
@@ -168,9 +168,9 @@ A style works if:
 | `--tablechart-legend-gap` | `0.6em` | The space between the legend and the chart, under it or at the top |
 | `--tablechart-legend-inset` | `8px` | The space between a legend inside the chart and the edges of the chart, kept free of gridlines around the legend |
 | `--tablechart-legend-key-size` | `0.7em`, or `1em` with patterns | The square before each name in the legend of columns, bars, areas, donuts and pies |
-| `--tablechart-legend-pattern-opacity` | `0.5` | How strong the shape of a pattern in a square of the legend is |
 | `--tablechart-legend-off-opacity` | `0.3` | The sample of a series that is turned off in a legend with toggles |
 | `--tablechart-legend-padding` | `0`, or `0.4em 0.6em` inside the chart | The padding of the legend |
+| `--tablechart-legend-pattern-opacity` | `0.5` | How strong the shape of a pattern in a square of the legend is |
 | `--tablechart-legend-radius` | `0` | The corners of the legend |
 | `--tablechart-legend-size-gap` | `1em` | The extra space before the size of a bubble in the legend of a scatter chart, after the groups |
 | `--tablechart-legend-surface` | `none` | The background of the legend |
@@ -179,107 +179,107 @@ A style works if:
 
 | Variable | Default | Sets |
 | --- | --- | --- |
+| `--tablechart-annotation-cap` | `butt`, `round` for a dotted or dash-dot reference line | The ends of annotation lines and their dashes, as `stroke-linecap` |
 | `--tablechart-annotation-color` | The text colour | Annotation lines, arrowheads and labels |
 | `--tablechart-annotation-width` | `1.25px` | The width of annotation lines |
-| `--tablechart-annotation-cap` | `butt`, `round` for a dotted or dash-dot reference line | The ends of annotation lines and their dashes, as `stroke-linecap` |
 | `--tablechart-label-border-width` | `1px` | The border of the label of an annotation |
+| `--tablechart-label-color` | The annotation colour, or with a background, the colour with enough contrast | The text of the label of an annotation |
 | `--tablechart-label-padding` | `0.4em 0.8em` | The padding of the label of an annotation |
 | `--tablechart-label-radius` | `0.4em` | The corners of the label of an annotation. `50%` makes it an ellipse. |
 | `--tablechart-label-surface` | `none` | The background of the label of an annotation |
-| `--tablechart-label-color` | The annotation colour, or with a background, the colour with enough contrast | The text of the label of an annotation |
-| `--tablechart-reference-label-border-width` | `--tablechart-label-border-width` | The border of the label of a reference line |
-| `--tablechart-reference-label-padding` | `--tablechart-label-padding` | The padding of the label of a reference line |
-| `--tablechart-reference-label-radius` | `--tablechart-label-radius` | The corners of the label of a reference line |
-| `--tablechart-reference-label-surface` | `--tablechart-label-surface` | The background of the label of a reference line |
-| `--tablechart-reference-label-color` | `--tablechart-label-color` | The text of the label of a reference line |
 | `--tablechart-quadrant-color` | The annotation colour | The lines of a quadrant |
-| `--tablechart-quadrant-width` | `1.5px` | The width of the lines of a quadrant |
 | `--tablechart-quadrant-dash` | `6 4` | The dashes of the lines of a quadrant, as `stroke-dasharray`. `none` makes them solid. |
-| `--tablechart-quadrant-opacity` | `0.7` | How strong the lines of a quadrant are |
 | `--tablechart-quadrant-name-color` | The text colour, lighter | The names in the corners of a quadrant |
 | `--tablechart-quadrant-name-size` | `0.85em` | The size of those names |
 | `--tablechart-quadrant-name-weight` | `600` | The weight of those names |
+| `--tablechart-quadrant-opacity` | `0.7` | How strong the lines of a quadrant are |
+| `--tablechart-quadrant-width` | `1.5px` | The width of the lines of a quadrant |
+| `--tablechart-reference-label-border-width` | `--tablechart-label-border-width` | The border of the label of a reference line |
+| `--tablechart-reference-label-color` | `--tablechart-label-color` | The text of the label of a reference line |
+| `--tablechart-reference-label-padding` | `--tablechart-label-padding` | The padding of the label of a reference line |
+| `--tablechart-reference-label-radius` | `--tablechart-label-radius` | The corners of the label of a reference line |
+| `--tablechart-reference-label-surface` | `--tablechart-label-surface` | The background of the label of a reference line |
 
 ### Baseline and scale breaks
 
 | Variable | Default | Sets |
 | --- | --- | --- |
+| `--tablechart-baseline-cap` | `butt` | The ends of the baseline, as `stroke-linecap` |
 | `--tablechart-baseline-color` | The text colour | The baseline |
 | `--tablechart-baseline-opacity` | `0.45` | The opacity of the baseline |
 | `--tablechart-baseline-width` | `1px` | The width of the baseline |
-| `--tablechart-baseline-cap` | `butt` | The ends of the baseline, as `stroke-linecap` |
+| `--tablechart-break-cap` | `round` | The ends of those lines, as `stroke-linecap` |
 | `--tablechart-break-color` | The text colour | The lines of a break in the scale |
 | `--tablechart-break-gap` | 1.3% of the chart width | The empty space between the two lines of a break |
 | `--tablechart-break-opacity` | `1` | The opacity of those lines |
 | `--tablechart-break-width` | `1px` | The width of those lines |
-| `--tablechart-break-cap` | `round` | The ends of those lines, as `stroke-linecap` |
 
 ### Axes and gridlines
 
 | Variable | Default | Sets |
 | --- | --- | --- |
+| `--tablechart-axis-cap` | `butt` | The ends of the lines of the axes, as `stroke-linecap` |
 | `--tablechart-axis-color` | The text colour, at 55% | The lines of the axes |
 | `--tablechart-axis-size` | The name size | The numbers and titles along the axes |
 | `--tablechart-axis-text-color` | The text colour | The colour of the numbers and titles along the axes |
 | `--tablechart-axis-width` | `1px` | The width of the lines of the axes |
-| `--tablechart-axis-cap` | `butt` | The ends of the lines of the axes, as `stroke-linecap` |
+| `--tablechart-grid-cap` | `butt` | The ends of the gridlines and their dashes, as `stroke-linecap` |
+| `--tablechart-grid-color` | The text colour | The gridlines, with `data-chart-grid` |
+| `--tablechart-grid-opacity` | `0.09` | The opacity of the gridlines |
+| `--tablechart-grid-width` | `1px` | The width of the gridlines |
+| `--tablechart-tick-cap` | As the gridlines | The ends of those ticks, as `stroke-linecap` |
 | `--tablechart-tick-color` | The gridline colour, at `--tablechart-tick-opacity` | The colour of the ticks above the names under a line or area chart |
 | `--tablechart-tick-length` | From the baseline to the names | The length of those ticks |
 | `--tablechart-tick-opacity` | `0.22` | How strong those ticks are, if `--tablechart-tick-color` is not set |
 | `--tablechart-tick-width` | As the gridlines | The width of those ticks |
-| `--tablechart-tick-cap` | As the gridlines | The ends of those ticks, as `stroke-linecap` |
-| `--tablechart-grid-color` | The text colour | The gridlines, with `data-chart-grid` |
-| `--tablechart-grid-opacity` | `0.09` | The opacity of the gridlines |
-| `--tablechart-grid-width` | `1px` | The width of the gridlines |
-| `--tablechart-grid-cap` | `butt` | The ends of the gridlines and their dashes, as `stroke-linecap` |
 
 ### Scatter
 
 | Variable | Default | Sets |
 | --- | --- | --- |
+| `--tablechart-animation-marker-ease` | The easing of the chart | How a marker grows as the chart builds, such as an elastic `linear()` curve |
 | `--tablechart-bubble-max` | `24px` | How wide the largest bubble is |
 | `--tablechart-bubble-min` | `6px` | How wide the smallest bubble is, so a small value stays visible |
-| `--tablechart-marker-size` | `10px` | How wide a marker is, on a chart without a column for the size |
 | `--tablechart-marker-gap` | `2px` | The halo (an outline in the background colour) around a marker, so it stands apart from the lines and markers under it |
-| `--tablechart-animation-marker-ease` | The easing of the chart | How a marker grows as the chart builds, such as an elastic `linear()` curve |
+| `--tablechart-marker-size` | `10px` | How wide a marker is, on a chart without a column for the size |
 
 ### Candlestick
 
 | Variable | Default | Sets |
 | --- | --- | --- |
-| `--tablechart-candle-up-color` | `--tablechart-up-color` | The colour of a rising candle |
 | `--tablechart-candle-down-color` | `--tablechart-down-color` | The colour of a falling candle |
-| `--tablechart-candle-up-fill` | The background | The inside of a rising body, hollow by default |
 | `--tablechart-candle-line-width` | `1px` | How thick the wicks and the outlines of the bodies are |
-| `--tablechart-crop-size` | `0.85em` | The size of the line under a chart whose first rows are cropped |
+| `--tablechart-candle-up-color` | `--tablechart-up-color` | The colour of a rising candle |
+| `--tablechart-candle-up-fill` | The background | The inside of a rising body, hollow by default |
 | `--tablechart-crop-color` | The text colour | The colour of that line |
+| `--tablechart-crop-size` | `0.85em` | The size of the line under a chart whose first rows are cropped |
 
 ### Tooltip
 
 | Variable | Default | Sets |
 | --- | --- | --- |
+| `--tablechart-plot-focus-color` | As the legend focus ring | The focus ring of a chart whose rows you can go through with the keyboard |
+| `--tablechart-plot-focus-offset` | As the legend focus ring | The space between that focus ring and the chart |
+| `--tablechart-plot-focus-width` | As the legend focus ring | How wide that focus ring is |
 | `--tablechart-tooltip-border` | A thin line in the text colour | The border of the tooltip |
 | `--tablechart-tooltip-color` | The text colour of the chart | The text colour of the tooltip |
 | `--tablechart-tooltip-padding` | `0.45em 0.7em` | The space inside the tooltip |
 | `--tablechart-tooltip-radius` | `0.4em` | The corners of the tooltip |
 | `--tablechart-tooltip-shadow` | A shadow, so it stands out | The shadow under the tooltip |
 | `--tablechart-tooltip-surface` | White; in dark mode the background of the chart | The background of the tooltip |
-| `--tablechart-plot-focus-color` | As the legend focus ring | The focus ring of a chart whose rows you can go through with the keyboard |
-| `--tablechart-plot-focus-offset` | As the legend focus ring | The space between that focus ring and the chart |
-| `--tablechart-plot-focus-width` | As the legend focus ring | How wide that focus ring is |
 
 ### Crosshair
 
 | Variable | Default | Sets |
 | --- | --- | --- |
-| `--tablechart-crosshair-color` | The text colour, half see-through | The lines of the crosshair |
-| `--tablechart-crosshair-width` | `1px` | How thick those lines are |
-| `--tablechart-crosshair-size` | The size of the numbers of the axis, and of the names | The size of the values and the name of the row |
-| `--tablechart-crosshair-radius` | `0.25em` | The corners of the values and the name of the row |
-| `--tablechart-crosshair-padding` | `0.1em 0.25em` | The space inside the values and the name of the row |
 | `--tablechart-crosshair-border` | `1px` in the background colour | The border of the values and the name of the row |
-| `--tablechart-crosshair-name-surface` | The text colour | The background of the name of the row |
+| `--tablechart-crosshair-color` | The text colour, half see-through | The lines of the crosshair |
 | `--tablechart-crosshair-name-color` | The background colour | The text of the name of the row |
+| `--tablechart-crosshair-name-surface` | The text colour | The background of the name of the row |
+| `--tablechart-crosshair-padding` | `0.1em 0.25em` | The space inside the values and the name of the row |
+| `--tablechart-crosshair-radius` | `0.25em` | The corners of the values and the name of the row |
+| `--tablechart-crosshair-size` | The size of the numbers of the axis, and of the names | The size of the values and the name of the row |
+| `--tablechart-crosshair-width` | `1px` | How thick those lines are |
 
 ### Previous and Next buttons
 
@@ -310,12 +310,12 @@ A style works if:
 | `--tablechart-animation-element-duration` | `0.4s` | How long one bar, column, marker or donut slice takes |
 | `--tablechart-animation-max` | `2s` | The longest a chart may take to build |
 | `--tablechart-animation-min` | `0.5s` | The shortest a chart takes to build |
-| `--tablechart-animation-speed` | `1` | Faster or slower than the defaults of each chart type, as a factor, such as `1.25` |
-| `--tablechart-animation-stagger` | `0.25` | When the next element starts, as a share of the element time |
-| `--tablechart-animation-waterfall-factor` | `2.4` | How many times the stagger a waterfall has, so it builds column by column |
 | `--tablechart-animation-sequence-delay` | `0.3s` | The time between the starts of two charts in an element with `data-chart-sequence`, or a number: a share of the build time of the chart before (`1` is once it has finished) |
 | `--tablechart-animation-sequence-duration` | `0.4s` | How long a chart in a sequence takes to fade in |
 | `--tablechart-animation-sequence-translate` | `none` | The place a chart in a sequence slides in from, like `0 2rem` |
+| `--tablechart-animation-speed` | `1` | Faster or slower than the defaults of each chart type, as a factor, such as `1.25` |
+| `--tablechart-animation-stagger` | `0.25` | When the next element starts, as a share of the element time |
+| `--tablechart-animation-waterfall-factor` | `2.4` | How many times the stagger a waterfall has, so it builds column by column |
 
 ## About Tablechart
 

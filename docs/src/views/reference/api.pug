@@ -48,11 +48,11 @@ block content
 					td: code charts
 					td A list of the charts it made. See #[a(href="#one-chart") One chart].
 				tr
-					td: code refresh()
-					td Redraws every chart, for example after a script has changed the text of a chart
-				tr
 					td: code destroy()
 					td Stops watching scroll, size and language. The charts are not changed.
+				tr
+					td: code refresh()
+					td Redraws every chart, for example after a script has changed the text of a chart
 
 	+section("create()")
 
@@ -107,8 +107,20 @@ block content
 					th Is
 			tbody
 				tr
+					td: code destroy()
+					td Stops watching scroll, size and language for this chart. The chart is not changed, and #[code tablechart] is removed from the element.
+				tr
 					td: code figure
 					td The figure of the chart
+				tr
+					td #[code hide(now)] #[+v2]
+					td Takes the chart back to its start, with an animation, or with #[code now] set to #[code true], at once
+				tr
+					td: code next()
+					td On a chart that steps: shows one step more. See #[a(href=url('/features/steps.html')) Step by step].
+				tr
+					td: code previous()
+					td On a chart that steps: shows one step less
 				tr
 					td: code refresh()
 					td Renders the chart again
@@ -119,32 +131,20 @@ block content
 					td: code reset()
 					td Sets the chart back to its start, to build when it scrolls into view
 				tr
-					td: code show(now)
+					td #[code show(now)] #[+v2]
 					td Builds the chart once an element around it that animates in is far enough in, and at its turn in a #[code data-chart-sequence]. With #[code now] set to #[code true], it shows the chart whole at once. See #[a(href="#build-from-a-script") Build from a script].
-				tr
-					td: code hide(now)
-					td Takes the chart back to its start, with an animation, or with #[code now] set to #[code true], at once
-				tr
-					td: code destroy()
-					td Stops watching scroll, size and language for this chart. The chart is not changed, and #[code tablechart] is removed from the element.
-				tr
-					td: code next()
-					td On a chart that steps: shows one step more. See #[a(href=url('/features/steps.html')) Step by step].
-				tr
-					td: code previous()
-					td On a chart that steps: shows one step less
-				tr
-					td: code stepTo(step)
-					td On a chart that steps: shows it up to #[code step], from #[code 0] to #[code steps]
 				tr
 					td: code step
 					td How many steps are shown
 				tr
+					td #[code stepIndexes] #[+v2]
+					td The #[code data-fragment-index] of each step, or #[code null]. A presentation plugin can make a step of its own for each.
+				tr
 					td: code steps
 					td How many steps the chart has: #[code 0] for a chart that does not step
 				tr
-					td: code stepIndexes
-					td The #[code data-fragment-index] of each step, or #[code null]. A presentation plugin can make a step of its own for each.
+					td: code stepTo(step)
+					td On a chart that steps: shows it up to #[code step], from #[code 0] to #[code steps]
 
 		p A chart that steps sends a #[code tablechart:step] event from its figure at each step, with #[code step] and #[code steps] in #[code event.detail].
 
@@ -179,11 +179,11 @@ block content
 					td: code tablechart:ready
 					td From #[code document], when #[code init()] has made its charts
 				tr
-					td: code tablechart:table
-					td From a figure, when its table is ready, also a table from Markdown or a JSON file
-				tr
 					td: code tablechart:step
 					td From a figure, at each step, with #[code step] and #[code steps] in #[code event.detail]
+				tr
+					td: code tablechart:table
+					td From a figure, when its table is ready, also a table from Markdown or a JSON file
 
 	+section("With a script tag")
 
@@ -214,14 +214,14 @@ block content
 					th Does
 			tbody
 				tr
-					td: code useSummary(summary, options)
-					td Exported from #[code @martinomagnifico/tablechart]. Registers the summary module so #[code init()] starts it with #[code options].
+					td: code summary.fill(figure)
+					td Fills the summary of one chart again, from its table as it is now (also exported as #[code Summary.fill])
 				tr
 					td: code summary.init(options)
 					td Fills the summary of every chart, and again when its table is ready or changes, and when a translation changes a sentence or the language of the page (also exported as #[code Summary.init])
 				tr
-					td: code summary.fill(figure)
-					td Fills the summary of one chart again, from its table as it is now (also exported as #[code Summary.fill])
+					td #[code useSummary(summary, options)] #[+v2]
+					td Exported from #[code @martinomagnifico/tablechart]. Registers the summary module so #[code init()] starts it with #[code options].
 
 		table
 			thead
@@ -231,13 +231,13 @@ block content
 					th Sets
 			tbody
 				tr
-					td: code selector
-					td: code "[data-chart]:not(th)"
-					td The charts that can have a summary
-				tr
 					td: code delimiters
 					td: code ["{", "}"]
 					td The characters around a placeholder
+				tr
+					td: code flat
+					td: code 5
+					td A change or a trend of less than this percentage is #[code flat]
 				tr
 					td: code langattribute
 					td: code "data-i18n"
@@ -247,13 +247,13 @@ block content
 					td The language of the page
 					td The locale for numbers and lists
 				tr
-					td: code flat
-					td: code 5
-					td A change or a trend of less than this percentage is #[code flat]
-				tr
 					td: code outliers
 					td: code 25
 					td A value more than this percentage away from the trend is an outlier
+				tr
+					td: code selector
+					td: code "[data-chart]:not(th)"
+					td The charts that can have a summary
 				tr
 					td: code words
 					td: code { up: "up", … }
@@ -284,14 +284,14 @@ block content
 					th Does
 			tbody
 				tr
-					td: code useSvg(svg)
-					td Exported from #[code @martinomagnifico/tablechart]. Registers the SVG exporter so chart menus include #[strong Download SVG] and #[strong Download SVG (chart only)].
+					td #[code downloadSvg(figure, filename, options)] #[+v2]
+					td Exports the chart and starts a browser #[code .svg] download. If #[code filename] is omitted, it is made from the #[code figcaption] text (or #[code chart.svg]).
 				tr
-					td: code toSvg(figure, options)
+					td #[code toSvg(figure, options)] #[+v2]
 					td Returns a standalone vector SVG string of the rendered chart (with resolved hex colours, patterns, gradients, vector text labels, stroked text halos and unique IDs)
 				tr
-					td: code downloadSvg(figure, filename, options)
-					td Exports the chart and starts a browser #[code .svg] download. If #[code filename] is omitted, it is made from the #[code figcaption] text (or #[code chart.svg]).
+					td #[code useSvg(svg)] #[+v2]
+					td Exported from #[code @martinomagnifico/tablechart]. Registers the SVG exporter so chart menus include #[strong Download SVG] and #[strong Download SVG (chart only)].
 
 		table
 			thead
@@ -301,29 +301,29 @@ block content
 					th Sets
 			tbody
 				tr
-					td: code title
-					td: code true
-					td Include the #[code figcaption] text in the exported SVG
-				tr
-					td: code legend
-					td: code true
-					td Include the legend in the exported SVG
-				tr
-					td: code background
+					td #[code background] #[+v2]
 					td: code true
 					td Background behind the chart: #[code true] uses the chart backdrop, #[code false] is transparent, or a CSS colour string
 				tr
-					td: code decorative
+					td #[code decorative] #[+v2]
 					td: code false
 					td Omit #[code &lt;title&gt;] and #[code role="img"] when the host document supplies its own description
 				tr
-					td: code padding
+					td #[code legend] #[+v2]
+					td: code true
+					td Include the legend in the exported SVG
+				tr
+					td #[code padding] #[+v2]
 					td: code 0
 					td Extra room in pixels around all sides of the exported chart
 				tr
-					td: code prefix
+					td #[code prefix] #[+v2]
 					td Unique per call
 					td Prefix for #[code &lt;defs&gt;] IDs so several SVGs on one page never clash
+				tr
+					td #[code title] #[+v2]
+					td: code true
+					td Include the #[code figcaption] text in the exported SVG
 
 		p With a script tag, #[code tablechart-svg.js] adds #[code Tablechart.toSvg()] and #[code Tablechart.downloadSvg()]. In TypeScript, #[code SvgOptions] describes the options.
 
