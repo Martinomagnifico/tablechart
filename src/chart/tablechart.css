@@ -1018,6 +1018,11 @@ figure[data-chart] {
 		stroke-linecap: var(--tablechart-series-cap, butt);
 	}
 
+	/* Legend buttons cannot be clicked on paper, so active names lose their underline. */
+	.tablechart-legend button:not([aria-pressed="false"]) {
+		text-decoration-line: none;
+	}
+
 	/* The drawing stays whole, with its title above it and its names under it. */
 	:where(figure)[data-chart] > .tablechart-plot {
 		break-inside: avoid;

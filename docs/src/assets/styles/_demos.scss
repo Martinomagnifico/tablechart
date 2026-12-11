@@ -48,6 +48,12 @@
   gap: 2rem;
 }
 
+.tablechart-plot:focus-visible {
+  outline: 2px solid var(--special-demoblock);
+  outline-offset: 3px;
+  border-radius: 0.5px;
+}
+
 
 
 .card,

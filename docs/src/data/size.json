@@ -1,8 +1,8 @@
 {
 	"size": {
 		"js": 77.34,
-		"css": 5.74,
-		"total": 83.08,
+		"css": 5.76,
+		"total": 83.1,
 		"entries": {
 			"init": 76.19,
 			"create": 76.09,
@@ -14,7 +14,7 @@
 			"Summary script tag": 4.53,
 			"tablechart/patterns": 4.85,
 			"Patterns script tag": 3.7,
-			"Stylesheet (CSS)": 5.74
+			"Stylesheet (CSS)": 5.76
 		}
 	}
 }
