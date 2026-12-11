@@ -54,7 +54,7 @@ block content
 					td Makes a line or area chart a curve through every point. #[code data-chart-shape="straight"] makes it straight when the #[code shape] option is #[code "smooth"].
 				tr
 					td: code data-chart-animate="grow"
-					td How the chart builds: #[code grow], each element from zero, or #[code sweep], in one movement. #[code false] shows the chart from the start, without animation. See #[a(href=url('/styling/animation.html')) Animation].
+					td How the chart builds: #[code grow], each element from zero, #[code sweep], in one movement, or #[code changes], from the start with animation only on later changes. #[code false] turns off all animation. See #[a(href=url('/styling/animation.html')) Animation].
 				tr
 					td: code data-chart-autocontrast
 					td What Tablechart adjusts for contrast: #[code false], or the parts that are off as JSON, such as #[code {"textcolor": false}]. See #[a(href=url('/styling/colours.html#autocontrast')) Autocontrast].
@@ -108,13 +108,13 @@ block content
 					td The line under a candlestick chart whose first candles are cropped, with #[code {shown}] and #[code {rows}]. It overrides the #[code croptext] option. See #[a(href=url('/types/candlestick.html#the-chart-will-be-cropped')) Cropping].
 				tr
 					td: code data-chart-table="auto"
-					td When the table is shown under the chart: #[code always], #[code print], #[code auto] (in print, when the chart does not show all its values and the table is not too long) or #[code never]
+					td When the table is shown under the chart: #[code always], #[code print], #[code auto] (in print, if the table is not too long) or #[code never]
 				tr
 					td: code data-chart-ordered
 					td Says that the categories are in order (such as months), so a summary can have a change, a trend and outliers. Line, area and candlestick charts are always in order.
 				tr
 					td: code data-chart-summary="auto"
-					td When the summary is shown: #[code always], #[code print], #[code auto] (in print, when the chart does not show all its values and its table is not printed) or #[code never]. See #[a(href=url('/features/summary.html')) Summary].
+					td When the summary is shown: #[code always], #[code print], #[code auto] (in print, if the table is not printed) or #[code never]. See #[a(href=url('/features/summary.html')) Summary].
 				tr
 					td: code data-chart-axis
 					td Adds numbers along the value axis of a column, bar, line, area or waterfall chart; a candlestick chart has them by default. #[code data-chart-axis="right"] puts them on the right of an upright chart, and #[code "left"] on the left. #[code data-chart-axis="false"] turns them off when the #[code axis] option is #[code true].

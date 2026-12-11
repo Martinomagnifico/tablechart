@@ -204,6 +204,20 @@
     }
   }
 
+  &.outline {
+    background: transparent;
+    color: var(--btn-plain-text);
+    border: 2px solid var(--btn-plain-text);
+    padding: calc(0.5rem - 2px) calc(1rem - 2px);
+    outline-offset: 2px;
+
+    &:hover {
+      background: var(--btn-plain-hover-bg);
+      color: var(--btn-plain-text-hover);
+      border-color: var(--btn-plain-text-hover);
+    }
+  }
+
   &.chevron {
     display: flex;
     flex-direction: row;

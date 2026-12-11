@@ -27,7 +27,7 @@ block content
 		p This chart has a tooltip and a legend with toggles. Tab goes to the chart, and the arrow keys show the tooltip of each year. The next Tab goes to the names in the legend, and Enter or Space turns a series off and on. The last series that is on cannot be turned off, so its name is not in the tab order.
 
 		+chart(null, '1')
-			figure(data-chart="column" data-chart-tooltip="true" data-chart-legend="toggle")
+			figure(data-chart="column" data-chart-tooltip="true" data-chart-legend="toggle", data-chart-patterns)
 				figcaption: b Apples per tree
 				table
 					thead
@@ -56,7 +56,7 @@ block content
 
 	+section("In print and PDF")
 
-		p If a chart has to omit values, the tooltip shows them on screen. On paper there is no tooltip, so such a chart also needs its table. #[code table] sets when the table is shown under the chart:
+		p In print and PDF, there is no tooltip, and a screen reader cannot read the drawing (values in the chart have no link to their category names). Every chart needs its table or a summary there. #[code table] sets when the table is shown under the chart:
 
 		table
 			thead
@@ -72,7 +72,7 @@ block content
 				tr
 					td: code table: "auto"
 					td Hidden
-					td Shown, if the chart does not show all its values, and the table has no more than 15 values
+					td Shown, if the table has no more than 15 values
 				tr
 					td: code table: "print"
 					td Hidden
@@ -82,28 +82,25 @@ block content
 					td Shown
 					td Shown
 
-		p If your pages are made into PDFs, set #[code table] to #[code auto]. Then a table is only printed if the chart needs it.
+		p If your pages are made into PDFs, set #[code table] to #[code auto]. Then short tables are printed, and longer ones use their summary instead.
 
 		+setting('init({ table: "auto" });', '<figure data-chart-table="auto">')
 
-		p Whether a chart has to omit values depends on its width on the page.
-
 		h3#make-a-pdf Make a PDF
 
-		p This small report has three charts. Their figures have #[code data-chart-table="auto"], and the line chart has a summary. If you choose #[strong Random numbers], the charts, the tables and the summary get new numbers. If you choose #[strong Make a PDF], the browser makes a PDF of only the report:
+		p This small report has three charts. Their figures have #[code data-chart-table="auto"], and the line chart has a summary. If you choose #[strong Random numbers], the charts, the tables and the summary get new numbers. If you choose #[strong Print / Save as PDF], the print dialog opens for only the report (choose "Save as PDF" there):
 
 		ul
-			li The stacked chart shows only its totals, so its table is printed under it.
+			li The stacked chart and the donut have short tables (8 and 4 values), so their tables are printed under them.
 			li The table of the line chart has 24 values, too many to listen to. Its summary is printed instead.
-			li The donut shows all its values, so it needs neither.
 
 		p The charts are vectors, so the PDF is small and sharp at every zoom. In Chrome and Edge, the PDF is tagged: a screen reader reads the summary and the tables in it. Safari makes a PDF without tags.
 
 		.card
 			iframe.report-frame(src=url('/accessibility/report.html') title="Orchard report 2025, a sample report")
 			.demo-actions.is-last
-				button.btn.solid(type="button" data-random) Random numbers
-				button.btn.solid(type="button" data-make-pdf) Make a PDF
+				button.btn.outline(type="button" data-random) Random numbers
+				button.btn.solid(type="button" data-make-pdf) Print / Save as PDF
 
 		h3#a-long-table A long table
 
@@ -129,13 +126,21 @@ block content
 		(function () {
 			var frame = document.querySelector('.report-frame');
 			var fit = function () {
-				var page = frame.contentDocument && frame.contentDocument.documentElement;
-				if (page) frame.style.setProperty('--report-height', page.scrollHeight + 'px');
+				var doc = frame.contentDocument;
+				var report = doc && doc.querySelector('.report');
+				if (report && !doc.documentElement.classList.contains('is-paper')) {
+					frame.style.setProperty('--report-height', Math.ceil(report.getBoundingClientRect().height) + 'px');
+				}
 			};
-			frame.addEventListener('load', function () {
+			var attach = function () {
+				var report = frame.contentDocument && frame.contentDocument.querySelector('.report');
+				if (!report) return;
 				fit();
-				new ResizeObserver(fit).observe(frame.contentDocument.documentElement);
-			});
+				new ResizeObserver(fit).observe(report);
+				frame.contentWindow.addEventListener('afterprint', fit);
+			};
+			frame.addEventListener('load', attach);
+			if (frame.contentDocument && frame.contentDocument.readyState === 'complete') attach();
 			var between = function (low, high) {
 				return String(low + Math.floor(Math.random() * (high - low + 1)));
 			};

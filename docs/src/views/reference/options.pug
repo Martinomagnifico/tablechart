@@ -49,7 +49,7 @@ block content
 				tr
 					td: code animate
 					td: code true
-					td How a chart builds. #[code false] shows it whole, without animation. #[code "grow"] grows each element from zero, #[code "sweep"] reveals the chart in one movement. #[code data-chart-animate] on a figure sets it for one chart.
+					td How a chart builds. #[code false] shows it whole, without animation. #[code "changes"] shows it whole from the start and still animates toggles, highlights and value changes. #[code "grow"] grows each element from zero, #[code "sweep"] reveals the chart in one movement. #[code data-chart-animate] on a figure sets it for one chart.
 				tr
 					td: code entrance
 					td: code 0.5
@@ -121,7 +121,7 @@ block content
 				tr
 					td: code table
 					td: code "never"
-					td When the table is shown under the chart: #[code "always"], only in #[code "print"], in print when the chart does not show all its values (#[code "auto"]), or #[code "never"]. #[code data-chart-table] on a figure sets it for one chart. See #[a(href=url('/accessibility/keyboard-and-print.html#in-print-and-pdf')) In print and PDF].
+					td When the table is shown under the chart: #[code "always"], only in #[code "print"], in print if the table is not too long (#[code "auto"]), or #[code "never"]. #[code data-chart-table] on a figure sets it for one chart. See #[a(href=url('/accessibility/keyboard-and-print.html#in-print-and-pdf')) In print and PDF].
 				tr
 					td: code lines
 					td: code null
@@ -133,7 +133,7 @@ block content
 				tr
 					td: code summary
 					td: code "auto"
-					td When the summary is shown: #[code "always"], only in #[code "print"], in print when the chart does not show all its values and its table is not printed (#[code "auto"]), or #[code "never"], for screen readers only. #[code data-chart-summary] on a figure sets it for one chart. See #[a(href=url('/features/summary.html')) Summary].
+					td When the summary is shown: #[code "always"], only in #[code "print"], in print if the table is not printed (#[code "auto"]), or #[code "never"], for screen readers only. #[code data-chart-summary] on a figure sets it for one chart. See #[a(href=url('/features/summary.html')) Summary].
 				tr
 					td: code totallabel
 					td: code "Total"

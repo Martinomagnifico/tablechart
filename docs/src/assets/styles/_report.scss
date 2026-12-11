@@ -6,9 +6,6 @@
 
 .report {
 	--tablechart-corner-radius: 3px;
-	// As wide as A4 inside its margins, so a browser that prints the screen layout puts the numbers in the same place.
-	max-width: calc(186mm + 3rem);
-	margin: 0 auto;
 	padding: 1.5rem;
 
 	> * + * {
@@ -114,6 +111,16 @@
 	border: 1px solid var(--border-default);
 	border-radius: 0.5rem;
 	background: var(--bg-surface);
+
+	+ .demo-actions {
+		justify-content: space-between;
+
+		@media (max-width: 480px) {
+			.btn {
+				flex: 1 1 auto;
+			}
+		}
+	}
 }
 
 // The layout on paper: in print, and also just before it, so the charts are built for the paper, also on a phone.

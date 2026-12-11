@@ -478,6 +478,10 @@ block content
 
 		+setting('init({ animate: false });', '<figure data-chart-animate="false">')
 
+		p If you want the chart on the page from the start, without a build animation, while toggles, highlights and value changes still animate, set #[code animate] to #[code "changes"].
+
+		+setting('init({ animate: "changes" });', '<figure data-chart-animate="changes">')
+
 	script.
 		// Charts in a sequence go back to their start, so they build one after the other again.
 		document.addEventListener('click', function (event) {

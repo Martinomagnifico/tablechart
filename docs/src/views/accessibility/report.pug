@@ -9,10 +9,12 @@ append variables
 		const kinds = [['Elstar', 42, 18], ['Jonagold', 35, 22], ['Braeburn', 28, 15], ['Gala', 24, 11]]
 
 block content
-	//- Before the listener of the library: the paper layout first, so the charts are built for the paper, also on a phone.
+	//- Before the listener of the library: Safari prints the screen layout, so it gets the paper layout before the charts build.
 	script.
-		addEventListener('beforeprint', function () { document.documentElement.classList.add('is-paper'); });
-		addEventListener('afterprint', function () { document.documentElement.classList.remove('is-paper'); });
+		if (CSS.supports('font', '-apple-system-body')) {
+			addEventListener('beforeprint', function () { document.documentElement.classList.add('is-paper'); });
+			addEventListener('afterprint', function () { document.documentElement.classList.remove('is-paper'); });
+		}
 	main.report
 		h1 Orchard report 2025
 
@@ -23,7 +25,7 @@ block content
 		p Each kind is picked twice. The patterns tell the two pickings apart, also on paper without colour.
 
 		.report-pair
-			figure#report-harvest(data-chart="column" data-chart-stack data-chart-values="total" data-chart-patterns data-chart-legend data-chart-table="auto")
+			figure#report-harvest(data-chart="column" data-chart-stack data-chart-values="total" data-chart-patterns data-chart-legend data-chart-table="auto" data-chart-animate="changes")
 				figcaption
 					b Harvest per kind
 					br
@@ -41,7 +43,7 @@ block content
 								td= kind[1]
 								td= kind[2]
 
-			figure#report-share(data-chart="donut" data-chart-patterns data-chart-legend data-chart-table="auto")
+			figure#report-share(data-chart="donut" data-chart-patterns data-chart-legend data-chart-table="auto" data-chart-animate="changes")
 				figcaption
 					b Share of the harvest
 					br
@@ -61,7 +63,7 @@ block content
 
 		p The line chart shows no numbers. On paper, its table has too many values to read, so the summary is printed instead.
 
-		figure#report-sales.report-wide(data-chart="line" data-chart-values="none" data-chart-legend data-chart-table="auto")
+		figure#report-sales.report-wide(data-chart="line" data-chart-values="none" data-chart-legend data-chart-table="auto" data-chart-animate="changes")
 			figcaption
 				b Apples sold per month
 				br

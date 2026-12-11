@@ -182,6 +182,9 @@
 
 // A button that does something to an example, such as building it again.
 .demo-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
 	margin-bottom: 0.8em;
 
 	&.is-last {

@@ -1,4 +1,4 @@
-// For the speed test: a report like the Orchard report of the docs, with 1, 100 and 1,000 rows of random numbers, made into a PDF.
+// For the speed test: a report like the Orchard report of the docs, with 1, 100 and 1,000 rows, made into a PDF.
 // The lines get all rows; the columns at most 15 kinds and the donut 12 slices, as a report has. It fails if the PDF has an image.
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { page, run } from "./browser.mjs";
@@ -45,9 +45,17 @@ const fill = (id, row) => {
 	document.querySelector("#" + id + " tbody").innerHTML = Array.from({ length }, (_one, index) => row(index)).join("");
 };
 const picked = Array.from({ length: ${rows} }, () => [random(15, 50), random(5, 25)]);
+const walk = (start, low, high) => {
+	let value = start;
+	return Array.from({ length: ${rows} }, (_one, index) => {
+		if (index) value = Math.min(high, Math.max(low, value + random(-2, 2)));
+		return value;
+	});
+};
+const [lastYear, thisYear] = [walk(15, 5, 30), walk(25, 12, 45)];
 fill("harvest", (index) => "<tr><th>Kind " + (index + 1) + "</th><td>" + picked[index][0] + "</td><td>" + picked[index][1] + "</td></tr>");
 fill("share", (index) => "<tr><th>Kind " + (index + 1) + "</th><td>" + (picked[index][0] + picked[index][1]) + "</td></tr>");
-fill("sales", (index) => "<tr><th>Week " + (index + 1) + "</th><td>" + random(5, 25) + "</td><td>" + random(15, 40) + "</td></tr>");
+fill("sales", (index) => "<tr><th>Week " + (index + 1) + "</th><td>" + lastYear[index] + "</td><td>" + thisYear[index] + "</td></tr>");
 usePatterns(patterns);
 Summary.init();
 await init({ threshold: 0, animate: false });

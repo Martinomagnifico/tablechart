@@ -35,6 +35,7 @@
 - `data-chart-values` on stacked charts, to show only the values in the parts or only the totals. By default, a value is no longer shown twice.
 - `stepIndexes` on a chart that steps: the `data-fragment-index` of each step, so a presentation can make a step for each.
 - `--tablechart-height` in percent: a share of the width, without the minimum and the maximum height.
+- `animate: "changes"` and `data-chart-animate="changes"`, to show a chart whole from the start while still animating toggles, highlights and value changes.
 - Documentation changes: a more logical structure.
 - Files for AI tools in the docs: `llms.txt`, and Markdown files for making a chart, for your own type, for full control and for styling.
 

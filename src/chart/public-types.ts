@@ -3,8 +3,8 @@
 /** How a line or an area runs from one point to the next. */
 export type Shape = "straight" | "step" | "smooth";
 
-/** How a chart builds: each element grows from zero, or the chart is revealed in one movement. */
-export type Motion = "grow" | "sweep";
+/** How a chart builds: each element grows from zero, the chart is revealed in one movement, or only later changes animate. */
+export type Motion = "grow" | "sweep" | "changes";
 
 export interface Cell {
 	raw: string;

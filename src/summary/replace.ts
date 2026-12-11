@@ -43,5 +43,8 @@ export const replace = (root: Node, values: Record<string, Value>, counts: Recor
 		parts.push(content.slice(last));
 		text.replaceWith(...parts);
 	}
+
+	// Adjacent text nodes become separate chunks in a tagged PDF, which a screen reader pauses between.
+	root.normalize();
 };
 

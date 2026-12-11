@@ -1,6 +1,7 @@
 // The path of a line or an area, from its heights per row. Made again on every frame, so an area always meets the one under it.
 import { monotoneTangents } from "../draw/smooth";
 import type { Box, Elbow, Run, Segment } from "../scene";
+import { simplifyRows } from "./simplify";
 
 const short = (value: number): string => String(Math.round(value * 1000) / 1000);
 
@@ -87,16 +88,19 @@ const limitOf = (run: Run): number => {
 
 const pieceOf = (run: Run, allRows: number[]): string => {
 	const rows = run.flat ? allRows : thinRows(allRows, run.xs);
-	const xs = rows.map((row) => run.xs[row]);
-	const tops = rows.map((row) => run.tops[row]);
+	const simplify = !run.flat && !run.smooth;
+	const topRows = simplify ? simplifyRows(rows, run.xs, run.tops) : rows;
+	const xs = topRows.map((row) => run.xs[row]);
+	const tops = topRows.map((row) => run.tops[row]);
 	const limit = limitOf(run);
 	if (xs[0] > limit) return "";
 	const line = `M${short(xs[0])},${short(tops[0])}${through(xs, tops, run.smooth, limit)}`;
 	if (!run.bottoms) return line;
 
-	// Back along the bottom, from right to left.
-	const backXs = xs.slice().reverse();
-	const bottoms = rows.map((row) => run.bottoms?.[row] ?? 0).reverse();
+	// Back along the bottom, from right to left; simplified left to right so stacked areas share the same rows.
+	const bottomRows = (simplify ? simplifyRows(rows, run.xs, run.bottoms) : rows).slice().reverse();
+	const backXs = bottomRows.map((row) => run.xs[row]);
+	const bottoms = bottomRows.map((row) => run.bottoms?.[row] ?? 0);
 	return `${line}L${short(backXs[0])},${short(bottoms[0])}${through(backXs, bottoms, run.smooth)}Z`;
 };
 

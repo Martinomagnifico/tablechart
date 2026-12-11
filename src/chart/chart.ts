@@ -21,7 +21,7 @@ import { insidePlacer, type Placer } from "./legend-inside";
 import { paint } from "./render/draw";
 import { highlightOf, markMuted, mutedBy } from "./highlight";
 import { readScale } from "./scale/axis";
-import { animated, shapeOf, turnedOn } from "./shared/settings";
+import { animated, buildsAnimated, motionOf, shapeOf, turnedOn } from "./shared/settings";
 import { ceilingOf } from "./shared/ceiling";
 import { entered } from "./entrance";
 import { builds } from "./sequence";
@@ -94,6 +94,12 @@ const KIND_NAMES = ["rising steps", "falling steps", "totals"];
 // The width of the paper a chart is rendered for, in pixels.
 const PAPER = 700;
 
+const sameNumbers = (first: (number | null)[][], second: (number | null)[][]): boolean =>
+	first.length === second.length && first.every((row, series) => row.length === second[series].length && row.every((value, index) => value === second[series][index]));
+
+const numbersOf = ({ values, points }: Pick<Data, "values" | "points">): (number | null)[][] =>
+	points ? [...values, points.x, points.y, ...(points.size ? [points.size] : [])] : values;
+
 // ---------------------------------------------------------------------------------------------------------------------------------
 
 export const makeChart = (figure: HTMLElement, config: Config = defaultConfig): TablechartChart | null => {
@@ -114,7 +120,8 @@ export const makeChart = (figure: HTMLElement, config: Config = defaultConfig): 
 	// Columns and bars build one row after the other; lines and areas sweep in, or rise with all their points at once.
 	const staggered = type.build === "rows";
 	// Lines and areas rise as a whole with `data-chart-animate="grow"`, at the build and at each step; else they sweep in from the left.
-	const grows = !staggered && figure.getAttribute("data-chart-animate") === "grow";
+	const motion = motionOf(figure, config);
+	const grows = !staggered && motion === "grow";
 	const boxes = !!type.boxes;
 
 	// Lines, also over columns, have the look of each line from the headers or `data-chart-lines`.
@@ -375,15 +382,15 @@ export const makeChart = (figure: HTMLElement, config: Config = defaultConfig): 
 			figure.classList.remove(BUILT_CLASS);
 		}
 
-		// With `data-chart-animate="false"` or the `animate` option off, the chart is there whole at once.
-		if (!animated(figure, config)) return go(scene);
+		// With `data-chart-animate="false"`, `"changes"`, or the `animate` option off, the chart is there whole at once.
+		if (!buildsAnimated(figure, config)) return go(scene);
 
 		const settings = settingsOf(figure);
 		const rows = scene.marks.reduce((most, mark) => Math.max(most, mark.row + 1), 1);
 		const start = buildStart(sceneOf(true), since === undefined ? move.shown() : null, scene);
 
 		// A donut or pie that sweeps goes round in one motion.
-		if (type.slices && figure.getAttribute("data-chart-animate") === "sweep") {
+		if (type.slices && motion === "sweep") {
 			const [swept, time] = ringSweep(scene, settings);
 			const began = since ?? performance.now();
 			const moving = timing(swept, { ...time, since: began });
@@ -394,7 +401,7 @@ export const makeChart = (figure: HTMLElement, config: Config = defaultConfig): 
 
 		// A waterfall builds column by column, or sweeps in one motion.
 		if (type.kinds) {
-			const [built, time] = waterfallBuild(scene, settings, figure.getAttribute("data-chart-animate") === "sweep");
+			const [built, time] = waterfallBuild(scene, settings, motion === "sweep");
 			const began = since ?? performance.now();
 			const moving = timing(built, { ...time, since: began });
 			move.go(built, start, moving);
@@ -403,7 +410,7 @@ export const makeChart = (figure: HTMLElement, config: Config = defaultConfig): 
 		}
 
 		// Columns and bars that sweep grow from zero at one speed, all at once.
-		const swept = staggered && figure.getAttribute("data-chart-animate") === "sweep" ? barSweep(scene, settings, rows) : null;
+		const swept = staggered && motion === "sweep" ? barSweep(scene, settings, rows) : null;
 		if (swept) {
 			const [from, target] = notesLast(start, swept[0]);
 			const began = since ?? performance.now();
@@ -522,7 +529,7 @@ export const makeChart = (figure: HTMLElement, config: Config = defaultConfig): 
 	let waiting = true;
 	const wait = (on: boolean) => {
 		waiting = on;
-		figure.toggleAttribute("data-waiting", on && animated(figure, config));
+		figure.toggleAttribute("data-waiting", on && buildsAnimated(figure, config));
 		figure.classList.toggle(SHOWN_CLASS, !on);
 		if (on) figure.classList.remove(BUILT_CLASS);
 	};
@@ -535,8 +542,8 @@ export const makeChart = (figure: HTMLElement, config: Config = defaultConfig): 
 	// A `show()` that waits for its moment; another one meanwhile changes nothing.
 	let asking = false;
 
-	// Without animation a chart builds at once, in view or not, as on main; with it, it waits in the empty scene until it is in view.
-	const atOnce = () => !animated(figure, config);
+	// Without a build animation a chart builds at once, in view or not; with it, it waits in the empty scene until it is in view.
+	const atOnce = () => !buildsAnimated(figure, config);
 	wait(!atOnce());
 	if (waiting) go(sceneOf(true));
 
@@ -722,9 +729,10 @@ export const makeChart = (figure: HTMLElement, config: Config = defaultConfig): 
 	// A box that the chart fits in gets its size before the chart is in view, so the build does not change it.
 	fitAround(figure);
 
-	// The texts again, such as after a translation: the names of the rows and the series, and the annotations.
-	const reread = (): void => {
+	// The texts again, such as after a translation: the names of the rows and the series, and the annotations. Returns whether any value changed.
+	const reread = (): boolean => {
 		const next = withGroups(figure, withLooks(figure, readTableOf(figure, type, config), type, lines, config), type, kind, figure.hasAttribute("data-chart-stack")).data;
+		const moved = !sameNumbers(numbersOf(data), numbersOf(next));
 		// New values too, such as from a script that changes the table; the series keep their place, as their looks do.
 		const { names, keys, values, formats, classes, pinned, rowGroups, slices, points, more } = next;
 		Object.assign(data, { names, keys, values, formats, classes, pinned, rowGroups, slices, more });
@@ -735,6 +743,7 @@ export const makeChart = (figure: HTMLElement, config: Config = defaultConfig): 
 		changes.splice(0, changes.length, ...changesOf(figure));
 		notes.splice(0, notes.length, ...notesOf(figure));
 		if (legend) renameLegend(legend, data.series.slice(0, groups ?? count).map((one) => one.name));
+		return moved;
 	};
 
 	// A new language, or new texts in the table or the annotations, such as from a translation script.
@@ -742,7 +751,7 @@ export const makeChart = (figure: HTMLElement, config: Config = defaultConfig): 
 
 	const chart = chartOf(figure, stepper, {
 		refresh: () => {
-			reread();
+			const moved = reread();
 			whole = null;
 			needed = null;
 			showTable(figure, table, config);
@@ -750,7 +759,7 @@ export const makeChart = (figure: HTMLElement, config: Config = defaultConfig): 
 			highlighted = highlightOf(figure, config, groupSeries);
 			const changed = highlight();
 			const target = sceneOf(waiting);
-			go(target, null, changed ? timing(target) : null);
+			go(target, null, !waiting && (changed || moved) ? timing(target) : null);
 			tellOthers(figure);
 			lineUp(figure);
 		},

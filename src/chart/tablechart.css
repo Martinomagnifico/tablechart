@@ -1013,6 +1013,11 @@ figure[data-chart] {
 		display: none;
 	}
 
+	/* Chrome turns round dash ends into curves in a PDF; flat ends stay small. */
+	.tablechart-series[data-line="dashed"] {
+		stroke-linecap: var(--tablechart-series-cap, butt);
+	}
+
 	/* The drawing stays whole, with its title above it and its names under it. */
 	:where(figure)[data-chart] > .tablechart-plot {
 		break-inside: avoid;
@@ -1029,18 +1034,18 @@ figure[data-chart] {
 		page-break-before: avoid;
 	}
 
-	/* `data-chart-table`: the table in print, or only if the chart leaves numbers out and the table is not too long. */
-	:where(figure)[data-chart]:is([data-table="print"], [data-table="always"], [data-table="auto"][data-left-out]:not([data-long])) > :where(table) {
+	/* `data-chart-table`: the table in print, or with `auto` if it is not too long. */
+	:where(figure)[data-chart]:is([data-table="print"], [data-table="always"], [data-table="auto"]:not([data-long])) > :where(table) {
 		display: table;
 		position: static;
 		clip-path: none;
 	}
 
-	/* `data-chart-summary`: the summary in print, or only if the chart leaves numbers out and the table is not printed. */
+	/* `data-chart-summary`: the summary in print, or with `auto` if the table is not printed. */
 	:where(figure)[data-chart]:is(
 			[data-summary="print"],
 			[data-summary="always"],
-			[data-summary="auto"][data-left-out]:not([data-table="print"], [data-table="always"], [data-table="auto"]:not([data-long]))
+			[data-summary="auto"]:not([data-table="print"], [data-table="always"], [data-table="auto"]:not([data-long]))
 		)
 		> :where(.chart-summary) {
 		position: static;

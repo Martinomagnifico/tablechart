@@ -15,6 +15,9 @@ const body = `
 </figure>
 <figure id="table" data-chart="column" data-chart-table="always">
 	<figcaption><b>Fees</b></figcaption>${table}
+</figure>
+<figure id="donut" data-chart="donut" data-chart-table="auto">
+	<figcaption><b>Share</b></figcaption>${table}
 </figure>`;
 
 const script = `
@@ -61,7 +64,7 @@ for (let n = 1; n <= document.numPages; n++) {
 	const tree = await one.getStructTree();
 	const walk = (node, inside) => {
 		if (!node.role) return;
-		nodes.push({ role: node.role, alt: node.alt, inside });
+		nodes.push({ role: node.role, alt: node.alt, children: node.children?.length ?? 0, inside });
 		for (const child of node.children ?? []) walk(child, node.role === "Figure" ? [...inside, node] : inside);
 	};
 	if (tree) walk(tree, []);
@@ -69,10 +72,13 @@ for (let n = 1; n <= document.numPages; n++) {
 }
 
 const figures = nodes.filter(({ role }) => role === "Figure");
-check(same(figures.map(({ alt }) => alt), ["Portfolio value", "Fees"]), `Each drawing needs a figure with its caption as its alt text, not: ${JSON.stringify(figures.map(({ alt }) => alt))}.`);
+const tables = nodes.filter(({ role }) => role === "Table");
+const paragraphs = nodes.filter(({ role }) => role === "P");
+check(same(figures.map(({ alt }) => alt), ["Portfolio value", "Fees", "Share"]), `Each drawing needs a figure with its caption as its alt text, not: ${JSON.stringify(figures.map(({ alt }) => alt))}.`);
 check(!nodes.some(({ inside }) => inside.length), "Something is inside a figure with alt text, where a screen reader may skip it.");
-check(nodes.some(({ role }) => role === "Table"), "The printed table is not a table in the PDF.");
+check(tables.length === 2, `Both printed tables (always and short auto donut) should be tables in the PDF, got ${tables.length}.`);
 check(/highest value was\s*160/.test(text.replace(/\s+/g, " ")), "The summary is not text in the PDF.");
+check(paragraphs.length === 1 && paragraphs[0].children === 1, `The summary sentence is split into ${paragraphs[0]?.children ?? 0} chunks in the PDF.`);
 
 if (failures.length) {
 	for (const failure of failures) fail(`${failure}`);

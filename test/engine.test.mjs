@@ -479,10 +479,33 @@ const tests = {
 		const upper = lower.map((top, index) => top - 5 - (index % 3));
 		const under = runPath(run("under", lower, { xs, bottoms: xs.map(() => 100) }));
 		const over = runPath(run("over", upper, { xs, bottoms: lower }));
-		const pairs = (path) => path.replace("Z", "").split(/[ML]/).filter(Boolean);
-		const top = pairs(under).slice(0, pairs(under).length / 2);
-		const bottom = pairs(over).slice(pairs(over).length / 2).reverse();
-		assert.deepEqual(bottom, top);
+		const split = (path) => {
+			const pairs = path.replace("Z", "").split(/[ML]/).filter(Boolean);
+			const turn = pairs.findIndex((pair, index) => index > 0 && Number(pair.split(",")[0]) <= Number(pairs[index - 1].split(",")[0]));
+			return [pairs.slice(0, turn), pairs.slice(turn).reverse()];
+		};
+		const [underTop, underBottom] = split(under);
+		const [, overBottom] = split(over);
+		assert.deepEqual(overBottom, underTop);
+		assert.equal(underBottom.length, 2);
+	},
+	"a long straight line drops points within a quarter pixel, while short and smooth lines keep theirs": () => {
+		const xs = Array.from({ length: 200 }, (_x, index) => index * 3);
+		const plateau = xs.map((_x, index) => (index < 100 ? 40 : 80));
+		const flatPoints = runPath(run("flat", plateau, { xs })).match(/[ML][^ML]+/g);
+		assert.equal(flatPoints.length, 4);
+		assert.equal(flatPoints[0], "M0,40");
+		assert.equal(flatPoints.at(-1), "L597,80");
+
+		const curve = xs.map((_x, index) => 50 + 30 * Math.sin(index / 25));
+		const simplified = runPath(run("curve", curve, { xs })).match(/[ML][^ML]+/g);
+		assert.ok(simplified.length < 40 && simplified.length > 10, `${simplified.length} points`);
+
+		const short = Array.from({ length: 64 }, () => 40);
+		assert.equal(runPath(run("short", short)).match(/[ML][^ML]+/g).length, 64);
+
+		const smooth = runPath(run("smooth", plateau, { xs, smooth: true }));
+		assert.equal(smooth.match(/C/g).length, 199);
 	},
 	"a number that covers a point or an earlier number is left out; one inside a stack part stays": () => {
 		const number = (key, x, more = {}) => ({ ...base, kind: "text", class: "tablechart-value", key, x, y: 50, text: "10", ...more });

@@ -2,7 +2,7 @@
 import { VIEWBOX_WIDTH } from "../config";
 import type { Config } from "../config";
 import { ceilingOf } from "./ceiling";
-import type { Shape } from "../public-types";
+import type { Motion, Shape } from "../public-types";
 
 /** A CSS variable of an element, or of a style already read, without spaces; "" if it is not set. */
 export const cssVar = (from: Element | CSSStyleDeclaration, name: string): string =>
@@ -59,6 +59,18 @@ export const shapeOf = (figure: HTMLElement, config: Config): Shape => {
 	return SHAPES.includes(config.shape) ? config.shape : "straight";
 };
 
-/** Whether a chart builds with animation: `data-chart-animate="false"` on the figure, or the `animate` option, turns it off. */
+/** The animation mode of a figure: its `data-chart-animate` attribute, or the `animate` option. */
+export const motionOf = (figure: HTMLElement, config: Config): boolean | Motion => {
+	const asked = figure.getAttribute("data-chart-animate");
+	if (asked === "false") return false;
+	if (asked === "grow" || asked === "sweep" || asked === "changes") return asked;
+	return config.animate;
+};
+
+/** Whether a chart animates at all: `data-chart-animate="false"`, or `animate: false`, turns it off. */
 export const animated = (figure: HTMLElement, config: Config): boolean =>
 	Boolean(config.animate) && figure.getAttribute("data-chart-animate") !== "false";
+
+/** Whether a chart builds with animation when it enters view: off with `changes`, or without animation. */
+export const buildsAnimated = (figure: HTMLElement, config: Config): boolean =>
+	animated(figure, config) && motionOf(figure, config) !== "changes";

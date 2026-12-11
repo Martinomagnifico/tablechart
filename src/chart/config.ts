@@ -48,7 +48,7 @@ export interface Config {
 	/** Locale for numbers. Unset, the document's language is used and followed when it changes. */
 	locale?: string;
 
-	/** Animate a chart when it builds. `"grow"` grows each element from zero, `"sweep"` reveals the chart in one movement; a figure overrides it with `data-chart-animate`, also with `"false"`. */
+	/** Animate a chart when it builds: `"grow"` from zero, `"sweep"` in one movement, `"changes"` only on later changes, or `false` never; a figure overrides it with `data-chart-animate`. */
 	animate: boolean | Motion;
 
 	/** How far an animated parent is in before its chart builds: 0 when it starts moving, 1 when it is in. An element overrides it with `data-entrance-at`. */
@@ -106,7 +106,7 @@ export interface Config {
 	/** With a tooltip or crosshair, a finger that starts to move sideways over the chart drags along the chart, also up and down, and the page does not scroll: `true`, `false`, or an object such as `{ angle: 45, distance: 8 }`. `angle` is the whole angle around horizontal (90 by default: 45° above and below), around upright if negative; and a finger that stays still for `hold` milliseconds gets the drag too (0 for never). A figure overrides it with `data-chart-touchdrag`, also as JSON. */
 	touchdrag: boolean | Partial<{ angle: number; distance: number; hold: number }>;
 
-	/** The table under the chart: `"always"`, only in `"print"`, in print when numbers are left out (`"auto"`), or `"never"`. A figure overrides it with `data-chart-table`. */
+	/** The table under the chart: `"always"`, only in `"print"`, in print when it is not too long (`"auto"`), or `"never"`. A figure overrides it with `data-chart-table`. */
 	table: "never" | "auto" | "print" | "always";
 
 	/** With `auto`, the table is printed only up to this many values, rows times value columns; a longer one prints the summary instead. */

@@ -51,8 +51,9 @@ await note(() => { document.documentElement.lang = "nl"; });
 document.documentElement.lang = "en";
 await frames();
 const text = (id) => [...document.querySelectorAll("#" + id + " .chart-summary > [data-summary-text]")].map((p) => p.textContent.trim());
+const nodes = (id) => [...document.querySelectorAll("#" + id + " .chart-summary > p[data-summary-text]")].map((p) => p.childNodes.length);
 const rows = (id) => [...document.querySelectorAll("#" + id + " .chart-summary > table[data-summary-text] tr")].map((tr) => [...tr.children].map((c) => c.textContent).join(" "));
-window.done = { stack: text("stack"), donut: text("donut"), below: text("below"), ranked: text("ranked"), groups: rows("ranked"), own: text("own"), ownGroups: rows("own"), parent: text("parent"), parentGroups: rows("parent"), again };
+window.done = { stack: text("stack"), stackNodes: nodes("stack"), donut: text("donut"), below: text("below"), ranked: text("ranked"), groups: rows("ranked"), own: text("own"), ownGroups: rows("own"), parent: text("parent"), parentGroups: rows("parent"), again };
 `;
 
 const all = page(stack + donut + below + ranked + own + changing, script);
@@ -63,6 +64,7 @@ const failures = [];
 const check = checkerOf(failures);
 check(result.again.join(";") === "Most: 5.5 in May|Up;Meest: 5.5 in May|Up;Meest: 9.5 in Jan;Meest: 9,5 in Jan", `A summary is not filled again: ${JSON.stringify(result.again)}.`);
 check(result.stack[0] === "2024 95.5|2025 45.0|210.5", `The totals of the stacks are wrong: "${result.stack[0]}".`);
+check(result.stackNodes.every((count) => count === 1), `A filled sentence should be one text node, not ${JSON.stringify(result.stackNodes)}.`);
 check(result.stack[1] === "2024 45.5", `A sentence without data-series no longer reads the first column: "${result.stack[1]}".`);
 check(result.donut[0] === "80|Juiced 50%|Composted 13%", `The shares of the donut are wrong: "${result.donut[0]}".`);
 check(result.below[0] === "6|{highest.share}", `With a value below zero there should be a total and no share: "${result.below[0]}".`);

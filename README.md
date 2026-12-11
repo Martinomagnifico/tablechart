@@ -91,12 +91,12 @@ With a script tag, load `tablechart-additional-types.js` after `tablechart.js`. 
 
 ```js
 init({
-	animate: true,      // Animate a chart when it builds: true, false, "grow" or "sweep"
+	animate: true,      // Animate a chart when it builds: true, false, "grow", "sweep" or "changes"
 	threshold: 0.5,     // How much of a chart must be in view before it builds
 	replay: false,      // Build again each time a chart scrolls back into view
 	controls: true,     // Previous and Next buttons on a chart that steps
 	tooltip: "auto",    // Tooltips: "auto" only when a chart has to omit numbers, true or false
-	table: "never",     // The table under the chart: "never", "auto" (in print, if the chart has to omit numbers), "print" or "always"
+	table: "never",     // The table under the chart: "never", "auto" (in print, if not too long), "print" or "always"
 	axis: false,        // Numbers along the value axis
 	grid: false,        // Gridlines at the numbers of the axis
 	locale: undefined,  // Locale for numbers; the language of the page if not set

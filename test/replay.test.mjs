@@ -11,6 +11,7 @@ const body = `
 <figure id="steps" data-chart="column" data-fragment>${table}</figure>
 <div style="height: 3000px"></div>
 <figure id="below" data-chart="column">${table}</figure>
+<figure id="changes" data-chart="column" data-chart-animate="changes">${table}</figure>
 <div style="height: 3000px"></div>
 <figure id="again" data-chart="column">${table}</figure>`;
 
@@ -39,6 +40,13 @@ const started = figure("plain").classList.contains("is-shown");
 const low = alpha();
 const rebuilt = await until(built);
 const end = alpha();
+const barHeight = () => Number(figure("plain").querySelector(".tablechart-bar").getAttribute("height"));
+const heightBefore = barHeight();
+figure("plain").querySelector("tbody td").textContent = "10";
+figure("plain").tablechart.refresh();
+await frames(2);
+const heightMid = barHeight();
+const settled = await until(() => Math.abs(barHeight() - heightBefore * (10 / 41)) < 1);
 const still = figure("still").className;
 figure("still").tablechart.replay();
 await frames(3);
@@ -49,6 +57,15 @@ const stepped = steps.step;
 steps.replay();
 await frames(2);
 const below = figure("below");
+const changes = figure("changes");
+const changesReady = changes.classList.contains("is-built") && !watching.has("changes");
+const changesHeight = () => Number(changes.querySelector(".tablechart-bar").getAttribute("height"));
+const changesBefore = changesHeight();
+changes.querySelector("tbody td").textContent = "10";
+changes.tablechart.refresh();
+await frames(2);
+const changesMid = changesHeight();
+const changesSettled = await until(() => Math.abs(changesHeight() - changesBefore * (10 / 41)) < 1);
 const hiddenAtFirst = !below.classList.contains("is-shown");
 below.scrollIntoView();
 const scrolled = await until(() => below.classList.contains("is-built"));
@@ -62,7 +79,7 @@ await frames(3);
 const resetHidden = !below.classList.contains("is-shown") && watching.has("below");
 below.scrollIntoView();
 const rebuilt2 = await until(() => below.classList.contains("is-built"));
-window.done = { hiddenAtFirst, scrolled, stoppedWatching, replayKeepsWatching, resetHidden, rebuilt2, before, hidden, started, low, rebuilt, end, stillSame: figure("still").className === still, stepped, reset: steps.step };
+window.done = { hiddenAtFirst, scrolled, stoppedWatching, replayKeepsWatching, resetHidden, rebuilt2, before, hidden, started, low, rebuilt, end, heightBefore, heightMid, settled, changesReady, changesBefore, changesMid, changesSettled, stillSame: figure("still").className === still, stepped, reset: steps.step };
 `;
 
 const result = await run(page(body, script), { port: 4614, cdpPort: 9614 });
@@ -74,6 +91,9 @@ check(result.hidden, "replay() did not take the chart back to its start.");
 check(result.started, "replay() did not start the build.");
 check(result.low < 0.5, `The numbers did not fade in again: they were at ${result.low} just after the start.`);
 check(result.rebuilt && result.end === 1, "The chart did not finish building again.");
+check(result.heightMid < result.heightBefore && result.heightMid > result.heightBefore * (10 / 41) + 1 && result.settled, `Changing a value did not transition smoothly: ${result.heightBefore} -> ${result.heightMid} (settled: ${result.settled}).`);
+check(result.changesReady, "data-chart-animate='changes' should build at once without waiting for scroll.");
+check(result.changesMid < result.changesBefore && result.changesMid > result.changesBefore * (10 / 41) + 1 && result.changesSettled, `data-chart-animate='changes' did not animate a value change: ${result.changesBefore} -> ${result.changesMid} (settled: ${result.changesSettled}).`);
 check(result.stillSame, "replay() changed a chart without animation.");
 check(result.stepped > 0 && result.reset === 0, `A chart with steps did not go back to its first step: ${result.stepped} to ${result.reset}.`);
 
