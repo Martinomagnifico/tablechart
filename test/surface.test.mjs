@@ -27,6 +27,12 @@ const body = `
 		<tbody><tr><th>A</th><td>3.6</td></tr><tr><th>B</th><td>2.4</td></tr></tbody></table>
 	</figure>
 </section>
+<section id="contrast-demo" style="background: #fff0f5; padding: 20px">
+	<figure id="wcag" data-chart="bar" data-chart-stack style="color: #00005e; --tablechart-color-1: #b92c3e; --tablechart-color-2: #1f7b4d; --tablechart-color-3: #358dcd; --tablechart-color-4: #a97418; --tablechart-color-5: #924fb4; --tablechart-contrast-wcag: 2;">
+		<table><thead><tr><th>Variety</th><th>Love</th><th>Like</th><th>Fine</th><th>Meh</th><th>No</th></tr></thead>
+		<tbody><tr><th>Elstar</th><td>34</td><td>22</td><td>18</td><td>14</td><td>12</td></tr></tbody></table>
+	</figure>
+</section>
 `;
 
 const script = `
@@ -58,7 +64,19 @@ document.getElementById("deck").classList.remove("lighter");
 await frames(5);
 const darkColumns = edgesIn(second);
 
-window.done = { onDark, onLight, light, dark: darkColumns };
+// Switching between WCAG 2 and APCA and calling refresh() updates the colours of values inside bars.
+const wcag = document.getElementById("wcag");
+wcag.scrollIntoView();
+for (let i = 0; i < 300 && !wcag.classList.contains("is-shown"); i++) await frames(1);
+await frames(5);
+const valueInks = () => Array.from(wcag.querySelectorAll(".tablechart-value")).map((node) => getComputedStyle(node).color);
+const wcag2 = valueInks();
+wcag.style.setProperty("--tablechart-contrast-wcag", "3");
+wcag.tablechart.refresh();
+await frames(2);
+const apca = valueInks();
+
+window.done = { onDark, onLight, light, dark: darkColumns, wcag2, apca };
 `;
 
 const result = await run(page(body, script), { port: 4620, cdpPort: 9620 });
@@ -68,8 +86,11 @@ if (!result.onDark) failures.push("Dark columns on a dark background get no bord
 if (result.onLight) failures.push(`Shown on a light background, ${result.onLight} dark columns keep the border of the dark one.`);
 if (!result.light) failures.push("Columns in the colour of the background get no border.");
 if (result.dark) failures.push(`After a class around the chart makes the columns dark, ${result.dark} keep their border.`);
+if (!result.wcag2.length || JSON.stringify(result.wcag2) === JSON.stringify(result.apca)) {
+	failures.push(`Switching --tablechart-contrast-wcag and calling refresh() did not change inside value colours: ${JSON.stringify(result.wcag2)} vs ${JSON.stringify(result.apca)}.`);
+}
 
-counted(4);
+counted(5);
 if (failures.length) {
 	for (const failure of failures) fail(`${failure}`);
 	process.exit(1);

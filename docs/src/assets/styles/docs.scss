@@ -17,8 +17,3 @@
 @use "_playground.scss";
 @use "_report.scss";
 @use "_print.scss";
-
-// Temporary setting for WCAG contrast
-:root { 
-    --tablechart-contrast-wcag: 3; 
-}

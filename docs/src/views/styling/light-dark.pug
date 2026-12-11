@@ -113,6 +113,7 @@ block content
 					button.parentElement.querySelectorAll('button').forEach(function (other) {
 						other.setAttribute('aria-pressed', String(other === button));
 					});
+					demo.querySelector('figure')?.tablechart?.refresh();
 				});
 			});
 

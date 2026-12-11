@@ -65,7 +65,7 @@ export const measureColours = (figure: HTMLElement, layer: HTMLElement, svg: SVG
 
 /** Whether the colours that change the marks are the same: those inside and over parts, and the borders. */
 export const sameColours = (one: Colours, other: Colours): boolean =>
-	JSON.stringify([one.inks, one.over, one.borders, one.covers, one.gridHalos]) === JSON.stringify([other.inks, other.over, other.borders, other.covers, other.gridHalos]);
+	JSON.stringify([one.inks, one.over, one.borders, one.covers, one.gridHalos, one.nameInks]) === JSON.stringify([other.inks, other.over, other.borders, other.covers, other.gridHalos, other.nameInks]);
 
 /** The square of a series in the legend gets the border of its columns or bars; `bordered` says which series have borders at all. */
 export const markLegendBorders = (legend: HTMLElement | null, borders: BorderInks | undefined, bordered: (series: number) => boolean): void => {

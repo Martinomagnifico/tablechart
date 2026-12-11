@@ -430,21 +430,13 @@
 }
 
 .no-marks {
-	.tablechart-point {
+	.tablechart-point,
+	.tablechart-sample-point {
 		display: none;
 	}
-	// The gaps that open markers leave in their lines.
-	.tablechart-plot svg g {
-		clip-path: none;
-	}
-	.tablechart-series[data-line] {
+	.tablechart-series[data-line],
+	.tablechart-sample-line {
 		stroke-dasharray: none;
-	}
-	// The plain line of the legend, without a point or a gap for one. Important, to win from the dashed and open samples.
-	.tablechart-name[data-place="legend"] {
-		--_line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 12' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M0 6H36'/%3E%3C/svg%3E") !important;
-		--_mark: none !important;
-		--_band: 0 !important;
 	}
 }
 
@@ -456,6 +448,8 @@
 // The order of the lines: the legend samples, in one colour, in a table.
 .line-looks {
 	overflow-x: auto;
+	--_color: currentColor;
+	--_backdrop: var(--bg-surface);
 
 	th, td {
 		white-space: nowrap;
@@ -463,11 +457,9 @@
 	th {
 		text-align: left;
 	}
-	.tablechart-name[data-place="legend"] {
-		display: inline;
-		&::before {
-			background: currentColor;
-		}
+	.tablechart-sample {
+		vertical-align: middle;
+		margin-inline-end: 0.45em;
 	}
 }
 

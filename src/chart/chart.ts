@@ -768,10 +768,14 @@ export const makeChart = (figure: HTMLElement, config: Config = defaultConfig): 
 			const moved = reread();
 			whole = null;
 			needed = null;
+			markAutocontrast(figure, config);
 			showTable(figure, table, config);
 			pick = pickOf(figure, config);
+			measureSurface(figure);
+			figure.toggleAttribute("data-series-range", !!getComputedStyle(figure).getPropertyValue(endColour).trim());
 			highlighted = highlightOf(figure, config, groupSeries);
 			const changed = highlight();
+			if (!changed) recolour();
 			const target = sceneOf(waiting);
 			go(target, null, !waiting && (changed || moved) ? timing(target) : null);
 			tellOthers(figure);

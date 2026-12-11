@@ -119,7 +119,7 @@ block content
 		p With several lines, each line gets a different marker. There are six markers, always in the same order. After six lines, the markers start again with the next line style. So there are 24 different lines, and the 25th line looks like the first. The legend shows the same markers.
 
 		- const looks = [['circle', 'Filled circle'], ['circle open', 'Open circle'], ['square', 'Filled square'], ['square open', 'Open square'], ['diamond', 'Filled diamond'], ['diamond open', 'Open diamond']]
-		- const rounds = [['', 'Solid'], ['dashed', 'Dashed'], ['dotted', 'Dotted'], ['dash-dot', 'Dash-dot']]
+		- const rounds = [['', 'Solid'], ['dashed', 'Dashed', '4 2.5'], ['dotted', 'Dotted', '0 3'], ['dash-dot', 'Dash-dot', '4 4 0 4']]
 		.line-looks
 			table
 				thead
@@ -132,8 +132,17 @@ block content
 						tr
 							th= round[1]
 							each look, k in looks
+								- const shape = look[0].split(' ')[0]
+								- const open = look[0].includes('open') ? '' : false
 								td
-									span.tablechart-name(data-place="legend", data-marker=look[0].split(' ')[0], data-open=look[0].includes('open') ? '' : false, data-line=round[0] || false)
+									svg.tablechart-sample(viewBox="0 0 36 12", aria-hidden="true")
+										path.tablechart-sample-line(d="M0 6H36", stroke-dasharray=round[2] || false, stroke-dashoffset=round[0] === 'dash-dot' ? '2' : false)
+										if shape === 'square'
+											rect.tablechart-sample-point(x="15.36", y="3.36", width="5.28", height="5.28", data-open=open)
+										else if shape === 'diamond'
+											path.tablechart-sample-point(d="M18,2.4L21.6,6L18,9.6L14.4,6Z", data-open=open)
+										else
+											circle.tablechart-sample-point(cx="18", cy="6", r="3", data-open=open)
 									| #{r * 6 + k + 1}
 
 		+chart
