@@ -28,6 +28,8 @@ const ANNOTATIONS = ["axis-break", "trend", "bracket"];
  */
 export const planSteps = (figure: HTMLElement, together = false): StepPlan | null => {
 	const everyRow = figure.hasAttribute("data-fragment");
+	// Skip scanning every row and cell when the figure has no `data-fragment` anywhere.
+	if (!everyRow && !figure.querySelector("[data-fragment]")) return null;
 	const trs = Array.from(tableOf(figure)?.querySelectorAll("tbody tr") ?? []);
 	const heads = Array.from(tableOf(figure)?.querySelector("thead tr:last-child")?.children ?? []).slice(1);
 

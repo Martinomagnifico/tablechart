@@ -6,10 +6,12 @@ import type { OverInk, Scene } from "./scene";
 import type { Needs } from "./group/members";
 import type { Pick } from "./values/pick";
 import type { Snap } from "./snap";
-import { readSeries, readTable } from "./source/read-table";
+import { isPlainNumber, noteColumns, parseCellText, readSeriesFromHeads } from "./source/read-table";
+import { tableOf } from "./shared/table";
+import { decimalsIn } from "./shared/format";
 import { niceStep } from "./scale/axis";
 import type { Series } from "./public-types";
-import { type Format, formatOf } from "./format";
+import type { Format } from "./format";
 import { waterfallLevels } from "./charts/waterfall-levels";
 import type { Points } from "./readers/points";
 
@@ -191,22 +193,137 @@ export interface Level {
 	to: number;
 }
 
-/** The translation keys of the names of the rows: a short name has its own, as in the published library. */
-const keysOf = (rows: ReturnType<typeof readTable>, langattribute: string | false): { keys?: (string | null)[]; keyAttribute?: string } =>
-	langattribute ? { keys: rows.map((row) => (row.key ? (row.short ? `${row.key}-short` : row.key) : null)), keyAttribute: langattribute } : {};
+const EMPTY_CLASSES: string[] = [];
 
+/** Single-pass DOM table reader: extracts numbers, formats and row metadata directly without intermediate Row/Cell objects. */
 export const readData = (figure: HTMLElement, langattribute: string | false = false): Data => {
-	const rows = readTable(figure, langattribute);
-	const all = readSeries(figure, rows, langattribute);
+	const table = tableOf(figure);
+	const notes = noteColumns(figure);
+	const noteSet = notes.length ? new Set(notes) : null;
 
-	// The column with the groups is no series.
-	const column = all.findIndex((one) => one.group);
-	const columns = all.flatMap((_one, index) => (index === column ? [] : [index]));
-	const series = columns.map((index) => all[index]);
-	const values = columns.map((index) => rows.map((row) => (row.cells[index] && !row.cells[index].missing ? row.cells[index].value : null)));
-	const formats = columns.map((index) => formatOf(rows.flatMap((row) => (row.cells[index] ? [row.cells[index]] : []))));
-	const rowGroups = column < 0 ? undefined : rows.map((row) => row.cells[column]?.raw ?? "");
-	return { names: rows.map((row) => row.short ?? row.label), series, values, formats, classes: rows.map((row) => row.classes), rowGroups, pinned: rows.map((row) => row.pinned), ...keysOf(rows, langattribute) };
+	// Count total body rows and widest value column count first so arrays can be pre-sized.
+	let rowCount = 0;
+	let widest = 1;
+	if (table) {
+		for (let bodyIndex = 0; bodyIndex < table.tBodies.length; bodyIndex++) {
+			const trs = table.tBodies[bodyIndex].rows;
+			rowCount += trs.length;
+		}
+		const firstRow = table.tBodies[0]?.rows[0];
+		if (firstRow) {
+			let tds = 0;
+			for (let child = firstRow.firstElementChild; child; child = child.nextElementSibling) {
+				if (child.tagName === "TD") tds++;
+			}
+			const dataCols = tds - notes.length;
+			if (dataCols > widest) widest = dataCols;
+		}
+	}
+
+	const all = readSeriesFromHeads(figure, widest, langattribute);
+	const groupCol = all.findIndex((one) => one.group);
+	const columnCount = all.length;
+
+	// Map each non-note TD index to its series index (-1 for the group column).
+	const seriesForCol: number[] = [];
+	const series: Series[] = [];
+	for (let col = 0; col < columnCount; col++) {
+		if (col === groupCol) {
+			seriesForCol.push(-1);
+		} else {
+			seriesForCol.push(series.length);
+			series.push(all[col]);
+		}
+	}
+
+	const seriesCount = series.length;
+	const names = new Array<string>(rowCount);
+	const classes = new Array<string[]>(rowCount);
+	const pinned = new Array<boolean>(rowCount);
+	const keys = langattribute ? new Array<string | null>(rowCount) : undefined;
+	const rowGroups = groupCol >= 0 ? new Array<string>(rowCount) : undefined;
+	const values: (number | null)[][] = Array.from({ length: seriesCount }, () => new Array<number | null>(rowCount).fill(null));
+	const formats: Format[] = Array.from({ length: seriesCount }, () => ({ prefix: "", suffix: "", decimals: 0 }));
+	const formatSeen = new Array<boolean>(seriesCount).fill(false);
+
+	if (table) {
+		let row = 0;
+		for (let bodyIndex = 0; bodyIndex < table.tBodies.length; bodyIndex++) {
+			const trs = table.tBodies[bodyIndex].rows;
+
+			for (let rowIndex = 0; rowIndex < trs.length; rowIndex++, row++) {
+				const tr = trs[rowIndex];
+				let th: Element | null = null;
+				let tdIndex = 0;
+				let colIndex = 0;
+
+				for (let child = tr.firstElementChild; child; child = child.nextElementSibling) {
+					const tag = child.tagName;
+					if (tag === "TH") {
+						if (!th) th = child;
+					} else if (tag === "TD") {
+						if (!noteSet?.has(tdIndex)) {
+							// Grow series arrays if a later row has more columns than the first row or header.
+							if (colIndex >= seriesForCol.length) {
+								const added = readSeriesFromHeads(figure, colIndex + 1, langattribute);
+								for (let next = seriesForCol.length; next < added.length; next++) {
+									seriesForCol.push(series.length);
+									series.push(added[next]);
+									values.push(new Array<number | null>(rowCount).fill(null));
+									formats.push({ prefix: "", suffix: "", decimals: 0 });
+									formatSeen.push(false);
+								}
+							}
+
+							const raw = (child.textContent || "").trim();
+							if (colIndex === groupCol) {
+								rowGroups![row] = raw;
+							} else {
+								const target = seriesForCol[colIndex];
+								if (isPlainNumber(raw)) {
+									values[target][row] = Number(raw);
+									const decimals = decimalsIn(raw);
+									if (!formatSeen[target]) formatSeen[target] = true;
+									if (decimals > formats[target].decimals) formats[target].decimals = decimals;
+								} else {
+									const cell = parseCellText(raw);
+									if (!cell.missing) {
+										values[target][row] = cell.value;
+										if (!formatSeen[target]) {
+											formatSeen[target] = true;
+											formats[target].prefix = cell.prefix;
+											formats[target].suffix = cell.suffix;
+										}
+										const decimals = decimalsIn(cell.number);
+										if (decimals > formats[target].decimals) formats[target].decimals = decimals;
+									}
+								}
+							}
+							colIndex++;
+						}
+						tdIndex++;
+					}
+				}
+
+				const thHasAttrs = th !== null && th.hasAttributes();
+				const short = thHasAttrs ? th!.getAttribute("data-short") || null : null;
+				names[row] = short ?? (th?.textContent || "").trim();
+
+				const trHasAttrs = tr.hasAttributes();
+				classes[row] = tr.className ? Array.from(tr.classList) : EMPTY_CLASSES;
+				pinned[row] = trHasAttrs && tr.getAttribute("data-value") === "show";
+
+				if (keys && langattribute) {
+					const key = thHasAttrs ? th!.getAttribute(langattribute) || null : null;
+					keys[row] = key ? (short ? `${key}-short` : key) : null;
+				}
+			}
+		}
+	}
+
+	return langattribute
+		? { names, series, values, formats, classes, rowGroups, pinned, keys, keyAttribute: langattribute }
+		: { names, series, values, formats, classes, rowGroups, pinned };
 };
 
 /**
@@ -253,12 +370,46 @@ const STEPS = 4;
 export const reachOf = (data: Data, ask: Ask): [number, number] => {
 	// The scale comes from all values, so it stays the same at each step.
 	const levels = levelsOf(data, { ...ask, empty: false, waiting: undefined });
-	// A scale that floats fits the values there are; an empty cell is not a zero.
-	const on = levels.flatMap((level, series) => (ask.off.has(series) ? [] : ask.floats ? level.filter((_level, row) => data.values[series][row] !== null) : level));
-	const overLines = [...(ask.lines ?? [])].filter((series) => !ask.off.has(series)).flatMap((series) => data.values[series].filter((value): value is number => value !== null));
-	const ends = [...on.flatMap(({ from, to }) => (ask.floats ? [to] : [from, to])), ...overLines, ...(ask.reach ?? [])];
-	// A reduce, not Math.min(...ends): a long table has more values than a call can take.
-	const [low, high] = [ends.reduce((lowest, end) => Math.min(lowest, end), Infinity), ends.reduce((highest, end) => Math.max(highest, end), -Infinity)];
+	let low = Infinity;
+	let high = -Infinity;
+
+	for (let series = 0; series < levels.length; series++) {
+		if (ask.off.has(series)) continue;
+		const levelRow = levels[series];
+		const valueRow = data.values[series];
+		for (let row = 0; row < levelRow.length; row++) {
+			if (ask.floats && valueRow[row] === null) continue;
+			const { from, to } = levelRow[row];
+			if (to < low) low = to;
+			if (to > high) high = to;
+			if (!ask.floats) {
+				if (from < low) low = from;
+				if (from > high) high = from;
+			}
+		}
+	}
+
+	if (ask.lines) {
+		for (const series of ask.lines) {
+			if (ask.off.has(series)) continue;
+			const valueRow = data.values[series];
+			for (let row = 0; row < valueRow.length; row++) {
+				const value = valueRow[row];
+				if (value === null) continue;
+				if (value < low) low = value;
+				if (value > high) high = value;
+			}
+		}
+	}
+
+	if (ask.reach) {
+		for (let index = 0; index < ask.reach.length; index++) {
+			const value = ask.reach[index];
+			if (value < low) low = value;
+			if (value > high) high = value;
+		}
+	}
+
 	const far = Math.max(Math.abs(low), Math.abs(high));
 	if (data.stack) return [-far, far];
 	if (!ask.floats) return [Math.min(0, low), Math.max(0, high)];

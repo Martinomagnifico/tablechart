@@ -37,7 +37,13 @@ const textOf = (ticks: number[], format: Data["formats"][number]) => {
 const placedValues = (data: Data, values: (number | null)[]): number[] => {
 	const points = data.points;
 	if (!points) return [];
-	return values.flatMap((value, row) => (value !== null && points.x[row] !== null && points.y[row] !== null ? [value] : []));
+	const out: number[] = [];
+	const { x, y } = points;
+	for (let row = 0; row < values.length; row++) {
+		const value = values[row];
+		if (value !== null && x[row] !== null && y[row] !== null) out.push(value);
+	}
+	return out;
 };
 
 export const scatterFrame = (data: Data, ask: Ask, layer: Element): ScatterFrame | null => {

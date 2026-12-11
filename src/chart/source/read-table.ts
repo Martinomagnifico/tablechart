@@ -1,14 +1,41 @@
-import { largest } from "../shared/format";
 import { debug } from "../shared/debug";
 import { LIBRARY_NAME } from "../config";
 import type { Cell, Row, Series } from "../public-types";
 import { tableOf } from "../shared/table";
 
-// "71.8%" is 71.8 with its unit; a cell with no number, such as "n/a", is missing rather than zero.
-const readCell = (td: Element | null): Cell => {
-	const raw = (td?.textContent || "").trim();
-	const parts = raw.match(/^(.*?)(-?\d+(?:[.,]\d+)?)(.*)$/);
+const EMPTY_CLASSES: string[] = [];
+const NUMBER_PATTERN = /^(.*?)(-?\d+(?:[.,]\d+)?)(.*)$/;
 
+/** Fast-path check for plain ASCII decimal numbers (`-?\d+(?:\.\d+)?`) to avoid regex allocations on large tables. */
+export const isPlainNumber = (raw: string): boolean => {
+	const length = raw.length;
+	if (!length) return false;
+	let index = raw.charCodeAt(0) === 45 ? 1 : 0;
+	if (index >= length) return false;
+
+	let digits = false;
+	let seenDot = false;
+	for (; index < length; index++) {
+		const code = raw.charCodeAt(index);
+		if (code >= 48 && code <= 57) {
+			digits = true;
+		} else if (code === 46 && !seenDot && digits && index + 1 < length) {
+			seenDot = true;
+			digits = false;
+		} else {
+			return false;
+		}
+	}
+	return digits;
+};
+
+// "71.8%" is 71.8 with its unit; a cell with no number, such as "n/a", is missing rather than zero.
+export const parseCellText = (raw: string): Cell => {
+	if (isPlainNumber(raw)) {
+		return { raw, number: raw, prefix: "", suffix: "", missing: false, value: Number(raw) };
+	}
+
+	const parts = NUMBER_PATTERN.exec(raw);
 	return {
 		raw,
 		number: parts?.[2] ?? "",
@@ -18,6 +45,8 @@ const readCell = (td: Element | null): Cell => {
 		value: parts ? Number.parseFloat(parts[2].replace(",", ".")) : 0,
 	};
 };
+
+const readCell = (td: Element | null): Cell => parseCellText((td?.textContent || "").trim());
 
 /** The columns, counted among the cells of a row, whose header has `data-note`: their cells are notes, not values. */
 export const noteColumns = (figure: HTMLElement): number[] =>
@@ -35,30 +64,70 @@ export const noteCell = (figure: HTMLElement, index: number): HTMLTableCellEleme
 
 /** Every cell after the label is a value, one per series; the row's own value is its first. A note column is not. */
 export const readTable = (figure: HTMLElement, langattribute: string | false = "data-i18n"): Row[] => {
+	const table = tableOf(figure);
+	if (!table) return [];
+
 	const notes = noteColumns(figure);
+	const noteSet = notes.length ? new Set(notes) : null;
+	const rows: Row[] = [];
+	let slot = 0;
 
-	return Array.from(tableOf(figure)?.querySelectorAll("tbody tr") ?? []).map((tr, index) => {
-		const th = tr.querySelector("th");
-		const tds = Array.from(tr.querySelectorAll("td"));
-		const cells = tds.filter((_td, column) => !notes.includes(column)).map(readCell);
-		if (!cells.length) cells.push(readCell(null));
-		const note = notes.map((column) => tds[column]).find((td) => td?.textContent?.trim());
+	for (let bodyIndex = 0; bodyIndex < table.tBodies.length; bodyIndex++) {
+		const trs = table.tBodies[bodyIndex].rows;
 
-		return {
-			...cells[0],
-			label: (th?.textContent || "").trim(),
-			note: note?.textContent?.trim() ?? null,
-			noteKey: (langattribute && note?.getAttribute(langattribute)) || null,
-			short: th?.getAttribute("data-short") || null,
-			pinned: tr.getAttribute("data-value") === "show",
-			key: (langattribute && th?.getAttribute(langattribute)) || null,
-			cells,
-			classes: Array.from(tr.classList),
-			isTotal: tr.getAttribute("data-kind") === "total",
-			sums: tr.getAttribute("data-kind") === "total" && !!tds[0] && (tds[0].hasAttribute("data-chart-total") || tds[0].textContent?.trim() === "{total}"),
-			slot: index,
-		};
-	});
+		for (let rowIndex = 0; rowIndex < trs.length; rowIndex++) {
+			const tr = trs[rowIndex];
+			let th: Element | null = null;
+			let firstTd: Element | null = null;
+			let noteEl: Element | null = null;
+			const cells: Cell[] = [];
+			let tdIndex = 0;
+
+			for (let child = tr.firstElementChild; child; child = child.nextElementSibling) {
+				const tag = child.tagName;
+				if (tag === "TH") {
+					if (!th) th = child;
+				} else if (tag === "TD") {
+					if (!firstTd) firstTd = child;
+					if (noteSet?.has(tdIndex)) {
+						if (!noteEl && child.textContent?.trim()) noteEl = child;
+					} else {
+						cells.push(readCell(child));
+					}
+					tdIndex++;
+				}
+			}
+
+			if (!cells.length) cells.push(readCell(null));
+
+			const trHasAttrs = tr.hasAttributes();
+			const isTotal = trHasAttrs && tr.getAttribute("data-kind") === "total";
+			const thHasAttrs = th !== null && th.hasAttributes();
+			const firstCell = cells[0];
+
+			rows.push({
+				raw: firstCell.raw,
+				number: firstCell.number,
+				prefix: firstCell.prefix,
+				suffix: firstCell.suffix,
+				missing: firstCell.missing,
+				value: firstCell.value,
+				label: (th?.textContent || "").trim(),
+				note: noteEl ? noteEl.textContent!.trim() : null,
+				noteKey: (langattribute && noteEl?.getAttribute(langattribute)) || null,
+				short: thHasAttrs ? th!.getAttribute("data-short") || null : null,
+				pinned: trHasAttrs && tr.getAttribute("data-value") === "show",
+				key: (langattribute && thHasAttrs && th!.getAttribute(langattribute)) || null,
+				cells,
+				classes: tr.className ? Array.from(tr.classList) : EMPTY_CLASSES,
+				isTotal,
+				sums: isTotal && !!firstTd && (firstTd.hasAttribute("data-chart-total") || firstTd.textContent?.trim() === "{total}"),
+				slot: slot++,
+			});
+		}
+	}
+
+	return rows;
 };
 
 const seriesHeads = (figure: HTMLElement): Element[] =>
@@ -69,11 +138,12 @@ const lineOf = (value: string | null | undefined): "dashed" | "dotted" | "dash-d
 
 const sideOf = (value: string | null | undefined): "left" | "middle" | "right" => (value === "left" || value === "middle" ? value : "right");
 
-export const readSeries = (figure: HTMLElement, rows: Row[], langattribute: string | false = "data-i18n"): Series[] => {
+/** Builds series metadata from `thead` headers without needing all table rows when `count` is already known. */
+export const readSeriesFromHeads = (figure: HTMLElement, count: number, langattribute: string | false = "data-i18n"): Series[] => {
 	const heads = seriesHeads(figure);
-	const count = Math.max(1, largest(rows.map((row) => row.cells.length)));
+	const total = Math.max(1, count, heads.length);
 
-	return Array.from({ length: count }, (_, index) => {
+	return Array.from({ length: total }, (_, index) => {
 		const head = heads[index];
 
 		return {
@@ -89,6 +159,15 @@ export const readSeries = (figure: HTMLElement, rows: Row[], langattribute: stri
 			side: sideOf(head?.getAttribute("data-side")),
 		};
 	});
+};
+
+export const readSeries = (figure: HTMLElement, rows: Row[], langattribute: string | false = "data-i18n"): Series[] => {
+	let widest = 1;
+	for (let index = 0; index < rows.length; index++) {
+		const length = rows[index].cells.length;
+		if (length > widest) widest = length;
+	}
+	return readSeriesFromHeads(figure, widest, langattribute);
 };
 
 /** Writes translation keys such as `harvest-row1` onto a figure with `data-chart-keys`; a duplicate prefix gets a number. */

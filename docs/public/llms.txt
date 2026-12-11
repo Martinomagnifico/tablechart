@@ -69,7 +69,7 @@
 - [Colour vision](https://martinomagnifico.github.io/tablechart/accessibility/colour-vision.html): Colour vision in Tablechart: lines are told apart by markers and dashes, and columns, bars and slices by patterns.
 - [Contrast](https://martinomagnifico.github.io/tablechart/accessibility/contrast.html): Contrast in Tablechart: the minimums of WCAG 2 and APCA, the borders and text colours that Tablechart adjusts, and the warnings in the console.
 - [Overview](https://martinomagnifico.github.io/tablechart/accessibility/index.html): Accessibility in Tablechart: contrast, colour vision, screen readers, keyboard, motion and print, along the four principles of WCAG.
-- [Keyboard, motion and print](https://martinomagnifico.github.io/tablechart/accessibility/keyboard-and-print.html): Keyboard use, reduced motion, print and PDF, zoom, and charts without JavaScript in Tablechart.
+- [Keyboard, motion, print](https://martinomagnifico.github.io/tablechart/accessibility/keyboard-and-print.html): Keyboard use, reduced motion, print and PDF, zoom, and charts without JavaScript in Tablechart.
 - [Orchard report 2025](https://martinomagnifico.github.io/tablechart/accessibility/report.html): A sample report with three charts, for a PDF made in the browser.
 - [Screen readers](https://martinomagnifico.github.io/tablechart/accessibility/screen-readers.html): Screen readers and Tablechart: every chart is also a real table, a long table can have a summary, and text is read in the language of the page.
 

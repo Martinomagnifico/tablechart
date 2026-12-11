@@ -6,7 +6,11 @@ export const largest = (values: number[]): number => {
 };
 
 /** Decimal places come from what the author wrote, so "1.0" keeps its zero. */
-export const decimalsIn = (raw: string): number => (raw.split(/[.,]/)[1] || "").length;
+export const decimalsIn = (raw: string): number => {
+	const dot = raw.indexOf(".");
+	const separator = dot >= 0 ? dot : raw.indexOf(",");
+	return separator >= 0 ? raw.length - separator - 1 : 0;
+};
 
 const formatter = (decimals: number, locale?: string) =>
 	new Intl.NumberFormat(locale || document.documentElement.lang || undefined, {

@@ -265,11 +265,27 @@ const writeMarkup = (element: Element, { text, bracket, open = 1 }: Text): void 
 
 /** Puts the elements of `marks` in order, at the end of `parent`. One in its place stays there. */
 const order = (parent: Element, marks: Mark[], made: Map<string, Element>): void => {
+	// Batch brand-new detached elements into one fragment when none of `marks` are mounted yet.
+	let allNew = true;
+	const ready: Element[] = [];
+	for (let index = 0; index < marks.length; index++) {
+		const element = made.get(marks[index].key);
+		if (!element) continue;
+		if (element.parentNode === parent) allNew = false;
+		ready.push(element);
+	}
+
+	if (allNew && ready.length > 1) {
+		const fragment = document.createDocumentFragment();
+		for (let index = 0; index < ready.length; index++) fragment.append(ready[index]);
+		parent.append(fragment);
+		return;
+	}
+
 	let next: Element | null = null;
 
-	for (const mark of [...marks].reverse()) {
-		const element = made.get(mark.key);
-		if (!element) continue;
+	for (let index = ready.length - 1; index >= 0; index--) {
+		const element = ready[index];
 		if (element.parentNode !== parent || element.nextSibling !== next) parent.insertBefore(element, next);
 		next = element;
 	}

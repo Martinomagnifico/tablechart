@@ -1,5 +1,6 @@
 // Which series stand out (`data-chart-highlight` on the figure, or `data-kind="focus"` on a header): the others are fainter.
-import { readSeries, readTable } from "./source/read-table";
+import { noteColumns, readSeriesFromHeads } from "./source/read-table";
+import { tableOf } from "./shared/table";
 import { type Config, LIBRARY_NAME } from "./config";
 import type { Series } from "./public-types";
 
@@ -29,9 +30,21 @@ export const seriesOf = (asked: string, series: { name: string; key: string | nu
 	return number >= 1 && number <= series.length ? number - 1 : -1;
 };
 
+const headSeriesCount = (figure: HTMLElement): number => {
+	const table = tableOf(figure);
+	const firstRow = table?.tBodies[0]?.rows[0];
+	if (!firstRow) return 1;
+	const notes = noteColumns(figure).length;
+	let tds = 0;
+	for (let child = firstRow.firstElementChild; child; child = child.nextElementSibling) {
+		if (child.tagName === "TD") tds++;
+	}
+	return Math.max(1, tds - notes);
+};
+
 /** The series that stand out, or the groups of a chart with colours by group, as the figure and its table say now; the attribute wins. */
 export const highlightOf = (figure: HTMLElement, config: Config, groups?: Series[]): ReadonlySet<number> => {
-	const series = groups ?? readSeries(figure, readTable(figure, false), config.langattribute).filter((one) => !one.group);
+	const series = groups ?? readSeriesFromHeads(figure, headSeriesCount(figure), config.langattribute).filter((one) => !one.group);
 	const text = figure.getAttribute("data-chart-highlight");
 	if (text === null) return new Set(series.flatMap((one, index) => (one.focus ? [index] : [])));
 

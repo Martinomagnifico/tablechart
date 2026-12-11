@@ -59,6 +59,7 @@ import { stepForward } from "./steps/move";
 import { chartOf } from "./steps/api";
 import { nameChart, paperRoles } from "./readers/names";
 import { leavesOut, showTable } from "./readers/table";
+import { tableOf } from "./shared/table";
 import { attachMenu } from "./menu/menu";
 import { pickOf } from "./values/pick";
 import { hiddenRows, withGroups } from "./row-groups";
@@ -103,7 +104,18 @@ const numbersOf = ({ values, points }: Pick<Data, "values" | "points">): (number
 
 // ---------------------------------------------------------------------------------------------------------------------------------
 
+// Above this many rows, the clipped table skips screen layout via `content-visibility: auto` so huge datasets stay fast.
+const HUGE_TABLE = 500;
+
 export const makeChart = (figure: HTMLElement, config: Config = defaultConfig): TablechartChart | null => {
+	// Mark huge tables before any `getComputedStyle` call so the browser does not lay out tens of thousands of hidden rows.
+	const rawTable = tableOf(figure);
+	let totalRows = 0;
+	if (rawTable) {
+		for (let index = 0; index < rawTable.tBodies.length; index++) totalRows += rawTable.tBodies[index].rows.length;
+	}
+	figure.toggleAttribute("data-huge", totalRows > HUGE_TABLE);
+
 	// Its table is ready, so a summary can read it, also if there is no chart of its type.
 	figure.dispatchEvent(new CustomEvent("tablechart:table", { bubbles: true }));
 	nameChart(figure);

@@ -183,25 +183,33 @@ const TOTAL_MARKS = "strong, b, span.total";
 /** In a Markdown table, a bold label makes the row a total, and a bold header puts that series in focus. */
 export const readMarkdownRows = (figures: HTMLElement[]): void => {
 	for (const figure of figures) {
-		for (const tr of figure.querySelectorAll<HTMLTableRowElement>("tbody tr")) {
-			const first = tr.cells[0];
-			if (first?.tagName !== "TD" || tr.cells.length < 2) continue;
+		const table = tableOf(figure);
+		if (!table) continue;
 
-			const th = document.createElement("th");
+		for (let bodyIndex = 0; bodyIndex < table.tBodies.length; bodyIndex++) {
+			const rows = table.tBodies[bodyIndex].rows;
 
-			for (const { name, value } of Array.from(first.attributes))
-				th.setAttribute(name, value);
+			for (let rowIndex = 0; rowIndex < rows.length; rowIndex++) {
+				const tr = rows[rowIndex];
+				const first = tr.firstElementChild;
+				if (!first || first.tagName !== "TD" || !first.nextElementSibling) continue;
 
-			th.append(...first.childNodes);
-			first.replaceWith(th);
+				const th = document.createElement("th");
 
-			for (let mark = wrapperOf(th); mark?.matches(TOTAL_MARKS); mark = wrapperOf(th)) {
-				tr.dataset.kind = "total";
-				mark.replaceWith(...mark.childNodes);
+				for (const { name, value } of Array.from(first.attributes))
+					th.setAttribute(name, value);
+
+				th.append(...first.childNodes);
+				first.replaceWith(th);
+
+				for (let mark = wrapperOf(th); mark?.matches(TOTAL_MARKS); mark = wrapperOf(th)) {
+					tr.dataset.kind = "total";
+					mark.replaceWith(...mark.childNodes);
+				}
 			}
 		}
 
-		const heads = Array.from(tableOf(figure)?.querySelector("thead tr:last-child")?.children ?? []);
+		const heads = Array.from(table.querySelector("thead tr:last-child")?.children ?? []);
 
 		for (const th of heads.slice(1)) {
 			for (let mark = wrapperOf(th); mark?.matches(TOTAL_MARKS); mark = wrapperOf(th)) {

@@ -202,6 +202,7 @@ export const attachMenu = (figure: HTMLElement, config: Config): (() => void) =>
 		});
 
 		wrapper.append(trigger, list);
+		figure.setAttribute("data-menu", "");
 		figure.prepend(wrapper);
 		document.addEventListener("click", onOutsideClick);
 	};
@@ -213,6 +214,7 @@ export const attachMenu = (figure: HTMLElement, config: Config): (() => void) =>
 		stopSvgWatch();
 		document.removeEventListener("click", onOutsideClick);
 		wrapper?.remove();
+		figure.removeAttribute("data-menu");
 		figure.removeAttribute("data-menu-table");
 	};
 };

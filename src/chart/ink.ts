@@ -51,17 +51,32 @@ export const insideInks = (figure: HTMLElement, layer: HTMLElement, count: numbe
 	const probe = document.createElement("span");
 	layer.append(probe);
 
+	let hasRowClasses = false;
+	for (let row = 0; row < classes.length; row++) {
+		if (classes[row].length) {
+			hasRowClasses = true;
+			break;
+		}
+	}
+
 	const inks = Array.from({ length: count }, (_one, series) => {
 		probe.setAttribute("style", inkOf(series));
-		const measured = new Map<string, string>();
 
+		if (!hasRowClasses) {
+			probe.className = "";
+			return new Array<string>(classes.length).fill(ink(resolve(probe, "var(--_color)")));
+		}
+
+		const measured = new Map<string, string>();
 		return classes.map((own) => {
-			const key = own.join(" ");
-			if (!measured.has(key)) {
+			const key = own.length ? own.join(" ") : "";
+			let found = measured.get(key);
+			if (found === undefined) {
 				probe.className = key;
-				measured.set(key, ink(resolve(probe, "var(--_color)")));
+				found = ink(resolve(probe, "var(--_color)"));
+				measured.set(key, found);
 			}
-			return measured.get(key) as string;
+			return found;
 		});
 	});
 

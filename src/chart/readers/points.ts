@@ -59,13 +59,11 @@ export const pointsOf = (figure: HTMLElement, data: Data): Data => {
 	const [x, y, size] = [0, 1, 2].map((column) => data.values[column] ?? null);
 	const across = x ?? data.names.map(() => null);
 	const up = y ?? data.names.map(() => null);
-	const placed = (row: number) => across[row] !== null && up[row] !== null;
 
 	// With two groups or more, a series per group; a row without a group is in a series after them.
 	const rowGroups = data.rowGroups ?? [];
 	const names = [...new Set(rowGroups.filter(Boolean))];
 	const groups = names.length > 1 ? (rowGroups.every(Boolean) ? names : [...names, ""]) : [""];
-	const groupOf = (row: number) => (groups.length > 1 ? groups.indexOf(rowGroups[row] ?? "") : 0);
 	const keys = groups.length > 1 ? groupKeys(figure, groups, data.keyAttribute) : [data.series[1]?.key ?? null];
 	const column = data.series[1] ?? data.series[0];
 
@@ -79,13 +77,32 @@ export const pointsOf = (figure: HTMLElement, data: Data): Data => {
 		quadrant: quadrantOf(figure),
 	};
 
+	const rowCount = data.names.length;
+	const groupedValues: (number | null)[][] = Array.from({ length: groups.length }, () => new Array<number | null>(rowCount).fill(null));
+
+	if (groups.length === 1) {
+		const target = groupedValues[0];
+		for (let row = 0; row < rowCount; row++) {
+			if (across[row] !== null && up[row] !== null) target[row] = up[row];
+		}
+	} else {
+		const groupIndex = new Map<string, number>();
+		groups.forEach((name, index) => groupIndex.set(name, index));
+		for (let row = 0; row < rowCount; row++) {
+			if (across[row] !== null && up[row] !== null) {
+				const target = groupIndex.get(rowGroups[row] ?? "");
+				if (target !== undefined) groupedValues[target][row] = up[row];
+			}
+		}
+	}
+
 	return {
 		...data,
 		points,
 		rowGroups: undefined,
 		pinned: undefined,
 		series: groups.map((name, group) => ({ ...column, name: name || column.name, key: keys[group], focus: false, pattern: null, marker: null })),
-		values: groups.map((_name, group) => data.names.map((_row, row) => (placed(row) && groupOf(row) === group ? up[row] : null))),
+		values: groupedValues,
 		formats: groups.map(() => points.formats.y),
 	};
 };

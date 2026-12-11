@@ -24,20 +24,71 @@ const radiiOf = (data: Data, ask: Ask): ((row: number) => number) => {
 	return (row) => (sizes[row] === null || !top ? radius : Math.max(least, Math.sqrt(Math.abs(sizes[row] ?? 0) / top) * most));
 };
 
+// Above this many markers, identical dots on the same half-pixel cell are merged so the SVG stays responsive.
+const COMPACT_MARKERS = 3000;
+
 /** The markers that have a place, largest first, with the step at which each comes: from left to right. */
-const markersOf = (data: Data, ask: Ask, at: (row: number) => [number, number]): Marker[] => {
+const markersOf = (data: Data, ask: Ask, atX: (value: number) => number, atY: (value: number) => number): Marker[] => {
 	const radius = radiiOf(data, ask);
-	const placed = data.names.flatMap((_name, row) => {
-		const series = data.values.findIndex((values) => values[row] !== null);
-		if (series < 0) return [];
-		const [x, y] = at(row);
-		return [{ row, x, y, radius: radius(row), series, step: 0, on: !ask.off.has(series) && !ask.waiting?.(series, row) }];
-	});
+	const points = data.points!;
+	const rowCount = data.names.length;
+	const seriesCount = data.values.length;
+	const hasSize = Boolean(points.size);
+	const singleSeries = seriesCount === 1;
+	const singleValues = data.values[0];
+	const singleOff = ask.off.has(0);
+	const waiting = ask.waiting;
+
+	const compacting = rowCount > COMPACT_MARKERS;
+	const seen = compacting ? new Set<number>() : null;
+	const placed: Marker[] = [];
+	let minX = Infinity;
+	let maxX = -Infinity;
+
+	for (let row = 0; row < rowCount; row++) {
+		let series = -1;
+		if (singleSeries) {
+			if (singleValues[row] !== null) series = 0;
+		} else {
+			for (let index = 0; index < seriesCount; index++) {
+				if (data.values[index][row] !== null) {
+					series = index;
+					break;
+				}
+			}
+		}
+		if (series < 0) continue;
+
+		const x = atX(points.x[row] ?? 0);
+		const y = atY(points.y[row] ?? 0);
+		const size = hasSize ? radius(row) : radius(0);
+
+		if (seen) {
+			// Bin to half the marker radius (at least 2px) so overlapping clouds of 100k dots stay responsive with the same visual density.
+			const step = Math.max(2, size * 0.5);
+			const cell = (((series * 4096 + (Math.round(x / step) & 4095)) * 4096 + (Math.round(y / step) & 4095)) * 256) + (Math.round(size * 2) & 255);
+			if (seen.has(cell)) continue;
+			seen.add(cell);
+		}
+
+		if (x < minX) minX = x;
+		if (x > maxX) maxX = x;
+		const on = singleSeries ? !singleOff && !waiting?.(0, row) : !ask.off.has(series) && !waiting?.(series, row);
+		placed.push({ row, x, y, radius: size, series, step: 0, on });
+	}
 
 	const steps = Math.min(placed.length - 1, STEPS);
-	const order = [...placed].sort((first, second) => first.x - second.x || first.row - second.row);
-	for (const [index, marker] of order.entries()) marker.step = steps ? (index * steps) / (placed.length - 1) : 0;
-	return placed.sort((first, second) => second.radius - first.radius || first.row - second.row);
+	if (steps > 0) {
+		if (compacting) {
+			const span = maxX - minX || 1;
+			for (let index = 0; index < placed.length; index++) placed[index].step = ((placed[index].x - minX) / span) * steps;
+		} else {
+			const order = [...placed].sort((first, second) => first.x - second.x || first.row - second.row);
+			for (let index = 0; index < order.length; index++) order[index].step = (index * steps) / (placed.length - 1);
+		}
+	}
+
+	return hasSize ? placed.sort((first, second) => second.radius - first.radius || first.row - second.row) : placed;
 };
 
 export const scatterScene = (data: Data, ask: Ask, layer: Element): Scene => {
@@ -45,7 +96,7 @@ export const scatterScene = (data: Data, ask: Ask, layer: Element): Scene => {
 	const points = data.points;
 	if (!frame || !points) return { width: ask.width, height: 0, marks: [] };
 
-	const markers = markersOf(data, ask, (row) => [frame.x.at(points.x[row] ?? 0), frame.y.at(points.y[row] ?? 0)]);
+	const markers = markersOf(data, ask, frame.x.at, frame.y.at);
 	const several = data.series.length > 1;
 	const ease = (ask.css ?? PLAIN_CSS).scatter.ease || undefined;
 

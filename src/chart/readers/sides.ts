@@ -14,25 +14,36 @@ const divergingLevels = (data: Data, ask: Ask): Level[][] => {
 	const middle = sides.indexOf("middle");
 	const lefts = sides.flatMap((side, series) => (side === "left" ? [series] : [])).reverse();
 	const rights = sides.flatMap((side, series) => (side === "right" ? [series] : []));
-	const levels = data.values.map((values) => values.map((): Level => ({ from: 0, to: 0 })));
+	const rowCount = data.names.length;
+	const seriesCount = data.values.length;
+	const levels: Level[][] = Array.from({ length: seriesCount }, () => new Array<Level>(rowCount));
+	const offFlags = Array.from({ length: seriesCount }, (_one, series) => ask.empty || ask.off.has(series));
+	const waiting = ask.waiting;
 
-	data.names.forEach((_name, row) => {
-		const rests = (series: number) => ask.empty || ask.off.has(series) || !!ask.waiting?.(series, row);
-		const size = (series: number) => (rests(series) ? 0 : Math.abs(data.values[series][row] ?? 0));
-		const half = middle < 0 ? 0 : size(middle) / 2;
-		if (middle >= 0) levels[middle][row] = { from: -half, to: half };
-		let [left, right] = [-half, half];
-
-		for (const series of lefts) {
-			levels[series][row] = { from: left - size(series), to: left };
-			left -= size(series);
+	for (let row = 0; row < rowCount; row++) {
+		let half = 0;
+		if (middle >= 0) {
+			const size = offFlags[middle] || waiting?.(middle, row) ? 0 : Math.abs(data.values[middle][row] ?? 0);
+			half = size / 2;
+			levels[middle][row] = { from: -half, to: half };
 		}
 
-		for (const series of rights) {
-			levels[series][row] = { from: right, to: right + size(series) };
-			right += size(series);
+		let left = -half;
+		for (let index = 0; index < lefts.length; index++) {
+			const series = lefts[index];
+			const size = offFlags[series] || waiting?.(series, row) ? 0 : Math.abs(data.values[series][row] ?? 0);
+			levels[series][row] = { from: left - size, to: left };
+			left -= size;
 		}
-	});
+
+		let right = half;
+		for (let index = 0; index < rights.length; index++) {
+			const series = rights[index];
+			const size = offFlags[series] || waiting?.(series, row) ? 0 : Math.abs(data.values[series][row] ?? 0);
+			levels[series][row] = { from: right, to: right + size };
+			right += size;
+		}
+	}
 
 	return levels;
 };

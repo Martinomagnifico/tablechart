@@ -6,14 +6,40 @@ export const [OPEN, HIGH, LOW, CLOSE] = [0, 1, 2, 3];
 /** Only the first four value columns; a column with `data-group` is not one of them. A row without all four has none, so no candle. */
 export const pricesOf = (_figure: HTMLElement, data: Data): Data => {
 	const values = data.values.slice(0, 4);
-	const whole = (row: number) => values.length === 4 && values.every((prices) => prices[row] !== null);
+	const rowCount = data.names.length;
+	let cleanValues = values;
+
+	if (values.length < 4) {
+		cleanValues = values.map(() => new Array<number | null>(rowCount).fill(null));
+	} else {
+		const [open, high, low, close] = values;
+		let hasMissing = false;
+		for (let row = 0; row < rowCount; row++) {
+			if (open[row] === null || high[row] === null || low[row] === null || close[row] === null) {
+				hasMissing = true;
+				break;
+			}
+		}
+
+		if (hasMissing) {
+			cleanValues = Array.from({ length: 4 }, () => new Array<number | null>(rowCount).fill(null));
+			for (let row = 0; row < rowCount; row++) {
+				if (open[row] !== null && high[row] !== null && low[row] !== null && close[row] !== null) {
+					cleanValues[0][row] = open[row];
+					cleanValues[1][row] = high[row];
+					cleanValues[2][row] = low[row];
+					cleanValues[3][row] = close[row];
+				}
+			}
+		}
+	}
 
 	return {
 		...data,
 		rowGroups: undefined,
 		pinned: undefined,
 		series: data.series.slice(0, 4),
-		values: values.map((prices) => prices.map((price, row) => (whole(row) ? price : null))),
+		values: cleanValues,
 		formats: data.formats.slice(0, 4),
 	};
 };

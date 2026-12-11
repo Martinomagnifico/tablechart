@@ -52,6 +52,16 @@ figure[data-chart][data-fitted] > :not(table, .chart-summary, figcaption) {
 	clip-path: inset(50%);
 }
 
+/* A table with hundreds of rows skips screen layout while clipped, keeping huge datasets fast; shown again when opened or printed. */
+:where(figure)[data-chart][data-huge]:not([data-table="always"], [data-menu-table]) > :where(table) {
+	display: block;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	content-visibility: auto;
+	contain-intrinsic-size: 1px 1px;
+}
+
 /* `data-chart-summary="always"` and `data-chart-table="always"`: also on screen. */
 :where(figure)[data-chart][data-summary="always"] > :where(.chart-summary) {
 	position: static;
@@ -116,7 +126,7 @@ figure[data-chart][data-fitted] > :not(table, .chart-summary, figcaption) {
 	}
 
 	/* And one line of a legend, where the HTML shows there will be one. */
-	:where(figure)[data-chart]:where(:has(thead tr > :nth-child(3))):where([data-chart-legend]:not([data-chart-legend="false"]), :not([data-chart-legend]):is(:where(figure)[data-chart="column"], :where(figure)[data-chart="bar"], :has(thead [data-axis="right"]))):where(:not(:has(> .tablechart-plot)))::after {
+	:where(figure)[data-chart]:where(:has(> table > thead > tr > :nth-child(3))):where([data-chart-legend]:not([data-chart-legend="false"]), :not([data-chart-legend]):is(:where(figure)[data-chart="column"], :where(figure)[data-chart="bar"], :has(> table > thead > tr > [data-axis="right"]))):where(:not(:has(> .tablechart-plot)))::after {
 		padding-bottom: calc(1.5em + var(--tablechart-legend-gap, 1em) + var(--tablechart-name-size, 0.95em) * var(--tablechart-line-height, 1.25));
 	}
 }
@@ -972,7 +982,7 @@ figure[data-chart] {
 }
 
 /* Chart options menu in the top-right corner of the figure (`data-chart-menu` / `menu`). */
-:where(figure)[data-chart]:has(> .tablechart-menu) > :where(figcaption) {
+:where(figure)[data-chart][data-menu] > :where(figcaption) {
 	padding-inline-end: 2.25em;
 }
 
