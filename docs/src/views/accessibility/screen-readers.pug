@@ -19,7 +19,7 @@ block content
 		p If you turn on this switch, the example shows the table that a screen reader reads out loud:
 
 		+chart(null, '1', { switch: 'Show the table', class: 'show-table' })
-			figure#a11y-table(data-chart="column" data-chart-table="print")
+			figure#a11y-table(data-chart="column", data-chart-table="print")
 				figcaption
 					b Apples picked
 					br
@@ -74,7 +74,7 @@ block content
 		p If you want to show the table under the chart as well, add #[code data-chart-table="always"] to the figure. This chart has three lines close together, so it has to omit values. The table under it has them all.
 
 		+chart(null, '1')
-			figure(data-chart="line" data-chart-table="always")
+			figure(data-chart="line", data-chart-table="always")
 				figcaption: b Apples per tree
 				table
 					thead

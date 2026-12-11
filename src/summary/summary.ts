@@ -6,4 +6,5 @@ import { init } from "./init";
 export type { SummaryConfig, SummaryWords } from "./config";
 export { fill, init, summaryDefaults };
 
-export const Summary = { init, fill, defaults: summaryDefaults };
+export const summary = { init, fill, defaults: summaryDefaults };
+export const Summary = summary;

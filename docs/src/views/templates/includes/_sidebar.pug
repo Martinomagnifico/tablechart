@@ -9,9 +9,9 @@ aside.docs-sidebar
 			+burger(24)
 
 	//- No data-panel-align: the drawer is anchored right and grows LEFTWARDS, so the growing edge is the left one, and that is align "start", the default. Pin the wrapper to the wrong edge and the content is wiped open instead of sliding in.
-	#main-nav(data-panel data-panel-axis="horizontal" data-panel-static="(min-width: 769px)" data-panel-return-focus="true")
+	#main-nav(data-panel, data-panel-axis="horizontal", data-panel-static="(min-width: 769px)", data-panel-return-focus="true")
 		.panel-wrapper
-			nav(data-panel-group data-panel-close-siblings)
+			nav(data-panel-group, data-panel-close-siblings)
 				//- One list, in order: a single page, or a group of pages. A line separates each entry from the one before it.
 				each section, i in navItems
 					if !section.title

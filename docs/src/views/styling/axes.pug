@@ -36,7 +36,7 @@ block content
 		+setting('init({ axis: true, grid: true });', '<figure data-chart-axis data-chart-grid>')
 
 		+chart(null, '1')
-			figure(data-chart="line" data-chart-axis data-chart-grid)
+			figure(data-chart="line", data-chart-axis, data-chart-grid)
 				figcaption: b Rainfall at the orchard
 				table
 					tbody
@@ -54,7 +54,7 @@ block content
 		p If every chart has the axis on the right, #[code data-chart-axis="left"] puts it back on the left for one chart.
 
 		+chart(null, '1')
-			figure(data-chart="line" data-chart-axis="right" data-chart-grid)
+			figure(data-chart="line", data-chart-axis="right", data-chart-grid)
 				figcaption: b Rainfall at the orchard
 				table
 					tbody
@@ -75,7 +75,7 @@ block content
 		p If you give three numbers or more, those are the numbers on the axis.
 
 		+chart(null, '1')
-			figure(data-chart="column" data-chart-axis data-chart-grid data-chart-scale="0 25 50 75 100")
+			figure(data-chart="column", data-chart-axis, data-chart-grid, data-chart-scale="0 25 50 75 100")
 				figcaption: b Apples picked, out of 100
 				table
 					tbody
@@ -128,7 +128,7 @@ block content
 			}
 
 		+chart(null, '1')
-			figure.soft-axes(data-chart="scatter" data-chart-grid)
+			figure.soft-axes(data-chart="scatter", data-chart-grid)
 				+varieties
 
 	+section("Dashed gridlines")
@@ -142,7 +142,7 @@ block content
 			}
 
 		+chart(null, '1')
-			figure.dashed-grid(data-chart="scatter" data-chart-grid)
+			figure.dashed-grid(data-chart="scatter", data-chart-grid)
 				+varieties
 
 	+section("The numbers and titles")
@@ -173,7 +173,7 @@ block content
 			}
 
 		+chart(null, '1')
-			figure.light-axes(data-chart="column" data-chart-axis)
+			figure.light-axes(data-chart="column", data-chart-axis)
 				table
 					tbody
 						each row in [['Spring', '58'], ['Summer', '72'], ['Autumn', '70'], ['Winter', '41']]

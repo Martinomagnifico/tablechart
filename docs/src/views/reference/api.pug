@@ -201,9 +201,11 @@ block content
 		p The summary is a separate import. See #[a(href=url('/features/summary.html')) Summary].
 
 		+codeblock('JS').
-			import { Summary } from "@martinomagnifico/tablechart/summary";
+			import { init, useSummary } from "@martinomagnifico/tablechart";
+			import { summary } from "@martinomagnifico/tablechart/summary";
 
-			Summary.init({ delimiters: ["{", "}"] });
+			useSummary(summary, { delimiters: ["{", "}"] });
+			init();
 
 		table
 			thead
@@ -212,11 +214,14 @@ block content
 					th Does
 			tbody
 				tr
-					td: code Summary.init(options)
-					td Fills the summary of every chart, and again when its table is ready or changes, and when a translation changes a sentence or the language of the page
+					td: code useSummary(summary, options)
+					td Exported from #[code @martinomagnifico/tablechart]. Registers the summary module so #[code init()] starts it with #[code options].
 				tr
-					td: code Summary.fill(figure)
-					td Fills the summary of one chart again, from its table as it is now
+					td: code summary.init(options)
+					td Fills the summary of every chart, and again when its table is ready or changes, and when a translation changes a sentence or the language of the page (also exported as #[code Summary.init])
+				tr
+					td: code summary.fill(figure)
+					td Fills the summary of one chart again, from its table as it is now (also exported as #[code Summary.fill])
 
 		table
 			thead
@@ -254,7 +259,7 @@ block content
 					td: code { up: "up", … }
 					td The words for #[code {trend}], #[code {change}] and #[code {side}]: #[code up], #[code down], #[code flat], #[code unclear], #[code above] and #[code below]
 
-		p With a script tag, #[code tablechart-summary.js] adds #[code Tablechart.Summary].
+		p With a script tag, #[code tablechart-summary.js] registers itself for #[code Tablechart.init()] and adds #[code Tablechart.Summary].
 
 	+section("SVG export")
 

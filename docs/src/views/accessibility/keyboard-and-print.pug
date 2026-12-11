@@ -27,7 +27,7 @@ block content
 		p This chart has a tooltip and a legend with toggles. Tab goes to the chart, and the arrow keys show the tooltip of each year. The next Tab goes to the names in the legend, and Enter or Space turns a series off and on. The last series that is on cannot be turned off, so its name is not in the tab order.
 
 		+chart(null, '1')
-			figure(data-chart="column" data-chart-tooltip="true" data-chart-legend="toggle", data-chart-patterns)
+			figure(data-chart="column", data-chart-tooltip="true", data-chart-legend="toggle", data-chart-patterns)
 				figcaption: b Apples per tree
 				table
 					thead
@@ -99,8 +99,8 @@ block content
 		.card
 			iframe.report-frame(src=url('/accessibility/report.html') title="Orchard report 2025, a sample report")
 			.demo-actions.is-last
-				button.btn.outline(type="button" data-random) Random numbers
-				button.btn.solid(type="button" data-make-pdf) Print / Save as PDF
+				button.btn.outline(type="button", data-random) Random numbers
+				button.btn.solid(type="button", data-make-pdf) Print / Save as PDF
 
 		h3#a-long-table A long table
 

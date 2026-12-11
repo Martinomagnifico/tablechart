@@ -17,7 +17,7 @@ block content
 		p On a line chart with several lines, the names are shown at the end of the lines. If you want them in a legend under the chart instead, add #[code data-chart-legend] to the figure. Each name has a short sample of its line.
 
 		+chart(null, '1')
-			figure(data-chart="line" data-chart-legend)
+			figure(data-chart="line", data-chart-legend)
 				figcaption: b Apples per tree
 				table
 					thead
@@ -53,7 +53,7 @@ block content
 		p With #[code data-chart-legend="toggle"], each name in the legend is a button, underlined as a link is. If you click a name, or press Enter or Space on it, its series is turned off, and the name gets a line through it. If you click it again, the series is turned on again. The last series that is on cannot be turned off, so its name then has no underline, and Tab skips it.
 
 		+chart(null, '1')
-			figure(data-chart="column" data-chart-legend="toggle")
+			figure(data-chart="column", data-chart-legend="toggle")
 				figcaption
 					b Apples sold
 					br
@@ -95,7 +95,7 @@ block content
 		p In this example, rainfall and irrigation use the axis on the left, and temperature the axis on the right. If you turn off Temperature, the chart has one axis, on the left. If you turn off Rainfall and Irrigation, the temperature line keeps its axis on the right.
 
 		+chart(null, '1,5')
-			figure(data-chart="column" data-chart-grid data-chart-legend="toggle")
+			figure(data-chart="column", data-chart-grid, data-chart-legend="toggle")
 				figcaption
 					b Water at the orchard
 					br
@@ -106,7 +106,7 @@ block content
 							th Month
 							th Rainfall (mm)
 							th Irrigation (mm)
-							th(data-chart="line" data-axis="right") Temperature (°C)
+							th(data-chart="line", data-axis="right") Temperature (°C)
 					tbody
 						each row in [['Apr', '41', '12', '9.9'], ['May', '58', '18', '13.4'], ['Jun', '65', '30', '16.1'], ['Jul', '74', '42', '18.3'], ['Aug', '80', '35', '18.0'], ['Sep', '76', '15', '15.0']]
 							tr
@@ -126,7 +126,7 @@ block content
 		+setting('init({ legendPlace: "top" });', '<figure data-chart-legend-place="top">')
 
 		+chart(null, '1')
-			figure(data-chart="line" data-chart-legend data-chart-legend-place="top")
+			figure(data-chart="line", data-chart-legend, data-chart-legend-place="top")
 				figcaption: b Apples per tree
 				table
 					thead
@@ -156,7 +156,7 @@ block content
 
 
 		+chart(null, '1')
-			figure(data-chart="line" data-chart-legend="toggle" data-chart-legend-place="inside" data-chart-grid data-chart-values="last" data-chart-shape="smooth")
+			figure(data-chart="line", data-chart-legend="toggle", data-chart-legend-place="inside", data-chart-grid, data-chart-values="last", data-chart-shape="smooth")
 				figcaption: b Apples per tree
 				table
 					thead

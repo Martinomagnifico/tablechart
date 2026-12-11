@@ -5,7 +5,7 @@ mixin apiEvent(name)
 		button.card-trigger(aria-controls=id aria-expanded="false")
 			h4.code= name
 			+chevron()
-		div(id=id data-panel)
+		div(id=id, data-panel)
 			.panel-wrapper
 				.card-content
 					block
@@ -18,7 +18,7 @@ mixin apiOption(name)
 		button.card-trigger(aria-controls=id aria-expanded="false")
 			h3.code= name
 			+chevron()
-		div(id=id data-panel)
+		div(id=id, data-panel)
 			.panel-wrapper
 				.card-content
 					block
@@ -40,7 +40,7 @@ mixin collapse(headinglevel, title)
 		button.card-trigger(data-panel-trigger)
 			#{headinglevel}!= title
 			+chevron()
-		div(data-panel data-panel-persist)
+		div(data-panel, data-panel-persist)
 			.panel-wrapper
 				.card-content
 					block
@@ -58,7 +58,7 @@ mixin anchor(tag, id)
 	- if (!id) { id = title.replace(/<[^>]*>/g, '').trim().toLowerCase().replace(/[^a-z0-9\s]/g, '').trim().replace(/\s+/g, '-'); }
 	#{tag}.heading-anchor(id=id)&attributes(attrs)
 		!= title
-		a(href=`#${id}` aria-label="Copy link to section" data-tooltip="Copy link")
+		a(href=`#${id}`, aria-label="Copy link to section", data-tooltip="Copy link")
 			svg(xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round")
 				path(d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71")
 				path(d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71")
@@ -90,7 +90,7 @@ mixin section(title, shorttitle)
 		.container
 			if title
 				h2.heading-anchor!= title
-					a(href=`#${id}` aria-label="Copy link to section" data-tooltip="Copy link")
+					a(href=`#${id}`, aria-label="Copy link to section", data-tooltip="Copy link")
 						svg(xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round")
 							path(d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71")
 							path(d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71")
@@ -167,7 +167,7 @@ mixin reindent_block_html()
 
 mixin close(label)
 	- label = label || 'Close'
-	button.close(data-panel-close aria-label=label)
+	button.close(data-panel-close, aria-label=label)
 		svg.offset(viewport="0 0 24 24", version="1.1", xmlns="http://www.w3.org/2000/svg")
 			g(transform="rotate(45 12 12)")
 				line(x1="0", y1="12", x2="24", y2="12")
@@ -299,7 +299,7 @@ mixin installWizard(name, imports)
 	- const cdn = 'https://cdn.jsdelivr.net/npm/@martinomagnifico/tablechart@latest/dist'
 	- const dl = 'https://github.com/martinomagnifico/tablechart/releases/latest/download/tablechart.zip'
 
-	.card.no-padding.install-wizard(data-iw-imports=imports data-iw-cdn=cdn)
+	.card.no-padding.install-wizard(data-iw-imports=imports, data-iw-cdn=cdn)
 		div(role="tablist").tabs
 			button(role="tab" aria-controls="iw-npm") npm
 			button(role="tab" aria-controls="iw-download") Download
@@ -308,7 +308,7 @@ mixin installWizard(name, imports)
 		.card-content(data-panelset)
 			.panel-wrapper
 
-				div(role="tabpanel" id="iw-npm" class="active" data-iw-source="npm")
+				div(role="tabpanel", id="iw-npm", class="active", data-iw-source="npm")
 					.column.gap-2
 						div.column.gap-1
 							h3 Installing #{name}
@@ -335,7 +335,7 @@ mixin installWizard(name, imports)
 									button.copy Copy
 								pre: code.iw-code
 
-				div(role="tabpanel" id="iw-download" hidden data-iw-source="download")
+				div(role="tabpanel", id="iw-download", hidden, data-iw-source="download")
 					.column.gap-2
 						.column.gap-1
 							h3 Installing #{name}
@@ -360,7 +360,7 @@ mixin installWizard(name, imports)
 									button.copy Copy
 								pre: code.iw-code
 
-				div(role="tabpanel" id="iw-cdn" hidden data-iw-source="cdn")
+				div(role="tabpanel", id="iw-cdn", hidden, data-iw-source="cdn")
 					.column.gap-2
 						.column.gap-1
 							h3 Installing #{name}
@@ -453,7 +453,7 @@ mixin wcagDemo(id)
 				option.choice(value="2") WCAG 2 (default)
 				option.choice(value="3") APCA
 		.demo
-			figure.inside-choice(data-chart="bar" data-chart-stack)
+			figure.inside-choice(data-chart="bar", data-chart-stack)
 				figcaption
 					b How do visitors rate each apple?
 					br
@@ -474,10 +474,10 @@ mixin wcagDemo(id)
 								each value in row.slice(1)
 									td= value
 
-		p.wcag-note(data-method="2" data-mode="light") The text colour of this chart is changed to deep blue, so it is easy to tell apart from black. That is only for this demo. The numbers have no colour set. Each number gets the pink of the card or the deep blue text colour, whichever has 5:1. On the red parts, that is the pink. On the blue parts, it is the deep blue. On the green and purple parts, neither has 5:1, so the numbers get to be white. On the amber parts, they get to be black.
+		p.wcag-note(data-method="2", data-mode="light") The text colour of this chart is changed to deep blue, so it is easy to tell apart from black. That is only for this demo. The numbers have no colour set. Each number gets the pink of the card or the deep blue text colour, whichever has 5:1. On the red parts, that is the pink. On the blue parts, it is the deep blue. On the green and purple parts, neither has 5:1, so the numbers get to be white. On the amber parts, they get to be black.
 
-		p.wcag-note(data-method="2" data-mode="dark") The text colour of this chart is changed to yellow, so it is easy to tell apart from white. That is only for this demo. The numbers have no colour set. Each number gets the dark pink of the card or the yellow text colour, whichever has 5:1. On the red parts, that is the yellow. On the blue parts, it is the dark pink. On the green and purple parts, neither has 5:1, so the numbers get to be white. On the amber parts, they get to be black.
+		p.wcag-note(data-method="2", data-mode="dark") The text colour of this chart is changed to yellow, so it is easy to tell apart from white. That is only for this demo. The numbers have no colour set. Each number gets the dark pink of the card or the yellow text colour, whichever has 5:1. On the red parts, that is the yellow. On the blue parts, it is the dark pink. On the green and purple parts, neither has 5:1, so the numbers get to be white. On the amber parts, they get to be black.
 
-		p.wcag-note(data-method="3" data-mode="light") The text colour of this chart is changed to deep blue, so it is easy to tell apart from black. That is only for this demo. The numbers have no colour set. With #[code --tablechart-contrast-wcag: 3], each number gets the pink of the card or the deep blue text colour, whichever has Lc 60. On the red, green, amber and purple parts, that is the pink. On the blue parts, neither has Lc 60, so the numbers get to be white.
+		p.wcag-note(data-method="3", data-mode="light") The text colour of this chart is changed to deep blue, so it is easy to tell apart from black. That is only for this demo. The numbers have no colour set. With #[code --tablechart-contrast-wcag: 3], each number gets the pink of the card or the deep blue text colour, whichever has Lc 60. On the red, green, amber and purple parts, that is the pink. On the blue parts, neither has Lc 60, so the numbers get to be white.
 
-		p.wcag-note(data-method="3" data-mode="dark") The text colour of this chart is changed to yellow, so it is easy to tell apart from white. That is only for this demo. The numbers have no colour set. With #[code --tablechart-contrast-wcag: 3], each number gets the dark pink of the card or the yellow text colour, whichever has Lc 60. On the red, green, amber and purple parts, that is the yellow. On the blue parts, neither has Lc 60, so the numbers get to be white.
+		p.wcag-note(data-method="3", data-mode="dark") The text colour of this chart is changed to yellow, so it is easy to tell apart from white. That is only for this demo. The numbers have no colour set. With #[code --tablechart-contrast-wcag: 3], each number gets the dark pink of the card or the yellow text colour, whichever has Lc 60. On the red, green, amber and purple parts, that is the yellow. On the blue parts, neither has Lc 60, so the numbers get to be white.

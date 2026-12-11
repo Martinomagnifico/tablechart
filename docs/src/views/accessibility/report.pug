@@ -25,7 +25,7 @@ block content
 		p Each kind is picked twice. The patterns tell the two pickings apart, also on paper without colour.
 
 		.report-pair
-			figure#report-harvest(data-chart="column" data-chart-stack data-chart-values="total" data-chart-patterns data-chart-legend="toggle" data-chart-table="auto" data-chart-animate="changes")
+			figure#report-harvest(data-chart="column", data-chart-stack, data-chart-values="total", data-chart-patterns, data-chart-legend="toggle", data-chart-table="auto", data-chart-animate="changes")
 				figcaption
 					b Harvest per kind
 					br
@@ -43,7 +43,7 @@ block content
 								td= kind[1]
 								td= kind[2]
 
-			figure#report-share(data-chart="donut" data-chart-patterns data-chart-legend data-chart-table="auto" data-chart-animate="changes")
+			figure#report-share(data-chart="donut", data-chart-patterns, data-chart-legend, data-chart-table="auto", data-chart-animate="changes")
 				figcaption
 					b Share of the harvest
 					br
@@ -63,7 +63,7 @@ block content
 
 		p The line chart shows no numbers. On paper, its table has too many values to read, so the summary is printed instead.
 
-		figure#report-sales.report-wide(data-chart="line" data-chart-values="none" data-chart-legend data-chart-table="auto" data-chart-animate="changes")
+		figure#report-sales.report-wide(data-chart="line", data-chart-values="none", data-chart-legend, data-chart-table="auto", data-chart-animate="changes")
 			figcaption
 				b Apples sold per month
 				br
@@ -72,7 +72,7 @@ block content
 				thead
 					tr
 						th Month
-						th(data-line="dashed" data-marker="square") 2024
+						th(data-line="dashed", data-marker="square") 2024
 						th 2025
 				tbody
 					each month in months

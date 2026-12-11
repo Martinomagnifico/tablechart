@@ -7,6 +7,7 @@ import { debug } from "./shared/debug";
 import type { TablechartChart, TablechartInstance } from "./chart-api";
 import { makeChart } from "./chart";
 import { followScheme } from "./colours";
+import { startSummary } from "./summary-hook";
 
 // A chart is an element with `data-chart` other than the header of a series, or what the `selector` option finds.
 const SELECTOR = "[data-chart]:not(th)";
@@ -16,6 +17,7 @@ const configOf = (options: Partial<Config>): Config => {
 	const config: Config = { ...defaultConfig, ...options };
 	if (config.debug) debug.enabled = true;
 	followScheme();
+	startSummary();
 	return config;
 };
 

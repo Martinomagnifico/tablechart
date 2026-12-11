@@ -102,7 +102,7 @@ block content
 		p The scale stays the same, so the points that are left keep their place. Their names get more room, so a name that was omitted may now be shown. The entry for the size of a bubble is not a button. The table, and so a screen reader, still has all rows.
 
 		+chart(null, '1')
-			figure.scatter-colours(data-chart="scatter" data-chart-legend="toggle")
+			figure.scatter-colours(data-chart="scatter", data-chart-legend="toggle")
 				figcaption: b Eating and cooking apples
 				table
 					thead
@@ -144,7 +144,7 @@ block content
 		p If you want to set the axis up yourself, add #[code data-chart-scale]. If you give two numbers, they are where the axis starts and ends. If you give three or more, they are the numbers along the axis. #[code data-chart-scale-x] does the same for the axis across. #[code data-chart-scale-y] is another name for #[code data-chart-scale].
 
 		+chart(null, '1')
-			figure(data-chart="scatter" data-chart-scale-x="0 100" data-chart-scale="0 0.5 1 1.5 2")
+			figure(data-chart="scatter", data-chart-scale-x="0 100", data-chart-scale="0 0.5 1 1.5 2")
 				figcaption: b From zero
 				table
 					thead
@@ -168,7 +168,7 @@ block content
 		+setting('init({ grid: true });', '<figure data-chart="scatter" data-chart-grid>')
 
 		+chart(null, '1')
-			figure(data-chart="scatter" data-chart-grid)
+			figure(data-chart="scatter", data-chart-grid)
 				figcaption: b With gridlines
 				table
 					thead
@@ -196,7 +196,7 @@ block content
 			}
 
 		+chart(null, '1')
-			figure.elastic(data-chart="scatter" data-chart-grid)
+			figure.elastic(data-chart="scatter", data-chart-grid)
 				figcaption: b Elastic markers
 				table
 					thead

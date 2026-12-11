@@ -54,7 +54,7 @@ block content
 								th= row[0]
 								td= row[1]
 				.chart-annotations
-					span(data-annotation="bracket" data-from="2" data-to="5") +45%
+					span(data-annotation="bracket", data-from="2", data-to="5") +45%
 
 	+section("Trend")
 
@@ -77,7 +77,7 @@ block content
 								th= row[0]
 								td= row[1]
 				.chart-annotations
-					span(data-annotation="trend" data-years="4" data-at="0.46")
+					span(data-annotation="trend", data-years="4", data-at="0.46")
 						span.tablechart-caption A year
 						span +12%
 
@@ -95,7 +95,7 @@ block content
 								th= row[0]
 								td= row[1]
 				.chart-annotations
-					span(data-annotation="reference" data-value="60") Target
+					span(data-annotation="reference", data-value="60") Target
 
 		h3#categories-that-are-numbers Categories that are numbers
 
@@ -111,8 +111,8 @@ block content
 								th= row[0]
 								td= row[1]
 				.chart-annotations
-					span(data-annotation="reference" data-name="mean") Mean 4.3
-					span(data-annotation="reference" data-name="median" data-line="dotted") Median 4
+					span(data-annotation="reference", data-name="mean") Mean 4.3
+					span(data-annotation="reference", data-name="median", data-line="dotted") Median 4
 
 		h3#reference-line-on-a-scatter-chart On a scatter chart
 
@@ -134,7 +134,7 @@ block content
 								td= row[1]
 								td= row[2]
 				.chart-annotations
-					span(data-annotation="reference" data-value="1.5" data-axis="y") €1.50
+					span(data-annotation="reference", data-value="1.5", data-axis="y") €1.50
 
 		p Reference lines are dashed. If you add #[code data-line="dotted"], that reference line is dotted. Where the line crosses a value or a name on the chart, it stops a little before it and goes on after it.
 
@@ -163,7 +163,7 @@ block content
 			}
 
 		+chart(null, '1,15-17')
-			figure.group-colours(data-chart="bar" data-chart-legend="toggle")
+			figure.group-colours(data-chart="bar", data-chart-legend="toggle")
 				figcaption
 					b Apples picked per tree
 					br
@@ -181,15 +181,15 @@ block content
 								td= row[1]
 								td= row[2]
 				.chart-annotations
-					span(data-annotation="reference" data-value="54" data-line="dotted") Mean[ of all]: 54
-					span(data-annotation="reference" data-value="mean") Mean[ of current]: {value}
+					span(data-annotation="reference", data-value="54", data-line="dotted") Mean[ of all]: 54
+					span(data-annotation="reference", data-value="mean") Mean[ of current]: {value}
 
 	+section("Quadrant")
 
 		p A quadrant divides a scatter chart in four, with a vertical and a horizontal line, and names each part in its outer corner. #[code data-x] and #[code data-y] set where the lines are, as a number, #[code mean] or #[code median]. Each name has #[code data-corner]: #[code top left], #[code top right], #[code bottom left] or #[code bottom right]. The quadrant is part of the scatter chart type, so it works once you add #[code scatter].
 
 		+chart(null, '20')
-			figure(data-chart="scatter" data-chart-grid)
+			figure(data-chart="scatter", data-chart-grid)
 				figcaption: b Varieties at the market
 				table
 					thead
@@ -204,7 +204,7 @@ block content
 								td= row[1]
 								td= row[2]
 				.chart-annotations
-					span(data-annotation="quadrant" data-x="10" data-y="1")
+					span(data-annotation="quadrant", data-x="10", data-y="1")
 						span(data-corner="top left") Rising
 						span(data-corner="top right") Stars
 						span(data-corner="bottom left") Fading
@@ -252,4 +252,4 @@ block content
 		p On a chart with several lines, #[code data-series] sets which line an annotation uses. The first line is #[code 1], and is used if #[code data-series] is not set.
 
 		+codeblock('HTML')
-			span(data-annotation="trend" data-series="2" data-years="9") +8%
+			span(data-annotation="trend", data-series="2", data-years="9") +8%

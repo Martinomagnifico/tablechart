@@ -150,7 +150,7 @@ block content
 		p If we do not add the weightvalue as a number inside the plot as well, it is hard to see the exact value from the size of the candy alone. Luckily, the tooltip shows those additional values too. A tooltip appears automatically if #[code data-chart-tooltip="true"] is set on the figure.
 
 		+chart(null)
-			figure(data-chart="lollipop-sized" data-chart-tooltip="true")
+			figure(data-chart="lollipop-sized", data-chart-tooltip="true")
 				figcaption
 					b Trees in the orchard, and the fruit picked
 				+orchardTable(true)
@@ -199,7 +199,7 @@ block content
 		p The shapes are always upright. With #[code across: true], Tablechart turns them on their side: the values go to the right, and the names are before the rows, as on a bar chart.
 
 		+chart(null)
-			figure(data-chart="lollipop-across" data-chart-tooltip="true")
+			figure(data-chart="lollipop-across", data-chart-tooltip="true")
 				figcaption Trees in the orchard
 				+orchardTable(false)
 
@@ -298,7 +298,7 @@ block content
 		p If the tooltip of a row needs another place, #[code pointing.areas] gives the box of each row, in pixels of the plot. The tooltip goes above that box. The box also counts for which row is nearest to the pointer, and for the keyboard. In this example, the box of each row is a point at the top of the plot, above its candy, so the tooltip never covers a stick.
 
 		+chart(null)
-			figure(data-chart="lollipop-top" data-chart-tooltip="true")
+			figure(data-chart="lollipop-top", data-chart-tooltip="true")
 				figcaption Trees in the orchard
 				+orchardTable(false)
 
@@ -322,7 +322,7 @@ block content
 		p With #[code data-chart-tooltip="crosshair"], a type gets the crosshair of the line chart. It goes through the first circle of each row: a line down through the row, a line across through the circle nearest to the pointer, the values at the side and the name of the row at the foot. A type on its side has no crosshair. If an upright type needs none either, it has #[code crosshair: false].
 
 		+chart(null)
-			figure(data-chart="lollipop" data-chart-tooltip="crosshair")
+			figure(data-chart="lollipop", data-chart-tooltip="crosshair")
 				figcaption Trees in the orchard
 				+orchardTable(false)
 

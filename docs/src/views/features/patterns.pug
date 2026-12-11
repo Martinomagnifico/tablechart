@@ -5,7 +5,7 @@ append variables
 	- pagedescription = "Patterns in Tablechart: stripes, dots and other patterns on columns, bars and slices, to tell series apart without colour."
 
 mixin fruitStack(patterns, style)
-	figure.fruit-range(data-chart="column" data-chart-stack data-chart-legend="toggle" data-chart-patterns=patterns style=style)
+	figure.fruit-range(data-chart="column", data-chart-stack, data-chart-legend="toggle", data-chart-patterns=patterns, style=style)
 		figcaption
 			b Apples sold
 			br
@@ -147,7 +147,7 @@ block content
 
 		.card
 			.demo
-				figure(data-chart="waterfall" data-chart-patterns='["stripes", "backstripes", "dots"]')
+				figure(data-chart="waterfall", data-chart-patterns='["stripes", "backstripes", "dots"]')
 					table
 						tbody
 							each row in [['Picked', '74.5', 'total'], ['Windfalls', '28.2'], ['Bruised', '-16.1'], ['Peelings', '-13.3'], ['Pressed', '73.3', 'total']]

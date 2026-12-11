@@ -64,6 +64,60 @@ block content
 
 		p See #[a(href=url('/types/additional-types.html')) Additional types].
 
+	+section("Additional functionality")
+
+		p Patterns, summaries and SVG export are separate imports, so a page only loads what it uses.
+
+		table
+			thead
+				tr
+					th Feature
+					th Package import
+					th Script tag
+					th Adds
+			tbody
+				tr
+					td: a(href=url('/features/patterns.html')) Patterns
+					td: code @martinomagnifico/tablechart/patterns
+					td: code tablechart-patterns.js
+					td Stripes, dots and other patterns on bars, columns and slices, with #[code usePatterns()]
+				tr
+					td: a(href=url('/features/summary.html')) Summary
+					td: code @martinomagnifico/tablechart/summary
+					td: code tablechart-summary.js
+					td Plain-text summaries for screen readers and print, with #[code useSummary()]
+				tr
+					td: a(href=url('/features/export.html')) SVG export
+					td: code @martinomagnifico/tablechart/svg
+					td: code tablechart-svg.js
+					td Standalone vector SVG export (#[code toSvg()], #[code downloadSvg()]) and SVG items in the chart menu with #[code useSvg()]
+
+		p If you use a build tool, import only what your page needs and register it before #[code init()]:
+
+		+codeblock('JS').
+			import { init, usePatterns, useSummary, useSvg } from '@martinomagnifico/tablechart';
+			import { patterns } from '@martinomagnifico/tablechart/patterns';
+			import { summary } from '@martinomagnifico/tablechart/summary';
+			import { svg } from '@martinomagnifico/tablechart/svg';
+			import '@martinomagnifico/tablechart/style.css';
+
+			usePatterns(patterns);
+			useSummary(summary);
+			useSvg(svg);
+			init();
+
+		p If you use script tags, load the extra scripts after #[code tablechart.js]. They register themselves for #[code Tablechart.init()]:
+
+		+codeblock('HTML').
+			<link rel="stylesheet" href="tablechart.css">
+			<script src="tablechart.js"></script>
+			<script src="tablechart-patterns.js"></script>
+			<script src="tablechart-summary.js"></script>
+			<script src="tablechart-svg.js"></script>
+			<script>
+				Tablechart.init();
+			</script>
+
 	+section("Markup")
 
 		p A chart is a #[code figure] with #[code data-chart] and a table in it. Its #[code figcaption] is the title. The first cell of a row is the label, the second the value.

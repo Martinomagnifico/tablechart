@@ -3,7 +3,7 @@ extends /views/templates/layouts/_base
 //- A button that builds the charts of the example right after it again.
 mixin buildAgain()
 	.demo-actions
-		button.btn.solid(type="button" data-build-again) Build again
+		button.btn.solid(type="button", data-build-again) Build again
 
 //- Two ways to build, side by side in one card, with a button that builds both again.
 mixin compare()
@@ -11,7 +11,7 @@ mixin compare()
 		.grid-2
 			block
 		.demo-actions.is-last
-			button.btn.solid(type="button" data-build-again) Build again
+			button.btn.solid(type="button", data-build-again) Build again
 
 append variables
 	- pagetitle = "Styling | Animation"
@@ -221,7 +221,7 @@ block content
 					</figure>
 			div
 				.demo
-					figure(data-chart="column" data-chart-animate="sweep")
+					figure(data-chart="column", data-chart-animate="sweep")
 						figcaption: b Sweep
 						table
 							tbody
@@ -242,7 +242,7 @@ block content
 		+compare
 			div
 				.demo
-					figure(data-chart="line" data-chart-shape="smooth")
+					figure(data-chart="line", data-chart-shape="smooth")
 						figcaption: b Sweep
 						table
 							tbody
@@ -257,7 +257,7 @@ block content
 					</figure>
 			div
 				.demo
-					figure(data-chart="line" data-chart-shape="smooth" data-chart-animate="grow")
+					figure(data-chart="line", data-chart-shape="smooth", data-chart-animate="grow")
 						figcaption: b Grow
 						table
 							tbody
@@ -278,7 +278,7 @@ block content
 		+compare
 			div
 				.demo
-					figure(data-chart="area" data-chart-stack data-chart-shape="smooth" data-chart-legend)
+					figure(data-chart="area", data-chart-stack, data-chart-shape="smooth", data-chart-legend)
 						figcaption: b Sweep
 						table
 							thead
@@ -299,7 +299,7 @@ block content
 					</figure>
 			div
 				.demo
-					figure(data-chart="area" data-chart-stack data-chart-shape="smooth" data-chart-animate="grow" data-chart-legend)
+					figure(data-chart="area", data-chart-stack, data-chart-shape="smooth", data-chart-animate="grow", data-chart-legend)
 						figcaption: b Grow
 						table
 							thead
@@ -341,7 +341,7 @@ block content
 					</figure>
 			div
 				.demo
-					figure(data-chart="donut" data-chart-animate="sweep")
+					figure(data-chart="donut", data-chart-animate="sweep")
 						figcaption: b Sweep
 						table
 							tbody
@@ -382,7 +382,7 @@ block content
 					</figure>
 			div
 				.demo
-					figure.slow-waterfall(data-chart="waterfall" data-chart-animate="sweep")
+					figure.slow-waterfall(data-chart="waterfall", data-chart-animate="sweep")
 						figcaption: b Sweep
 						table
 							tbody
@@ -461,7 +461,7 @@ block content
 		+buildAgain
 		.card
 			.demo
-				figure(data-chart="column" data-chart-names-entrance="in-sequence")
+				figure(data-chart="column", data-chart-names-entrance="in-sequence")
 					figcaption: b Apples
 					table
 						tbody

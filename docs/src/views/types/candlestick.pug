@@ -90,7 +90,7 @@ block content
 
 		p On a phone, the following candlestick chart shows the last part of the half year. On a wide screen, it shows all of it.
 		+chart(null, '1')
-			figure(data-chart="candlestick" data-chart-axis="right" data-chart-grid)
+			figure(data-chart="candlestick", data-chart-axis="right", data-chart-grid)
 				figcaption
 					b Half a year of an orchard share
 					br
@@ -140,7 +140,7 @@ block content
 		p With #[code data-chart-tooltip="crosshair"], a line goes down through the candle, and a line across follows the pointer. Its label on the axis shows the value of the scale at that height. If the pointer is within 8 pixels of the open, high, low or close, the line goes to that value, with a dot on the candle, and the label shows the exact value from the table, in the colour of the candle. The label under the chart shows the name of the row. See #[a(href=url('/features/tooltips.html#crosshair')) Crosshair].
 
 		+chart(null, '1')
-			figure(data-chart="candlestick" data-chart-axis="right" data-chart-grid data-chart-tooltip="crosshair")
+			figure(data-chart="candlestick", data-chart-axis="right", data-chart-grid, data-chart-tooltip="crosshair")
 				figcaption
 					b The price of an orchard share
 					br
@@ -152,7 +152,7 @@ block content
 		p A #[a(href=url('/features/summary.html')) summary] of a candlestick chart is about the close: the fourth series. Its categories are in order, so the summary has the change and the trend from the first close to the last. If you want a sentence about the high or the low, add #[code data-series="2"] or #[code data-series="3"].
 
 		+chart(null, '1,18-23')
-			figure(data-chart="candlestick" data-chart-summary="always")
+			figure(data-chart="candlestick", data-chart-summary="always")
 				figcaption
 					b The price of an orchard share
 					br
@@ -160,9 +160,9 @@ block content
 				+prices(days)
 				.chart-summary
 
-					p(data-summary="change" data-when="up") From {first.name} to {last.name}, the price went up by {change.percent}, from {first.value} to {last.value}.
+					p(data-summary="change", data-when="up") From {first.name} to {last.name}, the price went up by {change.percent}, from {first.value} to {last.value}.
 
-					p(data-summary="change" data-when="down") From {first.name} to {last.name}, the price went down by {change.percent}, from {first.value} to {last.value}.
+					p(data-summary="change", data-when="down") From {first.name} to {last.name}, the price went down by {change.percent}, from {first.value} to {last.value}.
 
 					p(data-series="2") The highest price was {highest.value}, on {highest.name}.
 

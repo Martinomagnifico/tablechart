@@ -88,7 +88,7 @@ block content
 		.card
 			.demo.chart-pair
 				each off in [false, true]
-					figure.pastel(data-chart="column" data-chart-stack data-chart-autocontrast=off ? "false" : false)
+					figure.pastel(data-chart="column", data-chart-stack, data-chart-autocontrast=off ? "false" : false)
 						figcaption: b= off ? "Autocontrast off" : "Autocontrast on"
 						table
 							thead
@@ -157,7 +157,7 @@ block content
 			}
 
 		+chart(null, '1')
-			figure.pastel(data-chart="column" data-chart-stack)
+			figure.pastel(data-chart="column", data-chart-stack)
 				table
 					thead
 						tr
@@ -363,7 +363,7 @@ block content
 			}
 
 		+chart(null, '1')
-			figure.dark-range(data-chart="column" data-chart-stack)
+			figure.dark-range(data-chart="column", data-chart-stack)
 				figcaption
 					b Apples sold
 					br

@@ -23,7 +23,7 @@ block content
 		p This chart has three lines close together, so it has to omit values. If you hover over it (or tap it on a touch device), the tooltip shows.
 
 		+chart(null, '1')
-			figure(data-chart="line" data-chart-legend)
+			figure(data-chart="line", data-chart-legend)
 				figcaption: b Apples per tree
 				table
 					thead
@@ -56,7 +56,7 @@ block content
 		p If you want a tooltip all the time (also when a chart shows all its values), add #[code data-chart-tooltip="true"] to the figure. This chart shows all its values, and has a tooltip anyway.
 
 		+chart(null, '1')
-			figure(data-chart="column" data-chart-tooltip="true")
+			figure(data-chart="column", data-chart-tooltip="true")
 				figcaption: b Apples picked
 				table
 					tbody
@@ -85,7 +85,7 @@ block content
 		p Together with #[code data-chart-values="none"] and #[code data-chart-axis], the chart shows clean lines, and exact values only where you hover or tap. This chart has #[code data-chart-axis="right"], so the values go over the numbers on the right. See #[a(href=url('/styling/axes.html')) Axes and gridlines].
 
 		+chart(null, '1')
-			figure(data-chart="line" data-chart-tooltip="crosshair" data-chart-values="none" data-chart-axis="right" data-chart-grid data-chart-legend data-chart-scale="1.2 2.2" data-chart-shape="smooth")
+			figure(data-chart="line", data-chart-tooltip="crosshair", data-chart-values="none", data-chart-axis="right", data-chart-grid, data-chart-legend, data-chart-scale="1.2 2.2", data-chart-shape="smooth")
 				figcaption
 					b The price of apples
 					br

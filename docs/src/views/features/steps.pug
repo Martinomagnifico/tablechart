@@ -39,7 +39,7 @@ block content
 				table
 					tbody
 						each row in [['Picked', '74.5', 'total', false], ['Windfalls', '28.2', null, true], ['Bruised', '-16.1', null, true], ['Peelings', '-13.3', null, true], ['Pressed', '73.3', 'total', false]]
-							tr(data-kind=row[2] data-fragment=row[3] ? '' : false)
+							tr(data-kind=row[2], data-fragment=row[3] ? '' : false)
 								th= row[0]
 								td= row[1]
 
@@ -52,7 +52,7 @@ block content
 				table
 					tbody
 						each row in [['North', '58', '1'], ['South', '72', '1'], ['East', '70', '2'], ['West', '41', '2']]
-							tr(data-fragment data-fragment-index=row[2])
+							tr(data-fragment, data-fragment-index=row[2])
 								th= row[0]
 								td= row[1]
 
@@ -99,7 +99,7 @@ block content
 		p This works on any chart with several series. Grouped columns and bars arrive one at a time, and a stack is built piece by piece: first the bottom layer, then the next layer on top. The total above a stack arrives with its last piece. If you want another order, set #[code data-fragment-index] on the cells.
 
 		+chart(null, '7-9')
-			figure(data-chart="column" data-chart-stack)
+			figure(data-chart="column", data-chart-stack)
 				table
 					thead
 						tr

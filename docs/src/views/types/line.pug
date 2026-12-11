@@ -34,7 +34,7 @@ block content
 		p If the figure has #[code data-chart-shape="smooth"], the line is a curve through every point. It never goes higher or lower than the points on either side of it, so the curve shows no peak or dip that is not in the data, and a flat stretch is flat in the curve too.
 
 		+chart(null, '1')
-			figure(data-chart="line" data-chart-shape="smooth")
+			figure(data-chart="line", data-chart-shape="smooth")
 				figcaption
 					b Rainfall at the orchard
 					br
@@ -55,7 +55,7 @@ block content
 		p If the figure has #[code data-chart-animate="grow"], the line grows from zero instead of from left to right. The markers move with it, and the values appear when it is done.
 
 		+chart(null, '1')
-			figure(data-chart="line" data-chart-shape="smooth" data-chart-animate="grow")
+			figure(data-chart="line", data-chart-shape="smooth", data-chart-animate="grow")
 				figcaption
 					b Rainfall at the orchard
 					br
@@ -76,7 +76,7 @@ block content
 		p A line can cross zero. A value below zero is shown under its marker, and a grey line marks zero.
 
 		+chart(null, '7-8,10')
-			figure(data-chart="line" data-chart-shape="smooth" data-chart-animate="grow")
+			figure(data-chart="line", data-chart-shape="smooth", data-chart-animate="grow")
 				figcaption
 					b Monthly result
 					br
@@ -133,11 +133,11 @@ block content
 							th= round[1]
 							each look, k in looks
 								td
-									span.tablechart-name(data-place="legend" data-marker=look[0].split(' ')[0] data-open=look[0].includes('open') ? '' : false data-line=round[0] || false)
+									span.tablechart-name(data-place="legend", data-marker=look[0].split(' ')[0], data-open=look[0].includes('open') ? '' : false, data-line=round[0] || false)
 									| #{r * 6 + k + 1}
 
 		+chart
-			figure(data-chart="line" data-chart-legend)
+			figure(data-chart="line", data-chart-legend)
 				figcaption: b Apples per tree
 				table
 					thead
@@ -161,7 +161,7 @@ block content
 		p If you want another marker on a line, add #[code data-marker] to its column header: #[code circle], #[code square] or #[code diamond]. If you want an open marker, add #[code open], such as #[code data-marker="diamond open"].
 
 		+chart(null, '4')
-			figure(data-chart="line" data-chart-legend)
+			figure(data-chart="line", data-chart-legend)
 				table
 					thead
 						tr
@@ -182,7 +182,7 @@ block content
 		p If the column header of a line has #[code data-line="dashed"], #[code data-line="dotted"] or #[code data-line="dash-dot"], the line is dashed, dotted or has dashes and dots. The legend shows the same line.
 
 		+chart(null, '5')
-			figure(data-chart="line" data-chart-legend)
+			figure(data-chart="line", data-chart-legend)
 				figcaption: b Apples per tree
 				table
 					thead
@@ -219,7 +219,7 @@ block content
 
 		.card
 			.demo
-				figure(data-chart="line" data-chart-lines='[{"marker":"none"}]' data-chart-values="last")
+				figure(data-chart="line", data-chart-lines='[{"marker":"none"}]', data-chart-values="last")
 					figcaption: b Possible harvests per tree
 					table
 						thead
@@ -258,7 +258,7 @@ block content
 		p If the figure has #[code data-chart-highlight] with the name of a line, that line keeps its colour and shows its values. The other lines are shown fainter.
 
 		+chart(null, '4')
-			figure(data-chart="line" data-chart-highlight="North")
+			figure(data-chart="line", data-chart-highlight="North")
 				table
 					thead
 						tr
@@ -285,7 +285,7 @@ block content
 		p If the figure has #[code data-chart-shape="step"], each value is a flat line across the width of its category, and the line goes straight up or down to the next category. A step line has no markers. A value is shown only where it changes, in the middle of the categories that have that value.
 
 		+chart(null, '1')
-			figure(data-chart="line" data-chart-shape="step")
+			figure(data-chart="line", data-chart-shape="step")
 				figcaption
 					b Price of a bag of apples
 					br
@@ -402,7 +402,7 @@ block content
 
 		.card
 			.demo
-				figure(data-chart="line" data-chart-values="auto last")
+				figure(data-chart="line", data-chart-values="auto last")
 					figcaption
 						b Apple juice sold
 						br
@@ -434,7 +434,7 @@ block content
 		+setting('init({ axis: true, grid: true });', '<figure data-chart-axis data-chart-grid>')
 
 		+chart(null, '1')
-			figure(data-chart="line" data-chart-axis data-chart-grid)
+			figure(data-chart="line", data-chart-axis, data-chart-grid)
 				figcaption
 					b Rainfall at the orchard
 					br

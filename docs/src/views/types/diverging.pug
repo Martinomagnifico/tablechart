@@ -48,7 +48,7 @@ block content
 		p The diverging chart is an additional type. If you want to use it, load it before the charts are made. See #[a(href="#load-it") Load it].
 
 		+chart(null, '1')
-			figure(data-chart="diverging" data-chart-axis data-chart-grid)
+			figure(data-chart="diverging", data-chart-axis, data-chart-grid)
 				figcaption
 					b How important is this when you buy apples?
 					br
@@ -70,7 +70,7 @@ block content
 		p A scale with an even number of answers has no neutral one. Then no header has #[code data-side="middle"], and the chart has only a left side and a right side.
 
 		+chart(null, '1')
-			figure(data-chart="diverging" data-chart-axis)
+			figure(data-chart="diverging", data-chart-axis)
 				figcaption
 					b I would buy apples at the orchard shop
 					br
@@ -111,7 +111,7 @@ block content
 		p With #[code data-chart-legend="toggle"], a click on a name in the legend turns its series off or on. A part that is turned off shrinks onto the part it stands on, and a part that is turned on grows from it. The neutral answer is turned off as a whole: both its halves. A series that is off is not part of the total. See #[a(href=url('/features/legends.html')) Legends].
 
 		+chart(null, '1')
-			figure(data-chart="diverging" data-chart-legend="toggle")
+			figure(data-chart="diverging", data-chart-legend="toggle")
 				figcaption
 					b How important is this when you buy apples?
 					br
@@ -123,7 +123,7 @@ block content
 		p A #[a(href=url('/features/summary.html')) summary] with #[code data-series="total"] reads the net share of each category, like the number at the end of its bar. The neutral answer is not part of it, and a series on the left counts against it.
 
 		+chart(null, '1,16-18')
-			figure(data-chart="diverging" data-chart-summary="always")
+			figure(data-chart="diverging", data-chart-summary="always")
 				figcaption
 					b How important is this when you buy apples?
 					br
@@ -131,7 +131,7 @@ block content
 				+importance(answers)
 				.chart-summary
 
-					p(data-summary="extremes" data-series="total") The highest net share is {highest.value}, for {highest.name}. The lowest is {lowest.value}, for {lowest.name}.
+					p(data-summary="extremes", data-series="total") The highest net share is {highest.value}, for {highest.name}. The lowest is {lowest.value}, for {lowest.name}.
 
 	+section("Load it")
 

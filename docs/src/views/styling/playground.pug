@@ -36,39 +36,39 @@ block content
 			.playground-controls
 				.playground-row
 					label(for="pg-min") Min total time
-					input#pg-min(type="range" min="0" max="3" step="0.05" value="0.5" data-var="--tablechart-animation-min" data-unit="s")
+					input#pg-min(type="range", min="0", max="3", step="0.05", value="0.5", data-var="--tablechart-animation-min", data-unit="s")
 					output(for="pg-min")
 					span.lang-toggle
-						button.playground-reset(type="button" data-for="pg-min") Reset
+						button.playground-reset(type="button", data-for="pg-min") Reset
 				.playground-row
 					label(for="pg-max") Max total time
-					input#pg-max(type="range" min="0.5" max="6" step="0.05" value="2" data-var="--tablechart-animation-max" data-unit="s")
+					input#pg-max(type="range", min="0.5", max="6", step="0.05", value="2", data-var="--tablechart-animation-max", data-unit="s")
 					output(for="pg-max")
 					span.lang-toggle
-						button.playground-reset(type="button" data-for="pg-max") Reset
+						button.playground-reset(type="button", data-for="pg-max") Reset
 				.playground-row
 					label(for="pg-speed") Speed
-					input#pg-speed(type="range" min="0.5" max="2" step="0.05" value="1" data-var="--tablechart-animation-speed" data-unit="")
+					input#pg-speed(type="range", min="0.5", max="2", step="0.05", value="1", data-var="--tablechart-animation-speed", data-unit="")
 					output(for="pg-speed")
 					span.lang-toggle
-						button.playground-reset(type="button" data-for="pg-speed") Reset
+						button.playground-reset(type="button", data-for="pg-speed") Reset
 				.playground-row
 					label(for="pg-element") Element time
-					input#pg-element(type="range" min="0.2" max="2" step="0.01" value="0.4" data-var="--tablechart-animation-element-duration" data-unit="s")
+					input#pg-element(type="range", min="0.2", max="2", step="0.01", value="0.4", data-var="--tablechart-animation-element-duration", data-unit="s")
 					output(for="pg-element")
 					span.lang-toggle
-						button.playground-reset(type="button" data-for="pg-element") Reset
+						button.playground-reset(type="button", data-for="pg-element") Reset
 				.playground-row
 					label(for="pg-stagger") Stagger
 					span.playground-track
-						input#pg-stagger(type="range" min="0" max="1" step="0.01" value="0.25" data-var="--tablechart-animation-stagger" data-unit="")
+						input#pg-stagger(type="range", min="0", max="1", step="0.01", value="0.25", data-var="--tablechart-animation-stagger", data-unit="")
 						span.playground-used(hidden aria-hidden="true")
 					output(for="pg-stagger")
 					span.lang-toggle
-						button.playground-reset(type="button" data-for="pg-stagger") Reset
+						button.playground-reset(type="button", data-for="pg-stagger") Reset
 				.playground-row
 					label(for="pg-ease") Easing
-					select#pg-ease.styled-select(data-var="--tablechart-animation-ease" data-unit="")
+					select#pg-ease.styled-select(data-var="--tablechart-animation-ease", data-unit="")
 						button
 							selectedcontent
 							+chevron(18, 'down')

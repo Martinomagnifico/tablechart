@@ -69,7 +69,7 @@ block content
 		p If two series have different units (such as rainfall and temperature), one scale does not fit both. If the header of a series has #[code data-axis="right"], that series gets a separate value axis, on the right. The other series keep the axis on the left.
 
 		+chart(null, '5')
-			figure(data-chart="column" data-chart-grid)
+			figure(data-chart="column", data-chart-grid)
 				figcaption
 					b Climate at the orchard
 					br
@@ -79,7 +79,7 @@ block content
 						tr
 							th Month
 							th Rainfall (mm)
-							th(data-chart="line" data-axis="right") Temperature (°C)
+							th(data-chart="line", data-axis="right") Temperature (°C)
 					tbody
 						each row in [['Jan', '67', '3.4'], ['Feb', '56', '3.8'], ['Mar', '53', '6.6'], ['Apr', '41', '9.9'], ['May', '58', '13.4'], ['Jun', '65', '16.1'], ['Jul', '74', '18.3'], ['Aug', '80', '18.0'], ['Sep', '76', '15.0'], ['Oct', '85', '11.0'], ['Nov', '82', '7.1'], ['Dec', '79', '4.2']]
 							tr
@@ -96,7 +96,7 @@ block content
 		p A series on the right can also be columns rather than a line. Then each category is a group, and each column of the group uses the scale of the axis it is on.
 
 		+chart(null, '5')
-			figure(data-chart="column" data-chart-grid)
+			figure(data-chart="column", data-chart-grid)
 				figcaption
 					b Rain and visitors
 					br
@@ -119,7 +119,7 @@ block content
 		p On a line chart or an area chart, #[code data-axis="right"] works the same: that line or area gets the scale on the right. The names of the lines are in a legend under the chart, not at the ends of the lines, so both axes are at the edges of the chart. If you want the names at the ends, add #[code data-chart-legend="false"].
 
 		+chart(null, '1,5')
-			figure(data-chart="line" data-chart-grid)
+			figure(data-chart="line", data-chart-grid)
 				figcaption
 					b Climate at the orchard
 					br

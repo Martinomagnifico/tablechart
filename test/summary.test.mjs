@@ -35,10 +35,10 @@ const changing = `<figure id="changing" data-chart="line" data-chart-summary="al
 <div class="chart-summary"><p>Most: {highest.value} in {highest.name}</p><p data-summary="trend" data-when="up">Up</p></div></figure>`;
 
 const script = `
-import { init } from "/tablechart.mjs";
+import { init, useSummary } from "/tablechart.mjs";
 const start = () => init({ threshold: 0, animate: false });
-import { Summary } from "/tablechart-summary.mjs";
-Summary.init();
+import { Summary, summary } from "/tablechart-summary.mjs";
+useSummary(summary);
 await start();
 const frames = async () => { for (let i = 0; i < 4; i++) await new Promise((ok) => requestAnimationFrame(ok)); };
 const again = [];
@@ -53,7 +53,7 @@ await frames();
 const text = (id) => [...document.querySelectorAll("#" + id + " .chart-summary > [data-summary-text]")].map((p) => p.textContent.trim());
 const nodes = (id) => [...document.querySelectorAll("#" + id + " .chart-summary > p[data-summary-text]")].map((p) => p.childNodes.length);
 const rows = (id) => [...document.querySelectorAll("#" + id + " .chart-summary > table[data-summary-text] tr")].map((tr) => [...tr.children].map((c) => c.textContent).join(" "));
-window.done = { stack: text("stack"), stackNodes: nodes("stack"), donut: text("donut"), below: text("below"), ranked: text("ranked"), groups: rows("ranked"), own: text("own"), ownGroups: rows("own"), parent: text("parent"), parentGroups: rows("parent"), again };
+window.done = { sameExport: Summary === summary, stack: text("stack"), stackNodes: nodes("stack"), donut: text("donut"), below: text("below"), ranked: text("ranked"), groups: rows("ranked"), own: text("own"), ownGroups: rows("own"), parent: text("parent"), parentGroups: rows("parent"), again };
 `;
 
 const all = page(stack + donut + below + ranked + own + changing, script);
@@ -62,6 +62,7 @@ const result = await run(all, { port: 4615, cdpPort: 9615 });
 
 const failures = [];
 const check = checkerOf(failures);
+check(result.sameExport, "Summary and summary exports should refer to the same module object.");
 check(result.again.join(";") === "Most: 5.5 in May|Up;Meest: 5.5 in May|Up;Meest: 9.5 in Jan;Meest: 9,5 in Jan", `A summary is not filled again: ${JSON.stringify(result.again)}.`);
 check(result.stack[0] === "2024 95.5|2025 45.0|210.5", `The totals of the stacks are wrong: "${result.stack[0]}".`);
 check(result.stackNodes.every((count) => count === 1), `A filled sentence should be one text node, not ${JSON.stringify(result.stackNodes)}.`);

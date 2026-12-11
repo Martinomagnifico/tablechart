@@ -68,7 +68,7 @@ block content
 		p This page has no real translation engine. The buttons use a small script that only has the words of this example. On your own site, you need your own translation script. In a Reveal.js presentation, you can use #[a(href='https://github.com/martinomagnifico/reveal.js-internation') reveal.js-internation].
 
 		+chart(null, '1-2', { class: 'translate-toggle', label: 'Language of the example', buttons: [{ text: 'English', attrs: { 'data-lang': 'en' } }, { text: 'Español', attrs: { 'data-lang': 'es' } }, { text: 'Français', attrs: { 'data-lang': 'fr' } }] })
-			figure#harvest(data-chart="column" data-chart-keys="harvest")
+			figure#harvest(data-chart="column", data-chart-keys="harvest")
 				figcaption
 					b(data-i18n="harvest-title") Apples picked
 					br

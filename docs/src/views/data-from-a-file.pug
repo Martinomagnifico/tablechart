@@ -19,7 +19,7 @@ block content
 		p If the figure has #[code data-chart-src] with the address of a JSON file, Tablechart reads the file and makes a table from it. If you #[strong also] had an HTML table in there, that is then replaced, unless it has a #[em header row]: see #[a(href="#missing-names") Missing names].
 
 		+chart(null, '1')
-			figure(data-chart="column" data-chart-src=url('/data/apples.json'))
+			figure(data-chart="column", data-chart-src=url('/data/apples.json'))
 				figcaption: b Apples sold by variety
 
 		h3#json-structure JSON structure
@@ -93,7 +93,7 @@ block content
 		p There are two parts. In your JavaScript, the #[code transforms] option of #[code init()] gives the transform a name, once for the whole page. In the HTML, the attribute #[code data-chart-transform] on a figure sets which transform that chart uses, by that name:
 
 		+chart(null, '1')
-			figure(data-chart="column" data-chart-src=url('/data/rain.json') data-chart-transform="perMonth")
+			figure(data-chart="column", data-chart-src=url('/data/rain.json'), data-chart-transform="perMonth")
 				figcaption: b Rain per month
 				table
 					thead
@@ -179,7 +179,7 @@ block content
 		p The response has no column names either. So that a screen reader can say what each value is, the header row is written in the figure, as in the example above:
 
 		+chart(null, '1')
-			figure(data-chart="column" data-chart-src="https://archive-api.open-meteo.com/v1/archive?latitude=51.9&longitude=5.4&start_date=2025-01-01&end_date=2025-12-31&daily=precipitation_sum&timezone=Europe%2FAmsterdam" data-chart-transform="rainPerMonth")
+			figure(data-chart="column", data-chart-src="https://archive-api.open-meteo.com/v1/archive?latitude=51.9&longitude=5.4&start_date=2025-01-01&end_date=2025-12-31&daily=precipitation_sum&timezone=Europe%2FAmsterdam", data-chart-transform="rainPerMonth")
 				figcaption
 					b Rain per month, 2025
 					br
@@ -195,7 +195,7 @@ block content
 		p A #[a(href=url('/features/summary.html')) summary] works the same with data from an API. Its sentences are written in the figure, with placeholders, and the summary fills them in once the table is made. The total, the wettest and the driest month then come from the response:
 
 		+chart(null, '1')
-			figure(data-chart="column" data-chart-summary="always" data-chart-src="https://archive-api.open-meteo.com/v1/archive?latitude=51.9&longitude=5.4&start_date=2025-01-01&end_date=2025-12-31&daily=precipitation_sum&timezone=Europe%2FAmsterdam" data-chart-transform="rainPerMonth")
+			figure(data-chart="column", data-chart-summary="always", data-chart-src="https://archive-api.open-meteo.com/v1/archive?latitude=51.9&longitude=5.4&start_date=2025-01-01&end_date=2025-12-31&daily=precipitation_sum&timezone=Europe%2FAmsterdam", data-chart-transform="rainPerMonth")
 				figcaption
 					b Rain per month, 2025
 					br

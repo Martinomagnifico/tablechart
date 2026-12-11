@@ -25,7 +25,7 @@ block content
 			}
 
 		+chart(null, '1')
-			figure.bold-lines(data-chart="line" data-chart-legend)
+			figure.bold-lines(data-chart="line", data-chart-legend)
 				figcaption: b Apples per tree
 				table
 					thead
@@ -138,8 +138,8 @@ block content
 								th= row[0]
 								td= row[1]
 				.chart-annotations
-					span(data-annotation="reference" data-value="mean") Mean {value}
-					span(data-annotation="bracket" data-from="1" data-to="4") +67%
+					span(data-annotation="reference", data-value="mean") Mean {value}
+					span(data-annotation="bracket", data-from="1", data-to="4") +67%
 
 	+section("Bar width")
 

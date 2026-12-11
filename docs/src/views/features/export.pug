@@ -22,7 +22,7 @@ block content
 			li #[strong Download SVG] and #[strong Download SVG (chart only)]: shown only if #[code @martinomagnifico/tablechart/svg] has been registered with #[code useSvg(svg)] (or #[code tablechart-svg.js] is loaded). The full download includes the title, legend and background; chart only omits the title and background (transparent).
 
 		+chart(null, '1')
-			figure(data-chart="column" data-chart-stack data-chart-patterns data-chart-values="all" data-chart-legend="toggle" data-chart-animate="changes" data-chart-menu)
+			figure(data-chart="column", data-chart-stack, data-chart-patterns, data-chart-values="all", data-chart-legend="toggle", data-chart-animate="changes", data-chart-menu)
 				figcaption
 					b Orchard yield
 					br
@@ -58,7 +58,7 @@ block content
 
 		.card
 			.demo
-				figure#svg-export-demo(data-chart="column" data-chart-stack data-chart-patterns data-chart-values="all" data-chart-legend="toggle" data-chart-animate="changes")
+				figure#svg-export-demo(data-chart="column", data-chart-stack, data-chart-patterns, data-chart-values="all", data-chart-legend="toggle", data-chart-animate="changes")
 					figcaption
 						b Quarterly harvest
 						br
@@ -78,8 +78,8 @@ block content
 									td= row[2]
 									td= row[3]
 			.demo-actions.svg-export-actions.is-last
-				button.btn.outline(type="button" data-download-svg-bare) Download SVG (chart only)
-				button.btn.solid(type="button" data-download-svg) Download SVG
+				button.btn.outline(type="button", data-download-svg-bare) Download SVG (chart only)
+				button.btn.solid(type="button", data-download-svg) Download SVG
 
 	+section("Add SVG export")
 

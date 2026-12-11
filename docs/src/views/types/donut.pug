@@ -51,7 +51,7 @@ block content
 		p If the table has no total row, the middle shows the sum of the slices that are on. If the total row has #[code {total}] instead of a number, the middle and the table show that sum too. If the total row has a number, that number stays.
 
 		+chart(null, '1,4')
-			figure(data-chart="donut" data-chart-legend="toggle")
+			figure(data-chart="donut", data-chart-legend="toggle")
 				table
 					tbody
 						each row in [['Picked', '{total}', 'total'], ['Juiced', '38.2'], ['Eaten fresh', '18.1'], ['Sold whole', '12.4'], ['Composted', '5.8']]
@@ -70,11 +70,11 @@ block content
 
 		.card
 			.demo
-				figure.slow-sweep(data-chart="donut" data-chart-animate="sweep")
+				figure.slow-sweep(data-chart="donut", data-chart-animate="sweep")
 					table
 						tbody
 							each row in [['Elstar', '42', false], ['Jonagold', '28', true], ['Braeburn', '18', false], ['Gala', '12', true]]
-								tr(data-fragment=row[2] ? '' : false data-fragment-index=row[2] ? '1' : false)
+								tr(data-fragment=row[2] ? '' : false, data-fragment-index=row[2] ? '1' : false)
 									th= row[0]
 									td= row[1]
 			+chartCss()

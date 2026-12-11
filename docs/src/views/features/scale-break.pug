@@ -13,7 +13,7 @@ mixin regions(kind, mark)
 						th= row[0]
 						td= row[1]
 		.chart-annotations
-			span(data-annotation="axis-break" data-from="20" data-mark=mark)
+			span(data-annotation="axis-break", data-from="20", data-mark=mark)
 
 block content
 	.lane
@@ -56,7 +56,7 @@ block content
 								th= row[0]
 								td= row[1]
 				.chart-annotations
-					span(data-annotation="axis-break" data-from="20" data-to="160")
+					span(data-annotation="axis-break", data-from="20", data-to="160")
 
 	+section("Straight or zigzag")
 
@@ -128,6 +128,6 @@ block content
 								th= row[0]
 								td= row[1]
 				.chart-annotations
-					span(data-annotation="axis-break" data-from="20" data-mark="zigzag")
+					span(data-annotation="axis-break", data-from="20", data-mark="zigzag")
 
 		p The variables of the other parts of a chart are on #[a(href=url('/styling/parts.html')) Parts of a chart].

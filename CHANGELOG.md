@@ -38,6 +38,7 @@
 - `animate: "changes"` and `data-chart-animate="changes"`, to show a chart whole from the start while still animating toggles, highlights and value changes.
 - `@martinomagnifico/tablechart/svg`, with `toSvg()` and `downloadSvg()` to export a chart as a standalone vector SVG.
 - `menu`, `data-chart-menu` and `useSvg()`, for a top-right options menu with a data table toggle, CSV export and (when `tablechart/svg` is registered) SVG downloads.
+- `useSummary()` and lowercase `summary` export (alongside `Summary`), matching `usePatterns()` and `useSvg()`.
 - Documentation changes: a more logical structure.
 - Files for AI tools in the docs: `llms.txt`, and Markdown files for making a chart, for your own type, for full control and for styling.
 

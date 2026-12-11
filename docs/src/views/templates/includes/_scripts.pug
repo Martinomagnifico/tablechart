@@ -6,7 +6,7 @@ block scripts
 		script(src=`${basePath}assets/scripts/copybutton.js` vite-ignore defer)
 		script(src=`${basePath}assets/scripts/anchorlink.js` vite-ignore defer)
 		script(src=`${basePath}assets/scripts/install-wizard.js` vite-ignore defer)
-		script(src=`${basePath}assets/scripts/main.js` vite-ignore defer data-highlighter=highlighter data-line-numbers=lineNumbers)
+		script(src=`${basePath}assets/scripts/main.js`, vite-ignore, defer, data-highlighter=highlighter, data-line-numbers=lineNumbers)
 		script(src=`${basePath}assets/scripts/transforms.js` vite-ignore defer)
 		script(src=`${basePath}assets/scripts/own-types.js` vite-ignore defer)
 		script(src=`${basePath}lib/panelset.js` vite-ignore defer)
@@ -22,7 +22,6 @@ block scripts
 				PanelSet.init();
 				PanelControl.init();
 				Object.entries(window.docsTypes).forEach(([name, type]) => Tablechart.addType(name, type));
-				Tablechart.Summary.init();
 				Tablechart.init({ transforms: window.docsTransforms });
 			});
 
@@ -30,15 +29,15 @@ block scripts
 		script(type="module" src="/src/assets/scripts/copybutton.js")
 		script(type="module" src="/src/assets/scripts/anchorlink.js")
 		script(type="module" src="/src/assets/scripts/install-wizard.js")
-		script(type="module" src="/src/assets/scripts/main.js" data-highlighter=highlighter data-line-numbers=lineNumbers)
+		script(type="module", src="/src/assets/scripts/main.js", data-highlighter=highlighter, data-line-numbers=lineNumbers)
 		script(type="module" src="/src/assets/scripts/transforms.js")
 		script(type="module" src="/src/assets/scripts/own-types.js")
 		//- PanelSet for the sidebar and any tabs on a page, and Tablechart for the charts.
 		script(type="module").
 			import { Panel, PanelSet, PanelControl } from 'panelset';
-			import { addType, create, init, usePatterns, useSvg } from '@martinomagnifico/tablechart';
+			import { addType, create, init, usePatterns, useSummary, useSvg } from '@martinomagnifico/tablechart';
 			import { candlestick, diverging, scatter } from '@martinomagnifico/tablechart/additional-types';
-			import { Summary } from '@martinomagnifico/tablechart/summary';
+			import { summary } from '@martinomagnifico/tablechart/summary';
 			import { patterns } from '@martinomagnifico/tablechart/patterns';
 			import { downloadSvg, svg, toSvg } from '@martinomagnifico/tablechart/svg';
 			Panel.init('.docs-sidebar [data-panel]', { returnFocus: false });
@@ -50,8 +49,8 @@ block scripts
 			addType('diverging', diverging);
 			Object.entries(window.docsTypes).forEach(([name, type]) => addType(name, type));
 			usePatterns(patterns);
+			useSummary(summary);
 			useSvg(svg);
-			Summary.init();
 			init({ debug: true, transforms: window.docsTransforms });
 			// As in the build, where tablechart.js gives it: for a page that makes a chart later, such as the summary and SVG demos.
 			window.Tablechart = { create, toSvg, downloadSvg };

@@ -36,11 +36,11 @@ block content
 			+chevron()
 
 		
-		.hero-charts(data-chart-group data-chart-sequence, style="--tablechart-pattern-opacity: 0.25")
+		.hero-charts(data-chart-group, data-chart-sequence, style="--tablechart-pattern-opacity: 0.25")
 			figure.hero-extra(data-chart="column")
 				+indextable
 
-			figure(data-chart="line" data-chart-shape="smooth" data-chart-animate="grow")
+			figure(data-chart="line", data-chart-shape="smooth", data-chart-animate="grow")
 				+indextable(false, [1, 3, 2])
 
 			figure(data-chart="donut", data-chart-patterns)

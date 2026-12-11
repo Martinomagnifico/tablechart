@@ -58,7 +58,7 @@ block content
 
 		.card
 			.demo
-				figure(data-chart="column" data-chart-labels="inside")
+				figure(data-chart="column", data-chart-labels="inside")
 					table
 						tbody
 							tr
@@ -75,7 +75,7 @@ block content
 								td 9
 
 			+codeblock('HTML')
-				figure(data-chart="column" data-chart-labels="inside")
+				figure(data-chart="column", data-chart-labels="inside")
 
 	+section("Height")
 
@@ -84,7 +84,7 @@ block content
 		p On a narrow screen, a chart is never less high than #[code --tablechart-min-height]: #[code 200px] by default. Below that width, the height does not change. It can be in #[code px], #[code em] or #[code rem], or #[code none] for no minimum. On a wide screen, #[code --tablechart-max-height] does the same at the top. See #[a(href=url('/styling/size.html')) Size and layout].
 
 		+chart(null, '1')
-			figure(data-chart="column" data-chart-aspect="0.6")
+			figure(data-chart="column", data-chart-aspect="0.6")
 				table
 					tbody
 						tr
@@ -174,7 +174,7 @@ block content
 		p If the figure has #[code data-chart-stack], the values of a category are shown on top of each other, the first series at the bottom. Values below zero are stacked down from the baseline. The total of the category is above the column.
 
 		+chart(null, '1')
-			figure(data-chart="column" data-chart-stack)
+			figure(data-chart="column", data-chart-stack)
 				figcaption
 					b Apples sold
 					br
@@ -199,7 +199,7 @@ block content
 		p Below zero, the parts of a stack go down from the baseline. The total is the sum of all parts, above the column, or under it if the whole stack is below zero.
 
 		+chart
-			figure(data-chart="column" data-chart-stack)
+			figure(data-chart="column", data-chart-stack)
 				figcaption
 					b Monthly result
 					br
@@ -236,7 +236,7 @@ block content
 		p A value that is not shown is not made, so the chart keeps no room for it. A line or area chart has values of its own for this setting: see #[a(href=url('/types/line.html#shown-values')) Shown values].
 
 		+chart(null, '1')
-			figure(data-chart="column" data-chart-stack data-chart-values="total")
+			figure(data-chart="column", data-chart-stack, data-chart-values="total")
 				figcaption
 					b Apples sold
 					br
@@ -279,7 +279,7 @@ block content
 								th= row[0]
 								td= row[1]
 				.chart-annotations
-					span(data-annotation="axis-break" data-from="20")
+					span(data-annotation="axis-break", data-from="20")
 
 	+section("Axis and gridlines")
 
@@ -288,7 +288,7 @@ block content
 		+setting('init({ axis: true, grid: true });', '<figure data-chart-axis data-chart-grid>')
 
 		+chart(null, '1')
-			figure(data-chart="column" data-chart-axis data-chart-grid)
+			figure(data-chart="column", data-chart-axis, data-chart-grid)
 				figcaption: b Apples picked
 				table
 					tbody

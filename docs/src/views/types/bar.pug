@@ -35,7 +35,7 @@ block content
 
 		.card
 			.demo
-				figure(data-chart="bar" data-chart-labels="inside")
+				figure(data-chart="bar", data-chart-labels="inside")
 					table
 						tbody
 							each row in [['Bramley seedling', '31.4'], ['Cox’s orange pippin', '27.8'], ['Egremont russet', '18.2'], ['Discovery', '12.6'], ['Worcester pearmain', '9.1']]
@@ -44,7 +44,7 @@ block content
 									td= row[1]
 
 			+codeblock('HTML')
-				figure(data-chart="bar" data-chart-labels="inside")
+				figure(data-chart="bar", data-chart-labels="inside")
 
 	+section("Long names")
 
@@ -122,7 +122,7 @@ block content
 		p If the figure has #[code data-chart-stack], the values of a category are shown one after the other in one bar, the first series on the left. Values below zero are stacked to the left of the zero line. The total of the category is after the bar.
 
 		+chart(null, '1')
-			figure(data-chart="bar" data-chart-stack)
+			figure(data-chart="bar", data-chart-stack)
 				figcaption
 					b Apples sold
 					br
@@ -149,7 +149,7 @@ block content
 		p Below zero, the parts of a stack go left from the zero line. The total is the sum of all parts, after the bar, or before it if the whole stack is below zero.
 
 		+chart
-			figure(data-chart="bar" data-chart-stack)
+			figure(data-chart="bar", data-chart-stack)
 				figcaption
 					b Monthly result
 					br
@@ -207,7 +207,7 @@ block content
 		p With #[code data-chart-legend="toggle"], each group in the legend is a button. If you click a group, its bars go, the other bars close up, and the scale fits what is left. The table, and so a screen reader, still has all rows. See #[a(href=url('/features/legends.html#turn-series-off-and-on')) Turn series off and on].
 
 		+chart(null, '1')
-			figure.group-colours(data-chart="bar" data-chart-legend="toggle")
+			figure.group-colours(data-chart="bar", data-chart-legend="toggle")
 				figcaption
 					b Apples picked per tree
 					br
@@ -238,7 +238,7 @@ block content
 								th= row[0]
 								td= row[1]
 				.chart-annotations
-					span(data-annotation="axis-break" data-from="20")
+					span(data-annotation="axis-break", data-from="20")
 
 	+section("Axis and gridlines")
 
@@ -247,7 +247,7 @@ block content
 		+setting('init({ axis: true, grid: true });', '<figure data-chart-axis data-chart-grid>')
 
 		+chart(null, '1')
-			figure(data-chart="bar" data-chart-axis data-chart-grid)
+			figure(data-chart="bar", data-chart-axis, data-chart-grid)
 				figcaption
 					b Juice pressed by variety
 					br

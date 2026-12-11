@@ -22,7 +22,7 @@ block content
 	+section("", "charts")
 		.overview-charts
 			+type("Area", "/types/area.html")
-				figure(data-chart="area" data-chart-shape="smooth" data-chart-animate="grow" aria-label="Visitors to the orchard, in thousands")
+				figure(data-chart="area", data-chart-shape="smooth", data-chart-animate="grow", aria-label="Visitors to the orchard, in thousands")
 					table
 						tbody
 							each row in [['2021', '12'], ['2022', '18'], ['2023', '15'], ['2024', '24'], ['2025', '29']]
@@ -31,7 +31,7 @@ block content
 									td= row[1]
 
 			+type("Bar", "/types/bar.html")
-				figure(data-chart="bar" aria-label="Juice pressed by variety, in thousands of litres")
+				figure(data-chart="bar", aria-label="Juice pressed by variety, in thousands of litres")
 					table
 						tbody
 							each row in [['Bramley seedling', '31.4'], ['Cox’s orange pippin', '27.8'], ['Egremont russet', '18.2'], ['Discovery', '12.6'], ['Worcester pearmain', '9.1']]
@@ -40,7 +40,7 @@ block content
 									td= row[1]
 
 			+type("Column", "/types/column.html")
-				figure(data-chart="column" data-chart-aspect="0.6" aria-label="Apples picked per season")
+				figure(data-chart="column", data-chart-aspect="0.6", aria-label="Apples picked per season")
 					table
 						tbody
 							each row in [['Spring', '58'], ['Summer', '72'], ['Autumn', '70']]
@@ -49,7 +49,7 @@ block content
 									td= row[1]
 
 			+type("Donut", "/types/donut.html")
-				figure(data-chart="donut" aria-label="Where the crop went, in thousands of apples")
+				figure(data-chart="donut", aria-label="Where the crop went, in thousands of apples")
 					table
 						tbody
 							each row in [['Juiced', '38.2'], ['Eaten fresh', '18.1'], ['Sold whole', '12.4'], ['Composted', '5.8']]
@@ -58,7 +58,7 @@ block content
 									td= row[1]
 
 			+type("Line", "/types/line.html")
-				figure(data-chart="line" data-chart-shape="smooth" data-chart-animate="grow" aria-label="Rainfall at the orchard, in millimetres")
+				figure(data-chart="line", data-chart-shape="smooth", data-chart-animate="grow", aria-label="Rainfall at the orchard, in millimetres")
 					table
 						tbody
 							each row in [['Jan', '84'], ['Feb', '71'], ['Mar', '76'], ['Apr', '58'], ['May', '61'], ['Jun', '47'], ['Jul', '39'], ['Aug', '52']]
@@ -67,7 +67,7 @@ block content
 									td= row[1]
 
 			+type("Pie", "/types/pie.html")
-				figure(data-chart="pie" aria-label="Apples sold per variety, in percent")
+				figure(data-chart="pie", aria-label="Apples sold per variety, in percent")
 					table
 						tbody
 							each row in [['Elstar', '42'], ['Jonagold', '28'], ['Braeburn', '18'], ['Gala', '12']]
@@ -76,7 +76,7 @@ block content
 									td= row[1]
 
 			+type("Waterfall", "/types/waterfall.html")
-				figure(data-chart="waterfall" aria-label="What happened to the crop, in thousands of apples")
+				figure(data-chart="waterfall", aria-label="What happened to the crop, in thousands of apples")
 					table
 						tbody
 							each row in [['Picked', '74.5', 'total'], ['Lost', '-29.4'], ['Pressed', '45.1', 'total']]
@@ -85,7 +85,7 @@ block content
 									td= row[1]
 
 			+type("Combining charts", "/types/combo.html")
-				figure(data-chart="column" data-chart-aspect="0.6" aria-label="Budget and spend, in thousands of euros")
+				figure(data-chart="column", data-chart-aspect="0.6", aria-label="Budget and spend, in thousands of euros")
 					table
 						thead
 							tr
@@ -105,7 +105,7 @@ block content
 
 		.overview-charts
 			+type("Scatter", "/types/scatter.html")
-				figure(data-chart="scatter" aria-label="Harvest per tree and price per kilo, per variety")
+				figure(data-chart="scatter", aria-label="Harvest per tree and price per kilo, per variety")
 					table
 						thead
 							tr
@@ -120,7 +120,7 @@ block content
 									td= row[2]
 
 			+type("Candlestick", "/types/candlestick.html")
-				figure(data-chart="candlestick" aria-label="Open, high, low and close of an orchard share, per day")
+				figure(data-chart="candlestick", aria-label="Open, high, low and close of an orchard share, per day")
 					table
 						thead
 							tr
@@ -139,7 +139,7 @@ block content
 									td= row[4]
 
 			+type("Diverging", "/types/diverging.html")
-				figure(data-chart="diverging" aria-label="How important taste, price and packaging are when people buy apples")
+				figure(data-chart="diverging", aria-label="How important taste, price and packaging are when people buy apples")
 					table
 						thead
 							tr

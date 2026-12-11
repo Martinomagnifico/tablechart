@@ -80,7 +80,7 @@ block content
 								th= row[0]
 								td= row[1]
 				.chart-annotations
-					span(data-annotation="axis-break" data-from="20" data-to="160")
+					span(data-annotation="axis-break", data-from="20", data-to="160")
 
 	+section("Axis and gridlines")
 
@@ -89,7 +89,7 @@ block content
 		+setting('init({ axis: true, grid: true });', '<figure data-chart-axis data-chart-grid>')
 
 		+chart(null, '1')
-			figure(data-chart="waterfall" data-chart-axis data-chart-grid)
+			figure(data-chart="waterfall", data-chart-axis, data-chart-grid)
 				figcaption
 					b What happened to the crop
 					br

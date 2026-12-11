@@ -34,7 +34,7 @@ block content
 		p If the figure has #[code data-chart-shape="smooth"], the top of each area is a curve through every point, which never goes higher or lower than the points on either side of it. In a stack, each area follows the curve of the one below it.
 
 		+chart(null, '1')
-			figure(data-chart="area" data-chart-shape="smooth")
+			figure(data-chart="area", data-chart-shape="smooth")
 				figcaption
 					b Visitors to the orchard
 					br
@@ -51,7 +51,7 @@ block content
 		p If the figure has #[code data-chart-animate="grow"], the area grows from zero instead of from left to right. The markers move with it, and the values appear when it is done.
 
 		+chart(null, '1')
-			figure(data-chart="area" data-chart-shape="smooth" data-chart-animate="grow")
+			figure(data-chart="area", data-chart-shape="smooth", data-chart-animate="grow")
 				figcaption
 					b Visitors to the orchard
 					br
@@ -72,7 +72,7 @@ block content
 		p Below zero, the area hangs down from the zero line, and a value is shown under its marker.
 
 		+chart(null, '7-8,10')
-			figure(data-chart="area" data-chart-shape="smooth" data-chart-animate="grow")
+			figure(data-chart="area", data-chart-shape="smooth", data-chart-animate="grow")
 				figcaption
 					b Monthly result
 					br
@@ -111,7 +111,7 @@ block content
 		p If the figure has #[code data-chart-highlight] with the name of a series, that area keeps its colour and shows its values. The other areas are shown fainter. It works as on a #[a(href=url('/types/line.html#highlight-a-line')) line chart].
 
 		+chart(null, '4')
-			figure(data-chart="area" data-chart-highlight="North")
+			figure(data-chart="area", data-chart-highlight="North")
 				table
 					thead
 						tr
@@ -166,7 +166,7 @@ block content
 		p If the figure has #[code data-chart-stack], each area starts on top of the one before it, the first series at the bottom. A value below zero takes its area down from the one before it. Each value is shown in the middle of its area, if there is room for it. If you hover over the chart above a name (or tap it on a touch device), a tooltip shows all values at that place.
 
 		+chart(null, '1')
-			figure(data-chart="area" data-chart-stack)
+			figure(data-chart="area", data-chart-stack)
 				figcaption
 					b Apples sold
 					br
@@ -191,7 +191,7 @@ block content
 		p In a stack, each area adds its value to the one before it, also below zero. The top line is the total. A number of a part below zero is in the tooltip of its row, so it does not cover the number of the area under it.
 
 		+chart
-			figure(data-chart="area" data-chart-stack)
+			figure(data-chart="area", data-chart-stack)
 				figcaption
 					b Monthly result
 					br
@@ -214,7 +214,7 @@ block content
 		p If the figure has #[code data-chart-shape="step"], each value is flat across the width of its category, and the line goes straight up or down to the next category. A value is shown only where it changes, in the middle of the categories that have that value. If a value is wider than those categories, the chart has to omit it. If you hover over the chart above a name (or tap it on a touch device), a tooltip shows all values at that place.
 
 		+chart(null, '1')
-			figure(data-chart="area" data-chart-stack data-chart-shape="step" data-chart-legend)
+			figure(data-chart="area", data-chart-stack, data-chart-shape="step", data-chart-legend)
 				figcaption
 					b Land at the orchard
 					br
@@ -252,7 +252,7 @@ block content
 		+setting('init({ axis: true, grid: true });', '<figure data-chart-axis data-chart-grid>')
 
 		+chart(null, '1')
-			figure(data-chart="area" data-chart-axis data-chart-grid)
+			figure(data-chart="area", data-chart-axis, data-chart-grid)
 				figcaption
 					b Visitors to the orchard
 					br

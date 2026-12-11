@@ -78,7 +78,7 @@ block content
 
 		.card
 			.demo
-				figure(data-chart="line" data-chart-shape="smooth" data-chart-summary="always")
+				figure(data-chart="line", data-chart-shape="smooth", data-chart-summary="always")
 					figcaption
 						b Comparing apples and oranges
 						br
@@ -163,24 +163,25 @@ block content
 
 	+section("Start the summary")
 
-		p The summary is a separate import, so a page without summaries does not load it. It needs to start before #[code init()].
+		p The summary is a separate import, so a page without summaries does not load it. Register it with #[code useSummary()] before #[code init()]:
 
 		+codeblock('JS').
-			import { init } from "@martinomagnifico/tablechart";
-			import { Summary } from "@martinomagnifico/tablechart/summary";
+			import { init, useSummary } from "@martinomagnifico/tablechart";
+			import { summary } from "@martinomagnifico/tablechart/summary";
 
-			Summary.init();
+			useSummary(summary);
 			init();
 
-		p With a script tag, load #[code tablechart-summary.js] after #[code tablechart.js].
+		p With a script tag, load #[code tablechart-summary.js] after #[code tablechart.js]. It registers itself for #[code Tablechart.init()]:
 
 		+codeblock('HTML').
 			<script src="tablechart.js"></script>
 			<script src="tablechart-summary.js"></script>
 			<script>
-				Tablechart.Summary.init();
 				Tablechart.init();
 			</script>
+
+		p You can also pass options as the second argument of #[code useSummary(summary, options)], or call #[code Summary.init(options)] directly (the capital #[code Summary] export and #[code Tablechart.Summary] also keep working).
 
 	+section("Placeholders")
 		table
@@ -302,7 +303,7 @@ block content
 		p #[code {highest.share}] and #[code {lowest.share}] say how much of the whole a value is, as on a donut chart.
 
 		+chart(null, '6')
-			figure(data-chart="donut" data-chart-summary="always")
+			figure(data-chart="donut", data-chart-summary="always")
 				figcaption: b Where the apples went
 				table
 					tbody
@@ -330,7 +331,7 @@ block content
 
 		.card
 			.demo
-				figure(data-chart="line" data-chart-summary="always")
+				figure(data-chart="line", data-chart-summary="always")
 					figcaption
 						b The price of apples
 						br
@@ -347,15 +348,15 @@ block content
 									td= row[4]
 					.chart-summary
 
-						p(data-summary="change" data-when="up") From {first.name} to {last.name}, the price went up by {change.percent}, from {first.value} to {last.value}.
+						p(data-summary="change", data-when="up") From {first.name} to {last.name}, the price went up by {change.percent}, from {first.value} to {last.value}.
 
-						p(data-summary="change" data-when="down") From {first.name} to {last.name}, the price went down by {change.percent}, from {first.value} to {last.value}.
+						p(data-summary="change", data-when="down") From {first.name} to {last.name}, the price went down by {change.percent}, from {first.value} to {last.value}.
 
-						p(data-summary="trend") #[span(data-summary="outliers") Without the outliers, the]#[span(data-summary="outliers" data-none) The] trend is {trend}: from {trend.from} to {trend.to}.
+						p(data-summary="trend") #[span(data-summary="outliers") Without the outliers, the]#[span(data-summary="outliers", data-none) The] trend is {trend}: from {trend.from} to {trend.to}.
 
 						p(data-summary="outliers") {outliers.count|one:One month is|other:# months are} more than {outliers.percent} from the trend: #[span(data-each="outliers") {name} ({value}, {deviation} {side} the trend)].
 
-						p(data-summary="outliers" data-none) No month is more than {outliers.percent} from the trend.
+						p(data-summary="outliers", data-none) No month is more than {outliers.percent} from the trend.
 
 			+codeblock('HTML').
 				<div class="chart-summary">
@@ -398,7 +399,7 @@ block content
 				button(type="button") Swap data
 				span.trend-kind(aria-live="polite") Up
 			.demo
-				figure#trend-kinds(data-chart="line" data-chart-summary="always")
+				figure#trend-kinds(data-chart="line", data-chart-summary="always")
 					figcaption
 						b Apples sold at the market
 						br
@@ -415,13 +416,13 @@ block content
 									td= row[4]
 					.chart-summary
 
-						p(data-summary="trend" data-when="up") #[span(data-summary="outliers") Without the outliers, sales]#[span(data-summary="outliers" data-none) Sales] went up by {trend.percent}, from {trend.from} to {trend.to} crates a month.
+						p(data-summary="trend", data-when="up") #[span(data-summary="outliers") Without the outliers, sales]#[span(data-summary="outliers", data-none) Sales] went up by {trend.percent}, from {trend.from} to {trend.to} crates a month.
 
-						p(data-summary="trend" data-when="down") #[span(data-summary="outliers") Without the outliers, sales]#[span(data-summary="outliers" data-none) Sales] went down by {trend.percent}, from {trend.from} to {trend.to} crates a month.
+						p(data-summary="trend", data-when="down") #[span(data-summary="outliers") Without the outliers, sales]#[span(data-summary="outliers", data-none) Sales] went down by {trend.percent}, from {trend.from} to {trend.to} crates a month.
 
-						p(data-summary="trend" data-when="flat") #[span(data-summary="outliers") Without the outliers, sales]#[span(data-summary="outliers" data-none) Sales] stayed about the same, at around {trend.to} crates a month.
+						p(data-summary="trend", data-when="flat") #[span(data-summary="outliers") Without the outliers, sales]#[span(data-summary="outliers", data-none) Sales] stayed about the same, at around {trend.to} crates a month.
 
-						p(data-summary="trend" data-when="unclear") Sales went up and down, without a clear trend.
+						p(data-summary="trend", data-when="unclear") Sales went up and down, without a clear trend.
 
 						p(data-summary="outliers") {outliers.count|one:One month was|other:# months were} more than {outliers.percent} from the trend: #[span(data-each="outliers") {name} ({value})].
 
@@ -551,7 +552,7 @@ block content
 
 		.card
 			.demo
-				figure(data-chart="line" data-chart-shape="smooth" data-chart-summary="always" data-summary-groups="5")
+				figure(data-chart="line", data-chart-shape="smooth", data-chart-summary="always", data-summary-groups="5")
 					figcaption
 						b Apples sold
 						br
@@ -672,7 +673,7 @@ block content
 		.card
 			+chartControls({ switch: 'Show the summary', class: 'summary-switch', on: true })
 			.demo
-				figure#apples-shown(data-chart="column" data-chart-summary="always")
+				figure#apples-shown(data-chart="column", data-chart-summary="always")
 					figcaption
 						b Apples sold in 2025
 						br
@@ -730,11 +731,11 @@ block content
 
 		.card
 			.lang-toggle.fruit-toggle(role="group" aria-label="Language of the example")
-				button(type="button" data-lang="en" aria-pressed="true") English
-				button(type="button" data-lang="nl" aria-pressed="false") Nederlands
-				button(type="button" data-lang="es" aria-pressed="false") Español
+				button(type="button", data-lang="en", aria-pressed="true") English
+				button(type="button", data-lang="nl", aria-pressed="false") Nederlands
+				button(type="button", data-lang="es", aria-pressed="false") Español
 			.demo
-				figure#fruit(data-chart="column" data-chart-keys="fruit" data-chart-summary="always")
+				figure#fruit(data-chart="column", data-chart-keys="fruit", data-chart-summary="always")
 					figcaption
 						b(data-i18n="fruit-title") Apples and oranges in 2025
 						br
@@ -755,7 +756,7 @@ block content
 
 						p(data-i18n="fruit-s1") Most apples were sold in {highest.name}: {highest.value} tonnes.
 
-						p(data-i18n="fruit-s2" data-series="2") Most oranges were sold in {highest.name}: {highest.value} tonnes.
+						p(data-i18n="fruit-s2", data-series="2") Most oranges were sold in {highest.name}: {highest.value} tonnes.
 
 			+codeblock('HTML').
 				<div class="chart-summary">
