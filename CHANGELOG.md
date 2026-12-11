@@ -58,6 +58,10 @@
 - If two reference lines are at the same place, only the first shows, and its label leaves out its text in brackets.
 - The room a chart keeps before it is rendered includes a line for its legend, so the page moves less when the chart appears.
 - With legend toggles, the name of the last series that is on cannot be clicked or focused, because it cannot be turned off.
+- `refresh()` animates when values in the table change, and stays instant when only text changes.
+- In print and PDF, `table: "auto"` prints every short table (up to `tablelimit`), and `summary: "auto"` prints whenever the table is not printed.
+- Straight lines and areas with more than 64 points drop points within a quarter pixel, for smaller SVGs and PDFs.
+- Dashed lines use flat ends in print, so PDFs from Chrome stay small.
 
 ### Removed
 - `@martinomagnifico/tablechart/core`, the building blocks. A script that decides when a chart builds now uses `watch: false` with `show()` and `hide()`.
@@ -88,9 +92,10 @@
 - On a bar chart, the labels of reference lines are boxes in the colour of the line, in one row above the bars, and move apart if they would touch. A label on a bar cut a hole in it, which disappeared and came back with each legend toggle.
 - A legend toggle in Safari moves at full speed. The holes under labels now wait until the marks have moved, as in the build.
 - Numbers inside bars get their colour again when the chart is shown. If the bar colours changed after the chart was built, the numbers could get the same colour as their bars.
+- Summary sentences merge adjacent text nodes, so a screen reader in a tagged PDF reads each sentence in one go.
 
 
-## [1.5.3] - [Unreleased]
+## [1.5.3] - 2026-11-18
 
 ### Changed
 - APCA comes from apca-w3, the reference code.
