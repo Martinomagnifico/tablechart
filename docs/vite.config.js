@@ -78,15 +78,17 @@ export default defineConfig(({ mode }) => {
 					}
 				}
 			},
-            // The packages are installed in the root, as docs is a workspace of it.
+            // The packages are installed in the root, as docs is a workspace of it. Dev loads Tablechart from src/, so only prod copies dist/.
             viteStaticCopy({
                 targets: [
-                { src: '../dist/tablechart.js', dest: 'lib' },
-                { src: '../dist/tablechart-additional-types.js', dest: 'lib' },
-                { src: '../dist/tablechart-summary.js', dest: 'lib' },
-                { src: '../dist/tablechart-patterns.js', dest: 'lib' },
-                { src: '../dist/tablechart-svg.js', dest: 'lib' },
-                { src: '../dist/tablechart.css', dest: 'lib' },
+                ...(isProd ? [
+                    { src: '../dist/tablechart.js', dest: 'lib' },
+                    { src: '../dist/tablechart-additional-types.js', dest: 'lib' },
+                    { src: '../dist/tablechart-summary.js', dest: 'lib' },
+                    { src: '../dist/tablechart-patterns.js', dest: 'lib' },
+                    { src: '../dist/tablechart-svg.js', dest: 'lib' },
+                    { src: '../dist/tablechart.css', dest: 'lib' },
+                ] : []),
                 { src: '../node_modules/panelset/dist/panelset.js', dest: 'lib' },
                 { src: '../node_modules/panelset/dist/panelset.css', dest: 'lib' },
                 { src: '../node_modules/@highlightjs/cdn-assets/highlight.min.js', dest: 'lib' },
