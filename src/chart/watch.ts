@@ -1,4 +1,6 @@
 // What a chart follows on the page: whether it is in view, printing, a new width of its plot, and a new scale of the page.
+import { printingNow } from "./chart-settings";
+
 export interface Watchers {
 	/** Enough of the chart is in view to build it; or it went out of view, where a move is at its end at once. */
 	inView: () => void;
@@ -48,7 +50,11 @@ export const watch = (figure: HTMLElement, plot: HTMLElement, on: Watchers, thre
 		});
 	});
 
-	const [beforePrint, afterPrint] = [() => on.print(true), () => on.print(false)];
+	const printed = (now: boolean) => {
+		printingNow(now);
+		on.print(now);
+	};
+	const [beforePrint, afterPrint] = [() => printed(true), () => printed(false)];
 
 	// Once the page is laid out for paper, the plot has its width there, so the chart is rendered for that width.
 	const paper = matchMedia("print");

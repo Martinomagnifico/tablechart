@@ -3,12 +3,13 @@ import type { Ask, Data } from "../data";
 import { PLAIN_CSS } from "../css-settings";
 import { written } from "../format";
 import { plotHeightOf } from "../frame";
-import { textHeight } from "../measure";
+import { textHeight, textSize, textWidth } from "../measure";
 import type { Arc, Scene, Text } from "../scene";
 import { inkInline } from "./common";
 import { inkCss } from "../render/draw";
 import { over } from "../colour/core/rgb";
-import { ringNumbers } from "./ring-numbers";
+import { NUMBER_FROM, ringNumbers } from "./ring-numbers";
+import { NAMES_LEAST } from "./names-wrap";
 
 // The height of the plot as a share of its width, as in the published library.
 const ASPECT = 0.66;
@@ -18,10 +19,30 @@ const RING_REFERENCE = 250;
 
 const TURN = 2 * Math.PI;
 
+// The room between the total and the ring, in pixels, and the least size of a total that shows.
+const CENTRE_GAP = 3;
+const CENTRE_LEAST = 0.5;
+
+/**
+ * How large the total is: smaller to fit in the hole, down to the least size of names. Smaller than that, it may cross the
+ * ring with a halo, up to the middle of the ring; past that, it gets smaller still, and below half its size it is left out.
+ */
+const centreFit = (text: string, layer: Element, inner: number, outer: number): { fit: number; halo: boolean } => {
+	// From the middle to a corner of the digits, which are about three quarters of the size high.
+	const reach = Math.hypot(textWidth(text, layer, "tablechart-centre") / 2, (textSize(layer, "tablechart-centre") * 0.75) / 2);
+	if (!reach) return { fit: 1, halo: false };
+
+	const fits = (inner - CENTRE_GAP) / reach;
+	if (fits >= NAMES_LEAST) return { fit: Math.min(fits, 1), halo: false };
+	return { fit: Math.min(NAMES_LEAST, (inner + outer) / 2 / reach), halo: true };
+};
+
 /** The total in the middle: the value of the total row, or else the sum of the slices that are on. */
-const centreOf = (data: Data, sizes: number[], x: number, y: number, ask: Ask): Text => {
+const centreOf = (data: Data, sizes: number[], x: number, y: number, ask: Ask, layer: Element, inner: number, outer: number): Text => {
 	const total = data.slices?.total;
 	const sum = sizes.reduce((all, size) => all + size, 0);
+	const text = written(total?.value ?? sum, total?.format ?? data.formats[0]);
+	const { fit, halo } = centreFit(text, layer, inner, outer);
 
 	return {
 		kind: "text",
@@ -29,10 +50,12 @@ const centreOf = (data: Data, sizes: number[], x: number, y: number, ask: Ask): 
 		class: "tablechart-centre",
 		style: "",
 		row: 0,
-		opacity: ask.empty ? 0 : 1,
+		opacity: ask.empty || fit < CENTRE_LEAST ? 0 : 1,
 		x,
 		y,
-		text: written(total?.value ?? sum, total?.format ?? data.formats[0]),
+		text,
+		fit: fit < 1 ? fit : undefined,
+		halo: halo ? 1 : undefined,
 	};
 };
 
@@ -50,6 +73,21 @@ const bordered = (slice: Arc, series: number, ask: Ask): Arc[] => {
 	return [border, { ...slice, ...inside }];
 };
 
+/**
+ * The radius of the ring, with room all round for a number outside it and its leader, as in the published library, and at the sides
+ * for the widest number. Where that room makes the ring smaller, the numbers first get smaller, down to the least size of names.
+ */
+const ringRoom = (data: Data, layer: Element, width: number, height: number, inside: boolean): { outer: number; fit: number } => {
+	const line = textHeight(layer, "tablechart-value");
+	const widest = inside ? 0 : Math.max(0, ...data.series.map((_one, series) => textWidth(written(data.values[series][0] ?? 0, data.formats[series]), layer, "tablechart-value")));
+	const high = (fit: number) => height / 2 - (line * fit * 1.2 + 10);
+	const wide = (fit: number) => width / 2 - Math.max(widest * fit + NUMBER_FROM + 2, line * fit * 1.2 + 10);
+
+	let fit = 1;
+	while (fit > NAMES_LEAST && wide(fit) < high(fit)) fit = Math.max(NAMES_LEAST, fit - 0.05);
+	return { outer: Math.max(Math.min(wide(fit), high(fit), width / 2, height / 2), 10), fit };
+};
+
 export const ringScene = (data: Data, ask: Ask, layer: Element, pie: boolean): Scene => {
 	const css = ask.css ?? PLAIN_CSS;
 	const width = ask.width;
@@ -58,9 +96,7 @@ export const ringScene = (data: Data, ask: Ask, layer: Element, pie: boolean): S
 	const [shared] = plotHeightOf(css, width, ASPECT);
 	const height = css.fill === undefined && css.ownMost !== undefined ? Math.min(Math.max(Math.min(width, css.ownMost), least), most) : shared;
 
-	// Room all round for a number outside the ring and its leader, as in the published library.
-	const margin = textHeight(layer, "tablechart-value") * 1.2 + 10;
-	const outer = Math.max(Math.min(width, height) / 2 - margin, 10);
+	const { outer, fit } = ringRoom(data, layer, width, height, pie && ask.labels !== "outside");
 	const inner = pie ? 0 : outer * (1 - (ask.ringFill ?? 0.42));
 	const [x, y] = [width / 2, height / 2];
 
@@ -101,10 +137,10 @@ export const ringScene = (data: Data, ask: Ask, layer: Element, pie: boolean): S
 	});
 
 	// The numbers go with the slices as they are when built; in the empty scene the slices have no span yet.
-	const numbers = ringNumbers({ data, ask, layer, slices, width, height, pie });
+	const numbers = ringNumbers({ data, ask, layer, slices, width, height, pie, fit });
 	const drawn = (ask.empty ? slices.map((slice) => ({ ...slice, span: 0 })) : slices).flatMap((slice, series) => bordered(slice, series, ask));
 	// The total comes with the last slice, after every step.
 	const waiting = data.series.some((_one, series) => waits(series));
-	const centre = pie ? [] : [centreOf(data, sizes, x, y, { ...ask, empty: ask.empty || waiting })];
+	const centre = pie ? [] : [centreOf(data, sizes, x, y, { ...ask, empty: ask.empty || waiting }, layer, inner, outer)];
 	return { width, height, marks: [...drawn, ...numbers, ...centre], plot: { left: x - outer, top: y - outer, right: x + outer, bottom: y + outer } };
 };

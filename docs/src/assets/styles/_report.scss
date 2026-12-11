@@ -43,14 +43,23 @@
 		--tablechart-height: 52%;
 	}
 
+	// Under each other on a narrow screen, and higher, so the donut keeps room for its numbers.
 	@media (max-width: 34rem) {
 		grid-template-columns: 1fr;
+
+		figure[data-chart] {
+			--tablechart-height: 75%;
+		}
 	}
 }
 
-// A low line chart across the page, also lower than the least height of a chart.
+// A low line chart across the page, also lower than the least height of a chart; higher on a narrow screen.
 .report-wide {
 	--tablechart-height: 20%;
+
+	@media (max-width: 34rem) {
+		--tablechart-height: 45%;
+	}
 }
 
 // A table under a chart: quiet lines between the rows, and numbers right-aligned in even figures.
@@ -107,15 +116,14 @@
 	background: var(--bg-surface);
 }
 
-@media print {
-	@page {
-		size: A4;
-		margin: 12mm;
-	}
-
-	// Smaller on paper, the charts too: their numbers are placed in percent of the drawing there.
+// The layout on paper: in print, and also just before it, so the charts are built for the paper, also on a phone.
+@mixin paper {
+	// As wide as A4 inside its margins; smaller text, the charts too: their numbers are placed in percent of the drawing there.
 	.report {
+		box-sizing: border-box;
+		width: 186mm;
 		max-width: none;
+		margin: 0;
 		// 1px at the sides, so the right line of a frame is not cut off at the edge of the page.
 		padding: 0 1px;
 		font-size: 0.75rem;
@@ -147,11 +155,16 @@
 		}
 	}
 
+	.report-wide {
+		--tablechart-height: 20%;
+	}
+
 	// Inline blocks: Safari splits grid items over pages, but never an inline block.
 	.report-pair {
 		display: block;
 
 		> figure[data-chart] {
+			--tablechart-height: 52%;
 			display: inline-block;
 			width: calc(50% - 1rem);
 			vertical-align: top;
@@ -161,4 +174,18 @@
 			}
 		}
 	}
+}
+
+@media print {
+	@page {
+		size: A4;
+		margin: 12mm;
+	}
+
+	@include paper;
+}
+
+// Set by the report at `beforeprint`, before the charts are built for the paper.
+.is-paper {
+	@include paper;
 }

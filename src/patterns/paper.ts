@@ -35,11 +35,16 @@ const tileOf = (svg: SVGSVGElement, pattern: SVGPatternElement, defs: Element): 
 	return { id, size };
 };
 
-/** The tiles over one mark, on the grid of the pattern, clipped to the mark; its border goes on top again. */
-const coverMark = (mark: SVGGraphicsElement, tile: { id: string; size: number }, defs: Element, index: number): void => {
-	const box = mark.getBBox();
-	if (!box.width || !box.height) return;
+interface Covered {
+	mark: SVGGraphicsElement;
+	pattern: SVGPatternElement;
+	box: DOMRect;
+	opacity: string;
+	stroked: boolean;
+}
 
+/** The tiles over one mark, on the grid of the pattern, clipped to the mark; its border goes on top again. */
+const coverMark = ({ mark, box, opacity, stroked }: Covered, tile: { id: string; size: number }, defs: Element, index: number): void => {
 	const clipId = `${tile.id}-clip-${index}`;
 	const clip = make("clipPath", { id: clipId });
 	const shape = mark.cloneNode(false) as SVGElement;
@@ -47,8 +52,7 @@ const coverMark = (mark: SVGGraphicsElement, tile: { id: string; size: number },
 	clip.append(shape);
 	defs.append(clip);
 
-	const style = getComputedStyle(mark);
-	const group = make("g", { "clip-path": `url(#${clipId})`, opacity: style.opacity });
+	const group = make("g", { "clip-path": `url(#${clipId})`, opacity });
 	const { size } = tile;
 
 	for (let y = Math.floor(box.y / size) * size; y < box.y + box.height; y += size) {
@@ -58,8 +62,8 @@ const coverMark = (mark: SVGGraphicsElement, tile: { id: string; size: number },
 	}
 
 	mark.after(group);
+	if (!stroked) return;
 
-	if (style.stroke === "none" || !Number.parseFloat(style.strokeWidth)) return;
 	const border = mark.cloneNode(false) as SVGElement;
 	border.removeAttribute("id");
 	border.setAttribute(PAPER, "");
@@ -75,23 +79,26 @@ export const paperPatterns = (svg: SVGSVGElement, on: boolean): void => {
 	restore(svg);
 	if (!on) return;
 
-	// Its own defs: the drawing makes the defs of the chart again on each layout.
-	const defs = make("defs", {});
-	svg.append(defs);
-
-	// Which marks have a pattern, read before the plain colours take their place.
-	const covered: [SVGGraphicsElement, SVGPatternElement][] = [];
+	// All is read before anything is written, so the drawing is laid out once.
+	const covered: Covered[] = [];
 
 	for (const mark of svg.querySelectorAll<SVGGraphicsElement>(":scope > [data-series]")) {
 		const style = getComputedStyle(mark);
 		const id = /url\("?#([^")]+)"?\)/.exec(style.fill)?.[1];
 		const pattern = id ? svg.getElementById(id) : null;
-		if (pattern instanceof SVGPatternElement && style.visibility !== "hidden" && Number(style.opacity) > 0) covered.push([mark, pattern]);
+		if (!(pattern instanceof SVGPatternElement) || style.visibility === "hidden" || !(Number(style.opacity) > 0)) continue;
+
+		const box = mark.getBBox();
+		if (box.width && box.height) covered.push({ mark, pattern, box, opacity: style.opacity, stroked: style.stroke !== "none" && !!Number.parseFloat(style.strokeWidth) });
 	}
+
+	// Its own defs: the drawing makes the defs of the chart again on each layout.
+	const defs = make("defs", {});
+	svg.append(defs);
 
 	const names = Array.from(svg.style).filter((name) => name.startsWith("--_pattern-"));
 	saved.set(svg, names.map((name) => [name, svg.style.getPropertyValue(name)]));
 	for (const name of names) svg.style.removeProperty(name);
 
-	covered.forEach(([mark, pattern], index) => coverMark(mark, tileOf(svg, pattern, defs), defs, index));
+	covered.forEach((one, index) => coverMark(one, tileOf(svg, one.pattern, defs), defs, index));
 };

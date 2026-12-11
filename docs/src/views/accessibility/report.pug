@@ -5,10 +5,14 @@ append variables
 	- pagedescription = "A sample report with three charts, for a PDF made in the browser."
 	- noindex = true
 	-
-		const months = [['January', '18', '21'], ['February', '16', '19'], ['March', '15', '17'], ['April', '12', '14'], ['May', '10', '12'], ['June', '9', '10'], ['July', '11', '12'], ['August', '19', '23'], ['September', '30', '36'], ['October', '34', '41'], ['November', '27', '31'], ['December', '24', '26']]
+		const months = [['January', '14', '21'], ['February', '12', '19'], ['March', '11', '17'], ['April', '9', '14'], ['May', '8', '12'], ['June', '6', '10'], ['July', '8', '12'], ['August', '14', '23'], ['September', '22', '36'], ['October', '27', '41'], ['November', '20', '31'], ['December', '17', '26']]
 		const kinds = [['Elstar', 42, 18], ['Jonagold', 35, 22], ['Braeburn', 28, 15], ['Gala', 24, 11]]
 
 block content
+	//- Before the listener of the library: the paper layout first, so the charts are built for the paper, also on a phone.
+	script.
+		addEventListener('beforeprint', function () { document.documentElement.classList.add('is-paper'); });
+		addEventListener('afterprint', function () { document.documentElement.classList.remove('is-paper'); });
 	main.report
 		h1 Orchard report 2025
 

@@ -305,7 +305,7 @@
 		display: block;
 	}
 
-	@media (prefers-color-scheme: dark) {
+	@media screen and (prefers-color-scheme: dark) {
 		[data-wcag="#{$method}"] > .wcag-note[data-method="#{$method}"][data-mode="light"] {
 			display: none;
 		}
@@ -381,7 +381,7 @@
 	}
 
 	// In dark mode, off is an outline with a light knob and on is filled with a dark knob, so they differ in more than their shade.
-	@media (prefers-color-scheme: dark) {
+	@media screen and (prefers-color-scheme: dark) {
 		&::before {
 			background-color: transparent;
 			background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%230b2229' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 6.5 5 9.5 10 3'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23a9c4c9' stroke-width='1.25'%3E%3Ccircle cx='6' cy='6' r='4'/%3E%3C/svg%3E");

@@ -233,9 +233,9 @@ figure[data-chart="waterfall"] {
 
 /* The total in the middle of a donut. */
 .tablechart-values .tablechart-centre {
-	font-size: var(--tablechart-centre-size, 1.6em);
+	font-size: calc(var(--tablechart-centre-size, 1.6em) * var(--_text-size, 1));
 	color: var(--tablechart-centre-color, currentColor);
-	white-space: nowrap;
+	white-space: nowrap;	--_text-halo: 2.5px;
 }
 
 /* How faint a series is, from 0 to 1, so it fades; a gradient hands it on to its stops. Not the probes, without a series. */
@@ -564,8 +564,12 @@ figure[data-chart="waterfall"] {
 	transform: translate(calc(var(--_x) * 1px), calc(var(--_y) * 1px)) translate(-50%, -50%) rotate(var(--_turn, 0deg));
 }
 
-/* On paper, a share of the drawing: Safari prints the screen layout and only shrinks the drawing to the page. */
+/* On paper, a share of the drawing: Safari prints the screen layout and only scales the drawing to the page, also up from a phone. */
 @media print {
+	.tablechart-plot svg {
+		width: 100%;
+	}
+
 	.tablechart-values > [style*="--_x"] {
 		left: calc(var(--_x) / var(--_w) * 100%);
 		top: calc(var(--_y) / var(--_h) * 100%);
@@ -605,7 +609,8 @@ figure[data-chart="waterfall"] {
 }
 
 .tablechart-value[style*="--_halo"],
-.tablechart-name[style*="--_halo"] {
+.tablechart-name[style*="--_halo"],
+.tablechart-centre[style*="--_halo"] {
 	--_halo-ink: color-mix(in oklab, var(--_backdrop) calc(var(--_halo) * 100%), transparent);
 }
 
@@ -616,7 +621,8 @@ figure[data-chart="waterfall"] {
 
 /* The halo is a ring of shadows (a text stroke in Chromium has spikes at the corners of digits); it grows as it fades in. */
 .tablechart-value:is([style*="--_halo"], [data-on-pattern]),
-.tablechart-name[style*="--_halo"] {
+.tablechart-name[style*="--_halo"],
+.tablechart-centre[style*="--_halo"] {
 	--_r: calc(var(--tablechart-halo-width, var(--_text-halo)) * var(--_halo, 1));
 	text-shadow:
 		var(--_r) 0 0.5px var(--_halo-ink),

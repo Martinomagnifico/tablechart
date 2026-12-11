@@ -12,7 +12,7 @@ const DIGITS = 0.56;
 // The short line from the ring, and the room between its end and the number, in pixels.
 const LEADER_FROM = 2;
 const LEADER_TO = 7;
-const NUMBER_FROM = 9;
+export const NUMBER_FROM = 9;
 
 // How far in a number inside a slice of a pie is, as a share of the radius, and the room it keeps to the sides and the edge.
 const INSIDE_AT = 0.62;
@@ -69,11 +69,14 @@ export interface RingNumbersAsk {
 	width: number;
 	height: number;
 	pie: boolean;
+
+	/** How large the numbers are, below 1 on a small donut. */
+	fit?: number;
 }
 
 /** A number per slice, and the line to each number outside. */
-export const ringNumbers = ({ data, ask, layer, slices, width, height, pie }: RingNumbersAsk): (Text | Segment)[] => {
-	const plainLine = textHeight(layer, "tablechart-value");
+export const ringNumbers = ({ data, ask, layer, slices, width, height, pie, fit = 1 }: RingNumbersAsk): (Text | Segment)[] => {
+	const plainLine = textHeight(layer, "tablechart-value") * fit;
 	const kept: Box[] = [];
 	const marks = new Map<number, (Text | Segment)[]>();
 
@@ -85,8 +88,8 @@ export const ringNumbers = ({ data, ask, layer, slices, width, height, pie }: Ri
 		const value = data.values[series][0];
 		const text = written(value ?? 0, data.formats[series]);
 		const className = ["tablechart-value", ...(data.slices?.classes[series] ?? [])].join(" ");
-		const textWide = textWidth(text, layer, className);
-		const line = className === "tablechart-value" ? plainLine : textHeight(layer, className);
+		const textWide = textWidth(text, layer, className) * fit;
+		const line = className === "tablechart-value" ? plainLine : textHeight(layer, className) * fit;
 		const middle = slice.start + slice.span / 2;
 		const [sin, cos] = [Math.sin(middle), Math.cos(middle)];
 		const along = (reach: number): [number, number] => [slice.cx + sin * reach, slice.cy - cos * reach];
@@ -117,6 +120,7 @@ export const ringNumbers = ({ data, ask, layer, slices, width, height, pie }: Ri
 			x,
 			y,
 			text,
+			fit: fit < 1 ? fit : undefined,
 			around: [slice.cx, slice.cy],
 			angle: middle,
 			...(inside ? { data: ask.patterns?.[series] && ask.halos ? { place: "inside", "on-pattern": "" } : { place: "inside" } } : {}),

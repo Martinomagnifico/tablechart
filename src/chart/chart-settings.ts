@@ -45,5 +45,12 @@ export const tooltipOf = (figure: HTMLElement, config: Config): Config["tooltip"
 	return own === "auto" || own === "crosshair" ? own : true;
 };
 
-/** Whether the reader asks for less motion. */
-export const still = (): boolean => matchMedia("(prefers-reduced-motion: reduce)").matches;
+// From `beforeprint` to `afterprint`: a chart that comes into view then is built at once, so a phone does not print half a build.
+let printing = false;
+
+export const printingNow = (on: boolean): void => {
+	printing = on;
+};
+
+/** Whether the reader asks for less motion, or the page is printing. */
+export const still = (): boolean => printing || matchMedia("print").matches || matchMedia("(prefers-reduced-motion: reduce)").matches;

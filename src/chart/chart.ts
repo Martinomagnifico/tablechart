@@ -625,12 +625,20 @@ export const makeChart = (figure: HTMLElement, config: Config = defaultConfig): 
 			plot.style.maxWidth = on ? `${PAPER}px` : "";
 			onPaper = on;
 			if (patterns && !on) paperPatterns(svg, false);
+			measureSurface(figure);
+			recolour();
 			go(sceneOf(waiting && !on));
 		},
+		// Measured again at once: the page can have other colours on paper, such as light ones in dark mode.
 		paper: (on) => {
 			onPaper = on;
 			if (patterns && !on) paperPatterns(svg, false);
-			if (!on) return;
+			measureSurface(figure);
+			const changed = recolour();
+			if (!on) {
+				if (changed) go(sceneOf(waiting));
+				return;
+			}
 			plot.style.maxWidth = "";
 			go(sceneOf(false));
 		},

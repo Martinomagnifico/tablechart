@@ -142,7 +142,7 @@ block content
 			var rowsOf = function (id) {
 				return frame.contentDocument.querySelectorAll('#' + id + ' tbody tr');
 			};
-			// New numbers in the tables of the report; the share gets the sum of the two pickings, and sales peak in autumn.
+			// New numbers in the tables of the report; the share gets the sum of the two pickings, and sales peak in autumn, lower in 2024.
 			document.querySelector('[data-random]').addEventListener('click', function () {
 				var shares = rowsOf('report-share');
 				rowsOf('report-harvest').forEach(function (row, index) {
@@ -153,9 +153,9 @@ block content
 				});
 				rowsOf('report-sales').forEach(function (row, month) {
 					var season = 10 + 25 * Math.max(0, Math.sin((month - 5) / 6 * Math.PI));
-					row.querySelectorAll('td').forEach(function (cell) {
-						cell.textContent = between(Math.round(season * 0.8), Math.round(season * 1.2));
-					});
+					var cells = row.querySelectorAll('td');
+					cells[0].textContent = between(Math.round(season * 0.55), Math.round(season * 0.7));
+					cells[1].textContent = between(Math.round(season * 0.95), Math.round(season * 1.15));
 				});
 			});
 			document.querySelector('[data-make-pdf]').addEventListener('click', function () {

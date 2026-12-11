@@ -1,5 +1,10 @@
 // On paper: only the content, full width, without what only works on a screen.
 @media print {
+	// Light colours on paper, also in dark mode.
+	:root {
+		color-scheme: light;
+	}
+
 	.docs-layout {
 		display: block;
 	}

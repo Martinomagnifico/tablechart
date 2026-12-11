@@ -47,7 +47,8 @@ const serve = (html, port) => {
 };
 
 /**
- * Opens `html` in headless Chrome, waits until `window.done` is set, and returns its value; with `pdf`, also the page as a tagged PDF.
+ * Opens `html` in headless Chrome, waits until `window.done` is set, and returns its value; with `pdf`, also the page as a tagged PDF
+ * and how long printing it took, in milliseconds.
  * Errors on the page fail the run.
  */
 export async function run(html, { port = 4610, cdpPort = 9610, width = 1200, timeout = 120_000, pdf = false } = {}) {
@@ -110,9 +111,11 @@ export async function run(html, { port = 4610, cdpPort = 9610, width = 1200, tim
 			const r = await send("Runtime.evaluate", { expression: "window.done", returnByValue: true });
 			const value = r.result?.result?.value;
 			if (value !== undefined) {
-				const printed = pdf && (await send("Page.printToPDF", { generateTaggedPDF: true, generateDocumentOutline: true, printBackground: true }));
+				const began = performance.now();
+				const printed = pdf && (await send("Page.printToPDF", { generateTaggedPDF: true, generateDocumentOutline: true, printBackground: true, preferCSSPageSize: true }));
+				const printing = performance.now() - began;
 				ws.close();
-				return pdf ? { value, pdf: Buffer.from(printed.result.data, "base64") } : value;
+				return pdf ? { value, pdf: Buffer.from(printed.result.data, "base64"), printing } : value;
 			}
 			await sleep(200);
 		}

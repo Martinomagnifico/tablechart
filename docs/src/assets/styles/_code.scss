@@ -43,7 +43,7 @@ pre {
 	}
 }
 
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
 	pre code {
 		opacity: 0.8;
 	}
