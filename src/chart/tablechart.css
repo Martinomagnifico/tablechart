@@ -24,6 +24,7 @@ figure[data-chart][data-fitted] > :not(table, .chart-summary, figcaption) {
 
 /* With `fill`, the figure takes the room of its parent: its height, or the rest of a flex column, such as a card. */
 :where(figure[data-chart][data-chart-fit="fill"]) {
+	box-sizing: border-box;
 	height: 100%;
 	flex: 1 1 auto;
 	min-height: 0;
