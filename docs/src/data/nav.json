@@ -152,6 +152,11 @@
                     "href": "/features/annotations.html"
                 },
                 {
+                    "text": "Features | Export and menu",
+                    "label": "Export and menu",
+                    "href": "/features/export.html"
+                },
+                {
                     "text": "Features | Legends",
                     "label": "Legends",
                     "href": "/features/legends.html"

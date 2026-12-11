@@ -59,6 +59,7 @@ import { stepForward } from "./steps/move";
 import { chartOf } from "./steps/api";
 import { nameChart, paperRoles } from "./readers/names";
 import { leavesOut, showTable } from "./readers/table";
+import { attachMenu } from "./menu/menu";
 import { pickOf } from "./values/pick";
 import { hiddenRows, withGroups } from "./row-groups";
 import { agreedFor, join, leave, lineUp, type Needs, tellOthers } from "./group/members";
@@ -159,6 +160,7 @@ export const makeChart = (figure: HTMLElement, config: Config = defaultConfig): 
 	layer.setAttribute("aria-hidden", "true");
 	svg.setAttribute("role", "presentation");
 	showTable(figure, table, config);
+	const stopMenu = attachMenu(figure, config);
 	figure.style.setProperty("--_series-count", String(data.series.length));
 
 	// `data-chart-aspect`: the height as a share of the width.
@@ -806,6 +808,7 @@ export const makeChart = (figure: HTMLElement, config: Config = defaultConfig): 
 		destroy: () => {
 			watching.stop();
 			stopTexts();
+			stopMenu();
 			releaseTip(figure);
 			leave(figure);
 		},

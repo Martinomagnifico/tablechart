@@ -256,6 +256,72 @@ block content
 
 		p With a script tag, #[code tablechart-summary.js] adds #[code Tablechart.Summary].
 
+	+section("SVG export")
+
+		p Standalone SVG export is a separate import. See #[a(href=url('/features/export.html#export-as-svg')) Export as SVG].
+
+		+codeblock('JS').
+			import { init, useSvg } from "@martinomagnifico/tablechart";
+			import { downloadSvg, svg, toSvg } from "@martinomagnifico/tablechart/svg";
+
+			// Register for charts with `menu` / `data-chart-menu`:
+			useSvg(svg);
+			init({ menu: true });
+
+			// Or call directly on any rendered chart:
+			const markup = toSvg(figure, { padding: 12 });
+			downloadSvg(figure, "harvest.svg");
+
+		table
+			thead
+				tr
+					th Function
+					th Does
+			tbody
+				tr
+					td: code useSvg(svg)
+					td Exported from #[code @martinomagnifico/tablechart]. Registers the SVG exporter so chart menus include #[strong Download SVG] and #[strong Download SVG (chart only)].
+				tr
+					td: code toSvg(figure, options)
+					td Returns a standalone vector SVG string of the rendered chart (with resolved hex colours, patterns, gradients, vector text labels, stroked text halos and unique IDs)
+				tr
+					td: code downloadSvg(figure, filename, options)
+					td Exports the chart and starts a browser #[code .svg] download. If #[code filename] is omitted, it is made from the #[code figcaption] text (or #[code chart.svg]).
+
+		table
+			thead
+				tr
+					th Option
+					th Default
+					th Sets
+			tbody
+				tr
+					td: code title
+					td: code true
+					td Include the #[code figcaption] text in the exported SVG
+				tr
+					td: code legend
+					td: code true
+					td Include the legend in the exported SVG
+				tr
+					td: code background
+					td: code true
+					td Background behind the chart: #[code true] uses the chart backdrop, #[code false] is transparent, or a CSS colour string
+				tr
+					td: code decorative
+					td: code false
+					td Omit #[code &lt;title&gt;] and #[code role="img"] when the host document supplies its own description
+				tr
+					td: code padding
+					td: code 0
+					td Extra room in pixels around all sides of the exported chart
+				tr
+					td: code prefix
+					td Unique per call
+					td Prefix for #[code &lt;defs&gt;] IDs so several SVGs on one page never clash
+
+		p With a script tag, #[code tablechart-svg.js] adds #[code Tablechart.toSvg()] and #[code Tablechart.downloadSvg()]. In TypeScript, #[code SvgOptions] describes the options.
+
 	+section("Defaults")
 
 		p #[code defaultConfig] holds the default options.

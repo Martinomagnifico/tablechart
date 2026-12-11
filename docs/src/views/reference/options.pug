@@ -163,6 +163,14 @@ block content
 					td: code "Chart. The arrow keys show the values of each row; the table has all values."
 					td The name of a chart with a tooltip or crosshair for screen readers, when the chart is in the tab order. See #[a(href=url('/accessibility/keyboard-and-print.html#keyboard')) Keyboard].
 				tr
+					td: code menu
+					td: code false
+					td A small top-right menu with data table, CSV and (when #[code useSvg()] has been called) SVG download actions: #[code true], #[code false], or a list of #[code "table"], #[code "csv"], #[code "svg"] and #[code "plot"]. #[code data-chart-menu] on a figure sets it for one chart. See #[a(href=url('/features/export.html#chart-menu')) Chart menu].
+				tr
+					td: code menulabels
+					td: code {}
+					td Custom text for the chart menu button and its items (#[code button], #[code showTable], #[code hideTable], #[code csv], #[code svg], #[code plot]), for other languages
+				tr
 					td: code threshold
 					td: code 0.5
 					td How much of a chart must be in view before it builds, from #[code 0] to #[code 1]

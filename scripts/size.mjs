@@ -30,6 +30,8 @@ const entries = {
 	'Summary script tag': { file: './src/summary/summary.iife.ts', iife: true, kit: true },
 	'tablechart/patterns': { code: `export * from './src/patterns/patterns';` },
 	'Patterns script tag': { file: './src/patterns/patterns.iife.ts', iife: true, kit: true },
+	'tablechart/svg': { code: `export * from './src/svg/svg';` },
+	'SVG script tag': { file: './src/svg/svg.iife.ts', iife: true },
 };
 const kit = (id) => /[/\\]kit(\.ts)?$/.test(id);
 

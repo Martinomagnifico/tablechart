@@ -110,6 +110,9 @@ block content
 					td: code data-chart-table="auto"
 					td When the table is shown under the chart: #[code always], #[code print], #[code auto] (in print, if the table is not too long) or #[code never]
 				tr
+					td: code data-chart-menu
+					td Adds a top-right menu with table toggle, CSV export and (when #[code useSvg()] has been called) SVG downloads. Pass a space-separated list such as #[code "table csv"] to pick actions, or #[code "false"] to turn it off for one chart. See #[a(href=url('/features/export.html#chart-menu')) Chart menu].
+				tr
 					td: code data-chart-ordered
 					td Says that the categories are in order (such as months), so a summary can have a change, a trend and outliers. Line, area and candlestick charts are always in order.
 				tr

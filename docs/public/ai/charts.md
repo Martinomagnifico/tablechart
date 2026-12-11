@@ -98,6 +98,8 @@ Each type has a page with examples: https://martinomagnifico.github.io/tablechar
 - **Annotations:** reference lines, brackets, trend arrows and scale breaks, as `span` elements with `data-annotation` in a `div.chart-annotations` in the figure: https://martinomagnifico.github.io/tablechart/features/annotations.html
 - **Step by step:** `data-fragment` on the figure or a row, with Previous and Next buttons: https://martinomagnifico.github.io/tablechart/features/steps.html
 - **Summary:** a text summary of a long table, with sentences that Tablechart fills in: https://martinomagnifico.github.io/tablechart/features/summary.html
+- **SVG export:** `toSvg()` and `downloadSvg()` from `@martinomagnifico/tablechart/svg` (or `tablechart-svg.js`) to export a chart as a standalone vector SVG: https://martinomagnifico.github.io/tablechart/features/export.html#export-as-svg
+- **Chart menu:** `data-chart-menu` (or `menu: true`) adds a top-right menu for the data table, CSV export and (with `useSvg(svg)`) SVG downloads: https://martinomagnifico.github.io/tablechart/features/export.html#chart-menu
 - **Data from a file:** `data-chart-src` with a JSON file or an API: https://martinomagnifico.github.io/tablechart/data-from-a-file.html
 - **Size:** as wide as its parent, with a height from `data-chart-aspect`; `data-chart-fit` for a box with a height, such as a dashboard tile.
 - **Styling:** CSS variables; for a style in the colours of a brand, see https://martinomagnifico.github.io/tablechart/ai/styling.md
@@ -147,6 +149,7 @@ A chart works if:
 | `data-chart-touchdrag` | Sets the `touchdrag` option for this chart: `false`, or JSON such as `{"angle": 45}`. See [On a touch screen](https://martinomagnifico.github.io/tablechart/features/tooltips.html#on-a-touch-screen). |
 | `data-chart-croptext` | The line under a candlestick chart whose first candles are cropped, with `{shown}` and `{rows}`. It overrides the `croptext` option. See [Cropping](https://martinomagnifico.github.io/tablechart/types/candlestick.html#the-chart-will-be-cropped). |
 | `data-chart-table="auto"` | When the table is shown under the chart: `always`, `print`, `auto` (in print, if the table is not too long) or `never` |
+| `data-chart-menu` | Adds a top-right menu with table toggle, CSV export and (when `useSvg()` has been called) SVG downloads. Pass a space-separated list such as `"table csv"` to pick actions, or `"false"` to turn it off for one chart. See [Chart menu](https://martinomagnifico.github.io/tablechart/features/export.html#chart-menu). |
 | `data-chart-ordered` | Says that the categories are in order (such as months), so a summary can have a change, a trend and outliers. Line, area and candlestick charts are always in order. |
 | `data-chart-summary="auto"` | When the summary is shown: `always`, `print`, `auto` (in print, if the table is not printed) or `never`. See [Summary](https://martinomagnifico.github.io/tablechart/features/summary.html). |
 | `data-chart-axis` | Adds numbers along the value axis of a column, bar, line, area or waterfall chart; a candlestick chart has them by default. `data-chart-axis="right"` puts them on the right of an upright chart, and `"left"` on the left. `data-chart-axis="false"` turns them off when the `axis` option is `true`. |
@@ -268,6 +271,8 @@ The options go to `init()`. Options that you leave out keep their default. Most 
 | `nextlabel` | `"Next"` | The text of the Next button |
 | `stephint` | `"step of the chart"` | Text for screen readers after the text of each button, so they hear "Next step of the chart" |
 | `keyslabel` | `"Chart. The arrow keys show the values of each row; the table has all values."` | The name of a chart with a tooltip or crosshair for screen readers, when the chart is in the tab order. See [Keyboard](https://martinomagnifico.github.io/tablechart/accessibility/keyboard-and-print.html#keyboard). |
+| `menu` | `false` | A small top-right menu with data table, CSV and (when `useSvg()` has been called) SVG download actions: `true`, `false`, or a list of `"table"`, `"csv"`, `"svg"` and `"plot"`. `data-chart-menu` on a figure sets it for one chart. See [Chart menu](https://martinomagnifico.github.io/tablechart/features/export.html#chart-menu). |
+| `menulabels` | `{}` | Custom text for the chart menu button and its items (`button`, `showTable`, `hideTable`, `csv`, `svg`, `plot`), for other languages |
 | `threshold` | `0.5` | How much of a chart must be in view before it builds, from `0` to `1` |
 | `replay` | `false` | If `true`, a chart builds again each time it scrolls back into view |
 | `watch` | `true` | If `false`, a chart does not build when it scrolls into view. A script then calls `show()` and `hide()`. See [Build from a script](https://martinomagnifico.github.io/tablechart/reference/api.html#build-from-a-script). |

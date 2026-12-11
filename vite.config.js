@@ -57,6 +57,7 @@ const iifeBuild = () => ({
       external: kit,
       output: { globals: (id) => (kit(id) ? 'Tablechart.kit' : id) }
     });
+    await iife('src/svg/svg.iife.ts', 'tablechart-svg.js');
   }
 });
 
@@ -80,6 +81,7 @@ export default defineConfig({
         'tablechart-additional-types': resolve(import.meta.dirname, 'src/chart/additional-types.ts'),
         'tablechart-summary': resolve(import.meta.dirname, 'src/summary/summary.ts'),
         'tablechart-patterns': resolve(import.meta.dirname, 'src/patterns/patterns.ts'),
+        'tablechart-svg': resolve(import.meta.dirname, 'src/svg/svg.ts'),
       },
       formats: ['es'],
       fileName: (_format, name) => `${name}.mjs`,
@@ -99,8 +101,8 @@ export default defineConfig({
             };
             walk(MAIN_ENTRY);
           }
-          // The types of all entries share one file too.
-          if (/\.d\.[mc]?ts$/.test(id)) return /[/\\](public|additional-types|summary)\.d\.[mc]?ts$/.test(id) ? undefined : 'shared.d';
+          // The types of all entries share one file too; the SVG export keeps its own types self-contained.
+          if (/\.d\.[mc]?ts$/.test(id)) return /[/\\](public|additional-types|summary|svg)\.d\.[mc]?ts$|[/\\]src[/\\]svg[/\\]/.test(id) ? undefined : 'shared.d';
           if (/\.[mc]?[jt]s$/.test(id) && id !== MAIN_ENTRY && mainCode.has(id)) return 'shared';
         },
         // The helper of the bundler for `export * as kit` is always a small file of its own.

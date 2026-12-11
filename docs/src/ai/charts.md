@@ -98,6 +98,8 @@ Each type has a page with examples: {{site}}types/index.html
 - **Annotations:** reference lines, brackets, trend arrows and scale breaks, as `span` elements with `data-annotation` in a `div.chart-annotations` in the figure: {{site}}features/annotations.html
 - **Step by step:** `data-fragment` on the figure or a row, with Previous and Next buttons: {{site}}features/steps.html
 - **Summary:** a text summary of a long table, with sentences that Tablechart fills in: {{site}}features/summary.html
+- **SVG export:** `toSvg()` and `downloadSvg()` from `@martinomagnifico/tablechart/svg` (or `tablechart-svg.js`) to export a chart as a standalone vector SVG: {{site}}features/export.html#export-as-svg
+- **Chart menu:** `data-chart-menu` (or `menu: true`) adds a top-right menu for the data table, CSV export and (with `useSvg(svg)`) SVG downloads: {{site}}features/export.html#chart-menu
 - **Data from a file:** `data-chart-src` with a JSON file or an API: {{site}}data-from-a-file.html
 - **Size:** as wide as its parent, with a height from `data-chart-aspect`; `data-chart-fit` for a box with a height, such as a dashboard tile.
 - **Styling:** CSS variables; for a style in the colours of a brand, see {{site}}ai/styling.md

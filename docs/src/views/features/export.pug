@@ -1,0 +1,126 @@
+extends /views/templates/layouts/_base
+
+append variables
+	- pagetitle = "Features | Export and menu"
+	- pagedescription = "Export Tablechart charts as standalone vector SVGs or CSV, and add a top-right menu for the data table and downloads."
+
+block content
+	.lane
+		.container
+			.page-header
+				h1 Export and menu
+
+				p.lead Standalone SVG, CSV, and a top-right menu for the data table.
+
+	+section("Chart menu")
+
+		p If you want visitors to open the data table or download a chart without writing buttons of your own, turn on the top-right options menu with #[code menu] or #[code data-chart-menu]. The menu shows:
+
+		ul
+			li #[strong Show / hide data table]: toggles the table of the chart (including data transformed from Markdown or a JSON source), in a scrollable box if it is long. Omitted if #[code table] is already #[code always].
+			li #[strong Download CSV]: downloads the data table as a CSV file.
+			li #[strong Download SVG] and #[strong Download SVG (chart only)]: shown only if #[code @martinomagnifico/tablechart/svg] has been registered with #[code useSvg(svg)] (or #[code tablechart-svg.js] is loaded). The full download includes the title, legend and background; chart only omits the title and background (transparent).
+
+		+chart(null, '1')
+			figure(data-chart="column" data-chart-stack data-chart-patterns data-chart-values="all" data-chart-legend="toggle" data-chart-animate="changes" data-chart-menu)
+				figcaption
+					b Orchard yield
+					br
+					span Crates per season
+				table
+					thead
+						tr
+							th Season
+							th North
+							th South
+							th West
+					tbody
+						each row in [['Spring', '28', '22', '14'], ['Summer', '44', '36', '24'], ['Autumn', '52', '41', '30'], ['Winter', '20', '16', '12']]
+							tr
+								th= row[0]
+								td= row[1]
+								td= row[2]
+								td= row[3]
+
+		+setting('init({ menu: true });', '<figure data-chart-menu>')
+
+		p If you want only some actions, pass a list of names (#[code table], #[code csv], #[code svg], #[code plot]), such as #[code data-chart-menu="table csv"]. Set #[code data-chart-menu="false"] to turn the menu off for one chart when #[code menu] is on globally. The menu is hidden in print and omitted from exported SVGs.
+
+		p If the page is in another language, set #[code menulabels] in #[code init()] to replace the button name and item labels.
+
+	+section("Export as SVG")
+
+		p If you want a standalone vector SVG of a chart (for download, a vector editor such as Figma, or a document tool such as Typst), import from #[code @martinomagnifico/tablechart/svg]. The SVG exporter is a separate import, so pages that do not use it do not load it.
+
+		p All colours, patterns, gradients, labels and text halos are resolved to plain SVG vectors, with unique IDs per export so several charts can go in the same document without clashing. Text keeps the chart's #[code font-family], so tools that have the font (such as Figma or Typst with #[code --font-path]) render the same typeface. The title, legend and background can each be omitted (for example #[code background: false] for a transparent SVG over any page background).
+
+		p If you toggle a series in the legend below and choose #[strong Download SVG] (full chart with title and background) or #[strong Download SVG (chart only)] (without title or background), the exported file matches the chart as it is shown:
+
+		.card
+			.demo
+				figure#svg-export-demo(data-chart="column" data-chart-stack data-chart-patterns data-chart-values="all" data-chart-legend="toggle" data-chart-animate="changes")
+					figcaption
+						b Quarterly harvest
+						br
+						span Kilos by orchard
+					table
+						thead
+							tr
+								th Quarter
+								th North
+								th South
+								th West
+						tbody
+							each row in [['Q1', '34', '26', '18'], ['Q2', '48', '32', '24'], ['Q3', '42', '38', '28'], ['Q4', '36', '22', '20']]
+								tr
+									th= row[0]
+									td= row[1]
+									td= row[2]
+									td= row[3]
+			.demo-actions.svg-export-actions.is-last
+				button.btn.outline(type="button" data-download-svg-bare) Download SVG (chart only)
+				button.btn.solid(type="button" data-download-svg) Download SVG
+
+	+section("Add SVG export")
+
+		p With a package manager, register #[code svg] with #[code useSvg()] if you want the SVG actions in the chart menu, or call #[code toSvg()] and #[code downloadSvg()] directly:
+
+		+codeblock('JS').
+			import { init, useSvg } from "@martinomagnifico/tablechart";
+			import { downloadSvg, svg, toSvg } from "@martinomagnifico/tablechart/svg";
+
+			// Add SVG actions to charts with `menu` or `data-chart-menu`:
+			useSvg(svg);
+			init({ menu: true });
+
+			// Or export any rendered chart from a button of your own:
+			const figure = document.querySelector("#harvest");
+			downloadSvg(figure, "harvest.svg", { padding: 12 });
+
+			// Without title or background, for embedding in Typst or another document:
+			const markup = toSvg(figure, { title: false, background: false, decorative: true });
+
+		p With a #[code script] tag, load #[code tablechart-svg.js] after #[code tablechart.js]. It adds #[code Tablechart.toSvg()] and #[code Tablechart.downloadSvg()] and registers them for the chart menu by itself:
+
+		+codeblock('HTML').
+			<script src="tablechart.js"></script>
+			<script src="tablechart-svg.js"></script>
+
+	+section("Options and styling")
+
+		p For all options of #[code toSvg()] and #[code downloadSvg()], see #[a(href=url('/reference/api.html#svg-export')) SVG export] in the API reference. For styling the menu button, dropdown and scrollable table, see #[a(href=url('/reference/variables.html#chart-menu')) Chart menu] in the CSS variables reference. For printing charts directly to paper or PDF, see #[a(href=url('/accessibility/keyboard-and-print.html#in-print-and-pdf')) In print and PDF].
+
+	script.
+		(function () {
+			var figure = document.getElementById('svg-export-demo');
+			document.querySelector('[data-download-svg]').addEventListener('click', function () {
+				if (window.Tablechart && window.Tablechart.downloadSvg) {
+					window.Tablechart.downloadSvg(figure, 'quarterly-harvest.svg', { padding: 12 });
+				}
+			});
+			document.querySelector('[data-download-svg-bare]').addEventListener('click', function () {
+				if (window.Tablechart && window.Tablechart.downloadSvg) {
+					window.Tablechart.downloadSvg(figure, 'quarterly-harvest-chart.svg', { title: false, background: false, decorative: true });
+				}
+			});
+		})();

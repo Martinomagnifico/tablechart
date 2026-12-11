@@ -28,6 +28,10 @@
       "types": "./dist/tablechart-patterns.d.mts",
       "import": "./dist/tablechart-patterns.mjs"
     },
+    "./svg": {
+      "types": "./dist/tablechart-svg.d.mts",
+      "import": "./dist/tablechart-svg.mjs"
+    },
     "./style.css": "./dist/tablechart.css"
   },
   "files": [
@@ -69,6 +73,8 @@
     "test:engine": "node test/engine.test.mjs",
     "test:replay": "node test/replay.test.mjs",
     "test:summary": "node test/summary.test.mjs",
+    "test:svg": "node test/svg.test.mjs",
+    "test:menu": "node test/menu.test.mjs",
     "prepack": "npm run build",
     "clean": "rm -rf dist"
   },

@@ -190,6 +190,16 @@
 	&.is-last {
 		margin-bottom: 0;
 	}
+
+	&.svg-export-actions {
+		justify-content: space-between;
+
+		@media (max-width: 480px) {
+			.btn {
+				flex: 1 1 auto;
+			}
+		}
+	}
 }
 
 // The chart that the slider on Styling > Size resizes.

@@ -25,6 +25,19 @@ export const AXIS_GAP = 6;
 // The plot is drawn in these units and scaled by the viewBox.
 export const VIEWBOX_WIDTH = 1000;
 
+/** One item of the chart options menu. */
+export type MenuAction = "table" | "csv" | "svg" | "plot";
+
+/** Labels for the chart options menu and its actions. */
+export interface MenuLabels {
+	button: string;
+	showTable: string;
+	hideTable: string;
+	csv: string;
+	svg: string;
+	plot: string;
+}
+
 /** One item of the `lines` option. */
 export interface LineStyle {
 	marker?: "circle" | "square" | "diamond" | "none";
@@ -160,6 +173,12 @@ export interface Config {
 	/** The message in a figure whose data could not load. */
 	loaderror: string;
 
+	/** A small top-right menu with table, CSV and (when `useSvg()` was called) SVG download actions: `true`, `false`, or a list such as `["table", "csv", "svg"]`. A figure overrides it with `data-chart-menu`. */
+	menu: boolean | MenuAction[];
+
+	/** Custom text for the chart menu button and its items, for other languages. */
+	menulabels: Partial<MenuLabels>;
+
 	/** Show messages in the console for whoever is working on the page. */
 	debug?: boolean;
 }
@@ -205,4 +224,6 @@ export const defaultConfig: Config = {
 	transforms: {},
 	transform: null,
 	loaderror: "The data for this chart could not be loaded.",
+	menu: false,
+	menulabels: {},
 };

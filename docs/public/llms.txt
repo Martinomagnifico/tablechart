@@ -38,6 +38,7 @@
 
 - [Animated parents](https://martinomagnifico.github.io/tablechart/features/animated-parents.html): Charts inside elements that animate in: the chart builds when the element is halfway in.
 - [Annotations](https://martinomagnifico.github.io/tablechart/features/annotations.html): Annotations in Tablechart: brackets, trend arrows and reference lines, placed by the data.
+- [Export and menu](https://martinomagnifico.github.io/tablechart/features/export.html): Export Tablechart charts as standalone vector SVGs or CSV, and add a top-right menu for the data table and downloads.
 - [Legends](https://martinomagnifico.github.io/tablechart/features/legends.html): Legends in Tablechart: the names of series, in parts, lines or slices, in a row under the chart.
 - [Many rows](https://martinomagnifico.github.io/tablechart/features/many-rows.html): What Tablechart does with a large table: fewer names and values, short names, a bar chart on a narrow screen, and pies with many slices.
 - [Numbers](https://martinomagnifico.github.io/tablechart/features/numbers.html): How Tablechart reads and shows numbers: decimals, text around a number, missing values and the language of the page.

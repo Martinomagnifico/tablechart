@@ -14,6 +14,7 @@ block scripts
 		script(src=`${basePath}lib/tablechart-additional-types.js` vite-ignore defer)
 		script(src=`${basePath}lib/tablechart-summary.js` vite-ignore defer)
 		script(src=`${basePath}lib/tablechart-patterns.js` vite-ignore defer)
+		script(src=`${basePath}lib/tablechart-svg.js` vite-ignore defer)
 		script.
 			document.addEventListener('DOMContentLoaded', function () {
 				Panel.init('.docs-sidebar [data-panel]', { returnFocus: false });
@@ -35,10 +36,11 @@ block scripts
 		//- PanelSet for the sidebar and any tabs on a page, and Tablechart for the charts.
 		script(type="module").
 			import { Panel, PanelSet, PanelControl } from 'panelset';
-			import { addType, create, init, usePatterns } from '@martinomagnifico/tablechart';
+			import { addType, create, init, usePatterns, useSvg } from '@martinomagnifico/tablechart';
 			import { candlestick, diverging, scatter } from '@martinomagnifico/tablechart/additional-types';
 			import { Summary } from '@martinomagnifico/tablechart/summary';
 			import { patterns } from '@martinomagnifico/tablechart/patterns';
+			import { downloadSvg, svg, toSvg } from '@martinomagnifico/tablechart/svg';
 			Panel.init('.docs-sidebar [data-panel]', { returnFocus: false });
 			Panel.init('.card-trigger + [data-panel]');
 			PanelSet.init();
@@ -48,7 +50,8 @@ block scripts
 			addType('diverging', diverging);
 			Object.entries(window.docsTypes).forEach(([name, type]) => addType(name, type));
 			usePatterns(patterns);
+			useSvg(svg);
 			Summary.init();
 			init({ debug: true, transforms: window.docsTransforms });
-			// As in the build, where tablechart.js gives it: for a page that makes a chart later, such as the summary demo.
-			window.Tablechart = { create };
+			// As in the build, where tablechart.js gives it: for a page that makes a chart later, such as the summary and SVG demos.
+			window.Tablechart = { create, toSvg, downloadSvg };

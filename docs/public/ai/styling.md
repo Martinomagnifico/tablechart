@@ -292,6 +292,16 @@ A style works if:
 | `--tablechart-control-radius` | `0.4em` | The corners of the buttons |
 | `--tablechart-control-surface` | `none` | The background of the buttons |
 
+### Chart menu
+
+| Variable | Default | Sets |
+| --- | --- | --- |
+| `--tablechart-menu-border` | A line in the text colour at 20% | The border of the menu button and dropdown |
+| `--tablechart-menu-hover` | The first series colour at 8% | The hover background of a menu item |
+| `--tablechart-menu-radius` | `0.4em` | The corners of the menu button and dropdown |
+| `--tablechart-menu-surface` | White; in dark mode the background of the chart | The background of the menu dropdown |
+| `--tablechart-menu-table-max-height` | `18rem` | The maximum height of a data table opened from the menu before it scrolls |
+
 ### Animation
 
 | Variable | Default | Sets |

@@ -19,6 +19,7 @@ Tablechart makes simple charts from a table: an HTML table, a Markdown table or 
 * **Tooltips:** if a chart has to omit numbers, a tooltip shows all values of a row when you hover over its place in the chart (or tap it on a touch device, or go to it with the arrow keys)
 * **Summary:** sometimes a table is just too large, for example when a screen reader talks through it, You try to remember the number that was said 4 sentences ago. In print too. A summary deals with that. See [Summary](https://martinomagnifico.github.io/tablechart/features/summary.html).
 * **Print and PDF:** tablechart in a PDF flow builds the charts immediately
+* **SVG export:** export any rendered chart as a standalone vector SVG with `@martinomagnifico/tablechart/svg` (`toSvg()` and `downloadSvg()`)
 * **Step by step:** show the rows one at a time, with Previous and Next buttons
 * **Animation:** a chart can build when it scrolls into view
 
