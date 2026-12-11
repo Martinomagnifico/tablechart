@@ -65,6 +65,22 @@ aside.docs-sidebar
 												li
 													a(class=(active ? "active" : "") href=url(link.href) tabindex=(active ? "-1" : false)) #{link.label || link.text}
 
-			.sidebar-about-wrap
-				a.sidebar-about(href=url('/about.html') class=(pagetitle === "About / Buy me a coffee" ? "active" : "")) 
-					| About / #[+coffee()] Buy me a coffee
+			.sidebar-footer
+				.sidebar-prefs
+					.sidebar-pref
+						span.sidebar-pref-label Theme
+						.sidebar-seg(role="group", aria-label="Theme")
+							button(type="button", data-pref-theme="light", aria-pressed="false")
+								+sun(14)
+								span Light
+							button(type="button", data-pref-theme="dark", aria-pressed="false")
+								+moon(14)
+								span Dark
+					.sidebar-pref
+						span.sidebar-pref-label Contrast
+						.sidebar-seg(role="group", aria-label="Contrast standard")
+							button(type="button", data-pref-contrast="2", aria-pressed="true") WCAG 2
+							button(type="button", data-pref-contrast="3", aria-pressed="false") APCA
+				.sidebar-about-wrap
+					a.sidebar-about(href=url('/about.html'), class=(pagetitle === "About / Buy me a coffee" ? "active" : "")) 
+						| About / #[+coffee()] Buy me a coffee

@@ -85,6 +85,80 @@ document.querySelectorAll('.clamp-demo').forEach((card) => {
 	new ResizeObserver(fit).observe(card.querySelector('.playground-row'));
 });
 
+// Sidebar preferences: light/dark theme and WCAG 2 / APCA contrast standard, persisted across pages.
+(() => {
+	const root = document.documentElement;
+	const themeButtons = document.querySelectorAll('[data-pref-theme]');
+	const contrastButtons = document.querySelectorAll('[data-pref-contrast]');
+	if (!themeButtons.length && !contrastButtons.length) return;
+
+	const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+	const THEME_KEY = 'tablechart-docs:theme';
+	const CONTRAST_KEY = 'tablechart-docs:contrast';
+
+	const effectiveTheme = () => root.dataset.theme || (darkQuery.matches ? 'dark' : 'light');
+	const effectiveContrast = () => (root.dataset.contrast === '3' ? '3' : '2');
+
+	const syncHljs = (theme) => {
+		const light = document.querySelector('link[data-hljs-theme="light"]');
+		const dark = document.querySelector('link[data-hljs-theme="dark"]');
+		if (light) light.media = theme === 'dark' ? 'print' : 'all';
+		if (dark) dark.media = theme === 'dark' ? 'screen' : 'not all';
+	};
+
+	const syncFrames = () => {
+		document.querySelectorAll('iframe.report-frame').forEach((frame) => {
+			const doc = frame.contentDocument;
+			if (!doc?.documentElement) return;
+			if (root.dataset.theme) doc.documentElement.dataset.theme = root.dataset.theme;
+			if (root.dataset.contrast) doc.documentElement.dataset.contrast = root.dataset.contrast;
+			doc.querySelectorAll('figure[data-chart]').forEach((figure) => figure.tablechart?.refresh());
+		});
+	};
+
+	const syncButtons = () => {
+		const theme = effectiveTheme();
+		const contrast = effectiveContrast();
+		themeButtons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.prefTheme === theme)));
+		contrastButtons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.prefContrast === contrast)));
+	};
+
+	themeButtons.forEach((button) => {
+		button.addEventListener('click', () => {
+			const theme = button.dataset.prefTheme;
+			root.dataset.theme = theme;
+			try { localStorage.setItem(THEME_KEY, theme); } catch {}
+			syncHljs(theme);
+			syncButtons();
+			syncFrames();
+		});
+	});
+
+	contrastButtons.forEach((button) => {
+		button.addEventListener('click', () => {
+			const contrast = button.dataset.prefContrast;
+			root.dataset.contrast = contrast;
+			try { localStorage.setItem(CONTRAST_KEY, contrast); } catch {}
+			syncButtons();
+			document.querySelectorAll('.wcag-demo').forEach((card) => {
+				const figure = card.querySelector('figure');
+				const select = card.querySelector('select');
+				figure?.style.removeProperty('--tablechart-contrast-wcag');
+				if (select) select.value = contrast;
+				card.dataset.wcag = contrast;
+			});
+			document.querySelectorAll('figure[data-chart]').forEach((figure) => figure.tablechart?.refresh());
+			syncFrames();
+		});
+	});
+
+	darkQuery.addEventListener('change', () => {
+		if (!root.dataset.theme) syncButtons();
+	});
+
+	syncButtons();
+})();
+
 // The dropdown of the apples demo: how contrast is measured, for this chart and for the text under it.
 document.querySelectorAll('.wcag-demo').forEach((card) => {
 	const figure = card.querySelector('figure');

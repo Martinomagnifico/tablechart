@@ -60,7 +60,7 @@
 	--ps-close-speed: var(--nav-child-speed);
 }
 
-// The wrapper is the scroll container, so .sidebar-about-wrap (margin-top: auto) rests at the bottom but still scrolls into view once the nav outgrows it.
+// The wrapper is the scroll container, so .sidebar-footer (margin-top: auto) rests at the bottom but still scrolls into view once the nav outgrows it.
 #main-nav > .panel-wrapper {
 	box-sizing: border-box;
 	display: flex;
@@ -71,7 +71,7 @@
 	overscroll-behavior: contain;
 }
 
-#main-nav .sidebar-about-wrap {
+#main-nav .sidebar-footer {
 	flex-shrink: 0;
 }
 

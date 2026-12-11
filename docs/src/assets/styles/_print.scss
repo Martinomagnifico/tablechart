@@ -1,7 +1,8 @@
 // On paper: only the content, full width, without what only works on a screen.
 @media print {
 	// Light colours on paper, also in dark mode.
-	:root {
+	:root,
+	:root[data-theme="dark"] {
 		color-scheme: light;
 	}
 

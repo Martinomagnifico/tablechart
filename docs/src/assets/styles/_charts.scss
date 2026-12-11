@@ -309,24 +309,46 @@
 	width: auto;
 }
 
-.wcag-note {
+.wcag-note,
+.mode-note {
 	display: none;
+}
+
+.mode-note[data-mode="light"] {
+	display: block;
 }
 
 @each $method in (2, 3) {
 	[data-wcag="#{$method}"] > .wcag-note[data-method="#{$method}"][data-mode="light"] {
 		display: block;
 	}
+}
 
-	@media screen and (prefers-color-scheme: dark) {
-		[data-wcag="#{$method}"] > .wcag-note[data-method="#{$method}"][data-mode="light"] {
-			display: none;
-		}
+:root[data-theme="dark"] {
+	.mode-note[data-mode="light"] { display: none; }
+	.mode-note[data-mode="dark"] { display: block; }
 
-		[data-wcag="#{$method}"] > .wcag-note[data-method="#{$method}"][data-mode="dark"] {
-			display: block;
+	@each $method in (2, 3) {
+		[data-wcag="#{$method}"] > .wcag-note[data-method="#{$method}"][data-mode="light"] { display: none; }
+		[data-wcag="#{$method}"] > .wcag-note[data-method="#{$method}"][data-mode="dark"] { display: block; }
+	}
+}
+
+@media screen and (prefers-color-scheme: dark) {
+	:root:not([data-theme="light"]) {
+		.mode-note[data-mode="light"] { display: none; }
+		.mode-note[data-mode="dark"] { display: block; }
+
+		@each $method in (2, 3) {
+			[data-wcag="#{$method}"] > .wcag-note[data-method="#{$method}"][data-mode="light"] { display: none; }
+			[data-wcag="#{$method}"] > .wcag-note[data-method="#{$method}"][data-mode="dark"] { display: block; }
 		}
 	}
+}
+
+// Shown only when the page measures contrast with WCAG 2 (the default).
+:root[data-contrast="3"] .wcag2-only {
+	display: none;
 }
 
 // The colour vision demo: the chart as someone with that colour vision sees it, with or without its markers and dashes.
@@ -364,11 +386,12 @@
 		width: 3rem;
 		height: 1.5rem;
 		border-radius: 0.75rem;
-		background-color: oklch(0.6 0.035 var(--main-hue));
-		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 6.5 5 9.5 10 3'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='white' stroke-width='1.25'%3E%3Ccircle cx='6' cy='6' r='4'/%3E%3C/svg%3E");
+		background-color: light-dark(oklch(0.6 0.035 var(--main-hue)), transparent);
+		background-image: var(--switch-icons);
 		background-position: left 0.45rem center, right 0.45rem center;
 		background-size: 0.75rem;
 		background-repeat: no-repeat;
+		box-shadow: inset 0 0 0 1px light-dark(transparent, #a9c4c9);
 		transition: background-color 0.3s cubic-bezier(0.3, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.3, 0, 0.2, 1);
 	}
 
@@ -380,39 +403,19 @@
 		width: 1.125rem;
 		height: 1.125rem;
 		border-radius: 50%;
-		background: #fff;
+		background: light-dark(#fff, #a9c4c9);
 		transform: translateY(-50%);
 		transition: transform 0.3s cubic-bezier(0.3, 0, 0.2, 1), background-color 0.3s cubic-bezier(0.3, 0, 0.2, 1);
 	}
 
 	&[aria-checked="true"]::before {
-		background-color: var(--btn-primary-bg-normal);
+		background-color: light-dark(var(--btn-primary-bg-normal), var(--color-tint-200));
+		box-shadow: inset 0 0 0 1px light-dark(transparent, var(--color-tint-200));
 	}
 
 	&[aria-checked="true"]::after {
 		transform: translate(1.5rem, -50%);
-	}
-
-	// In dark mode, off is an outline with a light knob and on is filled with a dark knob, so they differ in more than their shade.
-	@media screen and (prefers-color-scheme: dark) {
-		&::before {
-			background-color: transparent;
-			background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%230b2229' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 6.5 5 9.5 10 3'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23a9c4c9' stroke-width='1.25'%3E%3Ccircle cx='6' cy='6' r='4'/%3E%3C/svg%3E");
-			box-shadow: inset 0 0 0 1px #a9c4c9;
-		}
-
-		&::after {
-			background: #a9c4c9;
-		}
-
-		&[aria-checked="true"]::before {
-			background-color: var(--color-tint-200);
-			box-shadow: inset 0 0 0 1px var(--color-tint-200);
-		}
-
-		&[aria-checked="true"]::after {
-			background: #0b2229;
-		}
+		background: light-dark(#fff, #0b2229);
 	}
 
 	@media (prefers-reduced-motion: reduce) {

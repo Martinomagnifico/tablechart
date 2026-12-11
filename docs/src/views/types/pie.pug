@@ -18,7 +18,7 @@ block content
 
 		p A pie is a #[a(href=url('/types/donut.html')) donut] without a hole. It has the same colours, gaps and animation.
 
-		+chart
+		mixin firstPie
 			figure(data-chart="pie")
 				figcaption
 					b Where the crop went
@@ -30,6 +30,16 @@ block content
 							tr
 								th= row[0]
 								td= row[1]
+
+		.card
+			.demo
+				+firstPie
+			.callout.info.wcag2-only
+				+info
+				p.mode-note(data-mode="light") Don't like that black #[strong 12.4]? Neither do I. That is WCAG 2 working. If you use APCA, it is white. You can switch your preference in the sidebar (see #[a(href=url('/accessibility/contrast.html#wcag-2-or-apca')) WCAG 2 or APCA]).
+				p.mode-note(data-mode="dark") Don't like those dark #[strong 38.2] and #[strong 18.1]? Neither do I. That is WCAG 2 working. If you use APCA, they are white. You can switch your preference in the sidebar (see #[a(href=url('/accessibility/contrast.html#wcag-2-or-apca')) WCAG 2 or APCA]).
+			+codeblock('HTML')
+				+firstPie
 
 	+section("Values inside")
 

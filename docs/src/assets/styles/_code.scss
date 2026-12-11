@@ -40,12 +40,7 @@ pre {
 	code {
 		background: none;
 		padding: 0;
-	}
-}
-
-@media screen and (prefers-color-scheme: dark) {
-	pre code {
-		opacity: 0.8;
+		opacity: var(--code-opacity);
 	}
 }
 
@@ -141,11 +136,6 @@ pre code.live-code {
 	&-name, &-selector-tag, &-section, &-title {
 		font-weight: 600;
 	}
-}
-
-// Grey, for code that matters less: 4.5:1 or more on the code background, also under the dark mode's 80%.
-:root {
-	--code-dim: light-dark(oklch(0.5 0 0), oklch(0.8 0 0));
 }
 
 .hljs-code, .hljs-comment, .hljs-formula {

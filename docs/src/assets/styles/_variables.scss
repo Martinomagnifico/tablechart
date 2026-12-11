@@ -4,9 +4,8 @@
 	--main-hue: 210.0;
 	--special-hue: calc(var(--main-hue) + 135);
 	--special-hue: mod(calc(var(--main-hue) + 135), 360);
-}
 
-:root {
+	// Palette ramps
 	--color-tint-0:   oklch(0.99 0.008 var(--main-hue));
 	--color-tint-25:  oklch(0.98 0.010 var(--main-hue));
 	--color-tint-50:  oklch(0.96 0.015 var(--main-hue));
@@ -42,6 +41,7 @@
 	--color-special-tint-900: oklch(0.20 0.068 var(--special-hue));
 	--color-special-tint-950: oklch(0.10 0.038 var(--special-hue));
 
+	// Semantic colours: light-dark(light, dark) follows color-scheme on :root.
 	--color-special-helptext: light-dark(oklch(0.25 0.009 var(--special-hue)), oklch(0.90 0.009 var(--special-hue)));
 	--color-error: light-dark(oklch(0.60 0.25 30), oklch(60% 0.18 25));
 	--color-info: light-dark(oklch(67.354% 0.14743 240.125), oklch(60% 0.18 210));
@@ -52,17 +52,13 @@
 	--color-ai-to: light-dark(oklch(0.62 0.20 var(--special-hue)), oklch(0.76 0.14 var(--special-hue)));
 	--color-ai: var(--color-ai-via);
 	--gradient-ai: linear-gradient(in oklch 120deg, var(--color-ai-from), var(--color-ai-via), var(--color-ai-to));
-}
 
-// Each colour is light-dark(light, dark). It follows color-scheme, set on :root at the top.
-:root {
 	--text-heading-1: light-dark(var(--color-tint-900), var(--color-tint-100));
 	--text-heading-2: light-dark(var(--color-tint-700), var(--color-tint-200));
 	--text-heading-3: light-dark(var(--color-tint-600), var(--color-tint-300));
 
 	--bg-surface: light-dark(var(--color-tint-25), var(--color-tint-925));
 	--bg-surface-off: light-dark(var(--color-tint-25), var(--color-tint-900));
-
 	--bg-surface-tint: light-dark(var(--color-tint-50), var(--color-tint-850));
 	--bg-surface-tint-contrast: light-dark(var(--color-tint-100), var(--color-tint-750));
 	--bg-sidebar: light-dark(var(--color-tint-100), var(--color-tint-800));
@@ -73,18 +69,13 @@
 	--text-default: light-dark(var(--color-tint-950), var(--color-tint-50));
 	--text-muted: light-dark(var(--color-tint-700), var(--color-tint-300));
 	--text-tinted: light-dark(var(--color-tint-400), var(--color-tint-300));
-
 	--link-focus: light-dark(var(--color-tint-600), var(--color-tint-200));
-	
 	--border-default: light-dark(var(--color-tint-200), var(--color-tint-700));
 
 	--btn-plain-text: light-dark(var(--color-tint-600), var(--color-tint-200));
 	--btn-plain-text-hover: light-dark(var(--color-tint-700), var(--color-tint-200));
 	--btn-plain-hover-bg: light-dark(oklch(from var(--color-tint-500) l c h / 0.1), oklch(from var(--color-tint-400) l c h / 0.15));
-
 	--btn-primary-hover: light-dark(var(--color-tint-700), var(--color-tint-600));
-
-
 
 	--btn-primary-bg-normal: var(--color-tint-600);
 	--btn-primary-text-normal: var(--color-tint-0);
@@ -98,10 +89,10 @@
 	--btn-primary-text-hover: var(--color-tint-0);
 	--btn-primary-stroke-hover: var(--color-tint-700);
 
-
-
-	//-----// 
 	--doc-code-transparent: light-dark(oklch(from var(--color-tint-700) l c h / 0.08), oklch(from var(--color-tint-100) l c h / 0.1));
+	// Grey, for code that matters less: 4.5:1 or more on the code background, also under the dark mode's 80%.
+	--code-dim: light-dark(oklch(0.5 0 0), oklch(0.8 0 0));
+	--code-opacity: 1;
 
 	--special-demoblock: var(--color-special-tint-300);
 	--special-normal: light-dark(var(--color-special-tint-600), var(--color-special-tint-300));
@@ -113,50 +104,8 @@
 	--tab-text-normal: light-dark(var(--color-tint-600), var(--color-tint-300));
 	--tab-text-hover: light-dark(var(--color-tint-700), var(--color-tint-200));
 	--tab-text-active: light-dark(var(--color-tint-600), var(--color-tint-50));
-
 	--tab-underline-hover: var(--color-tint-300);
 	--tab-underline-active: light-dark(var(--color-tint-600), var(--color-tint-50));
-
-
-
-	.demo {
-		--border-default: light-dark(var(--color-special-tint-400), var(--color-special-tint-700));
-		--text-tinted: light-dark(var(--color-special-tint-400), var(--color-special-tint-200));
-		--link-focus: light-dark(var(--color-special-tint-400), var(--color-special-tint-200));
-
-		--btn-plain-text: light-dark(var(--color-special-tint-600), var(--color-special-tint-300));
-		--btn-plain-text-hover: light-dark(var(--color-special-tint-700), var(--color-special-tint-100));
-		--btn-plain-hover-bg: light-dark(oklch(from var(--color-special-tint-500) l c h / 0.1), oklch(from var(--color-special-tint-400) l c h / 0.15));
-
-		--text-heading-1: light-dark(var(--color-special-tint-900), var(--color-special-tint-100));
-		--text-heading-2: light-dark(var(--color-special-tint-700), var(--color-special-tint-200));
-		--text-heading-3: light-dark(var(--color-special-tint-600), var(--color-special-tint-300));
-
-		--text-muted: light-dark(var(--color-special-tint-800), var(--color-special-tint-300));
-
-		--ps-spinner-track-color: light-dark(#0000001a, rgba(256, 256, 256, 0.1));
-		--ps-spinner-color: light-dark(var(--color-special-tint-600), var(--color-special-tint-300));
-
-		--tab-text-normal: light-dark(var(--color-special-tint-550), var(--color-special-tint-300));
-		--tab-text-hover: light-dark(var(--color-special-tint-600), var(--color-special-tint-200));
-		--tab-text-active: light-dark(var(--color-special-tint-700), var(--color-special-tint-100));
-
-		--tab-underline-hover: light-dark(var(--color-special-tint-300), var(--color-special-tint-400));
-		--tab-underline-active: light-dark(var(--color-special-tint-600), var(--color-special-tint-100));
-		
-		--btn-primary-bg-normal: light-dark(var(--color-special-tint-25), var(--color-special-tint-800));
-		--btn-primary-text-normal: light-dark(var(--color-special-tint-600), var(--color-special-tint-100));
-		--btn-primary-stroke-normal: light-dark(var(--color-special-tint-600), var(--color-special-tint-200));
-
-		--btn-primary-bg-current: light-dark(var(--color-special-tint-0), var(--color-special-tint-700));
-		--btn-primary-text-current: light-dark(var(--color-special-tint-700), var(--color-special-tint-25));
-		--btn-primary-stroke-current: light-dark(var(--color-special-tint-700), var(--color-special-tint-100));
-
-		--btn-primary-bg-hover: light-dark(var(--color-special-tint-0), var(--color-special-tint-700));
-		--btn-primary-text-hover: light-dark(var(--color-special-tint-700), var(--color-special-tint-25));
-		--btn-primary-stroke-hover: light-dark(var(--color-special-tint-700), var(--color-special-tint-100));
-
-	}
 
 	--sidebar-item-text: light-dark(var(--color-tint-700), var(--color-tint-200));
 	--sidebar-item-hover-bg: light-dark(var(--color-tint-25), oklch(from var(--color-tint-400) l c h / 0.15));
@@ -166,17 +115,19 @@
 
 	--demo-btn-bg: light-dark(white, var(--color-special-tint-900));
 	--demo-btn-bg-off: light-dark(var(--color-special-tint-25), var(--color-special-tint-800));
-}
 
-:root {
+	--switch-icons: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 6.5 5 9.5 10 3'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='white' stroke-width='1.25'%3E%3Ccircle cx='6' cy='6' r='4'/%3E%3C/svg%3E");
+
+	--pink: light-dark(var(--color-special-tint-400), var(--color-special-tint-500));
+	--illu-gradient-vertical: light-dark(var(--color-special-tint-400), black);
+	--illu-gradient-horizontal: light-dark(transparent, var(--bg-surface-tint-contrast));
+
+	// Layout spacing
 	--doc-max-width: 1000px;
 	--doc-sidebar-width: 200px;
-
-
 	--padding-large: 1.25rem;
 	--padding-medium: 1rem;
 	--padding-small: 0.75rem;
-
 	--standard-padding: var(--padding-small);
 
 	@media (min-width: 480px) {
@@ -187,15 +138,63 @@
 		--doc-sidebar-width: 256px;
 	}
 
-	--pink: light-dark(var(--color-special-tint-400), var(--color-special-tint-500));
+	// Sidebar preference overrides
+	&[data-theme="light"] {
+		color-scheme: light;
+	}
+	&[data-theme="dark"] {
+		color-scheme: dark;
+		--code-opacity: 0.8;
+		--switch-icons: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%230b2229' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 6.5 5 9.5 10 3'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23a9c4c9' stroke-width='1.25'%3E%3Ccircle cx='6' cy='6' r='4'/%3E%3C/svg%3E");
+	}
+	&[data-contrast="3"] {
+		--tablechart-contrast-wcag: 3;
+	}
+}
 
-	--illu-gradient-vertical: light-dark(var(--color-special-tint-400), black);
-	--illu-gradient-horizontal: light-dark(transparent, var(--bg-surface-tint-contrast));
+@media screen and (prefers-color-scheme: dark) {
+	:root:not([data-theme="light"]) {
+		--code-opacity: 0.8;
+		--switch-icons: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%230b2229' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 6.5 5 9.5 10 3'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23a9c4c9' stroke-width='1.25'%3E%3Ccircle cx='6' cy='6' r='4'/%3E%3C/svg%3E");
+	}
+}
 
+.demo {
+	--border-default: light-dark(var(--color-special-tint-400), var(--color-special-tint-700));
+	--text-tinted: light-dark(var(--color-special-tint-400), var(--color-special-tint-200));
+	--link-focus: light-dark(var(--color-special-tint-400), var(--color-special-tint-200));
+
+	--btn-plain-text: light-dark(var(--color-special-tint-600), var(--color-special-tint-300));
+	--btn-plain-text-hover: light-dark(var(--color-special-tint-700), var(--color-special-tint-100));
+	--btn-plain-hover-bg: light-dark(oklch(from var(--color-special-tint-500) l c h / 0.1), oklch(from var(--color-special-tint-400) l c h / 0.15));
+
+	--text-heading-1: light-dark(var(--color-special-tint-900), var(--color-special-tint-100));
+	--text-heading-2: light-dark(var(--color-special-tint-700), var(--color-special-tint-200));
+	--text-heading-3: light-dark(var(--color-special-tint-600), var(--color-special-tint-300));
+	--text-muted: light-dark(var(--color-special-tint-800), var(--color-special-tint-300));
+
+	--ps-spinner-track-color: light-dark(#0000001a, rgb(255 255 255 / 0.1));
+	--ps-spinner-color: light-dark(var(--color-special-tint-600), var(--color-special-tint-300));
+
+	--tab-text-normal: light-dark(var(--color-special-tint-550), var(--color-special-tint-300));
+	--tab-text-hover: light-dark(var(--color-special-tint-600), var(--color-special-tint-200));
+	--tab-text-active: light-dark(var(--color-special-tint-700), var(--color-special-tint-100));
+	--tab-underline-hover: light-dark(var(--color-special-tint-300), var(--color-special-tint-400));
+	--tab-underline-active: light-dark(var(--color-special-tint-600), var(--color-special-tint-100));
+
+	--btn-primary-bg-normal: light-dark(var(--color-special-tint-25), var(--color-special-tint-800));
+	--btn-primary-text-normal: light-dark(var(--color-special-tint-600), var(--color-special-tint-100));
+	--btn-primary-stroke-normal: light-dark(var(--color-special-tint-600), var(--color-special-tint-200));
+
+	--btn-primary-bg-current: light-dark(var(--color-special-tint-0), var(--color-special-tint-700));
+	--btn-primary-text-current: light-dark(var(--color-special-tint-700), var(--color-special-tint-25));
+	--btn-primary-stroke-current: light-dark(var(--color-special-tint-700), var(--color-special-tint-100));
+
+	--btn-primary-bg-hover: light-dark(var(--color-special-tint-0), var(--color-special-tint-700));
+	--btn-primary-text-hover: light-dark(var(--color-special-tint-700), var(--color-special-tint-25));
+	--btn-primary-stroke-hover: light-dark(var(--color-special-tint-700), var(--color-special-tint-100));
 }
 
 body {
 	background: var(--bg-surface);
 }
-
-
