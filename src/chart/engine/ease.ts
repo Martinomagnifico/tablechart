@@ -79,3 +79,19 @@ export const easingOf = (css: string): ((time: number) => number) => {
 	known.set(css, easing);
 	return easing;
 };
+
+/** The time in `[0, 1]` when `css` reaches `progress`, found by halving. */
+export const timeAt = (css: string, progress: number): number => {
+	if (progress <= 0) return 0;
+	if (progress >= 1) return 1;
+	const ease = easingOf(css);
+	let [low, high] = [0, 1];
+
+	for (let step = 0; step < 12; step++) {
+		const middle = (low + high) / 2;
+		if (ease(middle) < progress) low = middle;
+		else high = middle;
+	}
+
+	return (low + high) / 2;
+};

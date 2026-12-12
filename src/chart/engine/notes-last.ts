@@ -1,6 +1,7 @@
 // At a build, the annotations come after the shapes: they wait until the last shape has settled, at their own place, and a
 // trend arrow or a bracket is drawn from its start to its arrowhead.
-import type { Mark, Scene } from "../scene";
+import type { Box, Mark, Scene } from "../scene";
+import { cutTiming } from "./cut-build";
 
 // How long the annotations take, as a share of the build, and the arrowheads after them, once their lines reach them.
 const NOTE_TIME = 0.35;
@@ -10,18 +11,21 @@ const isDrawn = (mark: Mark): boolean => mark.kind === "segment" && mark.class.i
 
 const isHead = (mark: Mark): boolean => mark.kind === "segment" && !!mark.arrow;
 
-// The edges of a cut through a bar fade in over this share of the build, once their bar has arrived, as published.
-const EDGE_TIME = 0.15;
+const boxIn = (scene: Scene, key: string): Box | undefined => {
+	const found = scene.marks.find((one) => one.key === key);
+	return found?.kind === "box" ? found : undefined;
+};
 
-/** The start and the end of a build, with the annotations last. */
-export const notesLast = (start: Scene, target: Scene): [Scene, Scene] => {
+/** The start and the end of a build, with the annotations last, and break edges timed to when their bar crosses them. */
+export const notesLast = (start: Scene, target: Scene, ease = "ease-in-out"): [Scene, Scene] => {
 	if (!target.marks.some((mark) => mark.note)) return [start, target];
 
+	const across = !!target.value?.across;
 	const shapesEnd = target.marks.reduce((latest, mark) => (mark.note ? latest : Math.max(latest, (mark.delay ?? 0) + (mark.length ?? 1))), 1);
 	const timed = (mark: Mark): Mark => {
 		if (!mark.note) return mark;
-		const bar = mark.data?.bar ? target.marks.find((one) => one.key === mark.data?.bar) : undefined;
-		if (bar) return { ...mark, delay: (bar.delay ?? 0) + (bar.length ?? 1), length: EDGE_TIME };
+		const bar = mark.data?.bar ? boxIn(target, mark.data.bar) : undefined;
+		if (bar && mark.kind === "segment") return { ...mark, ...cutTiming(mark, bar, boxIn(start, bar.key), across, ease) };
 		if (isHead(mark)) return { ...mark, delay: shapesEnd + NOTE_TIME, length: HEAD_TIME };
 		return { ...mark, delay: shapesEnd, length: NOTE_TIME, ...(isDrawn(mark) ? { draw: 1, ease: "linear" } : {}) };
 	};

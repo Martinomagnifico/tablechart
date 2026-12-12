@@ -411,7 +411,7 @@ export const makeChart = (figure: HTMLElement, config: Config = defaultConfig): 
 
 		// A waterfall builds column by column, or sweeps in one motion.
 		if (type.kinds) {
-			const [built, time] = waterfallBuild(scene, settings, motion === "sweep");
+			const [built, time] = waterfallBuild(scene, settings, motion === "sweep", start);
 			const began = since ?? performance.now();
 			const moving = timing(built, { ...time, since: began });
 			move.go(built, start, moving);
@@ -422,7 +422,7 @@ export const makeChart = (figure: HTMLElement, config: Config = defaultConfig): 
 		// Columns and bars that sweep grow from zero at one speed, all at once.
 		const swept = staggered && motion === "sweep" ? barSweep(scene, settings, rows) : null;
 		if (swept) {
-			const [from, target] = notesLast(start, swept[0]);
+			const [from, target] = notesLast(start, swept[0], swept[1].ease);
 			const began = since ?? performance.now();
 			const moving = timing(target, { ...swept[1], since: began });
 			move.go(target, from, moving);
@@ -434,7 +434,7 @@ export const makeChart = (figure: HTMLElement, config: Config = defaultConfig): 
 		const sweeps = !staggered && !grows;
 		const time = sweeps ? sweepTime(settings, rows) : staggered ? staggeredTime(settings, rows) : risingTime(settings);
 		const built = staggered ? stagger(scene, time.stagger / time.duration) : scene;
-		const [from, target] = sweeps ? notesLast(...sweepOf(start, scene, sweepTime(settings, rows))) : notesLast(start, built);
+		const [from, target] = sweeps ? notesLast(...sweepOf(start, scene, sweepTime(settings, rows)), settings.ease) : notesLast(start, built, settings.ease);
 		const began = since ?? performance.now();
 		const moving = timing(target, { duration: time.duration, ease: settings.ease, since: began });
 		move.go(target, from, moving);

@@ -495,7 +495,8 @@ figure[data-chart="waterfall"] {
 	fill: none;
 	stroke: var(--tablechart-break-color, currentColor);
 	stroke-width: var(--tablechart-break-width, 1px);
-	opacity: var(--tablechart-break-opacity, 1);
+	/* A stroke opacity, as a fade writes the opacity. */
+	stroke-opacity: var(--tablechart-break-opacity, 1);
 	stroke-linecap: var(--tablechart-break-cap, round);
 	stroke-linejoin: round;
 }

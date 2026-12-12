@@ -35,7 +35,9 @@ const { contrastOf, WCAG } = await vite.ssrLoadModule("/src/chart/colour/core/me
 const { over } = await vite.ssrLoadModule("/src/chart/colour/core/rgb.ts");
 const { endNamesOf } = await vite.ssrLoadModule("/src/chart/charts/end-names.ts");
 const { spotOf, clearFor, CORNERS } = await vite.ssrLoadModule("/src/chart/place/legend-corner.ts");
-const { easingOf } = await vite.ssrLoadModule("/src/chart/engine/ease.ts");
+const { easingOf, timeAt } = await vite.ssrLoadModule("/src/chart/engine/ease.ts");
+const { notesLast } = await vite.ssrLoadModule("/src/chart/engine/notes-last.ts");
+const { cutTiming } = await vite.ssrLoadModule("/src/chart/engine/cut-build.ts");
 const { buildStart, resizeStart, stepStart } = await vite.ssrLoadModule("/src/chart/engine/starts.ts");
 const { levelsOf, reachOf } = await vite.ssrLoadModule("/src/chart/data.ts");
 const { stretchesOf } = await vite.ssrLoadModule("/src/chart/place/obstacles.ts");
@@ -200,6 +202,9 @@ const tests = {
 		near(easingOf("ease-in-out")(0.25), 0.129);
 		near(easingOf("cubic-bezier(0.33, 1, 0.68, 1)")(0.5), 0.875);
 		near(easingOf("unknown")(0.25), 0.129);
+		near(timeAt("linear", 0.35), 0.35);
+		near(timeAt("ease-in-out", easingOf("ease-in-out")(0.3)), 0.3);
+		near(timeAt("cubic-bezier(0.33, 1, 0.68, 1)", easingOf("cubic-bezier(0.33, 1, 0.68, 1)")(0.4)), 0.4);
 	},
 	"a scale that floats starts a step under the lowest value, but not below zero if no value is": () => {
 		const floating = (values) => reachOf({ names: values.map(String), series: [{}], values: [values] }, { off: new Set(), stacked: false, empty: false, floats: true });
@@ -902,6 +907,36 @@ const tests = {
 		assert.deepEqual(marks.map(({ x1, y1, y2, opacity }) => [x1, y1, y2, opacity]), [[10, 100, 109, 1], [20, 100, 109, 0]]);
 		const [foot, mark] = rowMarksOf(frameOf(-5, 90), names, ask);
 		assert.deepEqual([foot.key, foot.y1, foot.x2, mark.y1], ["foot", 102, 50, 102]);
+	},
+
+	"scale break edges fade in as their bar reaches the cut, across columns, bars and downward totals": () => {
+		const cut = (key, y, bar) => ({ ...base, kind: "segment", key, class: "tablechart-break", x1: 0, y1: y + 5, x2: 20, y2: y - 5, cut: { gap: 8, zigzag: false, band: false }, data: { bar }, note: true });
+		const from = scene(box("bar|0|0", 200, 0), box("bar|0|1", 200, 0));
+		const to = scene(
+			box("bar|0|0", 0, 200, { delay: 0, length: 1 }),
+			box("bar|0|1", 0, 200, { delay: 0.25, length: 1 }),
+			cut("break|0|0", 160, "bar|0|0"),
+			cut("break|0|1", 40, "bar|0|1"),
+		);
+		const [, timed] = notesLast(from, to, "ease-in-out");
+		const low = timed.marks.find((mark) => mark.key === "break|0|0");
+		const high = timed.marks.find((mark) => mark.key === "break|0|1");
+		// Low cut (near baseline y=200) is crossed early; high cut (near top y=0) is crossed late, both before the bar finishes.
+		assert.ok(low.delay > 0.2 && low.delay < 0.4, `low delay ${low.delay}`);
+		assert.ok(high.delay - 0.25 > 0.65 && high.delay - 0.25 < 0.85, `high delay ${high.delay}`);
+		assert.deepEqual([low.length, low.ease], [0.55, "ease-out"]);
+
+		// Horizontal bar growing right from x=0 to x=200, cut at x=50 (entry at x=46, progress 0.23).
+		const hBar = { ...base, kind: "box", key: "bar|0|0", x: 0, y: 10, width: 200, height: 20, delay: 0, length: 1, ease: "linear" };
+		const hFrom = { ...hBar, width: 0 };
+		const hCut = { ...base, kind: "segment", key: "break|0|0", class: "tablechart-break", x1: 45, y1: 10, x2: 55, y2: 30, cut: { gap: 8, zigzag: false, band: false }, data: { bar: "bar|0|0" } };
+		assert.ok(Math.abs(cutTiming(hCut, hBar, hFrom, true).delay - 0.23) < 0.01);
+
+		// Downward-growing waterfall closing total: from y=0 height=0 down to y=0 height=200, cut at y=50 (entry at y=46, progress 0.23).
+		const downBar = { ...base, kind: "box", key: "bar|0|2", x: 0, y: 0, width: 20, height: 200, delay: 0.5, length: 0.5, ease: "linear" };
+		const downFrom = { ...downBar, height: 0 };
+		const downCut = cut("break|0|2", 50, "bar|0|2");
+		assert.ok(Math.abs(cutTiming(downCut, downBar, downFrom, false).delay - (0.5 + 0.5 * 0.23)) < 0.01);
 	},
 };
 

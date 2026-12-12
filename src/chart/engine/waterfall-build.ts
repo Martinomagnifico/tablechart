@@ -1,7 +1,7 @@
 // The build of a waterfall, as published: column by column, each starting as the one before it is nearly done, or with
 // `data-chart-animate="sweep"` one motion at one speed. A connector is drawn from its column as the next column starts.
 import { STOP } from "../shared/timing";
-import type { Mark, Scene, Timing } from "../scene";
+import type { Box, Mark, Scene, Timing } from "../scene";
 import type { Settings } from "../timing";
 import { cutInBuild } from "./cut-build";
 
@@ -32,19 +32,27 @@ const partsOf = (rows: number, settings: Settings, sweep: boolean): { start: (ro
 	return { start: (row) => (row * stagger) / total, span: column / total, total };
 };
 
-export const waterfallBuild = (scene: Scene, settings: Settings, sweep: boolean): [Scene, Timing] => {
+const boxIn = (scene: Scene | undefined, key: string): Box | undefined => {
+	const found = scene?.marks.find((one) => one.key === key);
+	return found?.kind === "box" ? found : undefined;
+};
+
+export const waterfallBuild = (scene: Scene, settings: Settings, sweep: boolean, from?: Scene): [Scene, Timing] => {
 	const rows = scene.marks.reduce((most, mark) => (mark.key.startsWith("bar|") ? Math.max(most, mark.row + 1) : most), 1);
 	const { start, span, total } = partsOf(rows, settings, sweep);
 	const fade = Math.min(settings.element * 0.5, total) / total;
+	const across = !!scene.value?.across;
+	const easeFor = (row: number) => (sweep ? (row === rows - 1 ? STOP : "linear") : settings.ease);
 
 	const marks = scene.marks.map((mark): Mark => {
 		// A column and its borders.
 		if (mark.key.startsWith("bar|") || mark.key.startsWith("border|")) {
-			const last = mark.row === rows - 1;
-			return { ...mark, delay: start(mark.row), length: span, ease: sweep ? (last ? STOP : "linear") : settings.ease };
+			return { ...mark, delay: start(mark.row), length: span, ease: easeFor(mark.row) };
 		}
 
-		const cut = cutInBuild(mark, start(mark.row), span);
+		const bar = mark.data?.bar ? boxIn(scene, mark.data.bar) : undefined;
+		const barEase = easeFor(bar?.row ?? mark.row);
+		const cut = cutInBuild(mark, start(mark.row), span, bar && { ...bar, delay: start(bar.row), length: span, ease: barEase }, bar && boxIn(from, bar.key), across, barEase);
 		if (cut) return cut;
 		if (mark.key.startsWith("connector|")) return { ...mark, delay: start(mark.row), length: span * LINK, ease: "linear" };
 		if (mark.key.startsWith("value|")) return { ...mark, delay: start(mark.row) + span * LAG, length: fade };
