@@ -143,19 +143,37 @@ block content
 
 		p The text of the annotation is the label, on the reference line. If the annotation has no text, there is only the line. If the labels of two vertical lines would cover each other, they move apart, each only as far as needed and at most until it is just beside its own line. On a scatter chart, the label moves beside its line or a row lower. The label of a horizontal line moves above or below its line instead, or to its left end, clear of the numbers on the chart. If there is no room anywhere, the number under the label is left out, and its tooltip still shows it.
 
-		p If the label has a number and the reference line uses #[code mean] or #[code median], Tablechart checks it, to the decimals you wrote, and shows a warning in the console if they differ. Your text is always the one shown.
+		h3#fixed-or-calculated-when-toggling Fixed or calculated when toggling
 
-		p If the label has #[code {value}], Tablechart puts the value of the reference line there, written like the values of the chart (with their decimals and the text around them, such as #[code %]). With #[code mean] or #[code median], that value follows the toggles of a legend, so the label stays right. Tablechart then does not check the label.
+		p What you put in #[code data-value] decides whether a reference line is fixed or calculated from the data shown on the chart:
 
-		h3#a-line-that-stays A line that stays, or one that follows
+		table
+			thead
+				tr
+					th #[code data-value]
+					th Value
+					th With #[code data-chart-legend="toggle"]
+			tbody
+				tr
+					td: code 60
+					td A fixed number (such as a target, or a baseline for all data)
+					td Stays where it is
+				tr
+					td: code mean
+					td The average of the values currently shown
+					td Moves to the average of the visible series or groups when others are toggled off
+				tr
+					td: code median
+					td The middle value of the values currently shown (less affected by an outlier)
+					td Moves to the middle value of the visible series or groups when others are toggled off
 
-		p With #[code data-chart-legend="toggle"], a reader can turn series or groups off. A reference line with #[code mean] or #[code median] follows what is left: Tablechart calculates the mean again from the values that are on the chart, and the line and its label move there.
+		p A fixed number does not depend on the table, so it never moves when a reader turns series or groups off. #[code mean] and #[code median] are calculated from the values that are still on the chart, so the line and its label move as series or groups are toggled. If you want a line to stay at the mean of all data while another follows what is shown, give the first line the number itself (such as #[code 54]) and the second #[code mean].
 
-		p If you want a reference line that stays where it is (such as the mean of all varieties, to see how the ones that are left compare to it), give #[code data-value] the number itself, not #[code mean]. A number does not change with a toggle.
+		p If the label has #[code {value}], Tablechart puts the calculated value there, written like the values of the chart (with their decimals and the text around them, such as #[code %]). With #[code mean] or #[code median], that value updates when series or groups are toggled, so the label stays right. If you write a number in the label of a #[code mean] or #[code median] line instead of #[code {value}], Tablechart checks it to the decimals you wrote and shows a warning in the console if they differ (your text is always the one shown).
 
-		p In this chart, the dotted reference line is the mean of all varieties, as a number. The dashed line uses #[code mean], so it follows the groups that are on. With every group on, both lines are at 54. If you turn Eating off, the dashed line moves to the mean of the cooking apples, and the dotted line stays.
+		p In this chart, the dotted line is fixed at #[code 54] (the mean of all varieties) and the dashed line uses #[code mean]. With both groups on, they are at the same value. If you turn Eating off in the legend, the dashed line moves to the mean of the cooking apples, while the dotted line stays at 54.
 
-		p If two reference lines are at the same place, the chart shows only the first line and its label. That label leaves out its text in square brackets: “Mean[ of all]: 54” becomes “Mean: 54”. If the lines are apart, each label shows the text in the brackets, without the brackets themselves. In the label of a reference line, square brackets always work like this. If a toggle moves them apart, the second line and its label fade in as they move out from the shared place. If they meet again, they fade out as they move back.
+		p If two reference lines are at the same place, the chart shows only the first line and its label, without the text in square brackets (“Mean[ of all]: 54” becomes “Mean: 54”). If a toggle moves them apart, the second line and its label fade in as they move out, and both labels show the text from their brackets (without the brackets themselves). If they meet again, they fade back into one.
 
 		+chartStyle.
 			.group-colours {

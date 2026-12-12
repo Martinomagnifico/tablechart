@@ -1,6 +1,17 @@
 # Changelog
 
-## [2.0.0] - [Unreleased]
+
+## [2.0.1] - 2026-12-12
+
+### Fixed
+- Reference lines on scatter charts now render for both X and Y (data-axis="y"), with mean and median computed on the chosen axis.
+- Scale break lines fade in smoothly as each bar or column crosses the break, and --tablechart-break-opacity applies without snapping at the end of the fade.
+- [data-chart-fit="fill"] uses box-sizing: border-box so padding does not overflow the figure.
+- Merged tooltips on large scatter charts, table header reading, and keyboard navigation in the chart menu.
+- Docs updates: rewritten Your own type guide with approach chooser, sidebar theme and WCAG/APCA toggles, WCAG 2 compliance note for APCA, and updated AI files.
+
+
+## [2.0.0] - 2026-12-11
 
 ### Added
 - `legendPlace` and `data-chart-legend-place` put the legend at the top, or inside the chart in a free corner.

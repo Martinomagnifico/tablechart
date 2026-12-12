@@ -967,6 +967,25 @@ const tests = {
 		assert.deepEqual([horizontal.value, horizontal.at, horizontal.upright], [1.5, 50, false]);
 		assert.ok(Math.abs(yMean.value - 1.2) < 1e-9 && yMean.upright === false && Math.abs(yMean.at - 80) < 1e-9);
 	},
+
+	"reference lines ease in smoothly as shapes settle, staggered per line, with labels following and cover copies in sync": () => {
+		const refLine = (key) => ({ ...base, kind: "segment", key, class: "tablechart-reference", x1: 0, y1: 50, x2: 100, y2: 50, note: true });
+		const from = scene(box("bar|0|0", 100, 0));
+		const to = scene(
+			box("bar|0|0", 0, 100, { delay: 0, length: 1 }),
+			refLine("reference|0"),
+			refLine("reference|0|cover"),
+			text("reference-label|0", 90, 40, { note: true }),
+			refLine("reference|1"),
+			text("reference-label|1", 90, 60, { note: true }),
+		);
+		const [, timed] = notesLast(from, to, "ease-in-out");
+		const of = (key) => timed.marks.find((mark) => mark.key === key);
+		assert.deepEqual([of("reference|0").delay, of("reference|0").length, of("reference|0").ease], [0.75, 0.75, "ease-out"]);
+		assert.deepEqual([of("reference|0|cover").delay, of("reference|0|cover").length, of("reference|0|cover").ease], [0.75, 0.75, "ease-out"]);
+		assert.ok(of("reference-label|0").delay > of("reference|0").delay && of("reference-label|0").ease === "ease-out");
+		assert.ok(of("reference|1").delay > of("reference|0").delay && of("reference-label|1").delay > of("reference|1").delay);
+	},
 };
 
 let failed = 0;
