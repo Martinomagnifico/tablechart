@@ -3,7 +3,7 @@ import type { Ask, Data } from "../data";
 import { written } from "../format";
 import { labelText } from "./label";
 import { labelSize } from "../measure";
-import { referenceValue, seriesOf } from "./reference-value";
+import { formatFor, referenceValue, seriesOf } from "./reference-value";
 import type { ReferenceSpec } from "./specs";
 import { bendRoom } from "./bends";
 
@@ -19,11 +19,12 @@ const MOST = 0.25;
 
 /** The labels of lines across the chart, their side, and the room that side takes on the right of the plot. */
 export const referenceSide = (specs: ReferenceSpec[], data: Data, ask: Ask, layer: Element, across: boolean): { side: LabelSide; room: number } => {
-	if (across) return { side: "on", room: 0 };
+	if (across && !data.points) return { side: "on", room: 0 };
 
 	const texts = specs.flatMap((spec) => {
+		if (data.points && !spec.yAxis) return [];
 		const value = spec.byName || !spec.text ? null : referenceValue(spec, data, ask);
-		const format = data.formats[seriesOf(spec, data, ask)] ?? { prefix: "", suffix: "", decimals: 0 };
+		const format = formatFor(spec, data, seriesOf(spec, data, ask));
 		return value === null ? [] : [labelText(spec.text, written(value, format), false)];
 	});
 

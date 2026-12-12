@@ -138,5 +138,11 @@ export const scatterScene = (data: Data, ask: Ask, layer: Element): Scene => {
 
 	const names = scatterNames(data, ask, frame, markers, layer, { taken: quadrant.boxes, lines: [...quadrant.lines, ...grid] });
 	const plot = { left: frame.left, top: frame.top, right: frame.right, bottom: frame.bottom };
-	return { width: frame.width, height: frame.height, marks: [...grid, ...quadrant.lines, ...marks, ...axes.over, ...axes.texts, ...quadrant.corners, ...names], plot };
+	return {
+		width: frame.width,
+		height: frame.height,
+		marks: [...grid, ...quadrant.lines, ...marks, ...axes.over, ...axes.texts, ...quadrant.corners, ...names],
+		plot,
+		value: { atOf: () => frame.x.at, across: true, atY: frame.y.at },
+	};
 };

@@ -29,11 +29,27 @@ export const seriesOf = (spec: ReferenceSpec, data: Data, ask: Ask): number => {
 	return Math.max(first, 0);
 };
 
+/** The format of a reference line's value: the axis column on a scatter chart, else its series. */
+export const formatFor = (spec: ReferenceSpec, data: Data, series: number): Data["formats"][number] => {
+	if (data.points) return spec.yAxis ? data.points.formats.y : data.points.formats.x;
+	return data.formats[series] ?? { prefix: "", suffix: "", decimals: 0 };
+};
+
 /**
- * The values a mean or a median counts, per row that has one: on a stack the totals of what is on; with groups, each row in
- * the group that is on; else those of its series.
+ * The values a mean or a median counts, per row that has one: on a scatter chart the values of its axis that are on; on a stack
+ * the totals of what is on; with groups, each row in the group that is on; else those of its series.
  */
 export const countedOf = (spec: ReferenceSpec, data: Data, ask: Ask): (number | null)[] => {
+	if (data.points) {
+		const { x, y } = data.points;
+		const axis = spec.yAxis ? y : x;
+		return data.names.map((_name, row) => {
+			if (x[row] === null || y[row] === null) return null;
+			const shown = data.values.some((series, index) => !ask.off.has(index) && series[row] !== null);
+			return shown ? axis[row] : null;
+		});
+	}
+
 	const on = data.series.flatMap((_one, series) => (ask.off.has(series) || ask.lines?.has(series) ? [] : [series]));
 
 	return data.names.map((_name, row) => {

@@ -85,6 +85,7 @@ export interface Ask {
 
 	/** Values the scale reaches too, such as the set value of a reference line, so its line stays in the chart. */
 	reach?: number[];
+	reachX?: number[];
 
 	/** The scale as it is set (`data-chart-scale`): where it starts and ends, or with three numbers or more, the numbers of the axis. */
 	scale?: number[];

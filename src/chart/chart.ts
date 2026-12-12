@@ -146,7 +146,8 @@ export const makeChart = (figure: HTMLElement, config: Config = defaultConfig): 
 
 	// Reference lines, read once; the scale reaches the values that are set.
 	const references = referencesOf(figure);
-	const reach = setValuesOf(references);
+	const reach = setValuesOf(references, data.points ? true : undefined);
+	const reachX = data.points ? setValuesOf(references, false) : undefined;
 	const changes = changesOf(figure);
 	const breakSpec = breakOf(figure);
 	const notes = notesOf(figure);
@@ -254,6 +255,7 @@ export const makeChart = (figure: HTMLElement, config: Config = defaultConfig): 
 		names: figure.hasAttribute("data-chart-names") ? figure.getAttribute("data-chart-names") !== "false" : config.names,
 		ordered: figure.hasAttribute("data-chart-ordered"),
 		reach,
+		reachX,
 		cut: type.boxes && !right?.size && breakSpec ? { ...breakSpec, gap: breakGapOf(figure) } : undefined,
 		snap: boxes ? snapOf(svg) : undefined,
 		css: cssSettingsOf(figure),

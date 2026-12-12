@@ -118,7 +118,7 @@ block content
 
 		p On a scatter chart, #[code data-value] is a value on the horizontal axis, so the reference line is vertical. If you want a horizontal line, at a value on the vertical axis, add #[code data-axis="y"]. The mean and the median are then of the column of that axis.
 
-		+chart(null, '13')
+		+chart(null, '16')
 			figure(data-chart="scatter")
 				figcaption: b Harvest and price per variety
 				table
@@ -134,6 +134,7 @@ block content
 								td= row[1]
 								td= row[2]
 				.chart-annotations
+					span(data-annotation="reference", data-value="mean") Mean {value} kg
 					span(data-annotation="reference", data-value="1.5", data-axis="y") €1.50
 
 		p Reference lines are dashed. If you add #[code data-line="dotted"], that reference line is dotted. Where the line crosses a value or a name on the chart, it stops a little before it and goes on after it.

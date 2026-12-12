@@ -9,6 +9,7 @@ import { labelSize } from "../measure";
 import { acrossPlaces, type Area, bestPlace, crowdOf, touches } from "./label-place";
 import { clearValues, segmentOf, textIn, underPoints, valueAreas } from "./marks";
 import { referencePlace, type ReferencePlace } from "./reference-place";
+import { formatFor } from "./reference-value";
 import { shiftScene } from "./shift";
 import { BESIDE_GAP, type LabelSide } from "./side";
 import type { ReferenceSpec } from "./specs";
@@ -87,7 +88,7 @@ export const withReferences = (scene: Scene, { specs, data, ask, layer, covered,
 	const joins = joinsOf(places);
 	const met = places.map((_place, index) => joins[index] !== null || joins.includes(index));
 
-	const valueTexts = places.map((place) => (place ? written(place.value, data.formats[place.series] ?? { prefix: "", suffix: "", decimals: 0 }) : ""));
+	const valueTexts = places.map((place, index) => (place ? written(place.value, formatFor(specs[index], data, place.series)) : ""));
 	const texts = places.map((place, index) => (place && specs[index].text ? labelText(specs[index].text, valueTexts[index], met[index]) : ""));
 	const shownOf = (index: number): Shown => ({ text: texts[index], met: met[index], bracket: bracketOf(specs[index].text, valueTexts[index], layer) });
 
@@ -105,7 +106,10 @@ export const withReferences = (scene: Scene, { specs, data, ask, layer, covered,
 	const rowFits = together <= scene.width;
 	const rowHeight = rowFits && upright.length ? Math.max(...withText.map((index) => (openSizes.get(index) as [number, number])[1])) : 0;
 	const rowRoom = bendRoom(withText.length, ROW_ROOM);
-	const shifted = rowHeight ? shiftScene(scene, rowHeight + rowRoom) : scene;
+	const shift = rowHeight ? rowHeight + rowRoom : 0;
+	const shifted = shift ? shiftScene(scene, shift) : scene;
+	// Horizontal lines move down with the scene when upright labels add a row above the plot.
+	const placed = shift ? places.map((place) => (place && !place.upright ? { ...place, at: place.at + shift } : place)) : places;
 	const plot = shifted.plot ?? { left: 0, top: 0, right: shifted.width, bottom: shifted.height };
 	const opacity = ask.empty ? 0 : 1;
 	const keyed: KeyEntry[] = [];
@@ -117,7 +121,7 @@ export const withReferences = (scene: Scene, { specs, data, ask, layer, covered,
 	const areas = new Map<number, Area>();
 
 	// Upright lines: their labels spread in the row, each line bending to its own.
-	const rowMiddles = spreadOut(upright.map((index) => ({ at: places[index]?.at ?? 0, size: sizes[index][0] })), ROW_GAP, 0, shifted.width);
+	const rowMiddles = spreadOut(upright.map((index) => ({ at: placed[index]?.at ?? 0, size: sizes[index][0] })), ROW_GAP, 0, shifted.width);
 	for (const [order, index] of upright.entries()) {
 		if (!rowFits) continue;
 		const [width, height] = sizes[index];
@@ -125,10 +129,10 @@ export const withReferences = (scene: Scene, { specs, data, ask, layer, covered,
 	}
 
 	// Lines across: beside the plot, spread over its height; or one on its line, where it covers least.
-	const besideLabels = places.filter((place, index) => place && !place.upright && texts[index]).length;
-	const sideMiddles = spreadOut(acrossOnes.map((index) => ({ at: places[index]?.at ?? 0, size: sizes[index][1] })), BESIDE_SPACE, plot.top, plot.bottom);
+	const besideLabels = placed.filter((place, index) => place && !place.upright && texts[index]).length;
+	const sideMiddles = spreadOut(acrossOnes.map((index) => ({ at: placed[index]?.at ?? 0, size: sizes[index][1] })), BESIDE_SPACE, plot.top, plot.bottom);
 	for (const [order, index] of acrossOnes.entries()) {
-		const place = places[index] as ReferencePlace;
+		const place = placed[index] as ReferencePlace;
 		const [width, height] = sizes[index];
 		if (side === "beside") areas.set(index, [plot.right + bendRoom(besideLabels, BESIDE_GAP), sideMiddles[order] - height / 2, width, height]);
 		if (side !== "on") continue;
@@ -145,13 +149,13 @@ export const withReferences = (scene: Scene, { specs, data, ask, layer, covered,
 
 	// Each line that bends to its label away from it has a bend of its own.
 	const besideRoom = bendRoom(besideLabels, BESIDE_GAP);
-	const besideTurns = bendOrder(acrossOnes.flatMap((index) => (areas.has(index) && side === "beside" ? [{ index, line: places[index]?.at ?? 0, label: (areas.get(index) as Area)[1] + (areas.get(index) as Area)[3] / 2 }] : [])));
+	const besideTurns = bendOrder(acrossOnes.flatMap((index) => (areas.has(index) && side === "beside" ? [{ index, line: placed[index]?.at ?? 0, label: (areas.get(index) as Area)[1] + (areas.get(index) as Area)[3] / 2 }] : [])));
 	const rowTurns = bendOrder(upright.flatMap((index) => {
 		const area = areas.get(index);
-		return area ? [{ index, line: places[index]?.at ?? 0, label: leaveAt(places[index]?.at ?? 0, area[0] + area[2] / 2, area[2]) }] : [];
+		return area ? [{ index, line: placed[index]?.at ?? 0, label: leaveAt(placed[index]?.at ?? 0, area[0] + area[2] / 2, area[2]) }] : [];
 	}));
 
-	for (const [index, place] of places.entries()) {
+	for (const [index, place] of placed.entries()) {
 		if (!place) continue;
 		const joined = joins[index];
 		const shown = joined === null ? opacity : 0;

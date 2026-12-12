@@ -6,6 +6,9 @@ export interface ReferenceSpec {
 	asked: string;
 	byName: boolean;
 
+	/** On a scatter chart: `data-axis="y"` puts the line across the vertical axis; otherwise it is vertical on the horizontal axis. */
+	yAxis: boolean;
+
 	/** The series it counts, from 0, from `data-series`; else the first that is on. */
 	series: number | null;
 
@@ -36,6 +39,7 @@ export const referencesOf = (figure: HTMLElement): ReferenceSpec[] => {
 		return {
 			asked: (spec.getAttribute(byName ? "data-name" : "data-value") ?? "").trim(),
 			byName,
+			yAxis: spec.getAttribute("data-axis")?.trim().toLowerCase() === "y",
 			series: series >= 1 ? series - 1 : null,
 			look: LOOKS.includes(asked[index]) ? asked[index] : (free[next++] ?? "dashed"),
 			classes: spec.className,
@@ -45,8 +49,9 @@ export const referencesOf = (figure: HTMLElement): ReferenceSpec[] => {
 };
 
 /** The set values of the lines on the value axis, such as a target of 90, so the scale reaches them; not a mean or a median. */
-export const setValuesOf = (specs: ReferenceSpec[]): number[] =>
+export const setValuesOf = (specs: ReferenceSpec[], yAxis?: boolean): number[] =>
 	specs.flatMap((spec) => {
+		if (yAxis !== undefined && spec.yAxis !== yAxis) return [];
 		const value = Number.parseFloat(spec.asked);
 		return spec.byName || !Number.isFinite(value) ? [] : [value];
 	});

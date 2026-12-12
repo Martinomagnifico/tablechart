@@ -38,6 +38,7 @@ const { spotOf, clearFor, CORNERS } = await vite.ssrLoadModule("/src/chart/place
 const { easingOf, timeAt } = await vite.ssrLoadModule("/src/chart/engine/ease.ts");
 const { notesLast } = await vite.ssrLoadModule("/src/chart/engine/notes-last.ts");
 const { cutTiming } = await vite.ssrLoadModule("/src/chart/engine/cut-build.ts");
+const { referencePlace } = await vite.ssrLoadModule("/src/chart/annotations/reference-place.ts");
 const { buildStart, resizeStart, stepStart } = await vite.ssrLoadModule("/src/chart/engine/starts.ts");
 const { levelsOf, reachOf } = await vite.ssrLoadModule("/src/chart/data.ts");
 const { stretchesOf } = await vite.ssrLoadModule("/src/chart/place/obstacles.ts");
@@ -937,6 +938,34 @@ const tests = {
 		const downFrom = { ...downBar, height: 0 };
 		const downCut = cut("break|0|2", 50, "bar|0|2");
 		assert.ok(Math.abs(cutTiming(downCut, downBar, downFrom, false).delay - (0.5 + 0.5 * 0.23)) < 0.01);
+	},
+
+	"reference lines on a scatter chart go upright on X by default, across on Y with data-axis=\"y\", and average their own axis": () => {
+		const scatterData = {
+			names: ["Elstar", "Jonagold", "Gala"],
+			series: [{}],
+			values: [[1.2, 1.05, 1.3]],
+			formats: [],
+			points: {
+				x: [60, 80, 40],
+				y: [1.2, 1.0, 1.4],
+				titles: { x: "Harvest", y: "Price" },
+				formats: { x: { prefix: "", suffix: "", decimals: 0 }, y: { prefix: "€", suffix: "", decimals: 2 } },
+			},
+		};
+		const scatterScene = {
+			width: 400,
+			height: 250,
+			marks: [],
+			value: { atOf: () => (value) => value * 2, across: true, atY: (value) => 200 - value * 100 },
+		};
+		const spec = (asked, yAxis) => ({ asked, byName: false, yAxis, series: null, look: "dashed", classes: "", text: "" });
+		const vertical = referencePlace(spec("mean", false), scatterScene, scatterData, ask({ stacked: false }));
+		const horizontal = referencePlace(spec("1.5", true), scatterScene, scatterData, ask({ stacked: false }));
+		const yMean = referencePlace(spec("mean", true), scatterScene, scatterData, ask({ stacked: false }));
+		assert.deepEqual([vertical.value, vertical.at, vertical.upright], [60, 120, true]);
+		assert.deepEqual([horizontal.value, horizontal.at, horizontal.upright], [1.5, 50, false]);
+		assert.ok(Math.abs(yMean.value - 1.2) < 1e-9 && yMean.upright === false && Math.abs(yMean.at - 80) < 1e-9);
 	},
 };
 

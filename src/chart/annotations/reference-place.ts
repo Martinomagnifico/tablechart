@@ -45,5 +45,9 @@ export const referencePlace = (spec: ReferenceSpec, scene: Scene, data: Data, as
 
 	const value = referenceValue(spec, data, ask);
 	const series = seriesOf(spec, data, ask);
-	return value === null ? null : { value, at: scene.value.atOf(series)(value), upright: scene.value.across, series };
+	if (value === null) return null;
+	if (data.points && scene.value.atY) {
+		return { value, at: spec.yAxis ? scene.value.atY(value) : scene.value.atOf(series)(value), upright: !spec.yAxis, series };
+	}
+	return { value, at: scene.value.atOf(series)(value), upright: scene.value.across, series };
 };

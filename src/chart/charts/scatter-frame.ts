@@ -53,7 +53,10 @@ export const scatterFrame = (data: Data, ask: Ask, layer: Element): ScatterFrame
 	const width = ask.width;
 	const [height, shaped] = plotHeightOf(ask.css ?? PLAIN_CSS, width, ASPECT);
 	const font = textSize(layer, "tablechart-tick") || 16;
-	const [acrossValues, upValues] = [placedValues(data, points.x), placedValues(data, points.y)];
+	const [acrossValues, upValues] = [
+		[...placedValues(data, points.x), ...(ask.reachX ?? [])],
+		[...placedValues(data, points.y), ...(ask.reach ?? [])],
+	];
 	const across = scaleOf(acrossValues.length ? acrossValues : [0, 1], Math.max(width / (font * 9), 4), ask.scaleX ?? null);
 	const up = scaleOf(upValues.length ? upValues : [0, 1], Math.max(shaped / (font * 4), 4), ask.scale ?? null);
 
@@ -67,7 +70,7 @@ export const scatterFrame = (data: Data, ask: Ask, layer: Element): ScatterFrame
 
 	const left = titleY + widest(up, yText) + 2 * AXIS_GAP;
 	const top = tickHeight / 2;
-	const right = width - widest(across, xText) / 2;
+	const right = width - Math.max(widest(across, xText) / 2, ask.endRoom ?? 0);
 	const bottom = height - titleX - tickHeight - 2 * AXIS_GAP;
 
 	const atX = (value: number) => left + ((value - across.min) / (across.max - across.min || 1)) * (right - left);

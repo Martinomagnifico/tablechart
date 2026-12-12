@@ -23,7 +23,8 @@ export const textIn = (own: Own, text: string, [left, top, width, height]: Area,
 	markup: true,
 });
 
-const isValue = (mark: Mark): mark is Text => mark.kind === "text" && mark.class.includes("tablechart-value") && mark.opacity > 0;
+const isValue = (mark: Mark): mark is Text =>
+	mark.kind === "text" && (mark.class.includes("tablechart-value") || (mark.class.includes("tablechart-name") && !mark.frame)) && mark.opacity > 0;
 
 /** The boxes of the numbers that a scene shows, by key. */
 export const valueAreas = (scene: Scene, layer: Element): Map<string, Area> =>

@@ -48,7 +48,7 @@ const withEndsOf = (line: Segment, ends: Map<string, Segment>): Segment => {
 const onScaleOf = (line: Segment, scene: Scene): Segment => {
 	if (line.level === undefined || !scene.value || !scene.plot) return line;
 	const { top, bottom, left, right } = scene.plot;
-	const place = scene.value.atOf(0)(line.level);
+	const place = across(line) && scene.value.atY ? scene.value.atY(line.level) : scene.value.atOf(0)(line.level);
 	if (!Number.isFinite(place)) return line;
 	if (across(line)) return { ...line, y1: Math.min(Math.max(place, top), bottom), y2: Math.min(Math.max(place, top), bottom) };
 	return { ...line, x1: Math.min(Math.max(place, left), right), x2: Math.min(Math.max(place, left), right) };

@@ -26,5 +26,10 @@ export const shiftScene = (scene: Scene, by: number): Scene => ({
 	marks: scene.marks.map((mark) => shiftMark(mark, by)),
 	plot: scene.plot && { ...scene.plot, top: scene.plot.top + by, bottom: scene.plot.bottom + by },
 	// Values up the chart are lower by as much; across it, they stay.
-	value: scene.value && (scene.value.across ? scene.value : { ...scene.value, atOf: (series) => (value) => scene.value!.atOf(series)(value) + by }),
+	value:
+		scene.value && {
+			...scene.value,
+			...(scene.value.across ? {} : { atOf: (series: number) => (value: number) => scene.value!.atOf(series)(value) + by }),
+			...(scene.value.atY ? { atY: (value: number) => scene.value!.atY!(value) + by } : {}),
+		},
 });

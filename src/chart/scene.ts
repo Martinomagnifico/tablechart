@@ -275,7 +275,7 @@ export interface Scene {
 	plot?: { left: number; top: number; right: number; bottom: number };
 
 	/** From a value of a series to its place along the value axis, and whether that axis goes across, as on a bar chart. */
-	value?: { atOf: (series: number) => (value: number) => number; across: boolean; low?: number; cut?: ScaleCut | null };
+	value?: { atOf: (series: number) => (value: number) => number; across: boolean; low?: number; cut?: ScaleCut | null; atY?: (value: number) => number };
 
 	/** How many rows from the start do not fit and are left out, as on a candlestick; the line under the chart says so. */
 	cropped?: number;
