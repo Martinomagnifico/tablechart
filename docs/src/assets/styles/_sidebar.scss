@@ -24,6 +24,7 @@
 // Structure, stickiness and the mobile/desktop behaviour live in _nav.scss.
 // This file is the skin: the links, sections, chevrons and the About row.
 .docs-sidebar {
+	--sidebar-pad-x: 0.5em;
 
 	a, button {
 		border-radius: 0.25rem;
@@ -61,7 +62,7 @@
 		a {
 			display: block;
 			margin-inline: 0;
-			padding: 0.25em 0.75em;
+			padding: 0.25em var(--sidebar-pad-x);
 			color: inherit;
 			text-decoration: none;
 
@@ -100,6 +101,7 @@
 	.nav-section-toggle {
 		background: none;
 		border: none;
+		padding: 0.25em var(--sidebar-pad-x);
 		cursor: pointer;
 		font-family: inherit;
 		color: inherit;
@@ -140,11 +142,22 @@
 	}
 
 	.sidebar-footer {
+		position: relative;
 		margin-top: auto;
 		padding-top: var(--padding-medium);
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
+		gap: 0.6rem;
+
+		&::before {
+			content: "";
+			position: absolute;
+			top: calc(0.5 * var(--padding-medium));
+			left: 0;
+			right: 0;
+			border-top: 1px solid var(--border-default);
+			pointer-events: none;
+		}
 	}
 
 	.sidebar-prefs {
@@ -152,19 +165,9 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 0.5rem;
-		padding: 0.65rem 0.75em 0.25rem;
+		gap: 0.4rem;
+		padding: 0.25rem var(--sidebar-pad-x);
 		color: var(--sidebar-item-text);
-
-		&::before {
-			content: "";
-			position: absolute;
-			top: 0;
-			left: 0;
-			right: 0;
-			border-top: 1px solid var(--border-default);
-			pointer-events: none;
-		}
 	}
 
 	.sidebar-pref-group {
@@ -179,6 +182,114 @@
 		letter-spacing: 0.02em;
 		color: var(--text-muted);
 		cursor: pointer;
+
+		&.is-help {
+			position: relative;
+			z-index: 21;
+			display: inline;
+			padding: 0;
+			margin: 0;
+			border: 0;
+			background: none;
+			font-family: inherit;
+			border-radius: 2px;
+			text-decoration: underline;
+			text-decoration-style: dotted;
+			text-underline-offset: 3px;
+
+			&:hover,
+			&:focus-visible,
+			&[aria-expanded="true"] {
+				background: none;
+				color: var(--sidebar-item-active-text);
+				text-decoration-style: solid;
+			}
+		}
+	}
+
+	.sidebar-pref-help {
+		display: inline-flex;
+		align-items: center;
+
+		&.is-open .sidebar-pref-tip {
+			opacity: 1;
+			visibility: visible;
+			pointer-events: auto;
+			transform: translateY(0);
+			transition-delay: 0s;
+		}
+
+		@media (hover: hover) {
+			&:not(.is-dismissed):hover .sidebar-pref-tip,
+			&:not(.is-dismissed):focus-within .sidebar-pref-tip {
+				opacity: 1;
+				visibility: visible;
+				pointer-events: auto;
+				transform: translateY(0);
+				transition-delay: 0s;
+			}
+		}
+	}
+
+	.sidebar-pref-tip {
+		position: absolute;
+		right: 0;
+		width: max-content;
+		max-width: min(100%, 15rem);
+		bottom: calc(100% + 0.4rem);
+		padding: 0.6rem 0.75rem;
+		border-radius: 0.45rem;
+		background: var(--bg-surface);
+		border: 1px solid var(--border-default);
+		box-shadow: 0 4px 14px light-dark(rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.4));
+		font-size: 0.78rem;
+		line-height: 1.45;
+		color: var(--text-default);
+		opacity: 0;
+		visibility: hidden;
+		pointer-events: none;
+		transform: translateY(3px);
+		transition: opacity 0.15s ease 0.12s, transform 0.15s ease 0.12s, visibility 0.15s ease 0.12s;
+		z-index: 20;
+
+		// Triangle pointing down at WCAG, matching the tooltip border and background.
+		&::before {
+			content: "";
+			position: absolute;
+			right: 5.15rem;
+			bottom: -5px;
+			width: 9px;
+			height: 9px;
+			background: var(--bg-surface);
+			border-right: 1px solid var(--border-default);
+			border-bottom: 1px solid var(--border-default);
+			transform: rotate(45deg);
+		}
+
+		// Keep hover alive only above WCAG, leaving the Theme and WCAG switches clickable.
+		&::after {
+			content: "";
+			position: absolute;
+			right: 3.75rem;
+			width: 3.5rem;
+			top: 100%;
+			height: 1rem;
+		}
+
+		a {
+			display: inline;
+			padding: 0;
+			margin: 0;
+			color: var(--btn-plain-text);
+			font-weight: 600;
+			text-decoration: underline;
+			text-underline-offset: 2px;
+
+			&:hover {
+				background: none;
+				color: var(--btn-plain-text-hover);
+			}
+		}
 	}
 
 	.sidebar-toggle {
@@ -269,40 +380,13 @@
 		}
 	}
 
-	.sidebar-about-wrap {
-		padding-top: 0.5rem;
-		position: relative;
-		color: var(--sidebar-item-text);
+	nav a.sidebar-about {
+		display: flex;
+		align-items: center;
 
-		&::before {
-			content: "";
-			position: absolute;
-			top: 0;
-			left: 0;
-			right: 0;
-			border-top: 1px solid var(--border-default);
-			pointer-events: none;
-		}
-	}
-
-	.sidebar-about {
-		padding: 0.25em 0.75em;
-		color: var(--sidebar-item-text);
-
-		&:hover {
-			background: var(--sidebar-item-hover-bg);
-			color: var(--sidebar-item-hover-text);
-			text-decoration: none;
-		}
-
-		&.active {
-			background: var(--sidebar-item-active-bg);
-			color: var(--sidebar-item-active-text);
-			font-weight: 600;
-			pointer-events: none;
-		}
 		svg {
 			margin: 0 0.25em;
+			flex-shrink: 0;
 		}
 	}
 
@@ -311,7 +395,7 @@
 
 		.section-links {
 			border-left: 1px solid var(--border-default);
-			margin-left: 0.75em;
+			margin-left: var(--sidebar-pad-x);
 			padding-left: 0.5rem;
 			display: flex;
 			flex-direction: column;
@@ -336,7 +420,7 @@
 				font-size: 0.9rem;
 				color: var(--sidebar-item-text);
 				opacity: 0.8;
-				padding: 1rem 0.75rem 0;
+				padding: 1rem var(--sidebar-pad-x) 0;
 				margin: 0;
 
 				// The first label in a section has nothing above it to divide from.

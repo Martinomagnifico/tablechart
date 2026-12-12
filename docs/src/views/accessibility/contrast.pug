@@ -81,7 +81,10 @@ block content
 
 		p Tablechart measures APCA with #[a(href="https://github.com/Myndex/apca-w3" target="_blank" rel="noopener") apca-w3#[span.sr-only= ' (opens in a new tab)']], version 0.1.9 (APCA 0.0.98G-4g). For what APCA is, see #[a(href="https://git.apcacontrast.com/documentation/WhyAPCA" target="_blank" rel="noopener") Why APCA#[span.sr-only= ' (opens in a new tab)']]. For questions about APCA, see the #[a(href="https://github.com/Myndex/SAPC-APCA/discussions" target="_blank" rel="noopener") APCA discussions#[span.sr-only= ' (opens in a new tab)']]. APCA is a trademark of Myndex Research and Andrew Somers.
 
-		p With APCA, a page can have text that an audit tool for WCAG 2 reports, because those tools measure the WCAG 2 way.
+		.callout
+			+warning
+
+			p APCA is not yet a formal WCAG standard. If your site (or even just the chart) has to comply with WCAG 2 (for example, public services, banks, e-commerce or other sectors covered by the European Accessibility Act, or similar laws elsewhere), keep the default WCAG 2 setting. With APCA, a chart can be easier to read for most people and still fail a WCAG 2 contrast check or audit tool.
 
 		p The dropdown in this example switches between the two.
 

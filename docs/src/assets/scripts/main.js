@@ -179,11 +179,14 @@ document.querySelectorAll('.clamp-demo').forEach((card) => {
 
 	themeToggle?.addEventListener('click', () => {
 		const theme = effectiveTheme() === 'dark' ? 'light' : 'dark';
+		root.classList.add('is-switching-theme');
 		root.dataset.theme = theme;
 		try { localStorage.setItem(THEME_KEY, theme); } catch {}
 		syncHljs(theme);
-		syncToggles();
 		syncFrames();
+		void root.offsetHeight;
+		root.classList.remove('is-switching-theme');
+		syncToggles();
 	});
 
 	contrastToggle?.addEventListener('click', () => {
@@ -206,7 +209,45 @@ document.querySelectorAll('.clamp-demo').forEach((card) => {
 		if (!root.dataset.theme) syncToggles();
 	});
 
+	root.classList.add('is-switching-theme');
 	syncToggles();
+	void root.offsetHeight;
+	root.classList.remove('is-switching-theme');
+
+	// WCAG tooltip: tap/click toggles open and closed (especially on touch), Escape or outside click closes.
+	const wcagHelp = document.querySelector('[data-wcag-help]');
+	const wcagWrap = wcagHelp?.closest('.sidebar-pref-help');
+	if (wcagHelp && wcagWrap) {
+		const setOpen = (open) => {
+			wcagWrap.classList.toggle('is-open', open);
+			wcagHelp.setAttribute('aria-expanded', String(open));
+			if (!open) wcagHelp.blur();
+		};
+
+		wcagHelp.addEventListener('click', (e) => {
+			e.stopPropagation();
+			const tip = document.getElementById('wcag-pref-tip');
+			const visible = wcagWrap.classList.contains('is-open') || (tip && parseFloat(getComputedStyle(tip).opacity) > 0.5);
+			wcagWrap.classList.toggle('is-dismissed', visible);
+			setOpen(!visible);
+		});
+
+		wcagWrap.addEventListener('mouseleave', () => wcagWrap.classList.remove('is-dismissed'));
+
+		document.addEventListener('click', (e) => {
+			if (!wcagWrap.contains(e.target)) {
+				wcagWrap.classList.remove('is-dismissed');
+				setOpen(false);
+			}
+		});
+
+		document.addEventListener('keydown', (e) => {
+			if (e.key === 'Escape') {
+				wcagWrap.classList.add('is-dismissed');
+				setOpen(false);
+			}
+		});
+	}
 })();
 
 // The dropdown of the apples demo: how contrast is measured, for this chart and for the text under it.

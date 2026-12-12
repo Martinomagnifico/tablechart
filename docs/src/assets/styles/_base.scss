@@ -25,3 +25,13 @@ body {
   white-space: nowrap;
   border: 0;
 }
+
+// Suppress transitions across the page during the single reflow of a light/dark theme swap.
+:root.is-switching-theme {
+  &,
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}
