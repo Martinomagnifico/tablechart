@@ -2,7 +2,7 @@ extends /views/templates/layouts/_base
 
 append variables
 	- pagetitle = "Chart types | Your own type"
-	- pagedescription = "How to make a chart type of your own for Tablechart, with addType() and the shapes of each row."
+	- pagedescription = "How to make a chart type of your own for Tablechart: shapes with draw(), a full scene with scene(), or an extension of an existing type."
 	- const orchard = [['Apples', '10', '70'], ['Pears', '18', '650']]
 
 mixin orchardTable(picked)
@@ -27,31 +27,139 @@ block content
 			.page-header
 				h1 Your own type
 
-				p.lead A chart type of your own, for #[code data-chart], with #[code addType()].
+				p.lead Add a chart type of your own for #[code data-chart], with #[code addType()].
 
-	+section("How a chart type works")
+	+section("Overview")
 
-		p A chart type is your own visualisation of the table. Its #[code draw] function gives the shapes of one row. Tablechart calls it for each row of the table, and places the shapes in the chart. The scale, the axis, the names, the legend, the tooltip, the animation, the keyboard and print come from Tablechart.
+		p If the built-in chart types do not cover the chart you need, you can register a type of your own with #[code addType()]. There are two ways to write one: #[b shapes with #[code draw()]] and #[b full scene with #[code scene()]]. (If you only need a variation of an existing type, you can also extend it with #[code base] in one line.)
 
-		p The API for chart types is new in 2.0. Parts of it may still change in a minor version.
+		p The choice comes down to whether your chart fits on one value scale from zero, with each category having its own shapes:
+		ul
+			li #[b Shapes with #[code draw()]]: your function gets one category at a time and returns its lines, circles, rectangles and numbers. Tablechart builds the scale, axis, category names, label spacing, build animation, toggles and steps automatically (along with colours, legend, tooltips, keyboard and print). This API is stable.
+			li #[b Full scene with #[code scene()]]: your function returns every mark of the chart in pixels, including any scale, axes, gridlines and category names (either by calling helpers in #[code Tablechart.kit] or by building your own). You need a scene when shapes connect from one category to the next, when the chart has two axes or a scale without zero, or when categories go in another geometry (such as round a centre). Tablechart still handles transitions between scenes, colours, legend, tooltips, keyboard and print automatically. This part of the API can still change in a minor version.
 
+		p Below you will find a short guide to pick the right approach, a summary of when #[code draw()] is enough and when #[code scene()] is needed, a walkthrough of #[code draw()] with a live lollipop chart, the basics of #[code scene()], and what applies to both (#[code base], script tags and TypeScript).
 
 		.callout.ai
 			+ai
 
-			p If you use an AI tool to make a chart type, point it to #[a(href=url('/ai/your-own-type.md')) your-own-type.md]: the rules, the examples and the types of this page in one Markdown file, for the version of these docs. For a type with #[code scene()], it is #[a(href=url('/ai/full-control.md')) full-control.md].
+			p If you use an AI tool to make a chart type, point it to #[a(href=url('/ai/your-own-type.md')) your-own-type.md] for #[code draw()], or to #[a(href=url('/ai/full-control.md')) full-control.md] for #[code scene()]: the rules, the examples and the types in one Markdown file, for the version of these docs.
 
 			p The docs also have an #[a(href=url('/llms.txt')) llms.txt], with every page and these files.
 
+	+section("Which approach fits your chart?")
 
+		p Answer two short questions to find the simplest way to build your chart type.
 
-	+section("A simple chart type")
+		.card.no-padding.type-wizard
+			.card-content(data-panelset, data-ps-levels="true")
+				.panel-wrapper
+					div(role="tabpanel", id="wiz-step-1", class="active")
+						p.wizard-kicker Step 1 of 2
+						h3 Is your chart close to a built-in type?
+						p.wizard-hint For example, a column chart that is always stacked, or a bar chart with your own defaults.
+						.wizard-choices(role="radiogroup", aria-label="Is your chart close to a built-in type?")
+							label.wizard-choice
+								input(type="radio", name="wiz-q1", value="wiz-base")
+								span.wizard-choice-body
+									strong Yes, it builds on an existing type
+									span Keep the built-in chart and override a few settings with #[code base].
+							label.wizard-choice
+								input(type="radio", name="wiz-q1", value="wiz-step-2")
+								span.wizard-choice-body
+									strong No, it needs new shapes or a new layout
+									span Choose between #[code draw()] and #[code scene()].
 
-		p This table has two rows: apples and pears.
+					div(role="tabpanel", id="wiz-step-2", hidden)
+						p.wizard-kicker Step 2 of 2
+						h3 Does each category have its own shapes on one value scale from zero?
+						p.wizard-hint Upright or horizontal, without lines or areas connecting one category to the next.
+						.wizard-choices(role="radiogroup", aria-label="Does each category have its own shapes on one value scale from zero?")
+							label.wizard-choice
+								input(type="radio", name="wiz-q2", value="wiz-draw")
+								span.wizard-choice-body
+									strong Yes (lollipop, dot plot, bullet chart, error bars)
+									span Each category is in its own slot along one value scale from zero.
+							label.wizard-choice
+								input(type="radio", name="wiz-q2", value="wiz-scene")
+								span.wizard-choice-body
+									strong No (connected lines, scatter, radial, custom scale)
+									span Shapes connect across categories, use two axes, go round, or need another scale.
 
-		+orchardTable(false)
+					div(role="tabpanel", id="wiz-base", hidden)
+						p.wizard-kicker Recommendation
+						h3 Extend an existing type with #[code base]
+						p Set #[code base] to the name of the built-in type and add only the settings you want to change.
+						+codeblock('JS').
+							addType("stack", { base: "column", stacked: true });
+						.wizard-actions
+							a.wizard-cta(href="#on-top-of-another-type") See On top of another type
 
-		p A lollipop chart is a column chart with a thin line and a dot for each row. Here, the line is the stick and the dot is the candy. From this table, the lollipop type makes this chart, with the number of each row above its candy.
+					div(role="tabpanel", id="wiz-draw", hidden)
+						p.wizard-kicker Recommendation
+						h3 Shapes with #[code draw()]
+						p Write one short function that returns the shapes for a single category. Tablechart builds the value scale, axis, category names, spacing, build animation, toggles and steps automatically, along with legend, tooltips, keyboard and print.
+						p.wizard-note Stable API (new in 2.0).
+						.wizard-actions
+							a.wizard-cta(href="#shapes-with-draw") Read Shapes with draw()
+
+					div(role="tabpanel", id="wiz-scene", hidden)
+						p.wizard-kicker Recommendation
+						h3 Full scene with #[code scene()]
+						p Write a #[code scene(data, ask, layer)] function that returns every mark of the chart in pixels, including its scale, axes and names (using helpers in #[code Tablechart.kit] or your own code). Tablechart still handles transitions between scenes, colours, legend, tooltips, keyboard and print automatically.
+						p.wizard-note This part of the API can still change in a minor version.
+						.wizard-actions
+							a.wizard-cta(href="#full-scene-with-scene") Read Full scene with scene()
+
+			.wizard-footer
+				button.wizard-back(type="button", data-wizard-back, disabled) Back
+				.wizard-footer-end
+					button.wizard-next(type="button", data-wizard-next, disabled) Next
+					button.wizard-back(type="button", data-wizard-reset, hidden) Start over
+
+		h3#when-draw-is-enough When #[code draw()] is enough, and when you need #[code scene()]
+
+		table
+			thead
+				tr
+					th
+					th Shapes with #[code draw()]
+					th Full scene with #[code scene()]
+			tbody
+				tr
+					th Your code
+					td #[code draw(row, chart)]: the shapes of one category
+					td #[code scene(data, ask, layer)]: every mark of the chart
+				tr
+					th Place of a category
+					td In its own slot along the category axis (upright or horizontal)
+					td Anywhere (by two values, round a centre, or connected across categories)
+				tr
+					th Scale
+					td One value scale from zero, from Tablechart
+					td Any scale, made in your code (with #[code Tablechart.kit])
+				tr
+					th Shapes
+					td Lines, circles, rectangles and numbers
+					td Boxes, lines, areas, points, arcs and texts
+				tr
+					th Automatic from Tablechart
+					td Scale, axis, names, spacing, build, toggles, steps, colours, legend, tooltip, keyboard and print
+					td Transitions between scenes, colours, legend, tooltip, keyboard and print (scale, axes, names, build, toggles and steps are in your code, with optional #[code Tablechart.kit] helpers)
+				tr
+					th API stability
+					td Stable (new in 2.0)
+					td Can still change in a minor version
+				tr
+					th Examples
+					td Lollipop, dot plot, bullet chart, error bars
+					td Line, area, scatter, donut, pie, candlestick
+
+		p All built-in chart types are built with #[code scene()].
+
+	+section("Shapes with <code>draw()</code>", "shapes with draw")
+
+		p A lollipop chart is like a column chart with a thin stick and a dot (the candy) for each category. Here is a small table with two categories, rendered with a custom #[code lollipop] type.
 
 		+chart(null)
 			figure(data-chart="lollipop")
@@ -74,107 +182,17 @@ block content
 			addType("lollipop", lollipop);
 			init();
 
-		p #[code addType()] needs to come before #[code init()] or #[code create()]. The first argument is the value of #[code data-chart].
+		p Call #[code addType()] before #[code init()] or #[code create()]. Its first argument is the name for #[code data-chart].
 
-		p #[code aspect: 0.5] makes the drawing area half as high as it is wide. The names and the axis are outside it.
+		p #[code draw(row, chart)] runs once per category (or once per series in each category, if the table has several series). #[code row.x] is the middle of the category slot, #[code chart.y(value)] is the pixel position of a value, and #[code chart.zero] is zero. As in SVG, a smaller #[code y] is higher up.
 
-		p #[code draw] gets one row at a time, and gives back its shapes. #[code row.x] is the middle of the place of the row. #[code chart.y(value)] is the height of a value, and #[code chart.zero] the height of zero. As in SVG, a smaller #[code y] is higher up.
+		p Tablechart measures every shape and number you return. If a candy or label extends above the highest value, the scale adjusts automatically so nothing clips. At the build (and for toggled or stepped values), Tablechart calls #[code draw()] with #[code row.value] set to #[code 0] and moves each shape smoothly from zero to its value.
 
-		p The stick is a line from zero to the value. The candy is a circle with a radius of 8 pixels at the value. #[code chart.number()] places the number just above the lollipop (the stick and the candy together), or just under the lollipop for a value below zero.
+		h3#extra-values-and-number-places Extra values and number places
 
-	+section("Some space around")
+		p If a table has extra columns that are not separate series (for example, fruit weight to size the candy), set #[code series: 1]. The remaining columns go into #[code row.more], without creating extra legend items.
 
-		p The candy and the number go higher than the value itself. Tablechart measures the stick, the candy and the number. If the highest lollipop needs more room than the highest value leaves, the scale gets lower to make that room. A chart type does not need to reserve room; that is being done.
-
-	+section("Number places")
-
-		p #[code chart.number()] can get a list of places, in order of preference. Tablechart tries each place in turn, and takes the first place that is free: a place in which the number covers no candy, bar or other number. If no place is free, the number is left out, and the tooltip shows it.
-
-		p The places go around the whole lollipop of a value: the stick and the candy together.
-
-		table
-			thead
-				tr
-					th Place
-					th Is
-			tbody
-				tr
-					td: code "above"
-					td Just above the lollipop (on its side: just right of the lollipop)
-				tr
-					td: code "below"
-					td Just under the lollipop (on its side: just left of the lollipop)
-				tr
-					td: code "left"
-					td Just left of the lollipop (on its side: just above the lollipop)
-				tr
-					td: code "right"
-					td Just right of the lollipop (on its side: just under the lollipop)
-				tr
-					td: code "inside"
-					td In the middle of the candy (the first circle), in black or white for contrast with the colour of the candy. Only if the number fits in the candy
-				tr
-					td: code [x, y]
-					td At that point
-
-		p Without places, the number goes above the lollipop, or under the lollipop for a value below zero.
-
-		p In this example, the candy is larger, and the number goes inside it. A number that does not fit there (such as one with more digits) goes above the candy.
-
-		+chart(null)
-			figure(data-chart="lollipop-inside")
-				figcaption
-					b Trees in the orchard
-				+orchardTable(false)
-
-		+codeblock('JS').
-			addType("lollipop-inside", {
-			  aspect: 0.5,
-			  draw: (row, chart) => [
-			    chart.line(row.x, chart.zero, row.x, chart.y(row.value)),
-			    chart.circle(row.x, chart.y(row.value), 14),
-			    chart.number("inside", "above"),
-			  ],
-			});
-
-		p If #[code "inside"] comes after other places, the number goes inside only if those other places have no room.
-
-	+section("An additional value")
-
-		p We can have a lollipop also indicate more than just its height. We can use the size of the candy to mean something, for example the weight of the fruit picked. The table should then have another column, for that weight.
-
-		+orchardTable(true)
-
-		p From this table, the sized lollipop type makes this chart. With #[code series: 1], only the first column is a series. The other columns go in #[code row.more], and they have no colour or legend entry of their own.
-
-		p If we do not add the weightvalue as a number inside the plot as well, it is hard to see the exact value from the size of the candy alone. Luckily, the tooltip shows those additional values too. A tooltip appears automatically if #[code data-chart-tooltip="true"] is set on the figure.
-
-		+chart(null)
-			figure(data-chart="lollipop-sized", data-chart-tooltip="true")
-				figcaption
-					b Trees in the orchard, and the fruit picked
-				+orchardTable(true)
-
-		p Because the size of the candy now represents an additional value, we need to tell the chart how to compute that size.
-
-		+codeblock('JS').
-			addType("lollipop-sized", {
-			  aspect: 0.5,
-			  series: 1,
-			  draw: (row, chart) => [
-			    chart.line(row.x, chart.zero, row.x, chart.y(row.value)),
-			    chart.circle(row.x, chart.y(row.value), chart.size(row.more[0], 20)),
-			    chart.number(),
-			  ],
-			});
-
-		p #[code chart.size(value, 20)] gives a radius by area: 20 pixels for the largest value of those columns, and less for the others. The tooltip shows those columns too.
-
-		h3#two-numbers Two numbers
-
-		p Now that the size of the candy shows the weight, a number inside the candy reads as the weight. So the number of trees is clearer above the candy, and the candy can have the weight inside.
-
-		p #[code chart.more(column, ...places)] is a number of a column after the series (#[code row.more[column]]), in the format of that column, with the same places as #[code chart.number()] (see #[a(href='#number-places') Number places]). In this example, the weight is inside the candy if it fits there, and the number of trees is above the candy. The candy of the apples is too small for its weight, so the chart has to omit it. The tooltip then shows, with the weight.
+		p #[code chart.size(value, 24)] returns a radius by area (24 pixels for the largest value). #[code chart.number(...places)] and #[code chart.more(column, ...places)] take a list of preferred places (#[code "above"], #[code "below"], #[code "left"], #[code "right"], #[code "inside"] or #[code [x, y]]). Tablechart picks the first place that fits without overlapping another shape or number; if a number is omitted (such as the weight on the smaller candy below), the tooltip still shows it.
 
 		+chart(null)
 			figure(data-chart="lollipop-two")
@@ -194,9 +212,9 @@ block content
 			  ],
 			});
 
-	+section("On its side")
+		h3#horizontal-types Horizontal types
 
-		p The shapes are always upright. With #[code across: true], Tablechart turns them on their side: the values go to the right, and the names are before the rows, as on a bar chart.
+		p You always write #[code draw()] upright. If you set #[code across: true], Tablechart turns the shapes on their side so values run to the right and category names go on the left, as on a bar chart.
 
 		+chart(null)
 			figure(data-chart="lollipop-across", data-chart-tooltip="true")
@@ -206,177 +224,217 @@ block content
 		+codeblock('JS').
 			addType("lollipop-across", { ...lollipop, across: true, aspect: 0.3 });
 
-		p #[code aspect] counts on its side too: with #[code 0.3], the chart is lower than the upright one. If a lollipop needs more room across (such as a large candy), the chart gets higher than that.
+		p Upright types also support #[code data-chart-tooltip="crosshair"] automatically through the first circle of each category (set #[code crosshair: false] if you want to turn it off).
 
-	+section("Build, toggle and steps")
+		+collapse('h3', 'Reference: shapes, row and chart')
+			p #[code chart] gives you these shape helpers (plus #[code chart.y(value)], #[code chart.zero] and #[code chart.size(value, most)]):
 
-		p At the build, for a series that is toggled off and for a value that waits for its step, Tablechart calls #[code draw] with a #[code row.value] of #[code 0], and fades the shapes out. When the value comes, each shape moves from there to its place and fades in. So the stick grows and the candy rises.
+			table
+				thead
+					tr
+						th Shape
+						th Meaning
+				tbody
+					tr
+						td: code chart.line(x1, y1, x2, y2)
+						td A straight line in the colour of the series
+					tr
+						td: code chart.circle(x, y, r)
+						td A circle in the colour of the series (the first circle of a category gets the crosshair)
+					tr
+						td: code chart.rect(x, y, width, height)
+						td A rectangle in the colour of the series, as a bar
+					tr
+						td: code chart.number(...places)
+						td The value of the category, formatted as in the table, at the first free place
+					tr
+						td: code chart.more(column, ...places)
+						td A value from #[code row.more[column]], formatted as in that column, at the first free place
 
-		p Each shape keeps its place in the list, so the same shape moves rather than comes and goes. If a row has a different number of shapes in one scene, the shapes after the change fade in or out.
+			p #[code row] has these properties:
 
-	+section("Shapes")
+			table
+				thead
+					tr
+						th Property
+						th Meaning
+				tbody
+					tr
+						td: code name
+						td The category name
+					tr
+						td: code value
+						td The value, or #[code 0] at the start of a build or when off
+					tr
+						td: code x
+						td The middle of the category slot
+					tr
+						td: code band
+						td The width of the category slot
+					tr
+						td: code index
+						td The category index, from #[code 0]
+					tr
+						td: code series
+						td The series index, from #[code 0]
+					tr
+						td: code more
+						td Values of the columns after #[code series]
+
+			p Keep the same order of shapes in the returned array across states so each shape moves smoothly rather than fading in and out.
+
+		+collapse('h3', 'Reference: number places')
+			p Without places, #[code chart.number()] goes above the shapes of the category (or below for a value below zero). If you pass places, Tablechart tries them in order:
+
+			table
+				thead
+					tr
+						th Place
+						th Position
+				tbody
+					tr
+						td: code "above"
+						td Above the shapes (horizontal: right of them)
+					tr
+						td: code "below"
+						td Below the shapes (horizontal: left of them)
+					tr
+						td: code "left"
+						td Left of the shapes (horizontal: above them)
+					tr
+						td: code "right"
+						td Right of the shapes (horizontal: below them)
+					tr
+						td: code "inside"
+						td Centred in the first circle, in black or white for contrast (only if it fits)
+					tr
+						td: code [x, y]
+						td At that exact point
+
+		+collapse('h3', 'Reference: tooltips, crosshair and type settings')
+			p Tooltips work without extra code: with the default #[code tooltip: "auto"], the tooltip appears when any number is omitted or when #[code draw()] has no #[code chart.number()]. With #[code data-chart-tooltip="true"], it is always active.
+
+			table
+				thead
+					tr
+						th Setting
+						th Does
+				tbody
+					tr
+						td: code aspect
+						td Height of the plot as a share of its width (#[code data-chart-aspect] on a figure still comes first)
+					tr
+						td: code across
+						td Turns the shapes on their side, as on a bar chart
+					tr
+						td: code series
+						td Number of series columns; extra columns go into #[code row.more]
+					tr
+						td: code build
+						td #[code "rows"] (default) builds category by category; #[code "sweep"] sweeps in from the left
+					tr
+						td: code legend: false
+						td Hides the legend
+					tr
+						td: code tooltip(data, row, lines)
+						td Customises the lines shown in the tooltip (each line has #[code name] and #[code value])
+					tr
+						td: code pointing.areas(scene)
+						td Returns a #[code Map] of category boxes (#[code left], #[code right], #[code top], #[code bottom]) for tooltip placement and hit testing
+					tr
+						td: code crosshair: false
+						td Disables #[code data-chart-tooltip="crosshair"] on an upright type
+
+	+section("Full scene with <code>scene()</code>", "full scene with scene")
+
+		p If your chart needs two axes, a scale without zero, radial geometry, or shapes that connect across categories, write a #[code scene(data, ask, layer)] function instead of #[code draw()]. Tablechart calls #[code scene()] for every state (the start of a build, the full chart, a toggled series, a step) and animates every mark between the old scene and the new one.
 
 		table
 			thead
 				tr
-					th Shape
-					th Meaning
+					th Argument
+					th Is
 			tbody
 				tr
-					td: code chart.line(x1, y1, x2, y2)
-					td A straight line in the colour of the series
+					td: code data
+					td The parsed table: category names, series, values by series and category, and their formats
 				tr
-					td: code chart.circle(x, y, r)
-					td A circle in the colour of the series. The first circle of a row gets the crosshair
+					td: code ask
+					td The current state: #[code ask.empty] at the start of a build, #[code ask.off] for hidden series, #[code ask.waiting(series, row)] for steps, and #[code ask.width]
 				tr
-					td: code chart.rect(x, y, width, height)
-					td A rectangle in the colour of the series, as a bar
-				tr
-					td: code chart.number(...places)
-					td The number of the row, in the format of the table, at the first of its places that is free (see #[a(href='#number-places') Number places]). The first number of a row counts as shown, for the tooltip
-				tr
-					td: code chart.more(column, ...places)
-					td The number of a column after the series, in the format of that column, with the same places as #[code chart.number()]
+					td: code layer
+					td An element of the chart for measuring text with #[code kit.textWidth()] and #[code kit.textHeight()]
 
-		p #[code row] has these properties.
+		h3#rules-of-a-scene Rules of a scene
 
-		table
-			thead
-				tr
-					th Property
-					th Meaning
-			tbody
-				tr
-					td: code name
-					td The name of the row
-				tr
-					td: code value
-					td The value, or #[code 0] while it is at its start
-				tr
-					td: code x
-					td The middle of the place of the row
-				tr
-					td: code band
-					td The width of the place of the row
-				tr
-					td: code index
-					td The row in the table, from #[code 0]
-				tr
-					td: code series
-					td The series, from #[code 0]. With more series, #[code draw] gets each value of the row, one series at a time
-				tr
-					td: code more
-					td The values of the columns after #[code series]
+		ul
+			li Each mark needs a #[code key] that is unique in the scene and stays the same across states (such as #[code point|0|3]). Marks with the same key animate from old to new; marks in only one scene fade in or out.
+			li When #[code ask.empty] is true, give marks #[code opacity: 0] and their starting position (such as zero).
+			li Give series marks #[code source: { series, row }] and leave #[code style] empty so colours come from CSS.
+			li The array order of #[code marks] is the stacking order: the first mark is at the back.
 
-		p #[code chart] has #[code y(value)], #[code zero] and #[code size(value, most)], next to the shapes.
+		+collapse('h3', 'Example: a minimal scene() type')
+			p This example uses #[code kit.upright()] and #[code kit.rowsAndAxes()] to build a frame and return point marks. (A plain dot plot can also be written with #[code draw()]; this shows the structure of #[code scene()].)
 
-	+section("Tooltips")
+			+codeblock('JS').
+				import { addType, init, kit } from "@martinomagnifico/tablechart";
 
-		p A type gets a tooltip without code of its own. Tablechart finds the row under the pointer, places the tooltip and fills in its text.
+				const { upright, rowsAndAxes } = kit;
 
-		table
-			thead
-				tr
-					th Part
-					th Comes from
-			tbody
-				tr
-					td Row
-					td The lollipop under the pointer, or the nearest lollipop along the names
-				tr
-					td Place
-					td The tooltip goes above the lollipop, or beside the lollipop if there is no room above
-				tr
-					td Text
-					td The table: the full name of the row, and the value of each series that is on, in the format of the table
-				tr
-					td Shown
-					td With the default #[code tooltip: "auto"], only while the chart has to omit a number (also one of #[code chart.more()] without room), or if #[code draw] has no #[code chart.number()]. With #[code data-chart-tooltip="true"], the tooltip is always there
+				addType("dots", {
+				  build: "rows",
+				  scene: (data, ask, layer) => {
+				    const frame = upright(data, ask, layer);
+				    const band = (frame.right - frame.left) / Math.max(data.names.length, 1);
+				    const dots = data.values.flatMap((values, series) =>
+				      values.map((value, row) => {
+				        const hidden = value === null || ask.empty || ask.off.has(series) || !!ask.waiting?.(series, row);
+				        return {
+				          kind: "point",
+				          key: `point|${series}|${row}`,
+				          class: "tablechart-point",
+				          style: "",
+				          row,
+				          source: { series, row },
+				          opacity: hidden ? 0 : 1,
+				          x: frame.left + (row + 0.5) * band,
+				          y: frame.at(hidden ? 0 : value),
+				          shape: "circle",
+				          open: false,
+				          size: 8,
+				        };
+				      }),
+				    );
+				    const { axes, names, rowMarks } = rowsAndAxes(frame, data, ask, layer, { across: false, band, gutter: 0 });
+				    return {
+				      width: frame.width,
+				      height: frame.height,
+				      marks: [...axes.under, ...rowMarks, ...dots, ...axes.over, ...axes.texts, ...names],
+				      plot: { left: frame.left, top: frame.top, right: frame.right, bottom: frame.bottom },
+				      needs: frame.needs,
+				      value: { atOf: frame.atOf, across: false, low: frame.low, cut: frame.cut },
+				    };
+				  },
+				});
 
-		h3#tooltip-place Tooltip place
+				init();
 
-		p If the tooltip of a row needs another place, #[code pointing.areas] gives the box of each row, in pixels of the plot. The tooltip goes above that box. The box also counts for which row is nearest to the pointer, and for the keyboard. In this example, the box of each row is a point at the top of the plot, above its candy, so the tooltip never covers a stick.
+		p Because the #[code scene()] API can still change in a minor version, its full reference is kept in #[a(href=url('/ai/full-control.md')) full-control.md] (every rule, the TypeScript definitions for scenes, marks and #[code kit], and links to the built-in chart types).
 
-		+chart(null)
-			figure(data-chart="lollipop-top", data-chart-tooltip="true")
-				figcaption Trees in the orchard
-				+orchardTable(false)
+	+section("For both")
 
-		+codeblock('JS').
-			addType("lollipop-top", {
-			  ...lollipop,
-			  pointing: {
-			    areas: (scene) => {
-			      const candies = scene.marks.filter((mark) => mark.kind === "point" && mark.opacity > 0);
-			      return new Map(candies.map((candy) => [candy.row, { left: candy.x, right: candy.x, top: scene.plot.top, bottom: scene.plot.top }]));
-			    },
-			  },
-			});
+		p These options work the same whether you use #[code draw()] or #[code scene()].
 
-		h3#other-lines Other lines
+		h3#on-top-of-another-type On top of another type
 
-		p If a type needs other lines in its tooltip, #[code tooltip(data, row, lines)] gets the lines Tablechart would show, and gives back its own. Each line has a #[code name] and a #[code value].
-
-		h3#crosshair Crosshair
-
-		p With #[code data-chart-tooltip="crosshair"], a type gets the crosshair of the line chart. It goes through the first circle of each row: a line down through the row, a line across through the circle nearest to the pointer, the values at the side and the name of the row at the foot. A type on its side has no crosshair. If an upright type needs none either, it has #[code crosshair: false].
-
-		+chart(null)
-			figure(data-chart="lollipop", data-chart-tooltip="crosshair")
-				figcaption Trees in the orchard
-				+orchardTable(false)
-
-	+section("Settings of a type")
-
-		p Next to #[code draw], a type can have these settings.
-
-		table
-			thead
-				tr
-					th Setting
-					th Does
-			tbody
-				tr
-					td: code aspect
-					td The height of the drawing area as a share of its width. #[code data-chart-aspect] on a figure still comes first
-				tr
-					td: code across
-					td The shapes on their side. Without #[code aspect], it is half as high as it is wide, as a bar chart. If a lollipop needs more room across (such as a large candy), the chart gets higher
-				tr
-					td: code series
-					td How many columns are series. The other columns go in #[code row.more]
-				tr
-					td: code build
-					td #[code "rows"] (the default) brings in the rows one after the other; #[code "sweep"] brings the rows in from the left, as a line
-				tr
-					td: code legend: false
-					td The chart has no legend
-				tr
-					td: code tooltip(data, row, lines)
-					td The lines of the tooltip of a row, from the lines it would have
-				tr
-					td: code pointing.areas(scene)
-					td The box of each row for the tooltip
-				tr
-					td: code crosshair: false
-					td No crosshair
-
-	+section("On top of another type")
-
-		p If a type is mostly another type, it can name that type as its #[code base]. It then gets every part of that type that it does not have itself. In this example, #[code data-chart="stack"] is a column chart that is always stacked.
+		p If a type is mostly an existing type, set #[code base] to that type's name. It inherits everything you do not override. For example, #[code data-chart="stack"] is a column chart that is always stacked:
 
 		+codeblock('JS').
 			addType("stack", { base: "column", stacked: true });
 
-	+section("Full control")
+		h3#with-a-script-tag With a script tag
 
-		p #[code draw] fits charts with the rows side by side. A chart with another shape (such as a scatter chart, with a place across for each row, or a donut) needs #[code scene(data, ask, layer)] instead of #[code draw]. It gets the data and the state of the chart, and gives back every mark of the chart with its place in pixels. The built-in types work this way, with the parts in #[code Tablechart.kit].
-
-		p That part of the API can still change in a minor version, so it has no docs page. #[a(href=url('/ai/full-control.md')) full-control.md] has the rules, an example, the types and the kit, for the version of these docs.
-
-	+section("With a script tag")
-
-		p With a script tag, #[code addType] is on #[code Tablechart]. A script with the type comes after #[code tablechart.js] and before #[code Tablechart.init()].
+		p With a script tag, #[code addType] and #[code kit] are on #[code Tablechart]. Load your type after #[code tablechart.js] and before #[code Tablechart.init()]:
 
 		+codeblock('HTML').
 			<script src="tablechart.js"></script>
@@ -390,9 +448,9 @@ block content
 			  draw: (row, chart) => [ … ],
 			});
 
-	+section("With TypeScript")
+		h3#with-typescript With TypeScript
 
-		p The package has the types for a type with #[code draw]. #[code DrawRow], #[code DrawChart] and #[code DrawShape] are the types of a row, of the drawing area and of a shape.
+		p For #[code draw()], import #[code DrawType] (along with #[code DrawRow], #[code DrawChart] and #[code DrawShape]). For #[code scene()], import #[code ChartType] (along with #[code Scene], #[code Mark], #[code Data] and #[code Ask]).
 
 		+codeblock('TS').
 			import { addType, type DrawType } from "@martinomagnifico/tablechart";
@@ -401,9 +459,6 @@ block content
 			  draw: (row, chart) => [ … ],
 			};
 
-
-
-
 	+section("Next")
 
-		p See #[a(href=url('/reference/api.html#addtype')) addType()] in the API, and #[a(href=url('/types/additional-types.html')) Additional types] for the types that come with Tablechart.
+		p See #[a(href=url('/reference/api.html#addtype')) addType()] in the API, and #[a(href=url('/types/additional-types.html')) Additional types] for the extra types that come with Tablechart.

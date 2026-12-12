@@ -20,13 +20,13 @@ code, .code {
 	border-radius: 4px;
 }
 
-p code, li code, dl code, dt.code, td code, h3 code {
+p code, li code, dl code, dt.code, td code, th code, h2 code, h3 code, h4 code, label code {
 	background: var(--doc-code-transparent);
 	padding: 0em 0.3em;
 	font-size: 0.9em;
 }
 
-p code, li code, h3.code, dt.code {
+p code, li code, h2 code, h3 code, h3.code, h4 code, th code, dt.code, label code {
 	display: inline;
 	align-self: start;
 }

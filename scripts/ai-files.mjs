@@ -127,6 +127,7 @@ const markdownOf = (text) => {
 		const tag = inner.match(/^(\w+)\s+(.*)$/s);
 		out += text.slice(index, start);
 		if (link) out += `[${markdownOf(link[4])}](${link[1] ? SITE + link[1].replace(/^\//, '') : (link[2] ?? link[3])})`;
+		else if (inner.trim() === '+v2') out = out.trimEnd();
 		else if (tag?.[1] === 'code') out += `\`${tag[2]}\``;
 		else if (tag?.[1] === 'b' || tag?.[1] === 'strong') out += `**${markdownOf(tag[2])}**`;
 		else out += markdownOf(tag?.[2] ?? inner);

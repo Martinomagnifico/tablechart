@@ -1,9 +1,65 @@
 document.addEventListener('click', e => {
 	const button = e.target.closest('button[aria-controls]');
-	if (!button) return;
+	if (!button || button.closest('[data-panelcontrol]')) return;
 	const panelId = button.getAttribute('aria-controls');
 	const container = document.getElementById(panelId)?.closest('[data-panelset]');
-	container?.panelSet?.show(panelId, true, { trigger: button, event: e });
+	container?.panelSet?.show(panelId, { event: e });
+});
+
+// Radio-card wizard (Your own type): Back and Next buttons below the sliding PanelSet.
+document.querySelectorAll('.type-wizard').forEach((wizard) => {
+	const container = wizard.querySelector('[data-panelset]');
+	const back = wizard.querySelector('[data-wizard-back]');
+	const next = wizard.querySelector('[data-wizard-next]');
+	const reset = wizard.querySelector('[data-wizard-reset]');
+	if (!container || !back || !next || !reset) return;
+
+	const firstId = container.querySelector('[role="tabpanel"]')?.id;
+	const history = firstId ? [firstId] : [];
+
+	const currentPanel = () => document.getElementById(history[history.length - 1]);
+	const chosenIn = (panel) => panel?.querySelector('input[type="radio"]:checked')?.value ?? null;
+
+	const sync = () => {
+		const panel = currentPanel();
+		const hasRadios = !!panel?.querySelector('input[type="radio"]');
+		back.disabled = history.length <= 1;
+		next.hidden = !hasRadios;
+		next.disabled = hasRadios && !chosenIn(panel);
+		reset.hidden = hasRadios;
+	};
+
+	wizard.addEventListener('change', (e) => {
+		if (e.target.matches('input[type="radio"]')) sync();
+	});
+
+	next.addEventListener('click', (e) => {
+		const target = chosenIn(currentPanel());
+		if (!target) return;
+		history.push(target);
+		container.panelSet?.show(target, { direction: 'forward', event: e });
+		sync();
+	});
+
+	back.addEventListener('click', (e) => {
+		if (history.length <= 1) return;
+		history.pop();
+		const target = history[history.length - 1];
+		container.panelSet?.show(target, { direction: 'backward', event: e });
+		sync();
+	});
+
+	reset.addEventListener('click', (e) => {
+		wizard.querySelectorAll('input[type="radio"]').forEach((input) => { input.checked = false; });
+		history.length = 0;
+		if (firstId) {
+			history.push(firstId);
+			container.panelSet?.show(firstId, { direction: 'backward', event: e });
+		}
+		sync();
+	});
+
+	sync();
 });
 // The Wide and Narrow buttons of an example. A narrow chart keeps the height of its drawing, so it only gets narrower.
 document.querySelectorAll('.width-toggle').forEach((group) => {

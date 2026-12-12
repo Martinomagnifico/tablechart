@@ -1,12 +1,12 @@
 # Tablechart: full control
 
-For Tablechart {{version}}. This file is for an AI tool that writes a chart type with `scene()` instead of `draw`.
+For Tablechart {{version}}. This file is for an AI tool that writes a full scene chart type, with `scene()` instead of `draw()`.
 
-**This part of the API can change in a minor version.** A type made with it fits the version above. If the shapes of each row are enough, `draw` is the stable way: {{site}}ai/your-own-type.md
+**This part of the API can change in a minor version.** A type made with it fits the version above. If each category has its own shapes on one value scale from zero, `draw()` is the stable way: {{site}}ai/your-own-type.md
 
 ## When it is needed
 
-`draw` fits charts with the rows side by side, each row at a place along the names. A chart with another shape needs `scene(data, ask, layer)`: a scatter chart (a place across for each row), a donut, a chart with another scale or another layout of the names. The built-in types all work this way.
+`draw()` fits charts where each category has its own shapes along one value scale from zero (upright or horizontal), without shapes connecting across categories. A chart needs `scene(data, ask, layer)` when shapes connect from one category to the next (lines, areas), when it needs two axes (scatter), a scale without zero (candlestick), or another geometry (donut, pie). Unlike `draw()`, your `scene()` function returns every mark itself, including any scale, axes, gridlines and category names (by calling optional helpers in `Tablechart.kit`, or writing your own). Tablechart still handles transitions between scenes, colours, legend, tooltips, keyboard and print automatically. The built-in types all work this way.
 
 ## How it works
 
@@ -25,7 +25,7 @@ Between two scenes, Tablechart moves each mark from its place in the first to it
 - **Colours.** A mark of a series has `source: { series, row }`. Tablechart sets `data-series` from it, and the CSS gives the colour. `style` stays `""` for colours. The class says what the mark is, such as `tablechart-point` or `tablechart-bar`, so the CSS variables for that part apply.
 - **Text.** A number or a name is a `Text` mark. Its width comes from `kit.textWidth(text, layer, className)`, so it has room.
 - **A value axis.** `kit.upright(data, ask, layer)` gives a `Frame`: the scale, `frame.at(value)` and the edges of the plot. `kit.rowsAndAxes(frame, data, ask, layer, { across: false, band, gutter: 0 })` gives the axis, gridlines, names and the marks under them.
-- **What the scene tells.** `plot` is the box of the marks (for a legend inside the chart). `value` is the scale (for reference lines and the crosshair). `needs` is the room the chart needs (for charts side by side in a group).
+- **What the scene tells.** `plot` is the box of the marks (for a legend inside the chart). `value` is the scale (for reference lines and the crosshair; set `atY` too on a two-axis chart such as scatter). `needs` is the room the chart needs (for charts side by side in a group).
 - **Settings.** Next to `scene`, a type has `build` (`"rows"` or `"sweep"`), and can have the other settings of `ChartType` below.
 
 ## An example

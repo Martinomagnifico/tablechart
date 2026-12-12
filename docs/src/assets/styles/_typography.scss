@@ -315,7 +315,7 @@ section {
 }
 
 .heading-anchor {
-	display: inline-flex;
+	display: inline-block;
 
 	a {
 		transition: opacity 0.15s;
@@ -323,9 +323,12 @@ section {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
+		vertical-align: -0.22em;
+		width: 1.07em;
+		height: 1.07em;
 		min-width: 24px;
 		min-height: 24px;
-		padding-left: 0.2em;
+		padding: 0;
 		margin-left: 0.2em;
 		text-decoration: none;
 		background: none;
@@ -503,6 +506,7 @@ hr {
 		padding-left: 3.5rem;
 
 		border-width: 3px;
+		border-radius: 1rem;
 		border-color: transparent;
 		background:
 			linear-gradient(in oklch 120deg, oklch(from var(--color-ai-from) l c h / 0.08), oklch(from var(--color-ai-via) l c h / 0.06), oklch(from var(--color-ai-to) l c h / 0.08)) padding-box,

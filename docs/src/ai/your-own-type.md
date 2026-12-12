@@ -1,14 +1,14 @@
 # Tablechart: your own chart type
 
-For Tablechart {{version}}. This file is for an AI tool that writes a chart type with `addType()` and `draw`. The same, with live examples: {{site}}types/your-own-type.html
+For Tablechart {{version}}. This file is for an AI tool that writes a chart type with `addType()` and `draw()` (shapes for one category at a time). The same, with live examples: {{site}}types/your-own-type.html
 
-The API for chart types is new in 2.0. Parts of it may still change in a minor version.
+The `draw()` API is new in 2.0 and stable. (For a full scene with `scene()`, which can still change in a minor version, see {{site}}ai/full-control.md.)
 
 ## How a chart type works
 
-A chart is a `figure` with `data-chart` and a `table`. A chart type is your own visualisation of that table: `draw(row, chart)` gives back the shapes of one row. Tablechart calls it for each row and each series, and places the shapes in the chart.
+A chart is a `figure` with `data-chart` and a `table`. A chart type is your own visualisation of that table: `draw(row, chart)` gives back the shapes of one category (`row`). Tablechart calls it for each category and each series, and places the shapes in the chart.
 
-The scale, the axis, the names, the legend, the tooltip, the animation, the keyboard, print and contrast come from Tablechart. A type has none of that in its code.
+The scale, axis, category names, label spacing, build animation, toggles, steps, legend, tooltip, keyboard, print and contrast come from Tablechart automatically. A `draw()` type has none of that in its code.
 
 ## Rules
 
@@ -130,6 +130,6 @@ A type works if, on a page with its figure and table:
 - in dark mode the shapes have the colour of the series in dark mode;
 - the console has no warnings.
 
-## Beyond the shapes of a row
+## When you need `scene()` instead
 
-`draw` fits charts with the rows side by side. For a chart with another shape, such as a scatter chart or a donut, see {{site}}ai/full-control.md.
+`draw()` fits charts where each category has its own shapes along one value scale from zero (upright or horizontal), without shapes connecting one category to the next. For charts that need connected shapes across categories, two axes, a scale without zero, or another geometry (such as a scatter chart, line chart or donut), use `scene()` instead: see {{site}}ai/full-control.md.

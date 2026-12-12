@@ -53,7 +53,7 @@ aside.docs-sidebar
 										ul.nav-examples
 											each link in section.additional
 												- let active = (link.text === pagetitle);
-												li
+												li(class=(link.divider ? "nav-divider" : false))
 													a(class=(active ? "active" : "") href=url(link.href) tabindex=(active ? "-1" : false)) #{link.label || link.text}
 
 									if section.integrations
