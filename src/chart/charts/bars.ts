@@ -14,7 +14,7 @@ import { PLAIN_CSS } from "../css-settings";
 import { inkCss } from "../render/draw";
 import { bordersOf, type Part } from "./borders";
 import { boxOf, outlineOf, partOf, snapBox } from "./bar-boxes";
-import { barNumber, type Cell, fitInside, type NumberAsk, totalsOf, widestOf } from "./bar-numbers";
+import { barNumber, type Cell, fitInside, type NumberAsk, totalsOf, VALUE_GAP, widestOf } from "./bar-numbers";
 import { AUTO } from "../values/pick";
 import { sizeImportance } from "../values/importance";
 import { stackNumbers } from "../values/stack";
@@ -32,8 +32,8 @@ export const barScene = (table: Data, ask: Ask, layer: Element, across: boolean)
 	const gutter = beside?.gutter ?? 0;
 	const height = textHeight(layer, "tablechart-value");
 
-	// A line over the columns has its numbers above its points, with room for them above the plot.
-	const headroom = ask.lines?.size ? { headroom: overHeadroom(height) } : {};
+	// Room above the plot for the number of the highest column, in its own size; more for the numbers of a line over the columns.
+	const headroom = { headroom: ask.lines?.size ? overHeadroom(height) : height + VALUE_GAP };
 	const frame = across ? sideways(data, ask, layer, gutter, beside ? tallestBeside(data, beside, layer) : 0) : upright(data, { ...ask, ...headroom }, layer);
 	const slots = slotsOf(data.names.length, ask.hidden);
 	const band = (across ? frame.bottom - frame.top : frame.right - frame.left) / slots.count;

@@ -1,6 +1,12 @@
 # Changelog
 
 
+## [2.0.2] - 2026-12-12
+
+### Fixed
+- The highest column keeps its number with a larger `--tablechart-value-size`. The room above the columns did not count the size of the numbers.
+
+
 ## [2.0.1] - 2026-12-12
 
 ### Fixed

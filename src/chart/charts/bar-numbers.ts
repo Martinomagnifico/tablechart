@@ -12,7 +12,7 @@ import { valueClassOf } from "../value-class";
 import type { ScaleCut } from "../scale-cut";
 
 // Between the end of a column and its number, in pixels, as in the published library.
-const VALUE_GAP = 4;
+export const VALUE_GAP = 4;
 
 /** The widths of the numbers of `series`, in their own size. */
 const widthsOf = (data: Data, series: number[], layer: Element): number[] =>
