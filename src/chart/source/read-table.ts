@@ -1,7 +1,7 @@
 import { debug } from "../shared/debug";
 import { LIBRARY_NAME } from "../config";
 import type { Cell, Row, Series } from "../public-types";
-import { tableOf } from "../shared/table";
+import { tableOf, tdCount } from "../shared/table";
 
 const EMPTY_CLASSES: string[] = [];
 const NUMBER_PATTERN = /^(.*?)(-?\d+(?:[.,]\d+)?)(.*)$/;
@@ -53,6 +53,10 @@ export const noteColumns = (figure: HTMLElement): number[] =>
 	Array.from(tableOf(figure)?.querySelector("thead tr:last-child")?.children ?? [])
 		.slice(1)
 		.flatMap((head, index) => (head.hasAttribute("data-note") ? [index] : []));
+
+/** How many values the first row of the table has: its cells without the notes, at least one. */
+export const firstRowValues = (figure: HTMLElement): number =>
+	Math.max(1, tdCount(tableOf(figure)?.tBodies[0]?.rows[0]) - noteColumns(figure).length);
 
 /** The note of a row, as the table has it now, also after a translation: its cell, or null. */
 export const noteCell = (figure: HTMLElement, index: number): HTMLTableCellElement | null => {
@@ -138,12 +142,11 @@ const lineOf = (value: string | null | undefined): "dashed" | "dotted" | "dash-d
 
 const sideOf = (value: string | null | undefined): "left" | "middle" | "right" => (value === "left" || value === "middle" ? value : "right");
 
-/** Builds series metadata from `thead` headers without needing all table rows when `count` is already known. */
+/** The first `count` series, from their headers; a header without cells under it is no series. */
 export const readSeriesFromHeads = (figure: HTMLElement, count: number, langattribute: string | false = "data-i18n"): Series[] => {
 	const heads = seriesHeads(figure);
-	const total = Math.max(1, count, heads.length);
 
-	return Array.from({ length: total }, (_, index) => {
+	return Array.from({ length: Math.max(1, count) }, (_, index) => {
 		const head = heads[index];
 
 		return {

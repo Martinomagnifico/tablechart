@@ -1,7 +1,8 @@
 // One chart: a scene for every state, and one driver that moves between them, for the build, a toggle and a resize alike.
 import { addBuiltInTypes } from "./types/built-in";
 import { type ChartType, goesAcross, typeOf } from "./types/registry";
-import { type Ask, type Data, readData } from "./data";
+import type { Ask, Data } from "./data";
+import { readData } from "./source/read-data";
 import { slicesOf } from "./readers/slices";
 import { kindsOf } from "./readers/kinds";
 import { writeTotal } from "./readers/total-row";
@@ -59,7 +60,7 @@ import { stepForward } from "./steps/move";
 import { chartOf } from "./steps/api";
 import { nameChart, paperRoles } from "./readers/names";
 import { leavesOut, showTable } from "./readers/table";
-import { tableOf } from "./shared/table";
+import { bodyRowCount, tableOf } from "./shared/table";
 import { attachMenu } from "./menu/menu";
 import { pickOf } from "./values/pick";
 import { hiddenRows, withGroups } from "./row-groups";
@@ -108,13 +109,8 @@ const numbersOf = ({ values, points }: Pick<Data, "values" | "points">): (number
 const HUGE_TABLE = 500;
 
 export const makeChart = (figure: HTMLElement, config: Config = defaultConfig): TablechartChart | null => {
-	// Mark huge tables before any `getComputedStyle` call so the browser does not lay out tens of thousands of hidden rows.
-	const rawTable = tableOf(figure);
-	let totalRows = 0;
-	if (rawTable) {
-		for (let index = 0; index < rawTable.tBodies.length; index++) totalRows += rawTable.tBodies[index].rows.length;
-	}
-	figure.toggleAttribute("data-huge", totalRows > HUGE_TABLE);
+	// Before any `getComputedStyle`, so the browser does not lay out thousands of hidden rows.
+	figure.toggleAttribute("data-huge", bodyRowCount(tableOf(figure)) > HUGE_TABLE);
 
 	// Its table is ready, so a summary can read it, also if there is no chart of its type.
 	figure.dispatchEvent(new CustomEvent("tablechart:table", { bubbles: true }));

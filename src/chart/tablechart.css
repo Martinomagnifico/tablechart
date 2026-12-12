@@ -255,7 +255,8 @@ figure[data-chart="waterfall"] {
 .tablechart-values .tablechart-centre {
 	font-size: calc(var(--tablechart-centre-size, 1.6em) * var(--_text-size, 1));
 	color: var(--tablechart-centre-color, currentColor);
-	white-space: nowrap;	--_text-halo: 2.5px;
+	white-space: nowrap;
+	--_text-halo: 2.5px;
 }
 
 /* How faint a series is, from 0 to 1, so it fades; a gradient hands it on to its stops. Not the probes, without a series. */

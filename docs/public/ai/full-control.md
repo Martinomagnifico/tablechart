@@ -141,7 +141,7 @@ export interface ChartType {
 
 		/** Per row, the box the tooltip goes above (or beside, if there is no room), in pixels of the plot. */
 		areas?: (scene: Scene) => Map<number, Area>;
-		tip?: (data: Data, row: number, ask: { off: ReadonlySet<number>; title: (row: number) => string; keyOf: (series: number) => TipKey | undefined }) => TipRow | null;
+		tip?: (data: Data, row: number, ask: { off: ReadonlySet<number>; title: (row: number) => string; keyOf: (series: number) => TipKey | undefined; scene?: Scene }) => TipRow | null;
 
 		/** Whether the scene leaves something out that the tooltip shows, such as a name without room. */
 		leavesOut?: (scene: Scene) => boolean;
@@ -246,6 +246,9 @@ export interface Point extends Base {
 	shape: Shape;
 	open: boolean;
 	size: number;
+
+	/** On a large scatter chart, the rows whose markers are at the same spot and merged into this one. */
+	merged?: number[];
 }
 
 /** A straight line: a gridline, a reference line, a leader. */

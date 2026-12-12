@@ -24,8 +24,14 @@ const radiiOf = (data: Data, ask: Ask): ((row: number) => number) => {
 	return (row) => (sizes[row] === null || !top ? radius : Math.max(least, Math.sqrt(Math.abs(sizes[row] ?? 0) / top) * most));
 };
 
-// Above this many markers, identical dots on the same half-pixel cell are merged so the SVG stays responsive.
+// Above this many rows, markers of a group on the same spot (half a radius, at least 2px) are merged into one.
 const COMPACT_MARKERS = 3000;
+
+/** The spot of a marker on a grid of half its radius (at least 2px), by group and size. */
+const spotOf = (series: number, x: number, y: number, size: number): number => {
+	const step = Math.max(2, size * 0.5);
+	return ((series * 4096 + (Math.round(x / step) & 4095)) * 4096 + (Math.round(y / step) & 4095)) * 256 + (Math.round(size * 2) & 255);
+};
 
 /** The markers that have a place, largest first, with the step at which each comes: from left to right. */
 const markersOf = (data: Data, ask: Ask, atX: (value: number) => number, atY: (value: number) => number): Marker[] => {
@@ -40,7 +46,7 @@ const markersOf = (data: Data, ask: Ask, atX: (value: number) => number, atY: (v
 	const waiting = ask.waiting;
 
 	const compacting = rowCount > COMPACT_MARKERS;
-	const seen = compacting ? new Set<number>() : null;
+	const kept = compacting ? new Map<number, Marker>() : null;
 	const placed: Marker[] = [];
 	let minX = Infinity;
 	let maxX = -Infinity;
@@ -63,18 +69,19 @@ const markersOf = (data: Data, ask: Ask, atX: (value: number) => number, atY: (v
 		const y = atY(points.y[row] ?? 0);
 		const size = hasSize ? radius(row) : radius(0);
 
-		if (seen) {
-			// Bin to half the marker radius (at least 2px) so overlapping clouds of 100k dots stay responsive with the same visual density.
-			const step = Math.max(2, size * 0.5);
-			const cell = (((series * 4096 + (Math.round(x / step) & 4095)) * 4096 + (Math.round(y / step) & 4095)) * 256) + (Math.round(size * 2) & 255);
-			if (seen.has(cell)) continue;
-			seen.add(cell);
+		const spot = kept ? spotOf(series, x, y, size) : 0;
+		const same = kept?.get(spot);
+		if (same) {
+			(same.merged ??= []).push(row);
+			continue;
 		}
 
 		if (x < minX) minX = x;
 		if (x > maxX) maxX = x;
 		const on = singleSeries ? !singleOff && !waiting?.(0, row) : !ask.off.has(series) && !waiting?.(series, row);
-		placed.push({ row, x, y, radius: size, series, step: 0, on });
+		const marker = { row, x, y, radius: size, series, step: 0, on };
+		kept?.set(spot, marker);
+		placed.push(marker);
 	}
 
 	const steps = Math.min(placed.length - 1, STEPS);
@@ -115,6 +122,7 @@ export const scatterScene = (data: Data, ask: Ask, layer: Element): Scene => {
 		open: false,
 		size: marker.radius,
 		ease,
+		...(marker.merged ? { merged: marker.merged } : {}),
 	}));
 
 	const axes = scatterAxes(frame, data, ask, layer);

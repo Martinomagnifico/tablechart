@@ -87,6 +87,9 @@ export interface Point extends Base {
 	shape: Shape;
 	open: boolean;
 	size: number;
+
+	/** On a large scatter chart, the rows whose markers are at the same spot and merged into this one. */
+	merged?: number[];
 }
 
 /** A straight line: a gridline, a reference line, a leader. */

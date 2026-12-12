@@ -75,7 +75,7 @@ export const attachTooltip = (ask: PointingAsk): Pointing | null => {
 	const tipOf = (row: number) => {
 		const asked = { figure, data, off: ask.off, waiting: ask.waiting(), stacked: ask.stacked, totalLabel: config.totallabel, keyOf: (series: number) => tipKeyOf(ask.keys(), series), own: ask.own() };
 		const rows = ask.ownRows();
-		if (rows?.tip) return rows.tip(data, row, { off: ask.off, title: (other) => titleOf(figure, data, other), keyOf: asked.keyOf });
+		if (rows?.tip) return rows.tip(data, row, { off: ask.off, title: (other) => titleOf(figure, data, other), keyOf: asked.keyOf, scene: plainGoal() ?? undefined });
 		return ask.slices ? tipSliceOf(asked, row) : tipRowOf(asked, row);
 	};
 

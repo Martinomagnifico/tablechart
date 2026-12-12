@@ -7,6 +7,9 @@ import type { Point, Scene, Text } from "../scene";
 // A pointer this many pixels from the edge of a marker is still on it.
 const REACH = 6;
 
+// On a large chart with merged markers, the tooltip names this many other rows, and counts the rest.
+const MERGED_NAMED = 2;
+
 const markersOf = (scene: Scene): Point[] => scene.marks.filter((mark): mark is Point => mark.kind === "point" && mark.opacity > 0 && mark.source?.row !== undefined);
 
 /** The box of each marker that shows, by its row. */
@@ -32,13 +35,18 @@ interface TipAsk {
 	off: ReadonlySet<number>;
 	title: (row: number) => string;
 	keyOf: (series: number) => TipKey | undefined;
+	scene?: Scene;
 }
+
+/** The rows merged into the marker of `row` on a large chart, or none. */
+const mergedOf = (scene: Scene | undefined, row: number): number[] =>
+	scene?.marks.find((mark): mark is Point => mark.kind === "point" && mark.source?.row === row)?.merged ?? [];
 
 /**
  * The names of the markers at the place of `row` whose group is on: the one shown on the chart first, then in the order of the table.
  * With groups, each name has the key of its group.
  */
-export const markerTip = (data: Data, row: number, { off, title, keyOf }: TipAsk): TipRow | null => {
+export const markerTip = (data: Data, row: number, { off, title, keyOf, scene }: TipAsk): TipRow | null => {
 	const points = data.points;
 	if (!points) return null;
 	const groupOf = (other: number) => data.values.findIndex((values) => values[other] !== null);
@@ -46,9 +54,15 @@ export const markerTip = (data: Data, row: number, { off, title, keyOf }: TipAsk
 	const same = data.names.flatMap((_name, other) => (other === row || here(other) ? [other] : []));
 	const size = (other: number) => Math.abs(points.size?.[other] ?? 0);
 	const shown = same.reduce((best, other) => (size(other) > size(best) ? other : best), same[0]);
-	const [first, ...rest] = [shown, ...same.filter((other) => other !== shown)];
-	if (data.series.length > 1) return { title: "", lines: [first, ...rest].map((other) => ({ name: title(other), value: "", key: keyOf(groupOf(other)) })) };
-	return { title: title(first), lines: rest.map((other) => ({ name: title(other), value: "" })) };
+	const merged = mergedOf(scene, shown);
+	const others = [...same.filter((other) => other !== shown), ...merged.filter((other) => !same.includes(other))];
+
+	// With merged markers, the others can be thousands: two get their names, and a note counts the rest.
+	const named = merged.length ? others.slice(0, MERGED_NAMED) : others;
+	const note = named.length < others.length ? `+${others.length - named.length}` : undefined;
+	const [first, rest] = [shown, named];
+	if (data.series.length > 1) return { title: "", lines: [first, ...rest].map((other) => ({ name: title(other), value: "", key: keyOf(groupOf(other)) })), note };
+	return { title: title(first), lines: rest.map((other) => ({ name: title(other), value: "" })), note };
 };
 
 /** Whether a marker that shows has no name beside it, and no name at its place that counts it. */

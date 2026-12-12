@@ -67,20 +67,16 @@ aside.docs-sidebar
 
 			.sidebar-footer
 				.sidebar-prefs
-					.sidebar-pref
-						span.sidebar-pref-label Theme
-						.sidebar-seg(role="group", aria-label="Theme")
-							button(type="button", data-pref-theme="light", aria-pressed="false")
-								+sun(14)
-								span Light
-							button(type="button", data-pref-theme="dark", aria-pressed="false")
-								+moon(14)
-								span Dark
-					.sidebar-pref
-						span.sidebar-pref-label Contrast
-						.sidebar-seg(role="group", aria-label="Contrast standard")
-							button(type="button", data-pref-contrast="2", aria-pressed="true") WCAG 2
-							button(type="button", data-pref-contrast="3", aria-pressed="false") APCA
+					.sidebar-pref-group
+						label.sidebar-pref-label(for="pref-theme") Theme
+						button#pref-theme.sidebar-toggle.is-theme(type="button", role="switch", aria-checked="false", aria-label="Dark mode", title="Toggle light and dark mode", data-toggle-theme)
+							span: +sun(13)
+							span: +moon(13)
+					.sidebar-pref-group
+						label.sidebar-pref-label(for="pref-contrast") WCAG
+						button#pref-contrast.sidebar-toggle.is-wcag(type="button", role="switch", aria-checked="false", aria-label="Use APCA contrast (WCAG 3)", title="Switch between WCAG 2 and APCA (3)", data-toggle-contrast)
+							span 2
+							span 3
 				.sidebar-about-wrap
 					a.sidebar-about(href=url('/about.html'), class=(pagetitle === "About / Buy me a coffee" ? "active" : "")) 
 						| About / #[+coffee()] Buy me a coffee

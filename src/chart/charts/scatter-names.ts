@@ -25,6 +25,7 @@ export interface Marker {
 	series: number;
 	step: number;
 	on: boolean;
+	merged?: number[];
 }
 
 /** Rows at the same place share one name: of the largest bubble, or else the first, with the number of the others. */

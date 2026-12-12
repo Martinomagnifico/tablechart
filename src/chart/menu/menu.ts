@@ -114,6 +114,7 @@ export const attachMenu = (figure: HTMLElement, config: Config): (() => void) =>
 			const item = document.createElement("button");
 			item.type = "button";
 			item.setAttribute("role", "menuitem");
+			item.tabIndex = -1;
 			item.dataset.action = action;
 			item.textContent = labelOf(action);
 			item.addEventListener("click", () => runAction(action));
@@ -123,14 +124,14 @@ export const attachMenu = (figure: HTMLElement, config: Config): (() => void) =>
 		return buttons;
 	};
 
-	const openMenu = (focusFirst: boolean): void => {
+	const openMenu = (focus: "first" | "last" | null): void => {
 		if (!trigger || !list) return;
 		const items = fillItems();
 		if (!items.length) return;
 		open = true;
 		trigger.setAttribute("aria-expanded", "true");
 		list.hidden = false;
-		if (focusFirst) items[0].focus();
+		if (focus) items[focus === "first" ? 0 : items.length - 1].focus();
 	};
 
 	const onOutsideClick = (event: MouseEvent): void => {
@@ -141,6 +142,12 @@ export const attachMenu = (figure: HTMLElement, config: Config): (() => void) =>
 		if (!open || !list) return;
 		const items = Array.from(list.querySelectorAll<HTMLButtonElement>('[role="menuitem"]'));
 		if (!items.length) return;
+
+		// Tab leaves the menu (its items are not in the Tab order), and closes it, also on the way back to the button.
+		if (event.key === "Tab") {
+			close(false);
+			return;
+		}
 
 		if (event.key === "Escape") {
 			event.preventDefault();
@@ -154,7 +161,7 @@ export const attachMenu = (figure: HTMLElement, config: Config): (() => void) =>
 			items[(current + 1) % items.length].focus();
 		} else if (event.key === "ArrowUp") {
 			event.preventDefault();
-			items[(current - 1 + items.length) % items.length].focus();
+			items[(current < 0 ? items.length : current) - 1].focus();
 		} else if (event.key === "Home") {
 			event.preventDefault();
 			items[0].focus();
@@ -185,14 +192,14 @@ export const attachMenu = (figure: HTMLElement, config: Config): (() => void) =>
 
 		trigger.addEventListener("click", (event) => {
 			if (open) close(false);
-			else openMenu(event.detail === 0);
+			else openMenu(event.detail === 0 ? "first" : null);
 		});
 
 		trigger.addEventListener("keydown", (event) => {
 			if (!open && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
 				event.preventDefault();
 				event.stopPropagation();
-				openMenu(true);
+				openMenu(event.key === "ArrowUp" ? "last" : "first");
 			}
 		});
 

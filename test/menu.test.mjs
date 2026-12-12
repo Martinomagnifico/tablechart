@@ -126,6 +126,13 @@ const secondFocused = document.activeElement?.dataset?.action ?? null;
 document.activeElement?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
 const closedOnEscape = defFig.querySelector(".tablechart-menu-list").hidden && document.activeElement === defBtn;
 
+// The items are not in the Tab order; ArrowUp on the button goes to the last item, and Tab closes the menu.
+defBtn.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true }));
+const lastFocused = document.activeElement?.dataset?.action ?? null;
+const outOfTabOrder = [...defFig.querySelectorAll('[role="menuitem"]')].every((item) => item.tabIndex === -1);
+document.activeElement?.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true }));
+const closedOnTab = defFig.querySelector(".tablechart-menu-list").hidden;
+
 // Exported SVG must not include menu chrome.
 const exported = toSvg(defFig);
 
@@ -143,6 +150,9 @@ window.done = {
 	firstFocused,
 	secondFocused,
 	closedOnEscape,
+	lastFocused,
+	outOfTabOrder,
+	closedOnTab,
 	svgHasMenuText: exported.includes("Chart options") || exported.includes("Download CSV"),
 };
 `;
@@ -187,6 +197,7 @@ check(
 	`Chart-only SVG download should omit title: ${plotDl?.filename}.`,
 );
 check(result.firstFocused === "table" && result.secondFocused === "csv" && result.closedOnEscape, `Keyboard navigation failed (${result.firstFocused}, ${result.secondFocused}, ${result.closedOnEscape}).`);
+check(result.lastFocused === "plot" && result.outOfTabOrder && result.closedOnTab, `Arrow keys and Tab failed (${result.lastFocused}, ${result.outOfTabOrder}, ${result.closedOnTab}).`);
 check(!result.svgHasMenuText, `Exported SVG should not include menu UI text.`);
 
 if (failures.length) {
