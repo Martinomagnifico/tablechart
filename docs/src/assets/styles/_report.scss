@@ -6,6 +6,8 @@
 
 .report {
 	--tablechart-corner-radius: 3px;
+	// The report applies its own paper layout before print, so charts measure their exact paper width.
+	--tablechart-print-width: auto;
 	padding: 1.5rem;
 
 	> * + * {

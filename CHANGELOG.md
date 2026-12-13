@@ -1,6 +1,12 @@
 # Changelog
 
 
+## [2.0.3] - 2026-12-13
+
+### Added
+- `--tablechart-print-width`: the width of a chart on paper, so Safari prints the same chart from a phone and a desktop.
+
+
 ## [2.0.2] - 2026-12-12
 
 ### Fixed

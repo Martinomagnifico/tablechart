@@ -1,9 +1,46 @@
+// Render widths for print, outside @media print so Safari reads them at beforeprint before paper layout applies.
+:root {
+	--tablechart-print-width: 630px;
+}
+
+.overview-charts {
+	--tablechart-print-width: 290px;
+}
+
+.chart-pair,
+.chart-row {
+	--tablechart-print-width: 310px;
+}
+
+.grid-2 {
+	--tablechart-print-width: 260px;
+}
+
+// Two charts in one card have more room than two cards.
+.compare .grid-2 {
+	--tablechart-print-width: 295px;
+}
+
+// The slider sets the width of this chart, also on paper.
+.size-demo {
+	--tablechart-print-width: auto;
+}
+
+.grid-3 {
+	--tablechart-print-width: 190px;
+}
+
+.hero-charts {
+	--tablechart-print-width: 200px;
+}
+
 // On paper: only the content, full width, without what only works on a screen.
 @media print {
-	// Light colours on paper, also in dark mode.
+	// Light colours on paper, also in dark mode, with consistent spacing across screen widths.
 	:root,
 	:root[data-theme="dark"] {
 		color-scheme: light;
+		--standard-padding: 1rem;
 	}
 
 	.docs-layout {
@@ -16,6 +53,10 @@
 	.container {
 		display: block;
 		container-type: normal;
+	}
+	// Keep paper width on mobile print engines that start from the phone viewport, so two-column rows stay side by side.
+	.docs-content {
+		min-width: 680px;
 	}
 	.container > * + * {
 		margin-top: 1rem;
@@ -50,6 +91,33 @@
 		page-break-inside: avoid;
 	}
 
+	// Plain white inside demo boxes on paper (without !important, so examples that set their own background keep it).
+	.demo,
+	.card.demo {
+		background: none;
+	}
+
+	// No tinted backgrounds on code blocks, inline code or callouts: mobile Safari prints backgrounds by default while desktop Safari does not.
+	.code-block {
+		background: none !important;
+		border: 1px solid var(--border-default);
+	}
+
+	code,
+	.code,
+	.callout,
+	.badge-v2,
+	.indented dl,
+	dl.bg-surface,
+	dl.bg-surface-tint,
+	dl.bg-surface-tint-contrast {
+		background: none !important;
+	}
+
+	.callout.ai {
+		border-color: var(--callout-color);
+	}
+
 	// White paper, also when the browser prints backgrounds.
 	html,
 	body,
@@ -72,9 +140,8 @@
 		}
 	}
 
-	// Side by side as inline blocks: Safari splits grid items over pages, but never an inline block.
+	// Side by side as inline blocks: Safari splits multi-row grid items over pages, but never an inline block.
 	.overview-charts,
-	.grid-2,
 	.grid-3 {
 		display: block;
 
@@ -98,6 +165,27 @@
 		}
 		&:nth-child(3n) {
 			margin-right: 0;
+		}
+	}
+
+	// Single-row two-column pairs stay on one page and keep equal card and demo heights, as on desktop.
+	.grid-2 {
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
+		gap: var(--standard-padding);
+		break-inside: avoid;
+		page-break-inside: avoid;
+
+		> div {
+			display: flex;
+			flex-direction: column;
+		}
+
+		> div > .card {
+			display: flex;
+			box-sizing: border-box;
+			padding: var(--standard-padding);
+			border: 1px solid var(--border-default);
 		}
 	}
 

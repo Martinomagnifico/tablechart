@@ -26,6 +26,29 @@ export const cssLength = (figure: HTMLElement, unit: number, name: string, fallb
 	return amount * size * unit;
 };
 
+const PRINT_UNITS: Record<string, number> = { px: 1, in: 96, cm: 96 / 2.54, mm: 96 / 25.4, pt: 96 / 72 };
+
+/** `--tablechart-print-width` in pixels; null if it is not set, or if the chart fits in a figure with a height. */
+export const printWidthOf = (figure: HTMLElement): number | null => {
+	if (figure.hasAttribute("data-chart-fit")) return null;
+
+	const style = getComputedStyle(figure);
+	const match = cssVar(style, "--tablechart-print-width").match(/^(\d+(?:\.\d+)?)(px|em|rem|mm|cm|in|pt)$/);
+	if (!match) return null;
+	const amount = Number(match[1]);
+	if (amount <= 0) return null;
+
+	const unit = match[2];
+	const size =
+		unit === "em"
+			? Number.parseFloat(style.fontSize)
+			: unit === "rem"
+				? Number.parseFloat(getComputedStyle(document.documentElement).fontSize)
+				: PRINT_UNITS[unit];
+
+	return Math.round(amount * size);
+};
+
 /** The least and the most a chart may be high; `--tablechart-height` is both. A ceiling from `fitIn` wins over the minimum. */
 export const heightRange = (figure: HTMLElement, unit: number): [number, number] => {
 	const fixed = cssLength(figure, unit, "--tablechart-height", "none");

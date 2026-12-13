@@ -30,6 +30,7 @@ const roles = () => [...document.querySelectorAll("figure")].map((figure) => {
 	const hidden = figure.querySelector(".tablechart-plot").getAttribute("aria-hidden") ?? svg.getAttribute("aria-hidden");
 	return [figure.getAttribute("role"), hidden, svg.getAttribute("role"), svg.getAttribute("aria-labelledby")];
 });
+const widths = () => [...document.querySelectorAll("figure")].map((figure) => Number(figure.querySelector("svg").getAttribute("width")));
 const before = [html.hasAttribute("data-tablechart-ready"), html.hasAttribute("data-summary-ready")];
 let filled = false;
 document.addEventListener("tablechart:summary-ready", () => { filled = document.querySelector("#summary .chart-summary").textContent.includes("160, in 2024"); });
@@ -37,13 +38,21 @@ Summary.init();
 await init({ threshold: 0, animate: false });
 await document.fonts.ready;
 const web = roles();
+const webWidths = widths();
 window.dispatchEvent(new Event("beforeprint"));
 const paper = roles();
+const paperWidths = widths();
 window.dispatchEvent(new Event("afterprint"));
-window.done = { before, ready: [html.hasAttribute("data-tablechart-ready"), html.hasAttribute("data-summary-ready")], filled, web, paper, back: roles() };
+const real = [];
+matchMedia("print").addEventListener("change", ({ matches }) => {
+	if (matches) real.push(...widths(), ...[...document.querySelectorAll(".tablechart-plot")].map((plot) => plot.clientWidth));
+});
+window.onPaper = real;
+window.done = { before, ready: [html.hasAttribute("data-tablechart-ready"), html.hasAttribute("data-summary-ready")], filled, web, paper, back: roles(), webWidths, paperWidths, backWidths: widths() };
 `;
 
-const { value, pdf } = await run(page(body, script), { port: 4612, cdpPort: 9612, pdf: true });
+const style = `#table { --tablechart-print-width: 300px; } #donut { --tablechart-print-width: 100mm; }`;
+const { value, pdf, after } = await run(page(body, script, style), { port: 4612, cdpPort: 9612, pdf: true, after: "window.onPaper" });
 
 const failures = [];
 const check = checkerOf(failures);
@@ -55,6 +64,10 @@ check(value.filled, "data-summary-ready came before the summary was filled.");
 check(value.web.every(([figure, plot, svg]) => figure === null && plot === "true" && svg === "presentation"), "On the web, a chart has lost its roles.");
 check(value.paper.every(([figure, plot, svg, name]) => figure === "group" && plot === null && svg === "img" && name), "In print, a chart does not have its print roles.");
 check(same(value.back, value.web), "After printing, a chart does not have its roles back.");
+check(same(value.webWidths, [640, 640, 640]), `Before printing, charts should have their screen width, got ${JSON.stringify(value.webWidths)}.`);
+check(same(value.paperWidths, [640, 300, 378]), `During beforeprint, --tablechart-print-width should set the rendered width (px and mm), got ${JSON.stringify(value.paperWidths)}.`);
+check(same(value.backWidths, value.webWidths), `After printing, charts should return to their screen width, got ${JSON.stringify(value.backWidths)}.`);
+check(after.length === 6 && same(after.slice(0, 3), after.slice(3)), `In Chrome, a chart should have its real width on paper, got ${JSON.stringify(after)}.`);
 
 const document = await getDocument({ data: new Uint8Array(pdf), verbosity: 0 }).promise;
 const nodes = [];

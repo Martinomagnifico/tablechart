@@ -51,6 +51,7 @@ A style works if:
 | `--tablechart-margin` | `0` | The space around a chart |
 | `--tablechart-max-height` | `none` | The most height that the aspect gives, for a wide chart. Above it, a chart only gets wider |
 | `--tablechart-min-height` | `200px` | The least height that the aspect gives, for a narrow chart. A box with `data-chart-fit` can make a chart lower |
+| `--tablechart-print-width` | `auto` | The width of a chart on paper, for Safari, such as `300px` or `80mm`. It only works outside `@media print` |
 | `--tablechart-surface` | The measured background | The background colour, for lighter lines and slices. Only needed on an image or a gradient |
 | `--tablechart-type` | None | Shows a column chart as a bar chart, or a bar chart as a column chart: `bar` or `column` |
 

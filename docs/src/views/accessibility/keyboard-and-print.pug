@@ -102,6 +102,22 @@ block content
 				button.btn.outline(type="button", data-random) Random numbers
 				button.btn.solid(type="button", data-make-pdf) Print / Save as PDF
 
+		h3#print-width Print width across devices
+
+		p Chrome and Edge render a chart again for its width on paper. Safari (on a Mac and on a phone) does not: it scales the chart from the screen. So the same chart can be higher from a phone, or have fewer labels.
+
+		p If #[code --tablechart-print-width] is the width of the chart on paper, the chart has the same shape in Safari from every screen. It can be on #[code :root], and on an element with charts side by side. It only works outside #[code @media print], because Safari renders the chart before those styles apply:
+
+		+codeblock('CSS').
+			:root {
+			  --tablechart-print-width: 630px;
+			}
+			.two-columns {
+			  --tablechart-print-width: 280px;
+			}
+
+		p The width can be in #[code px], #[code em], #[code rem], #[code mm], #[code cm], #[code in] or #[code pt]. With #[code auto] (the default), Safari uses the width on the screen. The variable does not change the width of the figure, and a chart with #[code data-chart-fit] does not use it.
+
 		h3#a-long-table A long table
 
 		p With #[code auto], a table with more than 15 values is not printed, and the summary is printed instead. A chart that has neither on paper has no alternative in the PDF. See #[a(href=url('/accessibility/screen-readers.html#a-summary-for-a-long-table')) A summary for a long table].

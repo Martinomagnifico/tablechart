@@ -22,7 +22,7 @@ import { insidePlacer, type Placer } from "./legend-inside";
 import { paint } from "./render/draw";
 import { highlightOf, markMuted, mutedBy } from "./highlight";
 import { readScale } from "./scale/axis";
-import { animated, buildsAnimated, motionOf, shapeOf, turnedOn } from "./shared/settings";
+import { animated, buildsAnimated, motionOf, printWidthOf, shapeOf, turnedOn } from "./shared/settings";
 import { ceilingOf } from "./shared/ceiling";
 import { entered } from "./entrance";
 import { builds } from "./sequence";
@@ -93,6 +93,8 @@ const readTableOf = (figure: HTMLElement, type: ChartType, config: Config): Data
 
 // The kinds of columns of a waterfall, in the messages of the checks.
 const KIND_NAMES = ["rising steps", "falling steps", "totals"];
+
+const pageWidth = (): number => document.documentElement.getBoundingClientRect().width;
 
 // The width of the paper a chart is rendered for, in pixels.
 const PAPER = 700;
@@ -211,6 +213,11 @@ export const makeChart = (figure: HTMLElement, config: Config = defaultConfig): 
 	// The height of the plot that was last made, for fitting in a box.
 	let lastPlot = 0;
 
+	// `--tablechart-print-width`, until the width on paper is known.
+	let printWidth: number | null = null;
+	let screenWidth = 0;
+	const plotWidth = (): number => printWidth ?? plot.clientWidth;
+
 	// The steps count the columns of the table, and a chart with groups has one.
 	const waitingCells = (): Ask["waiting"] => {
 		const waits = stepper?.waiting();
@@ -233,7 +240,7 @@ export const makeChart = (figure: HTMLElement, config: Config = defaultConfig): 
 		floats: !!type.floats,
 		ringFill: config.ringfill,
 		right,
-		width: plot.clientWidth,
+		width: plotWidth(),
 		axis: axisOf(figure, config, type.axis),
 		grid: turnedOn(figure, "data-chart-grid", config.grid),
 		ticks: turnedOn(figure, "data-chart-ticks", config.ticks),
@@ -282,7 +289,7 @@ export const makeChart = (figure: HTMLElement, config: Config = defaultConfig): 
 	};
 
 	const wholeScene = (): Scene => {
-		const width = plot.clientWidth;
+		const width = plotWidth();
 		if (whole?.width !== width) whole = { scene: type.scene(data, { ...ask(), off: new Set(), hidden: undefined, muted: mutedBy(highlighted, new Set(), count), waiting: undefined }, layer), width };
 		return whole.scene;
 	};
@@ -639,9 +646,10 @@ export const makeChart = (figure: HTMLElement, config: Config = defaultConfig): 
 			stepper?.printing(on);
 			paperRoles(figure, svg, on);
 
-			// Also a chart that was not in view yet, which waits again after. A chart from a wide window is rendered for the paper, at
-			// most 700px wide, as in the published library; its plot keeps that width until the page is printed.
-			plot.style.maxWidth = on ? `${PAPER}px` : "";
+			// Also a chart that was not in view yet, which waits again after.
+			printWidth = on ? printWidthOf(figure) : null;
+			screenWidth = pageWidth();
+			plot.style.maxWidth = on && !printWidth ? `${PAPER}px` : "";
 			onPaper = on;
 			if (patterns && !on) paperPatterns(svg, false);
 			measureSurface(figure);
@@ -651,6 +659,8 @@ export const makeChart = (figure: HTMLElement, config: Config = defaultConfig): 
 		// Measured again at once: the page can have other colours on paper, such as light ones in dark mode.
 		paper: (on) => {
 			onPaper = on;
+			// Chrome gives the page its width on paper here; Safari keeps the width of the screen.
+			if (!on || pageWidth() !== screenWidth) printWidth = null;
 			if (patterns && !on) paperPatterns(svg, false);
 			measureSurface(figure);
 			const changed = recolour();
@@ -702,9 +712,10 @@ export const makeChart = (figure: HTMLElement, config: Config = defaultConfig): 
 	let needed: { key: string; needs: Needs | null } | null = null;
 
 	const needs = (): Needs | null => {
-		const key = `${plot.clientWidth}|${ceilingOf(figure)}|${[...off].join()}|${changeRoom}`;
+		const width = plotWidth();
+		const key = `${width}|${ceilingOf(figure)}|${[...off].join()}|${changeRoom}`;
 		// With the room of its trend arrows and brackets, so the plots of a group with one scale stay as high.
-		if (needed?.key !== key) needed = { key, needs: plot.clientWidth ? (type.scene(data, { ...ask(), agreed: undefined, outerRoom: changeRoom }, layer).needs ?? null) : null };
+		if (needed?.key !== key) needed = { key, needs: width ? (type.scene(data, { ...ask(), agreed: undefined, outerRoom: changeRoom }, layer).needs ?? null) : null };
 		return needed.needs;
 	};
 
