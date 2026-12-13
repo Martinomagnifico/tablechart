@@ -1,6 +1,6 @@
 # Tablechart: styling
 
-For Tablechart 2.0.0. This file is for an AI tool that makes a style for Tablechart charts, such as one in the colours and fonts of a brand. The docs: https://martinomagnifico.github.io/tablechart/styling/index.html
+For Tablechart 2.0.2. This file is for an AI tool that makes a style for Tablechart charts, such as one in the colours and fonts of a brand. The docs: https://martinomagnifico.github.io/tablechart/styling/index.html
 
 ## How styling works
 
