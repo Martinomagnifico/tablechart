@@ -1,8 +1,23 @@
 block scripts
+	- var landing = typeof isLanding !== 'undefined' && isLanding
 	- const highlighter = `${basePath}lib/highlight.min.js`
 	- const lineNumbers = `${basePath}lib/highlightjs-line-numbers.min.js`
 
-	if isProd
+	if landing
+		if isProd
+			script(src=`${basePath}lib/tablechart.js` vite-ignore defer)
+			script(src=`${basePath}lib/tablechart-patterns.js` vite-ignore defer)
+			script.
+				document.addEventListener('DOMContentLoaded', function () {
+					Tablechart.init();
+				});
+		else
+			script(type="module").
+				import { init, usePatterns } from '@martinomagnifico/tablechart';
+				import { patterns } from '@martinomagnifico/tablechart/patterns';
+				usePatterns(patterns);
+				init({ debug: true });
+	else if isProd
 		script(src=`${basePath}assets/scripts/copybutton.js` vite-ignore defer)
 		script(src=`${basePath}assets/scripts/anchorlink.js` vite-ignore defer)
 		script(src=`${basePath}assets/scripts/install-wizard.js` vite-ignore defer)

@@ -48,11 +48,12 @@ const middleValue = figure.querySelector('.tablechart-value[data-row="1"][data-s
 const middlePlace = middleValue ? centre(middleValue) : null;
 figure.querySelector('[aria-pressed][data-series="3"]').click();
 await settle();
-const middleOff = parts().filter((part) => part.series === "3").length;
+const middleOffParts = parts();
+const middleOff = middleOffParts.filter((part) => part.series === "3").length;
 const totalsMiddleOff = totals();
 figure.querySelector('[aria-pressed][data-series="5"]').click();
 await settle();
-window.done = { before, zero, totalsBefore, middlePlace, middleOff, totalsMiddleOff, totalsVeryOff: totals(), ticks };
+window.done = { before, zero, totalsBefore, middlePlace, middleOff, middleOffParts, totalsMiddleOff, totalsVeryOff: totals(), ticks };
 `;
 
 const result = await run(page(body, script), { port: 4617, cdpPort: 9617 });
@@ -73,6 +74,9 @@ check(result.middlePlace !== null && near(result.middlePlace, result.zero), "The
 // The net share: the right side minus the left side, without the middle answer.
 check(near(result.totalsBefore[0], 86) && near(result.totalsBefore[1], -38), `The totals are not the net shares 86 and -38, but ${result.totalsBefore.join(" and ")}.`);
 check(result.middleOff === 0, `Turning off the middle answer left ${result.middleOff} of its halves.`);
+const innerLeft = result.middleOffParts.find((part) => part.series === "2");
+const innerRight = result.middleOffParts.find((part) => part.series === "4");
+check(innerLeft && innerRight && Math.abs(innerRight.x - innerLeft.end) < 0.5, `Without a middle answer, the two sides should meet at zero without a stack gap: left ends at ${innerLeft?.end}, right starts at ${innerRight?.x}.`);
 check(near(result.totalsMiddleOff[0], 86) && near(result.totalsMiddleOff[1], -38), "Turning off the middle answer changed the totals.");
 check(near(result.totalsVeryOff[0], 19) && near(result.totalsVeryOff[1], -46), `A series that is off still counts in the totals: ${result.totalsVeryOff.join(" and ")}.`);
 

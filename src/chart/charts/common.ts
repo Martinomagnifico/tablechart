@@ -132,18 +132,19 @@ export const besideOf = (data: Data, width: number, layer: Element, css: CssSett
 export const namesBefore = (data: Data, ask: Ask, band: number, beside: Beside, layer: Element): Text[] => {
 	const slots = slotsOf(data.names.length, ask.hidden);
 
-	// Rows lower than a name, as in a box that the chart fills, show every so many names.
+	// Rows lower than a name shrink names down to `NAMES_LEAST`, then show every Nth name.
 	const tall = textHeight(layer, "tablechart-name") * 1.1;
-	const every = band >= tall ? 1 : Math.ceil(tall / band);
+	const scale = band >= tall ? 1 : Math.max(NAMES_LEAST, band / tall);
+	const every = band >= tall * scale ? 1 : Math.ceil((tall * scale) / band);
 
 	return data.names.map((name, row) => {
 		const middle = (slots.at(row) + (slots.isOn(row) ? 0.5 : 0)) * band;
-		const wide = textWidth(name, layer, "tablechart-name");
+		const wide = textWidth(name, layer, "tablechart-name") * scale;
 		const wraps = wide > beside.widest + 0.5;
 		const width = wraps ? beside.widest : wide;
 		const style = wraps ? `--_wrap: ${Math.round(beside.widest * 100) / 100}px;` : "";
 		const shown = !!nameOpacity(ask, data.series.length, row) && slots.isOn(row) && slots.at(row) % every === 0;
-		return { ...textMark(`name|${row}`, row, beside.gutter - beside.gap - width / 2, middle, name, shown ? 1 : 0, style), source: { row }, ...nameKey(data, row) };
+		return { ...textMark(`name|${row}`, row, beside.gutter - beside.gap - width / 2, middle, name, shown ? 1 : 0, style), ...(scale < 1 ? { fit: scale } : {}), source: { row }, ...nameKey(data, row) };
 	});
 };
 

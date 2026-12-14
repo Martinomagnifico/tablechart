@@ -12,6 +12,9 @@ export interface Fitting {
 	/** The height of its plot, without the names under it, which the ceiling is for. */
 	plotHeight: () => number;
 
+	/** Whether bars run across (bar and diverging charts): they fit by squeezing vertically at full width. */
+	across?: () => boolean;
+
 	/** Renders the chart again at once, with its ceiling as it is now. */
 	again: () => void;
 }
@@ -122,6 +125,36 @@ const fit = (figure: HTMLElement, fitting: Fitting): void => {
 	if (debug.enabled && left > 1) console.warn(`[${LIBRARY_NAME}] This chart cannot get small enough for its figure: ${Math.round(left)}px too high.`, figure);
 };
 
+/** `fit` on a bar or diverging chart: keeps full width and lowers only the height ceiling, down to the minimum bar floor. */
+const fitAcross = (figure: HTMLElement, fitting: Fitting): void => {
+	const size = `${figure.clientWidth}x${figure.clientHeight}`;
+	if (tooSmall.get(figure) === size) return;
+	tooSmall.delete(figure);
+
+	for (let tries = 0; tries < TRIES; tries++) {
+		const over = overflowOf(figure);
+		const capped = ceilingOf(figure) !== undefined;
+		if (over <= 1 && (over >= -1 || !capped)) break;
+		const height = fitting.plotHeight();
+		if (!height) return;
+		const before = fitting.plot.offsetHeight;
+		setCeiling(figure, Math.max(LEAST, height - over));
+		fitting.again();
+
+		if (fitting.plot.offsetHeight === before) {
+			if (over < -1) {
+				setCeiling(figure, null);
+				fitting.again();
+			}
+			break;
+		}
+	}
+
+	const left = overflowOf(figure);
+	if (left > 1) tooSmall.set(figure, size);
+	if (debug.enabled && left > 1) console.warn(`[${LIBRARY_NAME}] This chart cannot get small enough for its figure: ${Math.round(left)}px too high.`, figure);
+};
+
 /** Fits the chart in its figure, as `data-chart-fit` asks; a chart with one height at every width keeps it. */
 const fitIn = (figure: HTMLElement): void => {
 	const fitting = charts.get(figure);
@@ -133,6 +166,10 @@ const fitIn = (figure: HTMLElement): void => {
 	}
 
 	fills.delete(figure);
+	if (fitting.across?.()) {
+		if (widths.has(figure)) scaleTo(figure, fitting, null);
+		return fitAcross(figure, fitting);
+	}
 	fit(figure, fitting);
 };
 

@@ -30,10 +30,6 @@
 	--tablechart-print-width: 190px;
 }
 
-.hero-charts {
-	--tablechart-print-width: 200px;
-}
-
 // On paper: only the content, full width, without what only works on a screen.
 @media print {
 	// Light colours on paper, also in dark mode, with consistent spacing across screen widths.
@@ -186,21 +182,6 @@
 			box-sizing: border-box;
 			padding: var(--standard-padding);
 			border: 1px solid var(--border-default);
-		}
-	}
-
-	// The front page: the three boxes in the middle, in one row and as tall as each other, as on a narrow screen.
-	// The other two may not be rendered, if the screen was narrow.
-	.hero-charts {
-		display: flex;
-		gap: 1em;
-
-		[data-chart] {
-			display: flex;
-			flex: 1 1 0;
-		}
-		[data-chart].hero-extra {
-			display: none;
 		}
 	}
 

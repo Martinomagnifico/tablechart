@@ -1,7 +1,4 @@
-html, body {
-	margin: 0;
-	padding: 0;
-}
+// Page shell (.container, .docs-content, a.github-corner) lives in _shell.scss.
 
 .lane, section {
 	padding: 3rem 0;
@@ -47,20 +44,7 @@ section {
 	}
 }
 
-.container {
-	width: 100%;
-	max-width: 1024px;
-	margin: 0 auto;
-	padding: 0 var(--standard-padding);
-	display: flex;
-	flex-direction: column;
-	container-type: inline-size;
-	gap: 1rem;
 
-	& + & {
-		margin-top: 2rem;
-	}
-}
 
 .avatar {
 	border: 5px solid var(--border-default);
@@ -122,27 +106,7 @@ section {
 	}
 }
 
-.docs-content {
-	width: 100% !important;
-	display: flex;
-	flex: 1;
-	flex-direction: column;
 
-	.page-header {
-		.lead {
-			font-size: 1.5rem;
-			font-weight: 350;
-			color: var(--text-muted);
-		}
-	}
-}
-
-@media (max-width: 768px) {
-	.docs-content {
-		width: 100% !important;
-		min-width: 300px;
-	}
-}
 
 .borderbox {
 	border: 1px solid var(--border-default);
@@ -155,71 +119,7 @@ button + [data-panel] .panel-wrapper {
 	padding-top: var(--standard-padding);
 }
 
-a.github-corner {
-	background: none;
-	display: flex;
-	padding: 0;
-	position: relative;
-	border: 0;
-	margin: 0;
-	z-index: 2;
-	align-self: end;
-	margin-bottom: -80px;
 
-	outline-width: 2px;
-	outline-offset: 2px;
-
-	.triangle {
-		fill: var(--btn-primary-bg-normal);
-		transition: fill 0.125s ease-in-out;
-	}
-
-	.octo-body, .octo-arm {
-		fill: var(--bg-surface);
-	}
-
-	.octo-arm {
-		transform-origin: 42px 34px;
-	}
-
-
-	&:hover,
-	&:focus-visible {
-		.octo-arm {
-			animation:octocat-wave 560ms ease-in-out
-		}
-		.triangle {
-			fill: var(--btn-primary-bg-hover);
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.octo-arm { animation: none !important; }
-	}
-	
-	@keyframes octocat-wave{
-		0%, 100%{
-			transform:rotate(0)
-		}
-		20%, 60% {
-			transform:rotate(-25deg)
-		}
-		40%, 80% {
-			transform:rotate(10deg)
-		}
-	}
-	@media (max-width:500px){
-		&:hover .octo-arm{
-			animation:none
-		}
-		& .octo-arm{
-			animation:octocat-wave 560ms ease-in-out
-		}
-	}
-
-
-
-}
 
 
 .threegrid {

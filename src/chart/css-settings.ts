@@ -1,4 +1,5 @@
 // The CSS variables of a figure that change its layout, read once into the Ask, so a scene does not read the page.
+import { ceilingOf } from "./shared/ceiling";
 import { cornerOf, cssLength, cssVar, heightRange } from "./shared/settings";
 import { fillOf } from "./fit-box";
 
@@ -12,8 +13,9 @@ export interface CssSettings {
 	/** The most height set in CSS (`--tablechart-height` in pixels or `--tablechart-max-height`), without the box it fits in. */
 	ownMost?: number;
 
-		/** The height of the plot in a box that it fills. */
+	/** The height of the plot in a box that it fills, or the ceiling of a box it fits in. */
 	fill?: number;
+	ceiling?: number;
 
 	/** The widest a name before the bars may be (`--tablechart-name-max`): a share of the width, or pixels. */
 	nameMax: { share: number } | { pixels: number };
@@ -81,6 +83,7 @@ export const cssSettingsOf = (figure: HTMLElement): CssSettings => ({
 	heights: shareOf(figure) === undefined ? heightRange(figure, 1) : [0, Number.POSITIVE_INFINITY],
 	ownMost: shareOf(figure) === undefined ? (cssLength(figure, 1, "--tablechart-height", "none") ?? cssLength(figure, 1, "--tablechart-max-height", "none") ?? undefined) : undefined,
 	fill: fillOf(figure),
+	ceiling: ceilingOf(figure),
 	nameMax: nameMaxOf(figure),
 	nameGap: cssLength(figure, 1, "--tablechart-name-gap", "") ?? undefined,
 	tickLength: cssLength(figure, 1, "--tablechart-tick-length", "") ?? undefined,

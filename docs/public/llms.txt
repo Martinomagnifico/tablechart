@@ -1,6 +1,6 @@
 # Tablechart
 
-> Tablechart makes a chart from a table on a web page: a `figure` with `data-chart` and a `table`. The chart is SVG with real text, and the table stays in the page for screen readers and print. For Tablechart 2.0.2.
+> Tablechart makes a chart from a table on a web page: a `figure` with `data-chart` and a `table`. The chart is SVG with real text, and the table stays in the page for screen readers and print. For Tablechart 2.0.4.
 
 ## Files for AI tools
 

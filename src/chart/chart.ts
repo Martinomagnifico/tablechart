@@ -339,6 +339,7 @@ export const makeChart = (figure: HTMLElement, config: Config = defaultConfig): 
 		const built = (given: Ask) => (given.grid && given.halos && colours.gridHalos ? withGridHalos(annotated(given), layer) : annotated(given));
 		const { scene, asked } = changes.length ? withRoom(sided, built) : { scene: built(sided), asked: sided };
 		if (scene.needs?.plot) lastPlot = scene.needs.plot;
+		else if (scene.plot) lastPlot = scene.plot.bottom - scene.plot.top;
 		if (!empty && !partly) whole = { scene, width: asked.width };
 		if (!empty) figure.toggleAttribute("data-left-out", (type.pointing?.leavesOut ? type.pointing.leavesOut(scene) : leavesOut(scene, data, asked)) || !!type.omits?.(scene));
 		if (!empty && cropLine) fillCropLine(cropLine, data.names.length, scene.cropped ?? 0, config);
@@ -722,6 +723,7 @@ export const makeChart = (figure: HTMLElement, config: Config = defaultConfig): 
 	fitWith(figure, {
 		plot,
 		plotHeight: () => lastPlot,
+		across: () => goesAcross(type),
 		again: () => {
 			whole = null;
 			needed = null;

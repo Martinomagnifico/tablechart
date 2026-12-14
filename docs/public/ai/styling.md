@@ -1,6 +1,6 @@
 # Tablechart: styling
 
-For Tablechart 2.0.2. This file is for an AI tool that makes a style for Tablechart charts, such as one in the colours and fonts of a brand. The docs: https://martinomagnifico.github.io/tablechart/styling/index.html
+For Tablechart 2.0.4. This file is for an AI tool that makes a style for Tablechart charts, such as one in the colours and fonts of a brand. The docs: https://martinomagnifico.github.io/tablechart/styling/index.html
 
 ## How styling works
 
@@ -207,7 +207,7 @@ A style works if:
 | --- | --- | --- |
 | `--tablechart-baseline-cap` | `butt` | The ends of the baseline, as `stroke-linecap` |
 | `--tablechart-baseline-color` | The text colour | The baseline |
-| `--tablechart-baseline-opacity` | `0.45` | The opacity of the baseline |
+| `--tablechart-baseline-opacity` | `0.5` | The opacity of the baseline |
 | `--tablechart-baseline-width` | `1px` | The width of the baseline |
 | `--tablechart-break-cap` | `round` | The ends of those lines, as `stroke-linecap` |
 | `--tablechart-break-color` | The text colour | The lines of a break in the scale |

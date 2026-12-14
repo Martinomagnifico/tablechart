@@ -1,6 +1,7 @@
 // The size of the plot, the room for the names and the numbers of the axis, and the value scale, in pixels.
 import type { Ask, Data } from "./data";
 import type { Needs } from "./group/members";
+import { minBarBand } from "./charts/bar-fit";
 import { SINGLE } from "./charts/group";
 import { NAMES_LEAST, wrapOf } from "./charts/names-wrap";
 import { slotsOf } from "./row-groups";
@@ -231,7 +232,7 @@ const SIDEWAYS_ASPECT = 0.5;
  * The height a row of bars needs, as in the published library: room for a number per bar, more for a group or a stack, which
  * take only part of their row; and room for its name.
  */
-const rowHeightOf = (data: Data, ask: Ask, layer: Element, tallest: number): number => {
+export const barRowHeight = (data: Data, ask: Ask, layer: Element, tallest: number): number => {
 	const bar = textHeight(layer, "tablechart-value") * 1.1;
 	const count = data.grouped ? 1 : data.series.length;
 	const band = count > 1 && !ask.stacked ? (bar * (count + 0.15 * (count - 1))) / 0.7 : ask.stacked ? bar / (ask.barFill ?? SINGLE) : bar;
@@ -240,9 +241,18 @@ const rowHeightOf = (data: Data, ask: Ask, layer: Element, tallest: number): num
 
 export const sideways = (data: Data, ask: Ask, layer: Element, gutter: number, tallest = 0, aspect = SIDEWAYS_ASPECT): Frame => {
 	const line = lineHeight(layer);
-	// In a box that it fills, the rows get as high as there is room for, however many there are.
-	const filled = ask.css?.fill;
-	const bottom = filled ?? Math.max(plotHeightOf(ask.css ?? PLAIN_CSS, ask.width, aspect)[0], data.names.length * rowHeightOf(data, ask, layer, tallest));
+	const css = ask.css ?? PLAIN_CSS;
+	const rows = data.names.length;
+	const natural = Math.max(plotHeightOf(css, ask.width, aspect)[0], rows * barRowHeight(data, ask, layer, tallest));
+	const bars = ask.stacked || data.grouped ? 1 : Math.max(data.series.length, 1);
+	// Under a ceiling or in a box it fills, bars squeeze down to `MIN_BAR`, after which the ceiling loses so bars stay readable.
+	const floor = rows * minBarBand(bars);
+	const bottom =
+		css.fill !== undefined
+			? Math.max(css.fill, floor)
+			: css.ceiling !== undefined && natural > css.ceiling
+				? Math.max(css.ceiling, floor)
+				: natural;
 	const height = bottom + (ask.axis ? line * 1.4 : 0);
 	const [low, high] = agreedReach(data, ask);
 	const format = data.formats[0] ?? { prefix: "", suffix: "", decimals: 0 };

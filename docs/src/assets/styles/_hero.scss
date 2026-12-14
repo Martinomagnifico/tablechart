@@ -1,0 +1,101 @@
+// The charts on the start page, each in a box, with the donut in the middle.
+.hero-charts {
+	--tablechart-corner-radius: 2px;
+	// The boxes come in one after the other, and slide up.
+	--tablechart-animation-sequence-delay: 0.25s;
+	--tablechart-animation-sequence-duration: 1s;
+	--tablechart-animation-sequence-translate: 0 2rem;
+	--tablechart-print-width: 200px;
+	// Square boxes, at most as wide as the row needs; if the row is wider, the boxes are in the middle.
+	display: grid;
+	grid-template-columns: repeat(5, minmax(0, 13rem));
+	justify-content: center;
+	gap: 1em;
+	margin: 2em 0;
+	font-size: 0.85em;
+
+	@media (max-width: 1100px) {
+		gap: 0.6em;
+		grid-template-columns: repeat(3, minmax(0, 15rem));
+
+		[data-chart].hero-extra {
+			display: none;
+		}
+	}
+
+	// Two by two on a phone: the column chart comes back, so no box is alone on its row.
+	@media (max-width: 640px) {
+		grid-template-columns: repeat(2, minmax(0, 13rem));
+
+		[data-chart="column"].hero-extra {
+			display: flex;
+		}
+	}
+
+	[data-chart] {
+		margin: 0;
+		padding: 1em;
+		aspect-ratio: 1;
+		// The drawing as high as most of its width, so with the names under it the box is about square.
+		--tablechart-height: 84%;
+		border: 1px solid color-mix(in oklab, currentColor 25%, transparent);
+		border-radius: 1rem;
+		// The boxes in a row are as tall as the tallest. Each chart goes to the bottom of its box, so the names and the key of the donut are on one line.
+		display: flex;
+		flex-direction: column;
+		justify-content: flex-end;
+	}
+
+	// The donut has only its key under it, so it can be a little higher in a box of the same size.
+	[data-chart="donut"] {
+		--tablechart-height: 86%;
+
+		@media (max-width: 480px) {
+			--tablechart-height: 84%;
+		}
+	}
+
+	// The bar chart has its names beside the bars, so it is a row of names shorter: it goes in the middle.
+	[data-chart="bar"] {
+		justify-content: center;
+	}
+
+	// The key under the donut stays on one line in a narrow box.
+	.tablechart-legend[data-key] {
+		gap: 0.2em 0.6em;
+		flex-wrap: nowrap;
+	}
+}
+
+@media print {
+	:root,
+	:root[data-theme="dark"] {
+		color-scheme: light;
+	}
+
+	html,
+	body,
+	.docs-content {
+		background: #fff !important;
+	}
+
+	.github-corner,
+	.btn.solid {
+		display: none !important;
+	}
+
+	// The front page: the three boxes in the middle, in one row and as tall as each other.
+	.hero-charts {
+		display: flex;
+		gap: 1em;
+
+		[data-chart] {
+			display: flex;
+			flex: 1 1 0;
+		}
+
+		[data-chart].hero-extra {
+			display: none;
+		}
+	}
+}

@@ -1,6 +1,6 @@
 // Columns and bars, side by side or stacked: a box per value, its number at its end, and the names of the rows.
 import { type Ask, type Data, levelsOf, rowWaits } from "../data";
-import { sideways, upright } from "../frame";
+import { barRowHeight, sideways, upright } from "../frame";
 import { textHeight, textWidth } from "../measure";
 import { type Box, isInside, type Mark, type Scene, type Text } from "../scene";
 import type { Box as Collision } from "../layout/collision";
@@ -9,6 +9,7 @@ import { boxAt, SMALL_GAP } from "../place/fit";
 import { besideOf, inkOf, SERIES_IN_CSS, tallestBeside } from "./common";
 import { compact, groupSizeOf } from "./compact";
 import { slotsOf } from "../row-groups";
+import { barValueFit, squeezeFill } from "./bar-fit";
 import { groupOf } from "./group";
 import { PLAIN_CSS } from "../css-settings";
 import { inkCss } from "../render/draw";
@@ -34,7 +35,8 @@ export const barScene = (table: Data, ask: Ask, layer: Element, across: boolean)
 
 	// Room above the plot for the number of the highest column, in its own size; more for the numbers of a line over the columns.
 	const headroom = { headroom: ask.lines?.size ? overHeadroom(height) : height + VALUE_GAP };
-	const frame = across ? sideways(data, ask, layer, gutter, beside ? tallestBeside(data, beside, layer) : 0) : upright(data, { ...ask, ...headroom }, layer);
+	const tallest = beside ? tallestBeside(data, beside, layer) : 0;
+	const frame = across ? sideways(data, ask, layer, gutter, tallest) : upright(data, { ...ask, ...headroom }, layer);
 	const slots = slotsOf(data.names.length, ask.hidden);
 	const band = (across ? frame.bottom - frame.top : frame.right - frame.left) / slots.count;
 
@@ -43,8 +45,13 @@ export const barScene = (table: Data, ask: Ask, layer: Element, across: boolean)
 	const levels = levelsOf(data, ask, floor);
 	const on = data.series.flatMap((_one, series) => (ask.off.has(series) || ask.lines?.has(series) ? [] : [series]));
 	const css = ask.css ?? PLAIN_CSS;
+	// Under a ceiling or in a box it fills, bars tighten gaps (`barfill` -> 0.85) before thinning.
+	const squeezed = across && (css.fill !== undefined || css.ceiling !== undefined);
+	const barsCount = data.grouped ? 1 : on.length;
+	const naturalBand = squeezed ? barRowHeight(data, ask, layer, tallest) : band;
+	const fill = squeezed ? squeezeFill(band, naturalBand, ask.stacked ? 1 : barsCount, ask.barFill) : { single: ask.barFill, group: undefined };
 	// With colours by group, a row has one bar; a stack has gaps in the colour behind the chart.
-	const group = groupOf(band, data.grouped ? 1 : on.length, ask.stacked, css.barMax, ask.barFill);
+	const group = groupOf(band, barsCount, ask.stacked, css.barMax, fill.single, fill.group);
 	const thickness = group.size;
 	const stackGap = ask.stacked ? css.stackGap : 0;
 
@@ -77,9 +84,11 @@ export const barScene = (table: Data, ask: Ask, layer: Element, across: boolean)
 		return start + group.at(index) - (ask.off.has(series) ? (group.at(1) - group.at(0) - thickness) / 2 : 0);
 	};
 
-	// In a stack, a part that has another part on it ends a little short, so the two stay apart.
-	const covered = (series: number, row: number): boolean =>
-		levels.some((level, other) => other !== series && !ask.off.has(other) && level[row].to !== level[row].from && level[row].from === levels[series][row].to);
+	// In a stack, a part that has another part on it ends a little short, so the two stay apart; on the baseline the zero line divides them.
+	const covered = (series: number, row: number): boolean => {
+		const edge = levels[series][row].to;
+		return edge !== floor && levels.some((level, other) => other !== series && !ask.off.has(other) && level[row].to !== level[row].from && level[row].from === edge);
+	};
 
 	// A rounded end on the end that shows the value: of each bar, or of the outer part of a stack.
 	const radius = css.barRadius;
@@ -144,10 +153,12 @@ export const barScene = (table: Data, ask: Ask, layer: Element, across: boolean)
 	});
 
 	// Numbers of several series get smaller together where they would touch; if that is not enough, the most important ones show. Under
-	// a line they have the size of its numbers.
+	// a line they have the size of its numbers. Squeezed bars also scale numbers down to half size before dropping less important ones.
 	const several = !ask.stacked && on.length > 1;
+	const rowFit = squeezed ? barValueFit(band, ask.stacked ? 1 : barsCount, height) : 1;
 	const clear = several && !lined ? clearFit(boxesAt, bars, [0, 0, frame.width, frame.height]) : 1;
-	const fit = clear ?? 1;
+	const fit = clear === null ? rowFit : Math.min(clear, rowFit);
+	const rowRoom = ask.stacked || barsCount <= 1 ? band : band / barsCount;
 	const numbers = numbersAt(fit);
 	const texts = cells.map((cell) => barNumber(numbers, cell));
 
@@ -168,7 +179,7 @@ export const barScene = (table: Data, ask: Ask, layer: Element, across: boolean)
 	const lineTexts = lined ? placesOverColumns(lines.texts, columns, groupOf(band, data.series.length - (ask.lines?.size ?? 0), ask.stacked, css.barMax, ask.barFill).size, size) : lines.texts;
 
 	const marks: Mark[] = [...axes.under, ...rowMarks, ...boxes, ...borders, ...over, ...lines.halos, ...lines.lines, ...texts, ...lineTexts, ...axes.texts, ...names];
-	const scene = sceneIn(frame, marks, { widthOf, line: height * fit, inOrder: clear === null, overColumns: lined, lines: lines.paths, whole: ask.whole });
+	const scene = sceneIn(frame, marks, { widthOf, line: height * fit, inOrder: clear === null || (squeezed && height * fit > rowRoom), overColumns: lined, lines: lines.paths, whole: ask.whole });
 	if (!lined) return scene;
 
 	// Once placed, a number of a line over the columns gets the colour of the numbers inside the column it is in, or a halo.

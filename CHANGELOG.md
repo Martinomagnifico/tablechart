@@ -1,6 +1,16 @@
 # Changelog
 
 
+## [2.0.4] - 2026-12-14
+
+### Changed
+- Bar and diverging charts with `data-chart-fit` now squeeze to fit at full width: tightening bar gaps first, then thinning bars down to 4px, then scaling or omitting values and category names before overflowing.
+- Default `--tablechart-baseline-opacity` increased from `0.45` to `0.5`.
+
+### Fixed
+- Diverging charts without a neutral answer (or with the neutral answer toggled off) no longer add a stack gap on the zero baseline next to the zero line.
+
+
 ## [2.0.3] - 2026-12-13
 
 ### Added

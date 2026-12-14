@@ -1,0 +1,24 @@
+// Charts on the docs pages use the text colour of the page; Tablechart measures the background.
+// Wrapped in :where(), so a class in an example overrides it.
+:where(.tablechart, [data-chart]) {
+	color: var(--text-default);
+}
+
+// The shapes use the accent colour of the site. Text keeps the text colour. The
+// accent is read on the root: a demo card sets the site's colours to its own hue,
+// so a variable read inside the card would give the card's colour.
+:root {
+	--chart-accent: var(--btn-primary-bg-normal);
+	// The charts: the site's teal, and in dark mode a lighter tint of it, so the first three steps have 3:1 with the background.
+	--chart-ink: light-dark(var(--color-tint-600), var(--color-tint-400));
+}
+
+:where(.tablechart, [data-chart]) {
+	--tablechart-bar-color: var(--chart-ink);
+	--tablechart-slice-color: var(--chart-ink);
+	--tablechart-series-fade: 15%;
+	// The lightest step still has 3:1 with the demo cards, in both modes.
+	--tablechart-series-min: 70%;
+	--tablechart-slice-fade: 10%;
+	--tablechart-slice-min: 70%;
+}

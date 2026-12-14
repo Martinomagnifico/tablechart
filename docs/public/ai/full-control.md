@@ -1,6 +1,6 @@
 # Tablechart: full control
 
-For Tablechart 2.0.2. This file is for an AI tool that writes a full scene chart type, with `scene()` instead of `draw()`.
+For Tablechart 2.0.4. This file is for an AI tool that writes a full scene chart type, with `scene()` instead of `draw()`.
 
 **This part of the API can change in a minor version.** A type made with it fits the version above. If each category has its own shapes on one value scale from zero, `draw()` is the stable way: https://martinomagnifico.github.io/tablechart/ai/your-own-type.md
 

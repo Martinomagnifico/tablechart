@@ -1,6 +1,6 @@
 # Tablechart: making a chart
 
-For Tablechart 2.0.2. This file is for an AI tool that makes charts with Tablechart, such as from a spreadsheet or from data in a page. The docs: https://martinomagnifico.github.io/tablechart/get-started.html
+For Tablechart 2.0.4. This file is for an AI tool that makes charts with Tablechart, such as from a spreadsheet or from data in a page. The docs: https://martinomagnifico.github.io/tablechart/get-started.html
 
 ## How Tablechart works
 
@@ -32,8 +32,8 @@ init();
 With a script tag, from jsDelivr:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@martinomagnifico/tablechart@2.0.2/dist/tablechart.css">
-<script src="https://cdn.jsdelivr.net/npm/@martinomagnifico/tablechart@2.0.2/dist/tablechart.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@martinomagnifico/tablechart@2.0.4/dist/tablechart.css">
+<script src="https://cdn.jsdelivr.net/npm/@martinomagnifico/tablechart@2.0.4/dist/tablechart.js"></script>
 <script>
   Tablechart.init();
 </script>

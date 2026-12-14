@@ -1,24 +1,4 @@
-.logoicon {
-	stroke-width: 1.6px;
-
-	h1 & {
-		width: 0.75em;
-		height: 1em;
-		margin-right: 0.25em;
-		stroke-width: 1.1px;
-		vertical-align: -0.1em;
-
-		@media (min-width: 769px) {
-			stroke-width: 0.75px;
-		}
-
-
-	}
-	.logo & {
-		margin-right: 0.25em;
-		stroke-width: 2px;
-	}
-}
+// .logoicon lives in _shell.scss (shared with landing.scss).
 
 
 // Structure, stickiness and the mobile/desktop behaviour live in _nav.scss.

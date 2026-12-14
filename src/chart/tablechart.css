@@ -687,7 +687,7 @@ figure[data-chart="waterfall"] {
 .tablechart-rule {
 	stroke: var(--tablechart-baseline-color, currentColor);
 	stroke-width: var(--tablechart-baseline-width, 1px);
-	stroke-opacity: var(--tablechart-baseline-opacity, 0.45);
+	stroke-opacity: var(--tablechart-baseline-opacity, 0.5);
 	stroke-linecap: var(--tablechart-baseline-cap, butt);
 }
 

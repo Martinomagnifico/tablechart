@@ -152,7 +152,7 @@ export const barNumber = (numberAsk: NumberAsk, { series, row, value, from, to, 
 	const inside = numberAsk.inside && (ask.stacked || length >= height * 1.6);
 
 	// In whole pixels, as the published library measures a text.
-	const [wide, high] = [Math.round(width), Math.round(height)];
+	const [wide, high] = [Math.round(width), Math.round(height * fit)];
 	const held = within && !ask.stacked && !inside && value !== null && (across ? length >= wide * 1.5 && high <= size : length >= high * 1.6 && wide <= size - 4);
 	const fits = !ask.stacked || (across ? length >= wide * 1.5 && high <= size : length >= high * 1.6 && wide <= size - 4);
 	const shown = value !== null && !ask.off.has(series) && !ask.empty && !ask.waiting?.(series, row) && fits && shows.parts(row);
@@ -185,7 +185,7 @@ export interface TotalAsk {
 }
 
 /** The total of each stack past its end, coming with the last part of its stack. */
-export const totalsOf = ({ shows, data, ask, layer, across, height }: NumberAsk, { on, levels, at, middleOf }: TotalAsk): Text[] => {
+export const totalsOf = ({ shows, data, ask, layer, across, height, fit }: NumberAsk, { on, levels, at, middleOf }: TotalAsk): Text[] => {
 	const important = sizeImportance(data.names.map((_name, row) => on.reduce((sum, series) => sum + (data.values[series][row] ?? 0), 0)), !!ask.ordered, data.pinned);
 
 	return data.names.map((_name, row) => {
@@ -195,10 +195,10 @@ export const totalsOf = ({ shows, data, ask, layer, across, height }: NumberAsk,
 		const text = written(sum, data.formats[on[0] ?? 0], decimals);
 		const middle = middleOf(row);
 		const className = valueClassOf(data, row);
-		const own = data.classes[row]?.length ? textHeight(layer, className) : height;
-		const [x, y] = pastEnd(across, at, total, total < 0, middle, textWidth(text, layer, className), own);
+		const own = (data.classes[row]?.length ? textHeight(layer, className) : height) * fit;
+		const [x, y] = pastEnd(across, at, total, total < 0, middle, textWidth(text, layer, className) * fit, own);
 		const anchor: [number, number] = across ? [at(total), middle] : [middle, at(total)];
 		const waits = on.some((series) => ask.waiting?.(series, row));
-		return { ...textMark(`total|${row}`, row, x, y, text, ask.empty || waits || !shows.totals || !on.length ? 0 : 1), class: className, hang: !across, anchor, source: { row }, importance: important.get(row) };
+		return { ...textMark(`total|${row}`, row, x, y, text, ask.empty || waits || !shows.totals || !on.length ? 0 : 1), class: className, hang: !across, anchor, source: { row }, importance: important.get(row), ...(fit < 1 ? { fit } : {}) };
 	});
 };

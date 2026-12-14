@@ -1,0 +1,17 @@
+// Lean stylesheet for the landing page: imports only the shared partials used by index.pug.
+@use "_fonts.scss";
+@use "_variables.scss";
+@use "_base.scss";
+@use "_text-base.scss";
+@use "_buttons.scss";
+@use "_shell.scss";
+@use "_chart-theme.scss";
+@use "_landingpage.scss";
+@use "_hero.scss";
+
+:root {
+    --tablechart-pattern-opacity: 0.65;
+    --tablechart-legend-pattern-opacity: 0.65;
+    // --tablechart-pattern-size: 30px;
+    // --tablechart-pattern-width: 2px;
+}

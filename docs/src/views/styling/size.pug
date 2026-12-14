@@ -182,7 +182,7 @@ block content
 
 		p The variables of the figure stay as you set them. A chart with #[code --tablechart-height] keeps that height. A legend toggle keeps the size, so the chart does not jump.
 
-		p If a chart cannot get low enough (such as a bar chart with many rows), it keeps its width, and the figure overflows. With the #[code debug] option, the console shows how much.
+		p On a bar or diverging chart, #[code data-chart-fit] keeps the full width and reduces the height in steps: less space between the bars first, then thinner bars down to 4px, then smaller or fewer values (turning the tooltip on) and smaller or fewer category names. If the bars still cannot fit at 4px, the figure overflows, and with the #[code debug] option the console shows how much.
 
 		p If the chart needs the full width of the figure and its height, see #[a(href='#fill-the-figure') Fill the figure].
 

@@ -34,13 +34,16 @@ head
 			meta(name="twitter:description" content=pagedesc)
 			meta(name="twitter:image" content=pageimg)
 
-		//- The text font, before anything asks for it, so it is there for the first drawing of the page.
-		link(rel="preload" href=`${basePath}fonts/source-sans-3-latin-wght-normal.woff2` as="font" type="font/woff2" crossorigin)
+		//- The text font, before anything asks for it, so it is there for the first drawing of the page (prod only: Vite dev injects SCSS later).
+		if isProd
+			link(rel="preload" href=`${basePath}fonts/source-sans-3-latin-wght-normal.woff2` as="font" type="font/woff2" crossorigin)
 
 		block styles
 			- const vendor = `${basePath}lib/`
-			link(rel="stylesheet", href=`${vendor}github.min.css`, media="print, (prefers-color-scheme: light)", data-hljs-theme="light")
-			link(rel="stylesheet", href=`${vendor}github-dark.min.css`, media="screen and (prefers-color-scheme: dark)", data-hljs-theme="dark")
+			- var landing = typeof isLanding !== 'undefined' && isLanding
+			if !landing
+				link(rel="stylesheet", href=`${vendor}github.min.css`, media="print, (prefers-color-scheme: light)", data-hljs-theme="light")
+				link(rel="stylesheet", href=`${vendor}github-dark.min.css`, media="screen and (prefers-color-scheme: dark)", data-hljs-theme="dark")
 			script.
 				(function () {
 					try {
@@ -57,13 +60,19 @@ head
 						if (contrast === '2' || contrast === '3') root.dataset.contrast = contrast;
 					} catch (e) {}
 				})();
-			link(rel="stylesheet" href="/src/assets/styles/docs.scss")
-			//- PanelSet's stylesheet, from npm: its copy in lib/.
-			link(rel="stylesheet", href=`${basePath}lib/panelset.css`)
+			if landing
+				link(rel="stylesheet" href="/src/assets/styles/landing.scss")
+			else
+				link(rel="stylesheet" href="/src/assets/styles/docs.scss")
+				//- PanelSet's stylesheet, from npm: its copy in lib/.
+				link(rel="stylesheet", href=`${basePath}lib/panelset.css`)
 			if isProd
 				link(rel="stylesheet", href=`${basePath}lib/tablechart.css`)
 				//- The script is at the end of the page; it loads early, so the charts start sooner on a slow connection.
 				link(rel="preload", href=`${basePath}lib/tablechart.js` as="script")
+				if landing
+					//- Warm the docs stylesheet idly after the landing page loads.
+					link(rel="prefetch", href=`${basePath}assets/style/docs.css` as="style")
 			else
 				//- Also while developing, so a table is not shown before the script has run.
 				link(rel="stylesheet", href="/src/assets/styles/_tablechart-source.scss")
