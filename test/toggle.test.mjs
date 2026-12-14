@@ -14,6 +14,9 @@ const body = `
 <figure id="plain" data-chart="column">${table}</figure>
 <figure id="trees" data-chart="column" data-chart-legend="toggle" style="width: 320px"><table><thead><tr><th>Branch</th><th>Apples</th><th data-group>Tree</th></tr></thead><tbody>${[[1, 3, "Old"], [2, 7, "Young"], [3, 12, "Old"], [4, 9, "Young"], [5, 6, "Old"], [6, 2, "Young"]]
 	.map((row) => `<tr><th>${row[0]}</th><td>${row[1]}</td><td>${row[2]}</td></tr>`)
+	.join("")}</tbody></table></figure>
+<figure id="donut" data-chart="donut" data-chart-legend="toggle" data-chart-animate="false" style="width: 480px"><table><tbody>${[["Juiced", 38.2], ["Eaten fresh", 18.1], ["Sold whole", 12.4], ["Composted", 5.8]]
+	.map((row) => `<tr><th>${row[0]}</th><td>${row[1]}</td></tr>`)
 	.join("")}</tbody></table></figure>`;
 
 const script = `
@@ -58,7 +61,25 @@ const treeHeight = figure("trees").offsetHeight;
 [...figure("trees").querySelectorAll('[aria-pressed]')].find((legendName) => legendName.textContent.trim() === "Old").click();
 let tallest = treeHeight;
 for (let frame = 0; frame < 40; frame++) { await frames(1); tallest = Math.max(tallest, figure("trees").offsetHeight); }
-window.done = { before, after, pressed, offLabels, focused, shown, keyed: name("line", 1).getAttribute("aria-pressed"), lastStays, groupBars, plainButtons, treeHeight, tallest };
+
+// Toggling slices on a donut keeps the ring radius steady across subsets, down to a single slice.
+figure("donut").scrollIntoView();
+await until(() => figure("donut").classList.contains("is-built"));
+const outerOf = () => {
+	const d = figure("donut").querySelector(".tablechart-slice")?.getAttribute("d") ?? "";
+	const match = /A([\\d.]+),/.exec(d);
+	return match ? Number(match[1]) : 0;
+};
+const donutBefore = outerOf();
+name("donut", 4).click();
+await frames(2);
+const donutWithoutTop = outerOf();
+name("donut", 2).click();
+name("donut", 3).click();
+await frames(2);
+const donutSingle = outerOf();
+
+window.done = { before, after, pressed, offLabels, focused, shown, keyed: name("line", 1).getAttribute("aria-pressed"), lastStays, groupBars, plainButtons, treeHeight, tallest, donutBefore, donutWithoutTop, donutSingle };
 `;
 
 const result = await run(page(body, script), { port: 4615, cdpPort: 9615 });
@@ -75,6 +96,10 @@ check(result.lastStays === "true", "The last series that is on could be turned o
 check(result.groupBars === 2, `A group did not close up: it has bars of ${result.groupBars} series.`);
 check(result.tallest === result.treeHeight, `While a group went off, the chart grew from ${result.treeHeight}px to ${result.tallest}px: the names that went took a line of their own.`);
 check(result.plainButtons === 0, 'A chart without data-chart-legend="toggle" has toggles.');
+check(
+	result.donutBefore > 100 && Math.abs(result.donutWithoutTop - result.donutBefore) < 0.05 && Math.abs(result.donutSingle - result.donutBefore) < 0.05,
+	`Toggling slices changed the donut radius: full=${result.donutBefore}, without top=${result.donutWithoutTop}, single=${result.donutSingle}.`,
+);
 
 if (failures.length) {
 	for (const failure of failures) fail(`${failure}`);

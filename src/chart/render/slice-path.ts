@@ -54,17 +54,22 @@ const cornerOf = (cx: number, cy: number, side: Side, half: number, radius: numb
 
 const angleOf = (cx: number, cy: number, [x, y]: Spot): number => Math.atan2(x - cx, cy - y);
 
-/** The turn from `from` to `to`, clockwise; a hair back, as where two corners meet, is none. */
-const turnOf = (from: number, to: number): number => {
+/** The turn from `from` to `to`, clockwise; on a narrow slice, a hair back where two corners meet is none. */
+const turnOf = (from: number, to: number, span: number): number => {
 	const turn = (((to - from) % TURN) + TURN) % TURN;
-	return turn > TURN - 1e-6 ? 0 : turn;
+	return span < Math.PI && turn > TURN - 1e-6 ? 0 : turn;
 };
 
 // ---------------------------------------------------------------------------------------------------------------------------------
 
-/** Along a circle from one spot to the next, clockwise or back; the long way round if the turn is over half. */
-const along = (radius: number, to: Spot, turn: number, forward: boolean): string =>
-	`A${short(radius)},${short(radius)} 0 ${turn > Math.PI ? 1 : 0} ${forward ? 1 : 0} ${spot(to)}`;
+/** Along a circle from `fromAngle` to `to`, split in two over half a turn so nearly full circles never collapse to one point. */
+const along = (cx: number, cy: number, radius: number, fromAngle: number, to: Spot, turn: number, forward: boolean): string => {
+	const sweep = forward ? 1 : 0;
+	if (turn <= Math.PI) return `A${short(radius)},${short(radius)} 0 0 ${sweep} ${spot(to)}`;
+	const midAngle = fromAngle + (forward ? turn / 2 : -turn / 2);
+	const mid: Spot = [cx + Math.sin(midAngle) * radius, cy - Math.cos(midAngle) * radius];
+	return `A${short(radius)},${short(radius)} 0 0 ${sweep} ${spot(mid)}A${short(radius)},${short(radius)} 0 0 ${sweep} ${spot(to)}`;
+};
 
 const round = (radius: number, centre: Spot, from: Spot, to: Spot): string =>
 	radius > 0 ? `A${short(radius)},${short(radius)} 0 0 ${clockwise(centre, from, to) ? 1 : 0} ${spot(to)}` : "";
@@ -102,18 +107,20 @@ export const slicePath = (shape: SliceShape): string => {
 	const outerFirst = cornerOf(cx, cy, first, half, outer, corner, true);
 	const outerLast = cornerOf(cx, cy, last, half, outer, corner, true);
 	if (!outerFirst || !outerLast) return "";
-	const outerTurn = turnOf(angleOf(cx, cy, outerFirst[1]), angleOf(cx, cy, outerLast[1]));
+	const outerStart = angleOf(cx, cy, outerFirst[1]);
+	const outerTurn = turnOf(outerStart, angleOf(cx, cy, outerLast[1]), span);
 	if (outerTurn > span) return "";
 
-	let path = `M${spot(outerFirst[1])}${along(outer, outerLast[1], outerTurn, true)}${round(corner, outerLast[2], outerLast[1], outerLast[0])}`;
+	let path = `M${spot(outerFirst[1])}${along(cx, cy, outer, outerStart, outerLast[1], outerTurn, true)}${round(corner, outerLast[2], outerLast[1], outerLast[0])}`;
 
 	// The inner edge, if the slice is wide enough there; else the point where its sides meet.
 	const innerLast = inner > half ? cornerOf(cx, cy, last, half, inner, innerCorner, false) : null;
 	const innerFirst = inner > half ? cornerOf(cx, cy, first, half, inner, innerCorner, false) : null;
-	const innerTurn = innerLast && innerFirst ? turnOf(angleOf(cx, cy, innerFirst[1]), angleOf(cx, cy, innerLast[1])) : Number.POSITIVE_INFINITY;
+	const innerEndAngle = innerLast ? angleOf(cx, cy, innerLast[1]) : 0;
+	const innerTurn = innerLast && innerFirst ? turnOf(angleOf(cx, cy, innerFirst[1]), innerEndAngle, span) : Number.POSITIVE_INFINITY;
 
 	if (innerLast && innerFirst && innerTurn <= span) {
-		path += `L${spot(innerLast[0])}${round(innerCorner, innerLast[2], innerLast[0], innerLast[1])}${along(inner, innerFirst[1], innerTurn, false)}`;
+		path += `L${spot(innerLast[0])}${round(innerCorner, innerLast[2], innerLast[0], innerLast[1])}${along(cx, cy, inner, innerEndAngle, innerFirst[1], innerTurn, false)}`;
 		path += `${round(innerCorner, innerFirst[2], innerFirst[1], innerFirst[0])}`;
 	} else {
 		const ends = innerEnd(cx, cy, first, last, half, span);

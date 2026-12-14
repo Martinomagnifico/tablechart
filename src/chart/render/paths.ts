@@ -160,16 +160,28 @@ const TURN = 2 * Math.PI;
 const onCircle = (cx: number, cy: number, radius: number, angle: number): string =>
 	`${short(cx + Math.sin(angle) * radius)},${short(cy - Math.cos(angle) * radius)}`;
 
-/** A slice: along the outside, back along the inside; a whole ring in two halves, as one arc cannot close a circle. */
+/** A slice: along the outside, back along the inside; split in two over half a turn so nearly full rings never collapse. */
 export const arcPath = ({ cx, cy, inner, outer, start, span }: { cx: number; cy: number; inner: number; outer: number; start: number; span: number }): string => {
 	if (span <= 0) return "";
-	if (span >= TURN - 1e-6) return arcPath({ cx, cy, inner, outer, start, span: TURN / 2 }) + arcPath({ cx, cy, inner, outer, start: start + TURN / 2, span: TURN / 2 });
+	const full = span >= TURN - 1e-6;
+	const half = start + (full ? Math.PI : span / 2);
+	const end = full ? start : start + span;
+	const outerArc =
+		span > Math.PI
+			? `M${onCircle(cx, cy, outer, start)}A${short(outer)},${short(outer)} 0 0 1 ${onCircle(cx, cy, outer, half)}A${short(outer)},${short(outer)} 0 0 1 ${onCircle(cx, cy, outer, end)}`
+			: `M${onCircle(cx, cy, outer, start)}A${short(outer)},${short(outer)} 0 0 1 ${onCircle(cx, cy, outer, end)}`;
 
-	const end = start + span;
-	const large = span > Math.PI ? 1 : 0;
-	const outside = `M${onCircle(cx, cy, outer, start)}A${short(outer)},${short(outer)} 0 ${large} 1 ${onCircle(cx, cy, outer, end)}`;
-	if (inner <= 0) return `${outside}L${short(cx)},${short(cy)}Z`;
-	return `${outside}L${onCircle(cx, cy, inner, end)}A${short(inner)},${short(inner)} 0 ${large} 0 ${onCircle(cx, cy, inner, start)}Z`;
+	if (full) {
+		if (inner <= 0) return `${outerArc}Z`;
+		return `${outerArc}ZM${onCircle(cx, cy, inner, start)}A${short(inner)},${short(inner)} 0 0 0 ${onCircle(cx, cy, inner, half)}A${short(inner)},${short(inner)} 0 0 0 ${onCircle(cx, cy, inner, start)}Z`;
+	}
+
+	if (inner <= 0) return `${outerArc}L${short(cx)},${short(cy)}Z`;
+	const innerArc =
+		span > Math.PI
+			? `A${short(inner)},${short(inner)} 0 0 0 ${onCircle(cx, cy, inner, half)}A${short(inner)},${short(inner)} 0 0 0 ${onCircle(cx, cy, inner, start)}`
+			: `A${short(inner)},${short(inner)} 0 0 0 ${onCircle(cx, cy, inner, start)}`;
+	return `${outerArc}L${onCircle(cx, cy, inner, end)}${innerArc}Z`;
 };
 
 // How round the corners of a line that goes on to its label are, in pixels, if its parts are long enough.

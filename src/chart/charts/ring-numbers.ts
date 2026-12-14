@@ -7,7 +7,7 @@ import type { Arc, Segment, Text } from "../scene";
 import { inkInline, inkOf } from "./common";
 
 // Digits take about this share of the height of their line.
-const DIGITS = 0.56;
+export const DIGITS = 0.56;
 
 // The short line from the ring, and the room between its end and the number, in pixels.
 const LEADER_FROM = 2;
@@ -15,7 +15,7 @@ const LEADER_TO = 7;
 export const NUMBER_FROM = 9;
 
 // How far in a number inside a slice of a pie is, as a share of the radius, and the room it keeps to the sides and the edge.
-const INSIDE_AT = 0.62;
+export const INSIDE_AT = 0.62;
 const INSIDE_ROOM = 6;
 
 const TURN = 2 * Math.PI;
@@ -27,7 +27,7 @@ const nearest = (reach: number, sin: number, cos: number, halfWidth: number, hal
 	Math.hypot(Math.max(Math.abs(sin * reach) - halfWidth, 0), Math.max(Math.abs(cos * reach) - halfHeight, 0));
 
 /** How far out a box goes along an angle, so its nearest point is `distance` from the middle. */
-const reachFor = (distance: number, sin: number, cos: number, halfWidth: number, halfHeight: number): number => {
+export const reachFor = (distance: number, sin: number, cos: number, halfWidth: number, halfHeight: number): number => {
 	let [low, high] = [distance, distance + halfWidth + halfHeight];
 
 	for (let step = 0; step < 24; step++) {
@@ -40,7 +40,7 @@ const reachFor = (distance: number, sin: number, cos: number, halfWidth: number,
 };
 
 /** Whether a box centred at (x, y) lies inside its slice, `room` from its sides, which are half a gap from the line between slices. */
-const fitsIn = (slice: Arc, x: number, y: number, width: number, height: number): boolean => {
+export const fitsIn = (slice: Arc, x: number, y: number, width: number, height: number): boolean => {
 	const room = INSIDE_ROOM + (slice.gap ?? 0) / 2;
 
 	return [-1, 1].every((across) =>
@@ -99,9 +99,10 @@ export const ringNumbers = ({ data, ask, layer, slices, width, height, pie, fit 
 		const inside = pie && ask.labels !== "outside" && fitsIn(slice, insideX, insideY, textWide, line);
 
 		// Else out along the line until the nearest point of its digits is as far from the ring at every angle; kept in the scene.
-		const reach = reachFor(slice.outer + NUMBER_FROM, sin, cos, textWide / 2, (line * DIGITS) / 2);
+		const halfDigits = (line * DIGITS) / 2;
+		const reach = reachFor(slice.outer + NUMBER_FROM, sin, cos, textWide / 2, halfDigits);
 		const [outX, outY] = along(reach);
-		const [x, y] = inside ? [insideX, insideY] : [Math.min(Math.max(outX, textWide / 2), width - textWide / 2), Math.min(Math.max(outY, line / 2), height - line / 2)];
+		const [x, y] = inside ? [insideX, insideY] : [Math.min(Math.max(outX, textWide / 2), width - textWide / 2), Math.min(Math.max(outY, halfDigits), height - halfDigits)];
 
 		// A number of a slice that shows, clear of the numbers of the larger slices.
 		const box: Box = [x - textWide / 2, y - line / 2, textWide, line];

@@ -1,13 +1,13 @@
 {
 	"size": {
-		"js": 82.12,
-		"css": 6.2,
-		"total": 88.32,
+		"js": 82.71,
+		"css": 6.17,
+		"total": 88.89,
 		"entries": {
-			"init": 80.73,
-			"create": 80.63,
-			"tablechart": 82.12,
-			"Script tag (IIFE)": 81.96,
+			"init": 81.31,
+			"create": 81.21,
+			"tablechart": 82.71,
+			"Script tag (IIFE)": 82.53,
 			"tablechart/additional-types": 16.71,
 			"Additional types script tag": 7.67,
 			"tablechart/summary": 5.58,
@@ -16,7 +16,7 @@
 			"Patterns script tag": 3.77,
 			"tablechart/svg": 7.58,
 			"SVG script tag": 7.58,
-			"Stylesheet (CSS)": 6.2
+			"Stylesheet (CSS)": 6.17
 		}
 	}
 }

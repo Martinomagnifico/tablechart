@@ -49,6 +49,7 @@
 	// The donut has only its key under it, so it can be a little higher in a box of the same size.
 	[data-chart="donut"] {
 		--tablechart-height: 86%;
+		--tablechart-legend-gap: 0.45em;
 
 		@media (max-width: 480px) {
 			--tablechart-height: 84%;

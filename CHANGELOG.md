@@ -9,6 +9,11 @@
 ### Changed
 - Pattern lines and shapes use a lighter or darker OKLab shade of each mark's own hue instead of translucent white or black, so patterns keep the colour of their series rather than turning grey.
 - Pattern tiles and exported SVGs round numbers to two decimal places (and snap the exported SVG `viewBox` and dimensions to whole pixels), removing long floating-point dimensions and sub-pixel screen-snapping noise.
+- Donut and pie charts size their radius to the actual room their outside labels need at their angles, filling compact cards cleanly while keeping the ring centred with full legend spacing below it.
+
+
+### Fixed
+- Donut and pie slices transitioning to a full circle no longer flicker at the end of the transition (arcs over 180° split through their midpoint so nearly closed endpoints cannot collapse, and a full ring draws without an internal seam).
 
 
 ## [2.0.4] - 2026-12-14

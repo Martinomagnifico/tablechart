@@ -788,11 +788,6 @@ figure[data-chart] {
 	padding: var(--tablechart-legend-padding, 0.4em 0.6em);
 }
 
-/* The key of a donut or pie is as close as the names under other charts, so they are on one line. */
-.tablechart-legend[data-key]:not([data-place]) {
-	margin-top: var(--tablechart-name-gap, 0.45em);
-}
-
 /* At the top, between the title and the plot: the gap is under it. */
 .tablechart-legend[data-place="top"] {
 	margin-top: 0;

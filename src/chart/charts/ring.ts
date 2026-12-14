@@ -8,7 +8,7 @@ import type { Arc, Scene, Text } from "../scene";
 import { inkInline } from "./common";
 import { inkCss } from "../render/draw";
 import { over } from "../colour/core/rgb";
-import { NUMBER_FROM, ringNumbers } from "./ring-numbers";
+import { DIGITS, fitsIn, INSIDE_AT, NUMBER_FROM, reachFor, ringNumbers } from "./ring-numbers";
 import { NAMES_LEAST } from "./names-wrap";
 
 // The height of the plot as a share of its width, as in the published library.
@@ -16,6 +16,9 @@ const ASPECT = 0.66;
 
 // The gap between slices is set for a ring this many pixels across the middle to the outside (a donut 500px wide).
 const RING_REFERENCE = 250;
+
+// Breathing room between the ring or its outside numbers and the edge of the plot, in pixels.
+const RING_EDGE = 2;
 
 const TURN = 2 * Math.PI;
 
@@ -73,19 +76,116 @@ const bordered = (slice: Arc, series: number, ask: Ask): Arc[] => {
 	return [border, { ...slice, ...inside }];
 };
 
+interface SliceLabel {
+	start: number;
+	span: number;
+	sin: number;
+	cos: number;
+	wide: number;
+	line: number;
+}
+
+const sliceLabels = (data: Data, sizes: number[], layer: Element): SliceLabel[] => {
+	const plainLine = textHeight(layer, "tablechart-value");
+	const whole = sizes.reduce((all, size) => all + size, 0);
+	if (whole <= 0) return [];
+
+	const labels: SliceLabel[] = [];
+	let before = 0;
+
+	for (const [series, size] of sizes.entries()) {
+		if (size <= 0) continue;
+		const start = (before / whole) * TURN;
+		const span = (size / whole) * TURN;
+		before += size;
+		const middle = start + span / 2;
+		const className = ["tablechart-value", ...(data.slices?.classes[series] ?? [])].join(" ");
+		const text = written(data.values[series][0] ?? 0, data.formats[series]);
+		labels.push({
+			start,
+			span,
+			sin: Math.sin(middle),
+			cos: Math.cos(middle),
+			wide: textWidth(text, layer, className),
+			line: className === "tablechart-value" ? plainLine : textHeight(layer, className),
+		});
+	}
+
+	return labels;
+};
+
+const ringBounds = (
+	labels: SliceLabel[],
+	outer: number,
+	fit: number,
+	inside: boolean,
+	gapFor: (outer: number) => number,
+	reserveVertical: boolean
+): { left: number; right: number; top: number; bottom: number } => {
+	let [left, right, top, bottom] = [-outer, outer, -outer, outer];
+	let tallest = 0;
+
+	for (const label of labels) {
+		const [wide, line] = [label.wide * fit, label.line * fit];
+		if (inside) {
+			const probe: Arc = { kind: "arc", key: "", class: "", style: "", row: 0, opacity: 1, cx: 0, cy: 0, inner: 0, outer, start: label.start, span: label.span, gap: gapFor(outer) };
+			if (fitsIn(probe, label.sin * outer * INSIDE_AT, -label.cos * outer * INSIDE_AT, wide, line)) continue;
+		}
+		tallest = Math.max(tallest, line);
+		const reach = reachFor(outer + NUMBER_FROM, label.sin, label.cos, wide / 2, (line * DIGITS) / 2);
+		const [labelX, labelY] = [label.sin * reach, -label.cos * reach];
+		const halfDigits = (line * DIGITS) / 2;
+		left = Math.min(left, labelX - wide / 2);
+		right = Math.max(right, labelX + wide / 2);
+		top = Math.min(top, labelY - halfDigits);
+		bottom = Math.max(bottom, labelY + halfDigits);
+	}
+
+	if (reserveVertical && tallest > 0) {
+		const vertical = outer + NUMBER_FROM + tallest * DIGITS;
+		top = Math.min(top, -vertical);
+		bottom = Math.max(bottom, vertical);
+	}
+
+	return { left, right, top, bottom };
+};
+
 /**
- * The radius of the ring, with room all round for a number outside it and its leader, as in the published library, and at the sides
- * for the widest number. Where that room makes the ring smaller, the numbers first get smaller, down to the least size of names.
+ * The radius of the ring, sized to the actual room its outside numbers need at their angles around the centre. Where wide numbers
+ * pinch the ring horizontally, they scale down first, to `NAMES_LEAST`.
  */
-const ringRoom = (data: Data, layer: Element, width: number, height: number, inside: boolean): { outer: number; fit: number } => {
-	const line = textHeight(layer, "tablechart-value");
-	const widest = inside ? 0 : Math.max(0, ...data.series.map((_one, series) => textWidth(written(data.values[series][0] ?? 0, data.formats[series]), layer, "tablechart-value")));
-	const high = (fit: number) => height / 2 - (line * fit * 1.2 + 10);
-	const wide = (fit: number) => width / 2 - Math.max(widest * fit + NUMBER_FROM + 2, line * fit * 1.2 + 10);
+const ringRoom = (
+	data: Data,
+	sizes: number[],
+	gapFor: (outer: number) => number,
+	layer: Element,
+	width: number,
+	height: number,
+	inside: boolean,
+	reserveVertical: boolean
+): { outer: number; fit: number } => {
+	const labels = sliceLabels(data, sizes, layer);
+	const maxOuter = Math.max(10, Math.min(width, height) / 2 - RING_EDGE);
+
+	const roomAt = (fit: number, checkWidth: boolean): number => {
+		const fitsAt = (outer: number): boolean => {
+			const { left, right, top, bottom } = ringBounds(labels, outer, fit, inside, gapFor, reserveVertical);
+			return Math.max(-top, bottom) <= height / 2 - RING_EDGE && (!checkWidth || Math.max(-left, right) <= width / 2 - RING_EDGE);
+		};
+
+		if (fitsAt(maxOuter)) return maxOuter;
+		let [low, high] = [10, maxOuter];
+		for (let step = 0; step < 16; step++) {
+			const mid = (low + high) / 2;
+			if (fitsAt(mid)) low = mid;
+			else high = mid;
+		}
+		return low;
+	};
 
 	let fit = 1;
-	while (fit > NAMES_LEAST && wide(fit) < high(fit)) fit = Math.max(NAMES_LEAST, fit - 0.05);
-	return { outer: Math.max(Math.min(wide(fit), high(fit), width / 2, height / 2), 10), fit };
+	while (fit > NAMES_LEAST && roomAt(fit, true) + 0.5 < roomAt(fit, false)) fit = Math.max(NAMES_LEAST, fit - 0.05);
+	return { outer: roomAt(fit, true), fit };
 };
 
 export const ringScene = (data: Data, ask: Ask, layer: Element, pie: boolean): Scene => {
@@ -96,18 +196,25 @@ export const ringScene = (data: Data, ask: Ask, layer: Element, pie: boolean): S
 	const [shared] = plotHeightOf(css, width, ASPECT);
 	const height = css.fill === undefined && css.ownMost !== undefined ? Math.min(Math.max(Math.min(width, css.ownMost), least), most) : shared;
 
-	const { outer, fit } = ringRoom(data, layer, width, height, pie && ask.labels !== "outside");
-	const inner = pie ? 0 : outer * (1 - (ask.ringFill ?? 0.42));
-	const [x, y] = [width / 2, height / 2];
-
 	// A slice that is off keeps its place with no length; one that waits for its step keeps its room, empty, as published.
 	const waits = (series: number) => !!ask.waiting?.(series, 0);
-	const sizes = data.values.map((values, series) => (ask.off.has(series) ? 0 : Math.abs(values[0] ?? 0)));
+	const allSizes = data.values.map((values) => Math.abs(values[0] ?? 0));
+	const sizes = allSizes.map((size, series) => (ask.off.has(series) ? 0 : size));
 	const whole = sizes.reduce((all, size) => all + size, 0);
 
 	// One slice alone is a whole ring, without a gap.
 	const showing = sizes.filter((size, series) => size > 0 && !waits(series)).length;
-	const gap = showing > 1 ? (css.sliceGap * outer) / RING_REFERENCE : 0;
+	const gapFor = (radius: number) => (showing > 1 ? (css.sliceGap * radius) / RING_REFERENCE : 0);
+	const inside = pie && ask.labels !== "outside";
+
+	// Sized to the whole chart so toggling slices keeps the ring steady, shrinking only if a remaining label needs more room.
+	const base = ringRoom(data, allSizes, gapFor, layer, width, height, inside, !!ask.toggles);
+	const active = ask.off.size ? ringRoom(data, sizes, gapFor, layer, width, height, inside, false) : base;
+	const outer = Math.min(base.outer, active.outer);
+	const fit = Math.min(base.fit, active.fit);
+	const inner = pie ? 0 : outer * (1 - (ask.ringFill ?? 0.42));
+	const [x, y] = [width / 2, height / 2];
+	const gap = gapFor(outer);
 	let before = 0;
 
 	const slices = data.series.map((_one, series): Arc => {

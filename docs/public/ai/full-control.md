@@ -525,6 +525,9 @@ export interface Ask {
 	/** How thick a ring is, as a share of its radius (the `ringfill` option). */
 	ringFill?: number;
 
+	/** Whether series can be toggled off and on in the legend (`data-chart-legend="toggle"`). */
+	toggles?: boolean;
+
 	/** The scale fits the values, without zero, as on a line chart side by side. */
 	floats: boolean;
 

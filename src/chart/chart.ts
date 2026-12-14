@@ -239,6 +239,7 @@ export const makeChart = (figure: HTMLElement, config: Config = defaultConfig): 
 		// Lines reach zero, as in the published library; a type such as candlesticks floats.
 		floats: !!type.floats,
 		ringFill: config.ringfill,
+		toggles: !!choice?.toggles,
 		right,
 		width: plotWidth(),
 		axis: axisOf(figure, config, type.axis),
