@@ -700,6 +700,7 @@ The helpers on `Tablechart.kit`, and `kit` in the package.
 | `methodOf` | `src/chart/colour/core/methods.ts` | The method from `--tablechart-contrast-wcag`: 3 for APCA, else WCAG 2. |
 | `BLACK` | `src/chart/colour/core/pick.ts` |  |
 | `WHITE` | `src/chart/colour/core/pick.ts` |  |
+| `patternShade` | `src/chart/shade.ts` | The ink of a pattern over `fill`: its own hue, shifted lighter or darker by `opacity` toward whichever of white or black has more contrast with `fill` under `method`. |
 | `cssLength` | `src/chart/shared/settings.ts` |  |
 
 ## About Tablechart

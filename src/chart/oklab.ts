@@ -18,10 +18,34 @@ export const toOklab = ([red, green, blue]: number[]): number[] => {
 	return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
 };
 
-/** Back to sRGB; a colour outside it is clipped. */
-export const fromOklab = ([lightness, a, b]: number[]): number[] => {
-	const l = (lightness + 0.3963377774 * a + 0.2158037573 * b) ** 3;
-	const m = (lightness - 0.1055613458 * a - 0.0638541728 * b) ** 3;
-	const s = (lightness - 0.0894841775 * a - 1.291485548 * b) ** 3;
-	return [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s].map(gamma);
+const linearOf = ([lightness, chromaA, chromaB]: number[]): number[] => {
+	const long = (lightness + 0.3963377774 * chromaA + 0.2158037573 * chromaB) ** 3;
+	const medium = (lightness - 0.1055613458 * chromaA - 0.0638541728 * chromaB) ** 3;
+	const short = (lightness - 0.0894841775 * chromaA - 1.291485548 * chromaB) ** 3;
+	return [
+		4.0767416621 * long - 3.3077115913 * medium + 0.2309699292 * short,
+		-1.2684380046 * long + 2.6097574011 * medium - 0.3413193965 * short,
+		-0.0041960863 * long - 0.7034186147 * medium + 1.707614701 * short,
+	];
+};
+
+const inGamut = (channels: number[]): boolean => channels.every((channel) => channel >= -1e-6 && channel <= 1 + 1e-6);
+
+/** Back to sRGB; a colour outside it pulls its chroma in toward grey to keep its hue and lightness. */
+export const fromOklab = ([lightness, chromaA, chromaB]: number[]): number[] => {
+	if (lightness <= 0) return [0, 0, 0];
+	if (lightness >= 1) return [255, 255, 255];
+
+	const full = linearOf([lightness, chromaA, chromaB]);
+	if (inGamut(full)) return full.map(gamma);
+
+	let low = 0;
+	let high = 1;
+	for (let step = 0; step < 10; step++) {
+		const mid = (low + high) / 2;
+		if (inGamut(linearOf([lightness, chromaA * mid, chromaB * mid]))) low = mid;
+		else high = mid;
+	}
+
+	return linearOf([lightness, chromaA * low, chromaB * low]).map(gamma);
 };

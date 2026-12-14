@@ -2,7 +2,7 @@
 import { addressOf, imageAt, isVector, type OwnImage, placeImage } from "./images";
 
 export interface TileStyle {
-	/** Black or white, whichever has more contrast with the fill. */
+	/** The colour of the lines or shapes, in the hue of the fill. */
 	ink: string;
 	opacity: number;
 
@@ -15,21 +15,24 @@ export interface TileStyle {
 // An own image, turned a little, so a shape such as a leaf does not stand straight.
 const OWN_ANGLE = -10;
 
-const linesOf = (style: TileStyle) =>
-	`stroke="${style.ink}" stroke-opacity="${style.opacity}" stroke-width="${style.width}" fill="none"`;
+const short = (value: number): number => Math.round(value * 100) / 100;
 
-const filledOf = (style: TileStyle) => `fill="${style.ink}" fill-opacity="${style.opacity}"`;
+const linesOf = (style: TileStyle) =>
+	`stroke="${style.ink}" stroke-width="${short(style.width)}" fill="none"${style.opacity < 1 ? ` stroke-opacity="${style.opacity}"` : ""}`;
+
+const filledOf = (style: TileStyle) => `fill="${style.ink}"${style.opacity < 1 ? ` fill-opacity="${style.opacity}"` : ""}`;
 
 // Two shapes per tile, in shifted rows, each inside the tile: a shape cut at the edge of a tile shows as a thin seam.
 const twoShapes = (draw: (x: number, y: number) => string, size: number): string =>
-	draw(size / 4, size / 4) + draw((size * 3) / 4, (size * 3) / 4);
+	draw(short(size / 4), short(size / 4)) + draw(short((size * 3) / 4), short((size * 3) / 4));
 
 const triangle = (x: number, y: number, side: number) =>
-	`M${x},${y - side * 0.58} L${x + side / 2},${y + side * 0.29} L${x - side / 2},${y + side * 0.29}Z`;
+	`M${x},${short(y - side * 0.58)} L${short(x + side / 2)},${short(y + side * 0.29)} L${short(x - side / 2)},${short(y + side * 0.29)}Z`;
 
 // An SVG as vectors in the colour of the pattern; Safari blurs a mask inside a pattern. Another image only gives its shape.
 const ownImage = (image: OwnImage, style: TileStyle, id: string, size: number, draw: (paint: string) => string): string => {
-	if (isVector(image)) return draw(` color="${style.ink}" fill="currentColor" fill-opacity="${style.opacity}" stroke-opacity="${style.opacity}"`);
+	const opacity = style.opacity < 1 ? ` fill-opacity="${style.opacity}" stroke-opacity="${style.opacity}"` : "";
+	if (isVector(image)) return draw(` color="${style.ink}" fill="currentColor"${opacity}`);
 	return `<mask id="${id}-mask" style="mask-type: alpha">${draw("")}</mask><rect width="${size}" height="${size}" ${filledOf(style)} mask="url(#${id}-mask)"/>`;
 };
 
@@ -43,32 +46,32 @@ export const tileOf = (pattern: string, fill: string, style: TileStyle, id: stri
 	const lines = linesOf(style);
 	const filled = filledOf(style);
 	const diagonal = style.distance * Math.SQRT2;
-	let size = diagonal;
+	let size = short(diagonal);
 	let body: string;
 
 	if (pattern === "stripes" || pattern === "backstripes" || pattern === "cross") {
 		// The lines run on past the corners, so they meet the lines of the next tile.
-		const up = `<path d="M-1,1 l2,-2 M0,${size} L${size},0 M${size - 1},${size + 1} l2,-2" ${lines}/>`;
-		const down = `<path d="M-1,${size - 1} l2,2 M0,0 L${size},${size} M${size - 1},-1 l2,2" ${lines}/>`;
+		const up = `<path d="M-1,1 l2,-2 M0,${size} L${size},0 M${short(size - 1)},${short(size + 1)} l2,-2" ${lines}/>`;
+		const down = `<path d="M-1,${short(size - 1)} l2,2 M0,0 L${size},${size} M${short(size - 1)},-1 l2,2" ${lines}/>`;
 		body = pattern === "stripes" ? up : pattern === "backstripes" ? down : up + down;
 	} else if (pattern === "dots") {
-		body = twoShapes((x, y) => `<circle cx="${x}" cy="${y}" r="${style.dot}" ${filled}/>`, size);
+		body = twoShapes((x, y) => `<circle cx="${x}" cy="${y}" r="${short(style.dot)}" ${filled}/>`, size);
 	} else if (pattern === "rings") {
-		size = diagonal * 1.2;
-		body = twoShapes((x, y) => `<circle cx="${x}" cy="${y}" r="${style.dot * 1.6}" ${lines}/>`, size);
+		size = short(diagonal * 1.2);
+		body = twoShapes((x, y) => `<circle cx="${x}" cy="${y}" r="${short(style.dot * 1.6)}" ${lines}/>`, size);
 	} else if (pattern === "triangles") {
 		// Outlined, with more room than the rings, so it still reads as a triangle.
-		size = diagonal * 1.5;
+		size = short(diagonal * 1.5);
 		body = twoShapes((x, y) => `<path d="${triangle(x, y, style.dot * 5)}" stroke-linejoin="round" ${lines}/>`, size);
 	} else {
 		const address = addressOf(pattern);
 		const image = address ? imageAt(address, loaded) : null;
 		if (!image) return null;
 
-		size = style.distance * 1.6 * Math.SQRT2;
-		const width = style.distance * 1.12;
+		size = short(style.distance * 1.6 * Math.SQRT2);
+		const width = short(style.distance * 1.12);
 		body = ownImage(image, style, id, size, (paint) =>
-			twoShapes((x, y) => placeImage(image, x - width / 2, y - width / 2, width, OWN_ANGLE, paint), size)
+			twoShapes((x, y) => placeImage(image, short(x - width / 2), short(y - width / 2), width, OWN_ANGLE, paint), size)
 		);
 	}
 

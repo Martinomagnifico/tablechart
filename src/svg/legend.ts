@@ -1,5 +1,5 @@
 import { rectToBox, type Frame } from "./config";
-import { resolveColor, round, splitTopLevel, tag } from "./xml";
+import { resolveColor, round, roundNumbers, splitTopLevel, tag } from "./xml";
 import { serializeBoxRect, serializeTextElement } from "./text";
 
 interface InsetBorder {
@@ -69,7 +69,8 @@ const decodeDataSvg = (backgroundImage: string): { width: number; height: number
 		const name = element.localName;
 		if (name === "g") {
 			const children = Array.from(element.children).map(serializeNode).filter(Boolean).join("");
-			return children ? tag("g", { transform: element.getAttribute("transform") }, children) : "";
+			const transform = element.getAttribute("transform");
+			return children ? tag("g", { transform: transform ? roundNumbers(transform) : undefined }, children) : "";
 		}
 
 		const allowed = SAMPLE_SHAPES[name];
@@ -78,7 +79,7 @@ const decodeDataSvg = (backgroundImage: string): { width: number; height: number
 		const attrs: Record<string, string | number | undefined> = {};
 		for (const attr of allowed) {
 			const value = element.getAttribute(attr);
-			if (value !== null) attrs[attr] = value;
+			if (value !== null) attrs[attr] = roundNumbers(value);
 		}
 
 		const fillAttr = element.getAttribute("fill");
@@ -103,7 +104,7 @@ const decodeDataSvg = (backgroundImage: string): { width: number; height: number
 
 		for (const extra of ["stroke-width", "stroke-linecap", "stroke-linejoin", "stroke-dasharray", "opacity", "transform"]) {
 			const value = element.getAttribute(extra);
-			if (value !== null) attrs[extra] = value;
+			if (value !== null) attrs[extra] = roundNumbers(value);
 		}
 
 		return tag(name, attrs);
@@ -207,7 +208,7 @@ const serializeSampleSvg = (sampleSvg: SVGSVGElement, frame: Frame): string => {
 		const attrs: Record<string, string | number | undefined> = {};
 		for (const attr of allowed) {
 			const value = child.getAttribute(attr);
-			if (value !== null) attrs[attr] = value;
+			if (value !== null) attrs[attr] = roundNumbers(value);
 		}
 
 		const fill = resolveColor(style.fill);
@@ -227,7 +228,7 @@ const serializeSampleSvg = (sampleSvg: SVGSVGElement, frame: Frame): string => {
 			if (strokeOpacity < 1) attrs["stroke-opacity"] = strokeOpacity;
 			attrs["stroke-width"] = round(strokeWidth);
 			if (style.strokeDasharray && style.strokeDasharray !== "none") {
-				attrs["stroke-dasharray"] = style.strokeDasharray.replace(/px/g, "");
+				attrs["stroke-dasharray"] = roundNumbers(style.strokeDasharray.replace(/px/g, ""));
 			}
 			if (style.strokeLinecap && style.strokeLinecap !== "butt") attrs["stroke-linecap"] = style.strokeLinecap;
 			if (style.strokeLinejoin && style.strokeLinejoin !== "miter") attrs["stroke-linejoin"] = style.strokeLinejoin;
@@ -243,7 +244,7 @@ const serializeSampleSvg = (sampleSvg: SVGSVGElement, frame: Frame): string => {
 	const scaleY = height / vbHeight;
 	const translateX = box.left - vbX * scaleX;
 	const translateY = box.top - vbY * scaleY;
-	const needsScale = Math.abs(scaleX - 1) > 0.001 || Math.abs(scaleY - 1) > 0.001;
+	const needsScale = Math.abs(scaleX - 1) > 0.005 || Math.abs(scaleY - 1) > 0.005;
 	const transform = needsScale
 		? `translate(${round(translateX)} ${round(translateY)}) scale(${round(scaleX)} ${round(scaleY)})`
 		: `translate(${round(translateX)} ${round(translateY)})`;

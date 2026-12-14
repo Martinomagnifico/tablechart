@@ -10,8 +10,12 @@ export interface FontMetrics {
 
 // ---------------------------------------------------------------------------------------------------------------------------------
 
-/** Three decimals keep sub-pixel positions accurate without bloating the XML. */
-export const round = (value: number): number => Math.round(value * 1000) / 1000;
+/** Two decimals keep sub-pixel positions, strokes and opacities accurate without bloating the XML. */
+export const round = (value: number): number => Math.round(value * 100) / 100;
+
+/** Rounds decimal numbers inside an SVG attribute string (such as `d`, `points`, `viewBox` or `transform`) to two decimals. */
+export const roundNumbers = (text: string): string =>
+	text.replace(/\d+\.\d+|\.\d+/g, (match) => String(round(Number(match)))).replace(/(^|[\s,([a-zA-Z])-0(?![.\d])/g, "$10");
 
 export const escapeXml = (text: string): string =>
 	text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");

@@ -1,10 +1,10 @@
 // Series whose colours look nearly the same, to everyone or to someone with a colour vision deficiency (WCAG 1.4.1).
 import { LIBRARY_NAME } from "../config";
+import { patternShade } from "../shade";
 import { tableOf } from "../shared/table";
 import { paintOf } from "./colour";
-import { contrastOf, WCAG } from "./core/methods";
-import { BLACK, WHITE } from "./core/pick";
-import { over, rgbOf, type Colour } from "./core/rgb";
+import { contrastOf, type Method, methodOf, WCAG } from "./core/methods";
+import { rgbOf, type Colour } from "./core/rgb";
 import { distanceOf, VISIONS } from "./core/vision";
 
 // Below this distance in OKLab, two colours look nearly the same.
@@ -49,9 +49,8 @@ const groupsOf = (figure: HTMLElement, svg: SVGSVGElement): Group[] => {
 };
 
 // The contrast of the lines of a pattern with its colour, and the strength it needs for 3:1.
-const patternContrast = (colour: Colour, opacity: number): { contrast: number; needed: number } => {
-	const ink = contrastOf(WCAG, WHITE, colour) >= contrastOf(WCAG, BLACK, colour) ? WHITE : BLACK;
-	const at = (strength: number) => contrastOf(WCAG, over([...ink, strength], colour), colour);
+const patternContrast = (colour: Colour, opacity: number, method: Method): { contrast: number; needed: number } => {
+	const at = (strength: number) => contrastOf(WCAG, patternShade(colour, strength, method), colour);
 
 	let needed = 1;
 	for (let strength = 0.05; strength <= 1; strength += 0.05) {
@@ -88,6 +87,7 @@ export const checkAlike = (figure: HTMLElement): void => {
 /** The warning about series that look nearly the same, for the colours, names and patterns of `groups`. */
 export const warnAlike = (figure: HTMLElement, groups: Group[]): void => {
 	const opacity = Number.parseFloat(getComputedStyle(figure).getPropertyValue("--tablechart-pattern-opacity")) || 0.2;
+	const method = methodOf(figure);
 
 	// Pairs without different patterns, and pairs whose patterns are too faint, with the strength they need.
 	const plain: string[] = [];
@@ -109,7 +109,7 @@ export const warnAlike = (figure: HTMLElement, groups: Group[]): void => {
 			}
 
 			// Different patterns tell them apart only with enough contrast with their colours.
-			const patterns = [first, second].map((group) => patternContrast(group.colour, opacity));
+			const patterns = [first, second].map((group) => patternContrast(group.colour, opacity, method));
 			const contrast = Math.min(...patterns.map((one) => one.contrast));
 			if (contrast >= 3) continue;
 

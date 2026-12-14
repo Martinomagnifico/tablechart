@@ -22,4 +22,5 @@ export { CROSS, lineOf, nameOf, sizeOf, VALUE, valueX } from "./interaction/cros
 export { readSeries, readTable } from "./source/read-table";
 export { contrastOf, type Method, methodOf } from "./colour/core/methods";
 export { BLACK, WHITE } from "./colour/core/pick";
+export { patternShade } from "./shade";
 export { cssLength } from "./shared/settings";

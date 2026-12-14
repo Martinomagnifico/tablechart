@@ -89,9 +89,11 @@ block content
 			['--tablechart-bar-max', '<code>60px</code>', 'The widest a bar may be'],
 			['--tablechart-bar-radius', '<code>--tablechart-corner-radius</code>', 'How round the end of a column or bar is, in <code>px</code> or <code>em</code>'],
 			['--tablechart-corner-radius', '<code>0</code>', 'How round the corners of columns, bars and slices are, in <code>px</code> or <code>em</code>'],
+			['--tablechart-value-color-on-dark', 'The measured background; the text colour on a dark background', 'The colour of a value inside a dark bar'],
+			['--tablechart-value-color-on-light', 'The text colour; the measured background on a dark background', 'The colour of a value inside a light bar'],
 			['--tablechart-value-contrast', '<code>5</code>, or <code>60</code> with APCA', 'The contrast a value inside a bar needs, as in 5:1 or Lc 60. If its colour has less, the value gets to be black or white, to achieve better contrast'],
-			['--tablechart-value-on-dark', 'The measured background; the text colour on a dark background', 'The colour of a value on a dark bar'],
-			['--tablechart-value-on-light', 'The text colour; the measured background on a dark background', 'The colour of a value on a light bar'],
+			['--tablechart-value-on-dark', '<code>--tablechart-value-color-on-dark</code>', 'Alias of <code>--tablechart-value-color-on-dark</code>'],
+			['--tablechart-value-on-light', '<code>--tablechart-value-color-on-light</code>', 'Alias of <code>--tablechart-value-color-on-light</code>'],
 		])
 
 	+section("Patterns")

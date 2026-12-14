@@ -94,9 +94,11 @@ A style works if:
 | `--tablechart-bar-max` | `60px` | The widest a bar may be |
 | `--tablechart-bar-radius` | `--tablechart-corner-radius` | How round the end of a column or bar is, in `px` or `em` |
 | `--tablechart-corner-radius` | `0` | How round the corners of columns, bars and slices are, in `px` or `em` |
+| `--tablechart-value-color-on-dark` | The measured background; the text colour on a dark background | The colour of a value inside a dark bar |
+| `--tablechart-value-color-on-light` | The text colour; the measured background on a dark background | The colour of a value inside a light bar |
 | `--tablechart-value-contrast` | `5`, or `60` with APCA | The contrast a value inside a bar needs, as in 5:1 or Lc 60. If its colour has less, the value gets to be black or white, to achieve better contrast |
-| `--tablechart-value-on-dark` | The measured background; the text colour on a dark background | The colour of a value on a dark bar |
-| `--tablechart-value-on-light` | The text colour; the measured background on a dark background | The colour of a value on a light bar |
+| `--tablechart-value-on-dark` | `--tablechart-value-color-on-dark` | Alias of `--tablechart-value-color-on-dark` |
+| `--tablechart-value-on-light` | `--tablechart-value-color-on-light` | Alias of `--tablechart-value-color-on-light` |
 
 ### Patterns
 

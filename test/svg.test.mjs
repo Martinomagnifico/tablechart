@@ -84,6 +84,7 @@ const inspect = (xml) => {
 		hasUnresolvedCss: /var\\(--|oklch\\(|color-mix\\(|light-dark\\(/i.test(xml),
 		hasQuotedFontEntity: /font-family="[^"]*&quot;/i.test(xml),
 		hasRasterFilter: /<filter|feDropShadow|paint-order/i.test(xml),
+		longDecimals: [...xml.matchAll(/="([^"]*)"/g)].flatMap((m) => m[1].match(/\\d+\\.\\d{3,}/g) ?? []),
 		ids,
 		missingUrls,
 		patternsInDefs,
@@ -171,10 +172,11 @@ for (const [name, sample] of [
 	check(sample.parseErrors === 0, `${name}: SVG failed XML parsing (${sample.parseErrors} errors).`);
 	check(!sample.hasUnresolvedCss, `${name}: unresolved CSS colour or variable left in SVG.`);
 	check(!sample.hasQuotedFontEntity, `${name}: font-family should use single quotes instead of &quot;.`);
-	check(!sample.hasRasterFilter, `${name}: raster filter or paint-order found in SVG.`);
+	check(sample.hasRasterFilter === false, `${name}: raster filter or paint-order found in SVG.`);
+	check(sample.longDecimals.length === 0, `${name}: expected at most 2 decimals in SVG attributes, found ${JSON.stringify(sample.longDecimals.slice(0, 5))}.`);
 	check(sample.missingUrls.length === 0, `${name}: unresolved url(#...) refs: ${JSON.stringify(sample.missingUrls)}.`);
 	check(sample.underlineCount === 0, `${name}: legend or chart text should not be underlined (${sample.underlineCount}).`);
-	check(sample.width > 100 && sample.height > 100, `${name}: unexpected dimensions ${sample.width}x${sample.height}.`);
+	check(sample.width > 100 && sample.height > 100 && Number.isInteger(sample.width) && Number.isInteger(sample.height), `${name}: unexpected dimensions ${sample.width}x${sample.height}.`);
 }
 
 // Patterns, 2-layer halos, bold caption, unique IDs across consecutive calls.

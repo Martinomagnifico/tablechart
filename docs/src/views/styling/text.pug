@@ -72,26 +72,26 @@ block content
 			tbody
 				tr
 					td: code --tablechart-name-color
-					td The names of the categories, under the columns or beside the bars
+					td The colour of category names, under the columns or beside the bars
 				tr
 					td: code --tablechart-value-color
-					td The values on and after the bars, not inside them
+					td The colour of values above or beside the bars (not inside them)
 				tr
 					td: code --tablechart-axis-text-color
-					td The numbers and titles along the axes. See #[a(href=url('/styling/axes.html')) Axes and gridlines].
+					td The colour of numbers and titles along the axes. See #[a(href=url('/styling/axes.html')) Axes and gridlines].
 
-	+section("Values inside bars or columns")
+	+section("Colour of values inside bars or columns", "values-inside-bars-or-columns")
 
-		p A value #[em inside] a bar or column needs a contrast of at least 4.5:1 with it, like other text does. Tablechart aims for 5:1, so that the value is even easier to read.
+		p A value #[em inside] a bar or column does not use #[code --tablechart-value-color]. Instead, it gets a text colour with enough contrast against its bar (at least 4.5:1, with a default goal of 5:1).
 
-		p By default, a value has the background colour of the chart, so it looks cut out of the bar, or the text colour of the chart:
+		p By default, the two text colours are the chart's background colour (so the value looks cut out of the bar) and the chart's text colour:
 
 		table
 			thead
 				tr
 					th
-					th Value on a dark bar
-					th Value on a light bar
+					th Text colour on a dark bar
+					th Text colour on a light bar
 			tbody
 				tr
 					td Light background
@@ -102,21 +102,21 @@ block content
 					td The text colour
 					td The background colour
 				tr
-					td Set with
-					td: code --tablechart-value-on-dark
-					td: code --tablechart-value-on-light
+					td Colour variable
+					td: code --tablechart-value-color-on-dark
+					td: code --tablechart-value-color-on-light
 
 		p Tablechart measures the background colour. See #[a(href=url('/styling/background.html')) Background].
 
-		p For each value, Tablechart takes the one of these two colours that has more contrast with its bar, its part of a stack or its step of a waterfall. If that has less than 5:1, the value gets to be black or white instead, whichever reaches 5:1. On a middle colour (such as a teal or a brown), black and white can both reach 4.5:1, while neither reaches 5:1. In that case, the value gets to be white, because white is easier to read there. If the colours of the page change (such as from light to dark mode), the values get their colour again.
+		p For each value, Tablechart picks whichever of these two colours has more contrast with its bar, stack part or waterfall step. If neither reaches 5:1, the colour becomes black or white instead, whichever reaches 5:1. On a middle colour (such as a teal or a brown), black and white can both reach 4.5:1 while neither reaches 5:1; there the value is white, because white is easier to read. When the colours of the page change (such as from light to dark mode), the colours are picked again.
 
-		p If you want other colours (such as those of your brand), set #[code --tablechart-value-on-dark] for the values on dark bars, and #[code --tablechart-value-on-light] for the values on light bars. They replace the two default colours. The contrast is checked in the same way: if your colour has less than 5:1 with a bar, the value on that bar gets to be black or white, to achieve better contrast. If you want another goal than 5:1, set #[code --tablechart-value-contrast], such as #[code 7] for 7:1. With APCA, the goal is Lc 60, and the setting is an Lc value, such as #[code 75]. See #[a(href=url('/accessibility/contrast.html')) Contrast].
+		p If you want other text colours (such as those of your brand), set #[code --tablechart-value-color-on-dark] for the colour of values on dark bars, and #[code --tablechart-value-color-on-light] for the colour of values on light bars (the shorter names #[code --tablechart-value-on-dark] and #[code --tablechart-value-on-light] also work). They replace the two default colours, and the same contrast check applies: if a colour has less than 5:1 with a bar, that value becomes black or white instead. If you want another contrast goal than 5:1, set #[code --tablechart-value-contrast] (such as #[code 7] for 7:1). With APCA, the goal is Lc 60, and the setting is an Lc value (such as #[code 75]). See #[a(href=url('/accessibility/contrast.html')) Contrast].
 
 		p The contrast can be measured in two ways: as WCAG 2 does, with a ratio, or with APCA, with an Lc value. WCAG 2 is the default. If you want APCA, set #[code --tablechart-contrast-wcag] to #[code 3]. The dropdown in this example switches between the two. See #[a(href=url('/accessibility/contrast.html')) Contrast].
 
 		+wcagDemo('wcag-text')
 
-		h3#value-align Place of the value
+	+section("Place of values inside bars or columns", "value-align")
 
 		p #[code --tablechart-value-align] sets where a value inside its bar goes: #[code start], where the bar starts, #[code center], or #[code end], where it ends. On a waterfall, a step down ends at the bottom. The value is as far from the start or end as the widest value is from the sides. Columns and bars use #[code end] by default, a waterfall #[code center].
 

@@ -83,13 +83,10 @@ export const toSvg = (target: Element, options?: SvgOptions): string => {
 	}
 
 	const padding = Math.max(0, resolved.padding);
-	minX -= padding;
-	minY -= padding;
-	maxX += padding;
-	maxY += padding;
-
-	const width = round(maxX - minX);
-	const height = round(maxY - minY);
+	const left = Math.floor(round(minX - padding));
+	const top = Math.floor(round(minY - padding));
+	const width = Math.ceil(round(maxX + padding)) - left;
+	const height = Math.ceil(round(maxY + padding)) - top;
 	let localId = 0;
 
 	const frame: Frame = {
@@ -98,8 +95,8 @@ export const toSvg = (target: Element, options?: SvgOptions): string => {
 		scaleX,
 		scaleY,
 		cssScale,
-		offsetX: -minX,
-		offsetY: -minY,
+		offsetX: -left,
+		offsetY: -top,
 		width,
 		height,
 		prefix: resolved.prefix,

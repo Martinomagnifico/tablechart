@@ -1,6 +1,16 @@
 # Changelog
 
 
+## [Unreleased]
+
+### Added
+- `--tablechart-value-color-on-dark` and `--tablechart-value-color-on-light` as clearer names for `--tablechart-value-on-dark` and `--tablechart-value-on-light` (the old names stay supported as aliases).
+
+### Changed
+- Pattern lines and shapes use a lighter or darker OKLab shade of each mark's own hue instead of translucent white or black, so patterns keep the colour of their series rather than turning grey.
+- Pattern tiles and exported SVGs round numbers to two decimal places (and snap the exported SVG `viewBox` and dimensions to whole pixels), removing long floating-point dimensions and sub-pixel screen-snapping noise.
+
+
 ## [2.0.4] - 2026-12-14
 
 ### Changed

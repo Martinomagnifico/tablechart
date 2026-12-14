@@ -68,16 +68,16 @@ const inkSetup = (figure: HTMLElement) => {
 	// The point where black and white have the same contrast with a colour.
 	const lightSurface = luminance(surface) > 0.179;
 
-	const own = (name: string, fallback: number[]) => {
-		const [red, green, blue, alpha] = resolve(figure, `var(${name}, transparent)`);
+	const own = (names: string[], fallback: number[]) => {
+		const [red, green, blue, alpha] = resolve(figure, names.reduceRight((rest, name) => `var(${name}, ${rest})`, "transparent"));
 		return alpha > 0 ? [red, green, blue] : fallback;
 	};
 
 	const method = methodOf(figure);
 	const needed = Number.parseFloat(getComputedStyle(figure).getPropertyValue("--tablechart-value-contrast")) || method.goal;
 	const text = rgbOf(getComputedStyle(figure).color).slice(0, 3);
-	const onDark = own("--tablechart-value-on-dark", lightSurface ? surface : text);
-	const onLight = own("--tablechart-value-on-light", lightSurface ? text : surface);
+	const onDark = own(["--tablechart-value-color-on-dark", "--tablechart-value-on-dark"], lightSurface ? surface : text);
+	const onLight = own(["--tablechart-value-color-on-light", "--tablechart-value-on-light"], lightSurface ? text : surface);
 	return { method, needed, onDark, onLight };
 };
 

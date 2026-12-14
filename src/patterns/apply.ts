@@ -1,5 +1,5 @@
 // Puts the patterns on the columns, bars and slices, on the squares of the legend, and an edge around the numbers on them.
-import { adjusts, BLACK, contrastOf, css, cssLength, markOf, type Method, methodOf, resolve, rgbOf, WHITE } from "../chart/kit";
+import { adjusts, css, cssLength, markOf, type Method, methodOf, patternShade, resolve, rgbOf } from "../chart/kit";
 import { shapeOf, type TileStyle, tileOf } from "./tile";
 
 const NS = "http://www.w3.org/2000/svg";
@@ -11,11 +11,11 @@ const KINDS: Record<string, number> = { up: 0, down: 1, total: 2 };
 const prefixes = new WeakMap<HTMLElement, string>();
 let figures = 0;
 
-// Black or white, whichever has more contrast with the fill, by the contrast method of the chart.
-const inkOn = (fill: string, method: Method): string => {
-	const colour = rgbOf(fill);
-	return contrastOf(method, WHITE, colour) >= contrastOf(method, BLACK, colour) ? "#fff" : "#000";
-};
+// A lighter or darker shade of the fill's own hue, opaque so the pattern keeps the colour instead of turning grey.
+const paintOn = (fill: string, opacity: number, method: Method): { ink: string; opacity: number } => ({
+	ink: css(patternShade(rgbOf(fill), opacity, method)),
+	opacity: opacity > 0 ? 1 : 0,
+});
 
 // ---------------------------------------------------------------------------------------------------------------------------------
 
@@ -110,7 +110,7 @@ export const applyPatterns = (figure: HTMLElement, svg: SVGSVGElement | null = f
 			const count = madeOfPlace.get(place) ?? 0;
 			madeOfPlace.set(place, count + 1);
 			id = `${prefix}-${place}${count ? `-${count}` : ""}`;
-			const tile = tileOf(pattern, plain, { ...styles.marks, ink: inkOn(plain, method) }, id, again);
+			const tile = tileOf(pattern, plain, { ...styles.marks, ...paintOn(plain, styles.marks.opacity, method) }, id, again);
 			if (!tile) continue;
 
 			defs ??= svg.insertBefore(document.createElementNS(NS, "defs"), svg.firstChild);
@@ -118,8 +118,9 @@ export const applyPatterns = (figure: HTMLElement, svg: SVGSVGElement | null = f
 			element.setAttribute("id", id);
 			element.setAttribute("data-tile", "");
 			element.setAttribute("patternUnits", "userSpaceOnUse");
-			element.setAttribute("width", String(tile.size * unit));
-			element.setAttribute("height", String(tile.size * unit));
+			const scaled = Math.round(tile.size * unit * 100) / 100;
+			element.setAttribute("width", String(scaled));
+			element.setAttribute("height", String(scaled));
 			element.setAttribute("viewBox", `0 0 ${tile.size} ${tile.size}`);
 			element.innerHTML = tile.markup;
 			defs.append(element);
@@ -148,7 +149,7 @@ export const applyPatterns = (figure: HTMLElement, svg: SVGSVGElement | null = f
 		const pattern = patterns[place];
 		const fill = plainOfPlace.get(place) ?? sample;
 		if (!pattern || pattern === "none" || !fill) continue;
-		const image = shapeOf(pattern, fill, { ...styles.marks, opacity: styles.squares, ink: inkOn(fill, method) }, `${prefix}-square-${place}`, again);
+		const image = shapeOf(pattern, fill, { ...styles.marks, ...paintOn(fill, styles.squares, method) }, `${prefix}-square-${place}`, again);
 		if (!image) continue;
 		square.setAttribute("data-pattern", "");
 		square.style.setProperty("--_pattern", image);
@@ -168,11 +169,13 @@ export const applyPatterns = (figure: HTMLElement, svg: SVGSVGElement | null = f
 // ---------------------------------------------------------------------------------------------------------------------------------
 
 /** The tile of `pattern` over `fill`, with the size and strength of the figure's variables. */
-export const tileFor = (figure: HTMLElement, pattern: string, fill: string, id: string, loaded: () => void): { size: number; markup: string } | null =>
-	tileOf(pattern, fill, { ...stylesOf(figure).marks, ink: inkOn(fill, methodOf(figure)) }, id, loaded);
+export const tileFor = (figure: HTMLElement, pattern: string, fill: string, id: string, loaded: () => void): { size: number; markup: string } | null => {
+	const styles = stylesOf(figure);
+	return tileOf(pattern, fill, { ...styles.marks, ...paintOn(fill, styles.marks.opacity, methodOf(figure)) }, id, loaded);
+};
 
 /** One shape of `pattern` for a square in the legend, as a CSS image. */
 export const squareFor = (figure: HTMLElement, pattern: string, fill: string, id: string, loaded: () => void): string | null => {
 	const styles = stylesOf(figure);
-	return shapeOf(pattern, fill, { ...styles.marks, opacity: styles.squares, ink: inkOn(fill, methodOf(figure)) }, id, loaded);
+	return shapeOf(pattern, fill, { ...styles.marks, ...paintOn(fill, styles.squares, methodOf(figure)) }, id, loaded);
 };

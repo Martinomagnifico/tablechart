@@ -1,5 +1,5 @@
 import type { Frame } from "./config";
-import { extractUrlId, parseInsetClip, resolveColor, round, tag } from "./xml";
+import { extractUrlId, parseInsetClip, resolveColor, round, roundNumbers, tag } from "./xml";
 
 const DEF_TAGS = new Set(["pattern", "linearGradient", "radialGradient", "mask", "clipPath", "symbol"]);
 const GEOMETRY_ATTRS: Record<string, string[]> = {
@@ -86,7 +86,7 @@ const paintAttrs = (element: Element, style: CSSStyleDeclaration, idMap: Map<str
 		attrs["stroke-width"] = round(strokeWidth);
 
 		if (style.strokeDasharray && style.strokeDasharray !== "none") {
-			attrs["stroke-dasharray"] = style.strokeDasharray.replace(/px/g, "");
+			attrs["stroke-dasharray"] = roundNumbers(style.strokeDasharray.replace(/px/g, ""));
 		}
 		const dashOffset = Number.parseFloat(style.strokeDashoffset);
 		if (Number.isFinite(dashOffset) && dashOffset !== 0) attrs["stroke-dashoffset"] = round(dashOffset);
@@ -104,7 +104,7 @@ const paintAttrs = (element: Element, style: CSSStyleDeclaration, idMap: Map<str
 	if (clip) attrs["clip-path"] = clip;
 
 	const transform = element.getAttribute("transform");
-	if (transform) attrs.transform = transform;
+	if (transform) attrs.transform = roundNumbers(transform);
 
 	return attrs;
 };
@@ -130,7 +130,7 @@ const serializeElement = (element: Element, idMap: Map<string, string>, frame: F
 		const mask = rewriteUrl(element.getAttribute("mask") ?? style.maskImage, idMap);
 		if (mask) attrs.mask = mask;
 		const transform = element.getAttribute("transform");
-		if (transform) attrs.transform = transform;
+		if (transform) attrs.transform = roundNumbers(transform);
 		return tag("g", attrs, children);
 	}
 
@@ -140,7 +140,7 @@ const serializeElement = (element: Element, idMap: Map<string, string>, frame: F
 	const attrs: Record<string, string | number | undefined> = {};
 	for (const attr of allowed) {
 		const value = element.getAttribute(attr);
-		if (value !== null) attrs[attr] = value;
+		if (value !== null) attrs[attr] = roundNumbers(value);
 	}
 
 	if (name === "use") {
@@ -166,7 +166,7 @@ const copyAttrs = (element: Element, names: string[], idMap: Map<string, string>
 
 	for (const name of names) {
 		const value = element.getAttribute(name);
-		if (value !== null) attrs[name] = value;
+		if (value !== null) attrs[name] = roundNumbers(value);
 	}
 
 	return attrs;
@@ -253,6 +253,6 @@ export const serializePlotSvg = (svg: SVGSVGElement, frame: Frame): string => {
 	const shapes = Array.from(svg.children).map((child) => serializeElement(child, idMap, frame)).filter(Boolean).join("");
 	if (!shapes) return "";
 
-	if (frame.offsetX === 0 && frame.offsetY === 0) return shapes;
+	if (round(frame.offsetX) === 0 && round(frame.offsetY) === 0) return shapes;
 	return tag("g", { transform: `translate(${round(frame.offsetX)} ${round(frame.offsetY)})` }, shapes);
 };
