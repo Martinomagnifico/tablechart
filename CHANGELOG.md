@@ -1,7 +1,7 @@
 # Changelog
 
 
-## [Unreleased]
+## [2.0.4] - 2026-12-14
 
 ### Added
 - `--tablechart-value-color-on-dark` and `--tablechart-value-color-on-light` as clearer names for `--tablechart-value-on-dark` and `--tablechart-value-on-light` (the old names stay supported as aliases).
@@ -10,20 +10,12 @@
 - Pattern lines and shapes use a lighter or darker OKLab shade of each mark's own hue instead of translucent white or black, so patterns keep the colour of their series rather than turning grey.
 - Pattern tiles and exported SVGs round numbers to two decimal places (and snap the exported SVG `viewBox` and dimensions to whole pixels), removing long floating-point dimensions and sub-pixel screen-snapping noise.
 - Donut and pie charts size their radius to the actual room their outside labels need at their angles, filling compact cards cleanly while keeping the ring centred with full legend spacing below it.
-
-
-### Fixed
-- Donut and pie slices transitioning to a full circle no longer flicker at the end of the transition (arcs over 180° split through their midpoint so nearly closed endpoints cannot collapse, and a full ring draws without an internal seam).
-
-
-## [2.0.4] - 2026-12-14
-
-### Changed
 - Bar and diverging charts with `data-chart-fit` now squeeze to fit at full width: tightening bar gaps first, then thinning bars down to 4px, then scaling or omitting values and category names before overflowing.
 - Default `--tablechart-baseline-opacity` increased from `0.45` to `0.5`.
 
 ### Fixed
 - Diverging charts without a neutral answer (or with the neutral answer toggled off) no longer add a stack gap on the zero baseline next to the zero line.
+- Donut and pie slices transitioning to a full circle no longer flicker at the end of the transition (arcs over 180° split through their midpoint so nearly closed endpoints cannot collapse, and a full ring draws without an internal seam).
 
 
 ## [2.0.3] - 2026-12-13
