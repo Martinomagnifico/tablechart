@@ -141,59 +141,33 @@ document.querySelectorAll('.clamp-demo').forEach((card) => {
 	new ResizeObserver(fit).observe(card.querySelector('.playground-row'));
 });
 
-// Sidebar preferences: light/dark theme and WCAG 2 / APCA contrast toggles, persisted across pages.
+// Sidebar preference: WCAG 2 / APCA contrast toggle, persisted across pages.
 (() => {
 	const root = document.documentElement;
-	const themeToggle = document.querySelector('[data-toggle-theme]');
 	const contrastToggle = document.querySelector('[data-toggle-contrast]');
-	if (!themeToggle && !contrastToggle) return;
+	if (!contrastToggle) return;
 
-	const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
-	const THEME_KEY = 'tablechart-docs:theme';
 	const CONTRAST_KEY = 'tablechart-docs:contrast';
-
-	const effectiveTheme = () => root.dataset.theme || (darkQuery.matches ? 'dark' : 'light');
 	const effectiveContrast = () => (root.dataset.contrast === '3' ? '3' : '2');
-
-	const syncHljs = (theme) => {
-		const light = document.querySelector('link[data-hljs-theme="light"]');
-		const dark = document.querySelector('link[data-hljs-theme="dark"]');
-		if (light) light.media = theme === 'dark' ? 'print' : 'all';
-		if (dark) dark.media = theme === 'dark' ? 'screen' : 'not all';
-	};
 
 	const syncFrames = () => {
 		document.querySelectorAll('iframe.report-frame').forEach((frame) => {
 			const doc = frame.contentDocument;
 			if (!doc?.documentElement) return;
-			if (root.dataset.theme) doc.documentElement.dataset.theme = root.dataset.theme;
 			if (root.dataset.contrast) doc.documentElement.dataset.contrast = root.dataset.contrast;
 			doc.querySelectorAll('figure[data-chart]').forEach((figure) => figure.tablechart?.refresh());
 		});
 	};
 
-	const syncToggles = () => {
-		themeToggle?.setAttribute('aria-checked', String(effectiveTheme() === 'dark'));
-		contrastToggle?.setAttribute('aria-checked', String(effectiveContrast() === '3'));
+	const syncToggle = () => {
+		contrastToggle.setAttribute('aria-checked', String(effectiveContrast() === '3'));
 	};
 
-	themeToggle?.addEventListener('click', () => {
-		const theme = effectiveTheme() === 'dark' ? 'light' : 'dark';
-		root.classList.add('is-switching-theme');
-		root.dataset.theme = theme;
-		try { localStorage.setItem(THEME_KEY, theme); } catch {}
-		syncHljs(theme);
-		syncFrames();
-		void root.offsetHeight;
-		root.classList.remove('is-switching-theme');
-		syncToggles();
-	});
-
-	contrastToggle?.addEventListener('click', () => {
+	contrastToggle.addEventListener('click', () => {
 		const contrast = effectiveContrast() === '3' ? '2' : '3';
 		root.dataset.contrast = contrast;
 		try { localStorage.setItem(CONTRAST_KEY, contrast); } catch {}
-		syncToggles();
+		syncToggle();
 		document.querySelectorAll('.wcag-demo').forEach((card) => {
 			const figure = card.querySelector('figure');
 			const select = card.querySelector('select');
@@ -205,12 +179,8 @@ document.querySelectorAll('.clamp-demo').forEach((card) => {
 		syncFrames();
 	});
 
-	darkQuery.addEventListener('change', () => {
-		if (!root.dataset.theme) syncToggles();
-	});
-
 	root.classList.add('is-switching-theme');
-	syncToggles();
+	syncToggle();
 	void root.offsetHeight;
 	root.classList.remove('is-switching-theme');
 

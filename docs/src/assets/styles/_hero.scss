@@ -38,7 +38,7 @@
 		aspect-ratio: 1;
 		// The drawing as high as most of its width, so with the names under it the box is about square.
 		--tablechart-height: 84%;
-		border: 1px solid color-mix(in oklab, currentColor 25%, transparent);
+		background: var(--bg-surface-tint-contrast);
 		border-radius: 1rem;
 		// The boxes in a row are as tall as the tallest. Each chart goes to the bottom of its box, so the names and the key of the donut are on one line.
 		display: flex;
@@ -69,8 +69,7 @@
 }
 
 @media print {
-	:root,
-	:root[data-theme="dark"] {
+	:root {
 		color-scheme: light;
 	}
 
@@ -93,6 +92,8 @@
 		[data-chart] {
 			display: flex;
 			flex: 1 1 0;
+			background: none;
+			border: 1px solid color-mix(in oklab, currentColor 25%, transparent);
 		}
 
 		[data-chart].hero-extra {

@@ -221,25 +221,13 @@
 	}
 }
 
-:root[data-theme="dark"] {
+@media screen and (prefers-color-scheme: dark) {
 	.mode-note[data-mode="light"] { display: none; }
 	.mode-note[data-mode="dark"] { display: block; }
 
 	@each $method in (2, 3) {
 		[data-wcag="#{$method}"] > .wcag-note[data-method="#{$method}"][data-mode="light"] { display: none; }
 		[data-wcag="#{$method}"] > .wcag-note[data-method="#{$method}"][data-mode="dark"] { display: block; }
-	}
-}
-
-@media screen and (prefers-color-scheme: dark) {
-	:root:not([data-theme="light"]) {
-		.mode-note[data-mode="light"] { display: none; }
-		.mode-note[data-mode="dark"] { display: block; }
-
-		@each $method in (2, 3) {
-			[data-wcag="#{$method}"] > .wcag-note[data-method="#{$method}"][data-mode="light"] { display: none; }
-			[data-wcag="#{$method}"] > .wcag-note[data-method="#{$method}"][data-mode="dark"] { display: block; }
-		}
 	}
 }
 

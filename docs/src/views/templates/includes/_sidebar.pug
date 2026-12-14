@@ -72,16 +72,11 @@ aside.docs-sidebar
 			.sidebar-footer
 				.sidebar-prefs
 					.sidebar-pref-group
-						label.sidebar-pref-label(for="pref-theme") Theme
-						button#pref-theme.sidebar-toggle.is-theme(type="button", role="switch", aria-checked="false", aria-label="Dark mode", title="Toggle light and dark mode", data-toggle-theme)
-							span: +sun(13)
-							span: +moon(13)
-					.sidebar-pref-group
 						span.sidebar-pref-help
-							button.sidebar-pref-label.is-help(type="button", aria-expanded="false", aria-controls="wcag-pref-tip", aria-describedby="wcag-pref-tip", data-wcag-help) WCAG
+							button.sidebar-pref-label.is-help(type="button", aria-expanded="false", aria-controls="wcag-pref-tip", aria-describedby="wcag-pref-tip", data-wcag-help) Contrast
 							span#wcag-pref-tip.sidebar-pref-tip(role="tooltip")
 								| Switch chart contrast between WCAG 2 and APCA (WCAG 3). 
 								a(href=url('/accessibility/contrast.html#wcag-2-or-apca')) Read more
-						button#pref-contrast.sidebar-toggle.is-wcag(type="button", role="switch", aria-checked="false", aria-label="Use APCA contrast (WCAG 3)", title="Switch between WCAG 2 and APCA (3)", data-toggle-contrast)
-							span 2
-							span 3
+						button#pref-contrast.sidebar-toggle.is-wcag(type="button", role="switch", aria-checked="false", aria-label="Use APCA contrast (WCAG 3)", title="Switch between WCAG 2 and APCA (WCAG 3)", data-toggle-contrast)
+							span WCAG 2
+							span APCA (WCAG 3)

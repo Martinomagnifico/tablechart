@@ -33,8 +33,7 @@
 // On paper: only the content, full width, without what only works on a screen.
 @media print {
 	// Light colours on paper, also in dark mode, with consistent spacing across screen widths.
-	:root,
-	:root[data-theme="dark"] {
+	:root {
 		color-scheme: light;
 		--standard-padding: 1rem;
 	}
