@@ -1,5 +1,5 @@
 // The build of a waterfall, as published: column by column, each starting as the one before it is nearly done, or with
-// `data-chart-animate="sweep"` one motion at one speed. A connector is drawn from its column as the next column starts.
+// `data-chart-animate="sweep"` one motion at one speed. A connector grows from its column once that column is done.
 import { STOP } from "../shared/timing";
 import type { Box, Mark, Scene, Timing } from "../scene";
 import type { Settings } from "../timing";
@@ -54,7 +54,7 @@ export const waterfallBuild = (scene: Scene, settings: Settings, sweep: boolean,
 		const barEase = easeFor(bar?.row ?? mark.row);
 		const cut = cutInBuild(mark, start(mark.row), span, bar && { ...bar, delay: start(bar.row), length: span, ease: barEase }, bar && boxIn(from, bar.key), across, barEase);
 		if (cut) return cut;
-		if (mark.key.startsWith("connector|")) return { ...mark, delay: start(mark.row), length: span * LINK, ease: "linear" };
+		if (mark.key.startsWith("connector|")) return { ...mark, delay: Math.min(start(mark.row - 1) + span, 1 - span * LINK), length: span * LINK, ease: "linear" };
 		if (mark.key.startsWith("value|")) return { ...mark, delay: start(mark.row) + span * LAG, length: fade };
 		if (mark.key.startsWith("name")) return { ...mark, delay: start(mark.row), length: fade };
 		return mark;

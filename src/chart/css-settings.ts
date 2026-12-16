@@ -36,6 +36,9 @@ export interface CssSettings {
 	/** The corner of a column or bar (`--tablechart-bar-radius`, else `--tablechart-corner-radius`). */
 	barRadius: number;
 
+	/** The corners of a step of a waterfall that is not on the baseline (`--tablechart-waterfall-radius`, else the corner of a column). */
+	waterfallRadius?: number;
+
 	/** Between a legend inside the plot and the edges of the chart (`--tablechart-legend-inset`). */
 	legendInset: number;
 
@@ -91,6 +94,7 @@ export const cssSettingsOf = (figure: HTMLElement): CssSettings => ({
 	barMax: cssLength(figure, 1, "--tablechart-bar-max", "60px") || Number.POSITIVE_INFINITY,
 	stackGap: cssLength(figure, 1, "--tablechart-stack-gap", "1px") || 0,
 	barRadius: cornerOf(figure, 1, "--tablechart-bar-radius"),
+	waterfallRadius: cssVar(figure, "--tablechart-waterfall-radius") ? (cssLength(figure, 1, "--tablechart-waterfall-radius", "") ?? 0) : undefined,
 	legendInset: cssLength(figure, 1, "--tablechart-legend-inset", "8px") ?? 8,
 	sliceGap: sliceGapOf(figure),
 	sliceRadius: cornerOf(figure, 1, "--tablechart-slice-radius"),

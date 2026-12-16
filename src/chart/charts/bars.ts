@@ -26,6 +26,10 @@ import { rowsAndAxes, sceneIn } from "./rows-and-axes";
 // The share of the height of a line of text that its digits take, with a little room.
 const DIGITS = 0.7;
 
+// The round corners of a bar by the side of its base, in the order of `inset()`: top left, top right, bottom right, bottom left.
+const CORNERS = { bottom: [1, 1, 0, 0], top: [0, 0, 1, 1], left: [0, 1, 1, 0], right: [1, 0, 0, 1] } as const;
+const OPPOSITE = { top: "bottom", bottom: "top", left: "right", right: "left" } as const;
+
 export const barScene = (table: Data, ask: Ask, layer: Element, across: boolean): Scene => {
 	// Bars get no more groups than columns would in the same width, so a long table does not make a chart thousands of pixels high.
 	const data = compact(table, ask, groupSizeOf(table.names.length, table.series.length, ask.width));
@@ -92,6 +96,9 @@ export const barScene = (table: Data, ask: Ask, layer: Element, across: boolean)
 
 	// A rounded end on the end that shows the value: of each bar, or of the outer part of a stack.
 	const radius = css.barRadius;
+	// On a waterfall, a step off the baseline is round on every side; a side on the baseline stays square.
+	const stepRadius = css.waterfallRadius ?? radius;
+	const flat = data.waterfall ? levelsOf(data, { ...ask, waiting: undefined, empty: false }, floor) : levels;
 	const isOuter = (series: number, row: number): boolean => {
 		if (!ask.stacked) return true;
 		const { from, to } = levels[series][row];
@@ -115,16 +122,21 @@ export const barScene = (table: Data, ask: Ask, layer: Element, across: boolean)
 			const size = gone ? 0 : thickness;
 			const cut = stackGap && covered(series, row) ? stackGap : 0;
 			const pattern = ask.patterns?.[series];
-			// A rounded bar side by side has its border as its own stroke, so the border follows its corners.
-			const stroked = radius && !ask.stacked && inks[series] ? ` --_stroke: ${inkCss(inks[series] as number[])};` : "";
+			const box = snapBox(boxOf(across, at, from, to, place, size, cut), across, snapValue, snapAcross);
+			const grows = across ? at(to) >= at(from) : at(to) <= at(from);
+			const growsFrom = across ? (grows ? "left" : "right") : grows ? "bottom" : "top";
+			const final = flat[series][row];
+			const floats = !!data.waterfall && final.from !== floor && final.to !== floor;
+			const base = data.waterfall && final.from !== floor && final.to === floor ? OPPOSITE[growsFrom] : growsFrom;
+			const corner = floats ? stepRadius : radius;
+			const corners = floats ? [1, 1, 1, 1] : CORNERS[base];
+			// A rounded bar side by side has its border as its own stroke, cut off at the corners of its end, so it is as thick there.
+			const stroked = (radius || stepRadius) && !ask.stacked && inks[series] ? ` --_stroke: ${inkCss(inks[series] as number[])}; --_corners: ${corners.map((on) => (on ? `${corner}px` : "0")).join(" ")};` : "";
 			// tablechart.css takes the pattern of a series from the drawing (`--_pattern-n`); a later series has it inline.
 			const own = pattern && series >= SERIES_IN_CSS ? ` --_pattern: url(#${pattern});` : "";
 			const style = `${inkOf(series)}${own}${stroked}`;
-			const box = snapBox(boxOf(across, at, from, to, place, size, cut), across, snapValue, snapAcross);
-			const grows = across ? at(to) >= at(from) : at(to) <= at(from);
-			const base = across ? (grows ? "left" : "right") : grows ? "bottom" : "top";
 			// Every part of a rounded chart is a path, so a part that becomes the end of its stack keeps its element.
-			const round = radius ? ({ radius: isOuter(series, row) ? radius : 0, base } as const) : {};
+			const round = radius || stepRadius ? { radius: isOuter(series, row) ? corner : 0, base, ...(floats ? { floats } : {}) } : {};
 			boxes.push({ kind: "box", key: `bar|${series}|${row}`, class: "tablechart-bar", style, row, source: { series, row }, opacity: gone ? 0 : 1, ...box, ...round });
 
 			// Before the build, or the step of its row, no border shows, also not the end line of a flat stack; it comes as its part grows.
@@ -169,7 +181,7 @@ export const barScene = (table: Data, ask: Ask, layer: Element, across: boolean)
 	// A stack has one outline round the parts that are on, with enough contrast over each of them.
 	const outlined = on.length ? on : data.series.flatMap((_one, series) => (ask.lines?.has(series) ? [] : [series]));
 	const stack = ask.stacked ? { outline: outlineOf(ask.borders, outlined, inks), fills: ask.borders?.fills } : {};
-	const borders = bordersOf(radius && !ask.stacked ? [] : parts, { across, inks, width: ask.borders?.width ?? 1, ...stack });
+	const borders = bordersOf((radius || stepRadius) && !ask.stacked ? [] : parts, { across, inks, width: ask.borders?.width ?? 1, ...stack });
 	const rule = inks.some(Boolean) && ask.borders?.rule ? ask.borders.rule : "";
 	const over = rule ? axes.over.map((mark) => (mark.key === "rule" ? { ...mark, style: `${mark.style} ${rule}`.trim() } : mark)) : axes.over;
 

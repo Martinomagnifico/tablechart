@@ -30,7 +30,7 @@ figure[data-chart][data-fitted] > :not(table, .chart-summary, figcaption) {
 	min-height: 0;
 }
 
-:where(:where(figure)[data-chart] > figcaption) {
+:where(figure)[data-chart] > :where(figcaption) {
 	margin-bottom: var(--tablechart-caption-gap, 0.5em);
 	text-align: var(--tablechart-caption-align, left);
 }
@@ -86,17 +86,19 @@ figure[data-chart][data-fitted] > :not(table, .chart-summary, figcaption) {
 
 /* A shown table has room between its cells, names on the left and numbers on the right; a site's own table styles win. */
 :where(figure)[data-chart][data-table] > :where(table),
-:where(:where(figure)[data-chart] > .chart-summary table) {
+:where(figure)[data-chart] > :where(.chart-summary table) {
 	margin-top: 0.75em;
 	border-collapse: collapse;
 }
 
-:where(:where(figure)[data-chart]:is([data-table], [data-menu-table]) > table, :where(figure)[data-chart] > .chart-summary table) :where(th, td) {
+:where(figure)[data-chart]:is([data-table], [data-menu-table]) > :where(table) :where(th, td),
+:where(figure)[data-chart] > :where(.chart-summary table) :where(th, td) {
 	padding: 0.2em 1.25em 0.2em 0;
 	text-align: start;
 }
 
-:where(:where(figure)[data-chart]:is([data-table], [data-menu-table]) > table, :where(figure)[data-chart] > .chart-summary table) :where(td, thead th:not(:first-child)) {
+:where(figure)[data-chart]:is([data-table], [data-menu-table]) > :where(table) :where(td, thead th:not(:first-child)),
+:where(figure)[data-chart] > :where(.chart-summary table) :where(td, thead th:not(:first-child)) {
 	text-align: end;
 	font-variant-numeric: tabular-nums;
 }
@@ -278,11 +280,11 @@ figure[data-chart="waterfall"] {
 	fill: var(--_pattern, var(--_color));
 }
 
-/* A rounded bar side by side has its border as its stroke: the outer half is cut off at the box of the bar. */
+/* A rounded bar side by side has its border as its stroke: the outer half is cut off at the outline of the bar, round corners too. */
 .tablechart-bar[style*="--_stroke"] {
 	stroke: var(--_stroke);
 	stroke-width: calc(2 * var(--_border-width, 1px));
-	clip-path: inset(0) fill-box;
+	clip-path: inset(0 round var(--_corners, 0)) fill-box;
 }
 
 /* A number on a pattern gets a halo in the colour of its part, so the pattern stops around its digits. */

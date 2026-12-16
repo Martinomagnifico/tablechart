@@ -47,7 +47,7 @@ block content
 
 		p The diverging chart is an additional type. If you want to use it, load it before the charts are made. See #[a(href="#load-it") Load it].
 
-		+chart(null, '1')
+		+chart(null, '1,5')
 			figure(data-chart="diverging", data-chart-axis, data-chart-grid)
 				figcaption
 					b How important is this when you buy apples?
@@ -69,7 +69,7 @@ block content
 
 		p A scale with an even number of answers has no neutral one. Then no header has #[code data-side="middle"], and the chart has only a left side and a right side.
 
-		+chart(null, '1')
+		+chart(null, '5')
 			figure(data-chart="diverging", data-chart-axis)
 				figcaption
 					b I would buy apples at the orchard shop
@@ -122,7 +122,7 @@ block content
 
 		p A #[a(href=url('/features/summary.html')) summary] with #[code data-series="total"] reads the net share of each category, like the number at the end of its bar. The neutral answer is not part of it, and a series on the left counts against it.
 
-		+chart(null, '1,16-18')
+		+chart(null, '1,15-17')
 			figure(data-chart="diverging", data-chart-summary="always")
 				figcaption
 					b How important is this when you buy apples?

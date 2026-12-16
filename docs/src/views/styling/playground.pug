@@ -103,15 +103,17 @@ block content
 				div
 					.card
 						.demo
-							figure#pg-bar(data-chart="bar")
-								figcaption: b Bars
-								+rows(Array.from({ length: 10 }, (_, i) => [String(i + 1), String(20 + ((i * 37) % 60))]))
+							.playground-fill
+								figure#pg-bar(data-chart="bar")
+									figcaption: b Bars
+									+rows(Array.from({ length: 10 }, (_, i) => [String(i + 1), String(20 + ((i * 37) % 60))]))
 				div
 					.card
 						.demo
-							figure(data-chart="line")
-								figcaption: b Line
-								+rows([['Jan', '42'], ['Feb', '45'], ['Mar', '51'], ['Apr', '49'], ['May', '58'], ['Jun', '63'], ['Jul', '61'], ['Aug', '67'], ['Sep', '72'], ['Oct', '70'], ['Nov', '76'], ['Dec', '81']])
+							.playground-fill
+								figure#pg-line(data-chart="line")
+									figcaption: b Line
+									+rows([['Jan', '42'], ['Feb', '45'], ['Mar', '51'], ['Apr', '49'], ['May', '58'], ['Jun', '63'], ['Jul', '61'], ['Aug', '67'], ['Sep', '72'], ['Oct', '70'], ['Nov', '76'], ['Dec', '81']])
 				div
 					.card
 						.demo
@@ -167,12 +169,28 @@ block content
 
 		p Only the settings you changed are in it.
 
-		.code-block
+		-
+			const playgroundDefault = '/* All settings are at their defaults: there is nothing to add. */';
+			const playgroundRules = [
+				':root {',
+				'\t--tablechart-animation-min: __MIN__;',
+				'\t--tablechart-animation-max: __MAX__;',
+				'\t--tablechart-animation-speed: __SPEED__;',
+				'\t--tablechart-animation-element-duration: __ELEMENT__;',
+				'\t--tablechart-animation-stagger: __STAGGER__;',
+				'\t--tablechart-animation-ease: __EASE__;',
+				'}',
+			].join('\n');
+		.code-block.playground-code
 			.code-header
 				| CSS
 				button.copy Copy
-			pre
-				code.live-code.language-css.playground-css
+			.playground-css
+				!= highlight(playgroundDefault, 'css')
+			template(data-snippet="default")
+				!= highlight(playgroundDefault, 'css')
+			template(data-snippet="rules")
+				!= highlightTemplate(playgroundRules, 'css')
 
 		p The settings are kept in this browser only, so they are still here when you come back. They do not go anywhere else. If you want to use them on your own site, in a Reveal.js presentation or with Tablechart from npm, add the CSS to your own stylesheet. On #[code :root], they are for every chart on the page. You can also put them on one figure, or on a section with several charts. In Reveal.js, #[code .reveal] works as well.
 

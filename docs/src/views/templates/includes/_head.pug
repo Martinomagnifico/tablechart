@@ -39,11 +39,7 @@ head
 			link(rel="preload" href=`${basePath}fonts/source-sans-3-latin-wght-normal.woff2` as="font" type="font/woff2" crossorigin)
 
 		block styles
-			- const vendor = `${basePath}lib/`
 			- var landing = typeof isLanding !== 'undefined' && isLanding
-			if !landing
-				link(rel="stylesheet", href=`${vendor}github.min.css`, media="print, (prefers-color-scheme: light)")
-				link(rel="stylesheet", href=`${vendor}github-dark.min.css`, media="screen and (prefers-color-scheme: dark)")
 			script.
 				(function () {
 					try {

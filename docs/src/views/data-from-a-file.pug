@@ -178,7 +178,7 @@ block content
 
 		p The response has no column names either. So that a screen reader can say what each value is, the header row is written in the figure, as in the example above:
 
-		+chart(null, '1')
+		+chart(null, '1,3-7')
 			figure(data-chart="column", data-chart-src="https://archive-api.open-meteo.com/v1/archive?latitude=51.9&longitude=5.4&start_date=2025-01-01&end_date=2025-12-31&daily=precipitation_sum&timezone=Europe%2FAmsterdam", data-chart-transform="rainPerMonth")
 				figcaption
 					b Rain per month, 2025
@@ -194,7 +194,7 @@ block content
 
 		p A #[a(href=url('/features/summary.html')) summary] works the same with data from an API. Its sentences are written in the figure, with placeholders, and the summary fills them in once the table is made. The total, the wettest and the driest month then come from the response:
 
-		+chart(null, '1')
+		+chart(null, '1,8-10')
 			figure(data-chart="column", data-chart-summary="always", data-chart-src="https://archive-api.open-meteo.com/v1/archive?latitude=51.9&longitude=5.4&start_date=2025-01-01&end_date=2025-12-31&daily=precipitation_sum&timezone=Europe%2FAmsterdam", data-chart-transform="rainPerMonth")
 				figcaption
 					b Rain per month, 2025

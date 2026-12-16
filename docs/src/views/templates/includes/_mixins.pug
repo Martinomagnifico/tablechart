@@ -147,24 +147,6 @@ mixin lane(title)
 	};
 
 
-mixin escape()
-	- var oldBuf = pug_html;
-	- pug_html = '';
-	block
-	- pug_html = oldBuf + pug.escape(pug_html);
-
-
-mixin reindent_block_html()
-	- var oldBuf = pug_html;
-	- pug_html = '';
-	block
-	- var rawPugSource = pug_html;
-	- pug_html = oldBuf;
-	- var deindentedCode = reindentCode(rawPugSource)
-	- pug_html += deindentedCode
-
-
-
 mixin close(label)
 	- label = label || 'Close'
 	button.close(data-panel-close, aria-label=label)
@@ -182,16 +164,17 @@ mixin n()
 //- lines: the lines to highlight, such as '2-8' or '1,4-6'.
 mixin codeblock(type, label, lines)
 	- label = label || type
+	- var oldBuf = pug_html;
+	- pug_html = '';
+	if block
+		block
+	- var raw = pug_html;
+	- pug_html = oldBuf;
 	.code-block
 		.code-header
 			| #{label}
 			button.copy Copy
-		pre(data-lines=lines)
-			code(class=`language-${type}`)
-				if block
-					+escape()
-						+reindent_block_html()
-							block
+		!= highlight(reindentCode(raw), type, lines)
 
 //- A setting for all charts and for one chart, side by side on a wide screen. The code is given as text, so JSON quotes stay as they are.
 mixin setting(option, attribute)
@@ -301,8 +284,31 @@ mixin logoicon
 mixin installWizard(name, imports)
 	- const cdn = 'https://cdn.jsdelivr.net/npm/@martinomagnifico/tablechart@latest/dist'
 	- const dl = 'https://github.com/martinomagnifico/tablechart/releases/latest/download/tablechart.zip'
+	-
+		const iwSnippets = {
+			'npm:esm': {
+				lang: 'js',
+				label: 'JS',
+				code: `import { ${imports} } from '@martinomagnifico/tablechart';\nimport '@martinomagnifico/tablechart/style.css';\n\ninit();`,
+			},
+			'download:esm': {
+				lang: 'js',
+				label: 'JS',
+				code: `// tablechart.mjs and tablechart.css, from the ZIP\nimport { ${imports} } from './tablechart.mjs';\nimport './tablechart.css';\n\ninit();`,
+			},
+			'download:iife': {
+				lang: 'html',
+				label: 'HTML',
+				code: '<link rel="stylesheet" href="tablechart.css">\n<script src="tablechart.js"></script>\n<script>\n\tTablechart.init();\n</script>',
+			},
+			'cdn:iife': {
+				lang: 'html',
+				label: 'HTML',
+				code: `<link rel="stylesheet" href="${cdn}/tablechart.css">\n<script src="${cdn}/tablechart.js"></script>\n<script>\n\tTablechart.init();\n</script>`,
+			},
+		};
 
-	.card.no-padding.install-wizard(data-iw-imports=imports, data-iw-cdn=cdn)
+	.card.no-padding.install-wizard
 		div(role="tablist").tabs
 			button(role="tab" aria-controls="iw-npm") npm
 			button(role="tab" aria-controls="iw-download") Download
@@ -319,7 +325,7 @@ mixin installWizard(name, imports)
 								.code-header
 									| Terminal
 									button.copy Copy
-								pre: code npm install @martinomagnifico/tablechart
+								!= highlight('npm install @martinomagnifico/tablechart', 'bash')
 						+arrow
 						div.column.gap-1
 							h3 Using #{name}
@@ -334,9 +340,12 @@ mixin installWizard(name, imports)
 											option.choice(value="esm") ESM module
 							.code-block
 								.code-header
-									span.iw-lang
+									span.iw-lang= iwSnippets['npm:esm'].label
 									button.copy Copy
-								pre: code.iw-code
+								.iw-output
+									!= highlight(iwSnippets['npm:esm'].code, iwSnippets['npm:esm'].lang)
+								template(data-snippet="npm:esm" data-lang=iwSnippets['npm:esm'].label)
+									!= highlight(iwSnippets['npm:esm'].code, iwSnippets['npm:esm'].lang)
 
 				div(role="tabpanel", id="iw-download", hidden, data-iw-source="download")
 					.column.gap-2
@@ -359,9 +368,13 @@ mixin installWizard(name, imports)
 											option.choice(value="iife") Script tag
 							.code-block
 								.code-header
-									span.iw-lang
+									span.iw-lang= iwSnippets['download:esm'].label
 									button.copy Copy
-								pre: code.iw-code
+								.iw-output
+									!= highlight(iwSnippets['download:esm'].code, iwSnippets['download:esm'].lang)
+								each key in ['download:esm', 'download:iife']
+									template(data-snippet=key data-lang=iwSnippets[key].label)
+										!= highlight(iwSnippets[key].code, iwSnippets[key].lang)
 
 				div(role="tabpanel", id="iw-cdn", hidden, data-iw-source="cdn")
 					.column.gap-2
@@ -371,7 +384,7 @@ mixin installWizard(name, imports)
 							p No download needed. Files are served directly from #[a(href="https://www.jsdelivr.com/") jsDelivr].
 							.code-block
 								.code-header Base URL
-								pre: code= cdn + '/'
+								!= highlight(cdn + '/', 'text')
 						+arrow
 						.column.gap-1
 							h3 Using #{name}
@@ -386,9 +399,12 @@ mixin installWizard(name, imports)
 											option.choice(value="iife") Script tag
 							.code-block
 								.code-header
-									span.iw-lang
+									span.iw-lang= iwSnippets['cdn:iife'].label
 									button.copy Copy
-								pre: code.iw-code
+								.iw-output
+									!= highlight(iwSnippets['cdn:iife'].code, iwSnippets['cdn:iife'].lang)
+								template(data-snippet="cdn:iife" data-lang=iwSnippets['cdn:iife'].label)
+									!= highlight(iwSnippets['cdn:iife'].code, iwSnippets['cdn:iife'].lang)
 
 
 

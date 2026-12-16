@@ -59,6 +59,9 @@ export interface Box extends Base {
 	/** Rounded at the end that shows its value (`--tablechart-bar-radius`): the radius, and the side of its base, which stays square. */
 	radius?: number;
 	base?: "top" | "bottom" | "left" | "right";
+
+	/** Round on every side, as a step of a waterfall that is not on the baseline. */
+	floats?: boolean;
 }
 
 /** A line or an area: a height per row, and for an area a bottom per row. A row in a gap has no height. */

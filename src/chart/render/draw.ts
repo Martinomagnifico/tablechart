@@ -223,7 +223,7 @@ const lengthOf = ({ x1, y1, x2, y2, bracket }: Segment): number => {
 /** A line drawn from its start as far as `draw` says, as a dash in pixels (Safari does not scale a dash by `pathLength`); whole without. */
 const writeDraw = (style: CSSStyleDeclaration, mark: Segment): void => {
 	if (mark.draw === undefined) {
-		if (style.strokeDasharray) style.strokeDasharray = "";
+		if (style.strokeDasharray && !mark.style?.includes("stroke-dasharray")) style.strokeDasharray = "";
 		return;
 	}
 

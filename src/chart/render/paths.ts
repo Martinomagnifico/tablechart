@@ -205,11 +205,25 @@ export const elbowPath = ({ x1, y1, y2 }: Segment, { x, y, bend, upright }: Elbo
 
 // ---------------------------------------------------------------------------------------------------------------------------------
 
+/** A closed box with the same round corners on every side. */
+const roundRect = (x: number, y: number, width: number, height: number, radius: number): string => {
+	const r = Math.max(0, Math.min(radius, width / 2, height / 2));
+	const arc = (toX: number, toY: number) => `A${short(r)},${short(r)} 0 0 1 ${short(toX)},${short(toY)}`;
+	return `M${short(x + r)},${short(y)}L${short(x + width - r)},${short(y)}${arc(x + width, y + r)}L${short(x + width)},${short(y + height - r)}${arc(x + width - r, y + height)}L${short(x + r)},${short(y + height)}${arc(x, y + height - r)}L${short(x)},${short(y + r)}${arc(x + r, y)}Z`;
+};
+
+/** How far the round corners of a box reach along its sides, as `roundedPath` gives them. */
+export const roundingOf = ({ width, height, radius = 0, base = "bottom", floats }: Box): number => {
+	const [wide, long] = base === "left" || base === "right" ? [Math.max(height, 0), Math.max(width, 0)] : [Math.max(width, 0), Math.max(height, 0)];
+	return Math.max(0, floats ? Math.min(radius, wide / 2, long / 2) : Math.min(radius, wide / 2, (long + radius) / 2));
+};
+
 /**
  * A bar rounded at its end, as the end of a box with round corners that goes on past its base: open at its base, so its stroke
  * leaves the base out. A short bar has the part of those corners that it reaches.
  */
-export const roundedPath = ({ x, y, width, height, radius = 0, base = "bottom" }: Box): string => {
+export const roundedPath = ({ x, y, width, height, radius = 0, base = "bottom", floats }: Box): string => {
+	if (floats) return roundRect(x, y, Math.max(width, 0), Math.max(height, 0), radius);
 	const across = base === "left" || base === "right";
 	const [wide, long] = across ? [Math.max(height, 0), Math.max(width, 0)] : [Math.max(width, 0), Math.max(height, 0)];
 	const round = Math.max(0, Math.min(radius, wide / 2, (long + radius) / 2));

@@ -1,6 +1,22 @@
 # Changelog
 
 
+## [2.0.5] - 2026-12-16
+
+### Added
+- `--tablechart-waterfall-radius`: the corners of a waterfall step off the baseline.
+
+### Changed
+- A waterfall step off the baseline is round on every side.
+- A waterfall connector grows from its column once that column is done, and reaches its straight side.
+- Docs: syntax highlighting with Shiki.
+
+### Fixed
+- The border of a rounded column or bar is no longer thicker in its corners.
+- Dashed and dotted gridlines of a scatter chart cross at a gap.
+- Docs: line ranges and long lines in code blocks, caption margins, and the animation playground.
+
+
 ## [2.0.4] - 2026-12-14
 
 ### Added

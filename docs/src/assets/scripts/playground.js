@@ -4,6 +4,17 @@
 	var charts = document.querySelector('.playground-charts');
 	var controls = Array.from(document.querySelectorAll('.playground-controls [data-var]'));
 	var css = document.querySelector('.playground-css');
+	var codeBlock = document.querySelector('.playground-code');
+	var defaultTpl = codeBlock?.querySelector('template[data-snippet="default"]');
+	var rulesTpl = codeBlock?.querySelector('template[data-snippet="rules"]');
+	var TOKENS = {
+		'--tablechart-animation-min': 'min',
+		'--tablechart-animation-max': 'max',
+		'--tablechart-animation-speed': 'speed',
+		'--tablechart-animation-element-duration': 'element',
+		'--tablechart-animation-stagger': 'stagger',
+		'--tablechart-animation-ease': 'ease',
+	};
 	// The values the reader set, by variable; a variable that is not here keeps its default.
 	var chosen = {};
 
@@ -19,10 +30,13 @@
 	var settings = function () { return JSON.stringify(Object.keys(chosen).sort().map(function (name) { return [name, chosen[name]]; })); };
 	var built = settings();
 
-	// The column chart of the preview, as written, so it can be made again with another number of columns.
+	// The preview charts, as written, so they can be made again with another count or fit mode.
 	var count = document.getElementById('pg-count');
-	// The column and bar charts, as written, so they can be made again with another number of columns or bars.
-	var sources = { 'pg-column': document.getElementById('pg-column').outerHTML, 'pg-bar': document.getElementById('pg-bar').outerHTML };
+	var sources = {
+		'pg-column': document.getElementById('pg-column').outerHTML,
+		'pg-bar': document.getElementById('pg-bar').outerHTML,
+		'pg-line': document.getElementById('pg-line').outerHTML,
+	};
 	var seconds = function (value) { return Math.round(value * 100) / 100 + 's'; };
 	var clamp = function (value) { return Math.min(Math.max(value, 0), 1); };
 	// Where a share of the slider is on its track: under the middle of the thumb, but an end of the slider is the end of the track.
@@ -97,19 +111,75 @@
 			(time < element ? ' The maximum is shorter than one column, so each column takes ' + seconds(time / speed) + '.' : '');
 	};
 
+	var grid = charts.querySelector('.grid-2');
+	var filling = null;
+	var naturalLine = 0;
+	var sideBySide = function () {
+		return grid && getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length >= 2;
+	};
+	var rowsFor = function (n) {
+		return Array.from({ length: n }, function (_, i) {
+			return '<tr><th>' + (i + 1) + '</th><td>' + (20 + ((i * 37) % 60)) + '</td></tr>';
+		}).join('');
+	};
+	var rebuild = function (id, fill) {
+		var holder = document.createElement('div');
+		holder.innerHTML = sources[id];
+		var fresh = holder.firstElementChild;
+		if (id !== 'pg-line') fresh.querySelector('tbody').innerHTML = rowsFor(Number(count.value));
+		if (fill) fresh.setAttribute('data-chart-fit', 'fill');
+		var old = document.getElementById(id);
+		if (old.parentElement.classList.contains('playground-fill')) old.parentElement.classList.toggle('is-filling', !!fill);
+		if (old.tablechart) old.tablechart.destroy();
+		old.replaceWith(fresh);
+		window.Tablechart.create(fresh);
+		return fresh;
+	};
+
+	// Side by side, whichever of the bar and line charts is shorter fills the other's card; stacked, both keep their natural height.
+	var balance = function () {
+		var bar = document.getElementById('pg-bar');
+		var line = document.getElementById('pg-line');
+		if (!bar || !line || !bar.tablechart || !line.tablechart || !window.Tablechart) return false;
+		if (!sideBySide()) {
+			if (filling) {
+				rebuild(filling, false);
+				filling = null;
+			}
+			return true;
+		}
+		if (!filling) {
+			naturalLine = line.offsetHeight;
+			filling = bar.offsetHeight >= naturalLine ? 'pg-line' : 'pg-bar';
+			rebuild(filling, true);
+		}
+		return true;
+	};
 	var columns = function () {
-		var n = Number(count.value);
-		Object.keys(sources).forEach(function (id) {
-			var holder = document.createElement('div');
-			holder.innerHTML = sources[id];
-			var fresh = holder.firstElementChild;
-			fresh.querySelector('tbody').innerHTML = Array.from({ length: n }, function (_, i) {
-				return '<tr><th>' + (i + 1) + '</th><td>' + (20 + ((i * 37) % 60)) + '</td></tr>';
-			}).join('');
-			var old = document.getElementById(id);
-			if (old.tablechart) old.tablechart.destroy();
-			old.replaceWith(fresh);
-			window.Tablechart.create(fresh);
+		rebuild('pg-column', false);
+		rebuild('pg-bar', false);
+		if (filling === 'pg-bar') filling = null;
+		requestAnimationFrame(function () {
+			if (!sideBySide()) {
+				if (filling === 'pg-line') rebuild('pg-line', false);
+				filling = null;
+				return;
+			}
+			var bar = document.getElementById('pg-bar');
+			var line = document.getElementById('pg-line');
+			if (!bar || !line) return;
+			var lineHeight = filling === 'pg-line' ? naturalLine : line.offsetHeight;
+			if (bar.offsetHeight >= lineHeight) {
+				naturalLine = lineHeight;
+				if (filling !== 'pg-line') {
+					filling = 'pg-line';
+					rebuild('pg-line', true);
+				}
+			} else {
+				if (filling === 'pg-line') rebuild('pg-line', false);
+				filling = 'pg-bar';
+				rebuild('pg-bar', true);
+			}
 		});
 	};
 	count.addEventListener('input', function () {
@@ -117,6 +187,18 @@
 		limits();
 	});
 	count.addEventListener('change', columns);
+
+	if (grid) {
+		var pendingBalance = 0;
+		var scheduleBalance = function () {
+			cancelAnimationFrame(pendingBalance);
+			pendingBalance = requestAnimationFrame(function () {
+				if (!balance()) scheduleBalance();
+			});
+		};
+		new ResizeObserver(scheduleBalance).observe(grid);
+		scheduleBalance();
+	}
 
 	var show = function () {
 		controls.forEach(function (control) {
@@ -134,9 +216,27 @@
 			if (set) charts.style.setProperty(name, chosen[name]);
 			else charts.style.removeProperty(name);
 		});
-		var lines = Object.keys(chosen).map(function (name) { return '  ' + name + ': ' + chosen[name] + ';'; });
+		var activeVars = Object.keys(chosen);
 		setButton.disabled = settings() === built;
-		css.textContent = lines.length ? ':root {\n' + lines.join('\n') + '\n}' : '/* All settings are at their defaults: there is nothing to add. */';
+		if (!activeVars.length && defaultTpl) {
+			css.replaceChildren(defaultTpl.content.cloneNode(true));
+		} else if (activeVars.length && rulesTpl) {
+			var fragment = rulesTpl.content.cloneNode(true);
+			Object.keys(TOKENS).forEach(function (name) {
+				var token = fragment.querySelector('[data-token="' + TOKENS[name] + '"]');
+				if (!token) return;
+				if (Object.prototype.hasOwnProperty.call(chosen, name)) {
+					token.textContent = chosen[name];
+				} else {
+					var line = token.closest('.line');
+					if (line) {
+						if (line.nextSibling && line.nextSibling.nodeType === 3) line.nextSibling.remove();
+						line.remove();
+					}
+				}
+			});
+			css.replaceChildren(fragment);
+		}
 		limits();
 	};
 

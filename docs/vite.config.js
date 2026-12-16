@@ -5,6 +5,7 @@ import vituum from "vituum";
 import pug from '@vituum/vite-plugin-pug';
 import { viteStaticCopy } from 'vite-plugin-static-copy';
 import sitemap from './plugins/sitemap.js';
+import { highlight, highlightTemplate } from './src/build/highlight.js';
 
 const SITE_URL = 'https://martinomagnifico.github.io/tablechart/';
 // The version of the library, for the docs as `version`.
@@ -90,11 +91,7 @@ export default defineConfig(({ mode }) => {
                     { src: '../dist/tablechart.css', dest: 'lib' },
                 ] : []),
                 { src: '../node_modules/panelset/dist/panelset.js', dest: 'lib' },
-                { src: '../node_modules/panelset/dist/panelset.css', dest: 'lib' },
-                { src: '../node_modules/@highlightjs/cdn-assets/highlight.min.js', dest: 'lib' },
-                { src: '../node_modules/@highlightjs/cdn-assets/styles/github.min.css', dest: 'lib' },
-                { src: '../node_modules/@highlightjs/cdn-assets/styles/github-dark.min.css', dest: 'lib' },
-                { src: '../node_modules/highlightjs-line-numbers.js/dist/highlightjs-line-numbers.min.js', dest: 'lib' }
+                { src: '../node_modules/panelset/dist/panelset.css', dest: 'lib' }
                 ]
             }),
 			vituum({
@@ -111,6 +108,8 @@ export default defineConfig(({ mode }) => {
 					siteUrl: SITE_URL, // absolute, for Open Graph: a relative og:image is ignored
 					version,
 					url: (h) => (isProd ? '/tablechart/' : '/') + String(h).replace(/^\//, ''),
+					highlight,
+					highlightTemplate,
 				},
 	            options: {
 	                pretty: true,

@@ -86,13 +86,14 @@
 }
 .playground-row output {
 	font-variant-numeric: tabular-nums;
+	line-height: 1.1;
 	text-align: right;
 }
-// The stagger that is used, when another setting changes it, on a small line under the value.
+// The stagger or element time that is used, when another setting changes it, tucked tightly under the value without growing the row.
 .playground-row output small {
 	display: block;
 	font-size: 0.75rem;
-	line-height: 1.1;
+	line-height: 1.05;
 	color: var(--text-muted);
 	white-space: nowrap;
 }
@@ -181,6 +182,19 @@
 }
 .playground-columns {
 	margin-bottom: var(--standard-padding);
+}
+// Side by side, the shorter chart fills the taller one's card without holding the row open when it shrinks.
+@container (min-width: 601px) {
+	.playground-fill.is-filling {
+		position: relative;
+		flex: 1;
+		min-height: 0;
+	}
+	.playground-fill.is-filling > figure {
+		position: absolute;
+		inset: 0;
+		height: auto;
+	}
 }
 .playground-card-note {
 	margin: 0;
