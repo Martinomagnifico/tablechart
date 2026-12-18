@@ -274,8 +274,9 @@ export const sideways = (data: Data, ask: Ask, layer: Element, gutter: number, t
 		ask.axis || ask.grid ? clearScale(low, high, nice, end - start, sizeOf) : bareScale(low, high, 1);
 
 	// Below zero, a bar has its number before its end, apart from the bar and the names; the plot starts later only as far as that needs.
-	// A stack of its own, as on a diverging chart, has its total after its end.
-	const needed = low < 0 && !data.stack ? textWidth(written(low, format), layer, "tablechart-value") + 2 * BAR_VALUE_GAP : 0;
+	// A stack of its own, as on a diverging chart, has the sum of its left side before its left end, if totals show.
+	const leftSums = !!data.stack && (ask.pick?.stack === "total" || ask.pick?.stack === "all");
+	const needed = low < 0 && (!data.stack || leftSums) ? textWidth(written(data.stack ? -low : low, format), layer, "tablechart-value") + 2 * BAR_VALUE_GAP : 0;
 	const share = (scale: Scale) => (low - scale.min) / (scale.max - scale.min);
 	const startFor = (scale: Scale) => Math.max(gutter, (needed + gutter - share(scale) * end) / (1 - share(scale)));
 	const start = startFor(scaleFor(gutter));

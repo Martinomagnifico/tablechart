@@ -1,6 +1,6 @@
 # Tablechart: full control
 
-For Tablechart 2.0.4. This file is for an AI tool that writes a full scene chart type, with `scene()` instead of `draw()`.
+For Tablechart 2.0.5. This file is for an AI tool that writes a full scene chart type, with `scene()` instead of `draw()`.
 
 **This part of the API can change in a minor version.** A type made with it fits the version above. If each category has its own shapes on one value scale from zero, `draw()` is the stable way: https://martinomagnifico.github.io/tablechart/ai/your-own-type.md
 
@@ -218,6 +218,9 @@ export interface Box extends Base {
 	/** Rounded at the end that shows its value (`--tablechart-bar-radius`): the radius, and the side of its base, which stays square. */
 	radius?: number;
 	base?: "top" | "bottom" | "left" | "right";
+
+	/** Round on every side, as a step of a waterfall that is not on the baseline. */
+	floats?: boolean;
 }
 
 /** A line or an area: a height per row, and for an area a bottom per row. A row in a gap has no height. */
@@ -453,10 +456,15 @@ export interface Data {
 	points?: Points;
 
 	/**
-	 * A stack of its own around zero, as on a diverging chart (`readers/sides.ts`): where each value starts and ends, and the total
-	 * of a row. Its scale is as wide on both sides of zero, and the numbers along it are not negative.
+	 * A stack of its own around zero, as on a diverging chart (`readers/sides.ts`): where each value starts and ends, the total
+	 * of a row, and the sum of each side, null for a side with nothing on. Its scale is as wide on both sides of zero, and the
+	 * numbers along it are not negative.
 	 */
-	stack?: { levels: (data: Data, ask: Ask) => Level[][]; total: (data: Data, row: number, on: number[]) => number };
+	stack?: {
+		levels: (data: Data, ask: Ask) => Level[][];
+		total: (data: Data, row: number, on: number[]) => number;
+		sides: (data: Data, row: number, on: number[]) => [number | null, number | null];
+	};
 
 	/** A drawn type with `series`: the columns after those series, such as a size, which are no series of their own. */
 	more?: { names: string[]; values: (number | null)[][]; formats: Format[] };

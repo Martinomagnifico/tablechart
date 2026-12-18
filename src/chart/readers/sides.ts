@@ -55,4 +55,14 @@ const netOf = (data: Data, row: number, on: number[]): number => {
 	return on.reduce((net, series) => net + way[sides[series]] * Math.abs(data.values[series][row] ?? 0), 0);
 };
 
-export const divergingOf = (_figure: HTMLElement, data: Data): Data => ({ ...data, rowGroups: undefined, stack: { levels: divergingLevels, total: netOf } });
+/** The sum of the left side and of the right side of a row, both positive; the middle answer is on neither side. */
+const sideSumsOf = (data: Data, row: number, on: number[]): [number | null, number | null] => {
+	const sides = sidesOf(data);
+	const sumOf = (side: "left" | "right") => {
+		const mine = on.filter((series) => sides[series] === side);
+		return mine.length ? mine.reduce((sum, series) => sum + Math.abs(data.values[series][row] ?? 0), 0) : null;
+	};
+	return [sumOf("left"), sumOf("right")];
+};
+
+export const divergingOf = (_figure: HTMLElement, data: Data): Data => ({ ...data, rowGroups: undefined, stack: { levels: divergingLevels, total: netOf, sides: sideSumsOf } });

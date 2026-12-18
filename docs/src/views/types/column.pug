@@ -219,10 +219,11 @@ block content
 
 	+section("Values in a stack")
 
-		p By default, a stacked chart shows the value of each part and the total of each stack. It omits values that would say the same thing twice:
+		p By default (#[code auto]), a stacked chart shows the value of each part and the total of each stack. It omits values that would say the same thing twice:
 		ul
-			li A stack with one part has no value inside it, because its total is the same.
+			li A stack with one part has no value inside it, because its total is the same. This also goes for a stack with one part left after a legend toggle.
 			li If every stack adds up to the same total (such as 100%), the chart has no totals.
+			li A diverging chart has no totals. With #[code total] or #[code all], each bar has the sum of each side at its own end.
 
 		p If you want other values, set #[code data-chart-values]:
 		ul

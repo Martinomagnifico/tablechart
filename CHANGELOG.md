@@ -1,6 +1,12 @@
 # Changelog
 
 
+## [2.0.6] - 2026-12-18
+
+### Changed
+- A diverging now gets no totals by default. With `data-chart-values="total"` or `"all"`, each side has its own sum at its end instead of the net share, as survey charts usually show it.
+
+
 ## [2.0.5] - 2026-12-16
 
 ### Added

@@ -1,6 +1,6 @@
 # Tablechart: your own chart type
 
-For Tablechart 2.0.4. This file is for an AI tool that writes a chart type with `addType()` and `draw()` (shapes for one category at a time). The same, with live examples: https://martinomagnifico.github.io/tablechart/types/your-own-type.html
+For Tablechart 2.0.5. This file is for an AI tool that writes a chart type with `addType()` and `draw()` (shapes for one category at a time). The same, with live examples: https://martinomagnifico.github.io/tablechart/types/your-own-type.html
 
 The `draw()` API is new in 2.0 and stable. (For a full scene with `scene()`, which can still change in a minor version, see https://martinomagnifico.github.io/tablechart/ai/full-control.md.)
 

@@ -12,6 +12,7 @@ const body = `
 <figure id="line" data-chart="line" data-chart-axis data-chart-legend="toggle">${table}</figure>
 <figure id="grouped" data-chart="column" data-chart-legend="toggle">${table}</figure>
 <figure id="plain" data-chart="column">${table}</figure>
+<figure id="stack" data-chart="column" data-chart-stack data-chart-legend="toggle">${table}</figure>
 <figure id="trees" data-chart="column" data-chart-legend="toggle" style="width: 320px"><table><thead><tr><th>Branch</th><th>Apples</th><th data-group>Tree</th></tr></thead><tbody>${[[1, 3, "Old"], [2, 7, "Young"], [3, 12, "Old"], [4, 9, "Young"], [5, 6, "Old"], [6, 2, "Young"]]
 	.map((row) => `<tr><th>${row[0]}</th><td>${row[1]}</td><td>${row[2]}</td></tr>`)
 	.join("")}</tbody></table></figure>
@@ -54,6 +55,16 @@ await settle();
 const groupBars = new Set([...figure("grouped").querySelectorAll(".tablechart-bar")].filter((bar) => !hidden(bar)).map((bar) => bar.getAttribute("data-series"))).size;
 const plainButtons = figure("plain").querySelectorAll('[role="button"]').length;
 
+// The numbers inside the parts of a stack, with every series on and with one left.
+figure("stack").scrollIntoView();
+await until(() => figure("stack").classList.contains("is-built"));
+const insideStack = () => [...figure("stack").querySelectorAll('.tablechart-value[data-place="inside"]')].filter((value) => !hidden(value)).length;
+const partsBefore = insideStack();
+name("stack", 2).click();
+name("stack", 3).click();
+await settle();
+const partsAlone = insideStack();
+
 // While a group goes, the names that stay keep their line: the chart does not get taller for a moment.
 figure("trees").scrollIntoView();
 await until(() => figure("trees").classList.contains("is-built"));
@@ -79,7 +90,7 @@ name("donut", 3).click();
 await frames(2);
 const donutSingle = outerOf();
 
-window.done = { before, after, pressed, offLabels, focused, shown, keyed: name("line", 1).getAttribute("aria-pressed"), lastStays, groupBars, plainButtons, treeHeight, tallest, donutBefore, donutWithoutTop, donutSingle };
+window.done = { before, after, pressed, offLabels, focused, shown, keyed: name("line", 1).getAttribute("aria-pressed"), lastStays, groupBars, plainButtons, partsBefore, partsAlone, treeHeight, tallest, donutBefore, donutWithoutTop, donutSingle };
 `;
 
 const result = await run(page(body, script), { port: 4615, cdpPort: 9615 });
@@ -94,6 +105,7 @@ check(result.shown, "The chart did not stay shown after a toggle.");
 check(result.keyed === "false", "Enter on a name did not turn its series off.");
 check(result.lastStays === "true", "The last series that is on could be turned off.");
 check(result.groupBars === 2, `A group did not close up: it has bars of ${result.groupBars} series.`);
+check(result.partsBefore > 0 && result.partsAlone === 0, `With one series left, a stack should show only its totals: it had ${result.partsBefore} numbers inside, and then ${result.partsAlone}.`);
 check(result.tallest === result.treeHeight, `While a group went off, the chart grew from ${result.treeHeight}px to ${result.tallest}px: the names that went took a line of their own.`);
 check(result.plainButtons === 0, 'A chart without data-chart-legend="toggle" has toggles.');
 check(

@@ -47,10 +47,15 @@ export interface Data {
 	points?: Points;
 
 	/**
-	 * A stack of its own around zero, as on a diverging chart (`readers/sides.ts`): where each value starts and ends, and the total
-	 * of a row. Its scale is as wide on both sides of zero, and the numbers along it are not negative.
+	 * A stack of its own around zero, as on a diverging chart (`readers/sides.ts`): where each value starts and ends, the total
+	 * of a row, and the sum of each side, null for a side with nothing on. Its scale is as wide on both sides of zero, and the
+	 * numbers along it are not negative.
 	 */
-	stack?: { levels: (data: Data, ask: Ask) => Level[][]; total: (data: Data, row: number, on: number[]) => number };
+	stack?: {
+		levels: (data: Data, ask: Ask) => Level[][];
+		total: (data: Data, row: number, on: number[]) => number;
+		sides: (data: Data, row: number, on: number[]) => [number | null, number | null];
+	};
 
 	/** A drawn type with `series`: the columns after those series, such as a size, which are no series of their own. */
 	more?: { names: string[]; values: (number | null)[][]; formats: Format[] };

@@ -1,6 +1,6 @@
 # Tablechart: styling
 
-For Tablechart 2.0.4. This file is for an AI tool that makes a style for Tablechart charts, such as one in the colours and fonts of a brand. The docs: https://martinomagnifico.github.io/tablechart/styling/index.html
+For Tablechart 2.0.5. This file is for an AI tool that makes a style for Tablechart charts, such as one in the colours and fonts of a brand. The docs: https://martinomagnifico.github.io/tablechart/styling/index.html
 
 ## How styling works
 
@@ -99,6 +99,7 @@ A style works if:
 | `--tablechart-value-contrast` | `5`, or `60` with APCA | The contrast a value inside a bar needs, as in 5:1 or Lc 60. If its colour has less, the value gets to be black or white, to achieve better contrast |
 | `--tablechart-value-on-dark` | `--tablechart-value-color-on-dark` | Alias of `--tablechart-value-color-on-dark` |
 | `--tablechart-value-on-light` | `--tablechart-value-color-on-light` | Alias of `--tablechart-value-color-on-light` |
+| `--tablechart-waterfall-radius` | `--tablechart-bar-radius` | How round the corners of a waterfall step off the baseline are, on every side, in `px` or `em`. If it is `0`, such a step has square corners |
 
 ### Patterns
 

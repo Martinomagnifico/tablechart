@@ -177,28 +177,40 @@ export const barNumber = (numberAsk: NumberAsk, { series, row, value, from, to, 
 
 export interface TotalAsk {
 	on: number[];
-	levels: { to: number }[][];
+	levels: { from: number; to: number }[][];
 	at: (value: number) => number;
 
 	/** The middle of the stack of a row across the value axis. */
 	middleOf: (row: number) => number;
 }
 
-/** The total of each stack past its end, coming with the last part of its stack. */
-export const totalsOf = ({ shows, data, ask, layer, across, height, fit }: NumberAsk, { on, levels, at, middleOf }: TotalAsk): Text[] => {
+/** A total of `row` past `end`, its edge: before it if `end` is below zero. */
+const totalAt = ({ shows, data, ask, layer, across, height, fit }: NumberAsk, { on, at, middleOf }: TotalAsk, key: string, row: number, sum: number | null, end: number): Text => {
+	const decimals = on.reduce((most, series) => Math.max(most, data.formats[series].decimals), 0);
+	const text = written(sum ?? 0, data.formats[on[0] ?? 0], decimals);
+	const middle = middleOf(row);
+	const className = valueClassOf(data, row);
+	const own = (data.classes[row]?.length ? textHeight(layer, className) : height) * fit;
+	const [x, y] = pastEnd(across, at, end, end < 0, middle, textWidth(text, layer, className) * fit, own);
+	const anchor: [number, number] = across ? [at(end), middle] : [middle, at(end)];
+	const waits = on.some((series) => ask.waiting?.(series, row));
+	return { ...textMark(key, row, x, y, text, ask.empty || waits || !shows.totals || sum === null ? 0 : 1), class: className, hang: !across, anchor, source: { row }, ...(fit < 1 ? { fit } : {}) };
+};
+
+/** The total of each stack past its end, coming with the last part of its stack; on a diverging chart, the sum of each side past its own end. */
+export const totalsOf = (numbers: NumberAsk, total: TotalAsk): Text[] => {
+	const { data, ask } = numbers;
+	const { on, levels } = total;
+	const sumOf = (row: number) => data.stack?.total(data, row, on) ?? on.reduce((all, series) => all + (data.values[series][row] ?? 0), 0);
 	const important = sizeImportance(data.names.map((_name, row) => on.reduce((sum, series) => sum + (data.values[series][row] ?? 0), 0)), !!ask.ordered, data.pinned);
 
-	return data.names.map((_name, row) => {
-		const total = Math.max(0, ...on.map((series) => levels[series][row].to));
-		const decimals = on.reduce((most, series) => Math.max(most, data.formats[series].decimals), 0);
-		const sum = data.stack?.total(data, row, on) ?? on.reduce((all, series) => all + (data.values[series][row] ?? 0), 0);
-		const text = written(sum, data.formats[on[0] ?? 0], decimals);
-		const middle = middleOf(row);
-		const className = valueClassOf(data, row);
-		const own = (data.classes[row]?.length ? textHeight(layer, className) : height) * fit;
-		const [x, y] = pastEnd(across, at, total, total < 0, middle, textWidth(text, layer, className) * fit, own);
-		const anchor: [number, number] = across ? [at(total), middle] : [middle, at(total)];
-		const waits = on.some((series) => ask.waiting?.(series, row));
-		return { ...textMark(`total|${row}`, row, x, y, text, ask.empty || waits || !shows.totals || !on.length ? 0 : 1), class: className, hang: !across, anchor, source: { row }, importance: important.get(row), ...(fit < 1 ? { fit } : {}) };
+	return data.names.flatMap((_name, row) => {
+		const sides = data.stack?.sides(data, row, on);
+		if (sides) {
+			const [left, right] = [Math.min(0, ...on.map((series) => levels[series][row].from)), Math.max(0, ...on.map((series) => levels[series][row].to))];
+			return [totalAt(numbers, total, `total|${row}|left`, row, sides[0], left), totalAt(numbers, total, `total|${row}`, row, sides[1], right)];
+		}
+		const end = Math.max(0, ...on.map((series) => levels[series][row].to));
+		return [{ ...totalAt(numbers, total, `total|${row}`, row, on.length ? sumOf(row) : null, end), importance: important.get(row) }];
 	});
 };
