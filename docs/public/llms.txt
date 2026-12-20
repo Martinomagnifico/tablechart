@@ -1,6 +1,6 @@
 # Tablechart
 
-> Tablechart makes a chart from a table on a web page: a `figure` with `data-chart` and a `table`. The chart is SVG with real text, and the table stays in the page for screen readers and print. For Tablechart 2.0.5.
+> Tablechart makes a chart from a table on a web page: a `figure` with `data-chart` and a `table`. The chart is SVG with real text, and the table stays in the page for screen readers and print. For Tablechart 2.0.6.
 
 ## Files for AI tools
 
@@ -14,8 +14,8 @@
 - [Intro](https://martinomagnifico.github.io/tablechart/intro.html): Tablechart makes a chart from a table on your page. Different chart types, with annotations, that build when they scroll into view. Accessible and AI-ready.
 - [Get started](https://martinomagnifico.github.io/tablechart/get-started.html): Install Tablechart, write the markup for a chart, and start it.
 - [How it works](https://martinomagnifico.github.io/tablechart/how-it-works.html): How Tablechart turns a table into a chart, and when the chart builds.
-- [In the page](https://martinomagnifico.github.io/tablechart/data.html): Where a chart's data comes from in Tablechart: a table in your HTML, or a table from Markdown.
-- [From a file or API](https://martinomagnifico.github.io/tablechart/data-from-a-file.html): A chart in Tablechart from a JSON file or an API endpoint, a transform for JSON in another structure, and what happens if the data cannot load.
+- [In the page](https://martinomagnifico.github.io/tablechart/data.html): Where a chart's data comes from in Tablechart: a table in your HTML, or a table from Markdown, Python or R.
+- [From a file or API](https://martinomagnifico.github.io/tablechart/data-from-a-file.html): A chart in Tablechart from a JSON file, a CSV file or an API endpoint, a transform for data in another structure, and what happens if the data cannot load.
 
 ## Types
 

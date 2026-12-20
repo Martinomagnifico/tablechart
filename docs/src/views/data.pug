@@ -2,7 +2,7 @@ extends /views/templates/layouts/_base
 
 append variables
 	- pagetitle = "Data | In the page"
-	- pagedescription = "Where a chart's data comes from in Tablechart: a table in your HTML, or a table from Markdown."
+	- pagedescription = "Where a chart's data comes from in Tablechart: a table in your HTML, or a table from Markdown, Python or R."
 
 block content
 	.lane
@@ -10,7 +10,7 @@ block content
 			.page-header
 				h1 Data in the page
 
-				p.lead A table in your HTML, or a table from Markdown.
+				p.lead A table in your HTML, or from Markdown, Python or R.
 
 	+section("A table")
 
@@ -80,9 +80,9 @@ block content
 					td A column header
 					td Makes a line dashed or dotted
 
-	+section("A JSON file or endpoint")
+	+section("A file or endpoint")
 
-		p If the data comes from a JSON file or an API endpoint, see #[a(href=url('/data-from-a-file.html')) Data from a file or API].
+		p If the data comes from a JSON file, a CSV file or an API endpoint, see #[a(href=url('/data-from-a-file.html')) Data from a file or API].
 
 	+section("A table from Markdown")
 
@@ -124,6 +124,51 @@ block content
 									td= row[1]
 
 		p If a name in the first column is in #[code **bold**], the row is a total. If a name in the header is in bold, that series is highlighted.
+
+	+section("A table from Python or R")
+
+		p The HTML that Python or R makes of a table can go in the figure as it is. This is a DataFrame of pandas:
+
+		+codeblock('Python').
+			import pandas as pd
+
+			harvest = pd.read_csv("harvest.csv")
+
+			html = f"""
+			<figure data-chart="line">
+			  <figcaption><b>Harvest in tonnes</b></figcaption>
+			  {harvest.to_html()}
+			</figure>
+			"""
+
+		p The table can also be inside other elements in the figure, such as the output of a cell in a notebook.
+
+		h3#pandas-and-polars pandas and polars
+
+		ul
+			li The first column has the names, and the other columns are the series.
+			li An index that only numbers the rows (0, 1, 2) is left out. An index with a name, such as after #[code pivot()] or #[code groupby()], has the names of the chart.
+			li If an index without a name has numbers that matter (such as years), it stays too.
+			li The types that polars puts under the names of the columns are left out.
+			li #[code NaN], #[code None] and #[code null] are missing values.
+
+		p If the data has one row for each measurement, #[code pivot()] makes a column of each series. With #[code round()], the chart has fewer decimals:
+
+		+codeblock('Python').
+			wide = stations.pivot(index="year", columns="station", values="temperature").round(1)
+
+		p If pandas prints a DataFrame with more than 60 rows in a notebook, it leaves rows out and shows #[code ...] there. The chart then does not have those rows either, and the console shows a warning. If you want all rows, set #[code pd.options.display.max_rows = None], or use #[code to_html()].
+
+		h3#tables-from-r R
+
+		p In R, #[code knitr::kable()] makes a table that Tablechart reads. If rows were filtered or sorted, #[code row.names = FALSE] leaves out their old numbers:
+
+		+codeblock('R').
+			knitr::kable(harvest, format = "html", row.names = FALSE)
+
+		h3#quarto Quarto
+
+		p In a Quarto presentation, a chart can come straight from a cell with Python or R. See #[a(href="https://github.com/martinomagnifico/quarto-tablechart") Tablechart for Quarto].
 
 	+section("Next")
 

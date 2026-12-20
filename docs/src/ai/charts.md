@@ -12,7 +12,7 @@ So a chart is HTML, not a canvas, an image or a JSON configuration. Each setting
 
 - **A `figure` with a `table`.** The element with `data-chart` is a `figure`. Its `figcaption` is the title of the chart; text after a `br` in it is the subtitle. The figure has the name of the chart for screen readers from the `figcaption`.
 - **Names and series.** The first cell of each row (a `th`) is the name of the category. The other cells are its values. With more than one value column, the table has a `thead`, and its headers are the names of the series.
-- **Numbers as written.** Tablechart reads the first number in each cell, and shows the text around it, such as `€ 12` or `45%`. A number has no thousands separator (`12500`, not `12,500`): a comma or a point is the decimal separator. All numbers of a chart get the most decimals that any cell has, so `3.0` gives one decimal.
+- **Numbers as written.** Tablechart reads the first number in each cell, and shows the text around it, such as `€ 12` or `45%`. A number has no thousands separator (`12500`, not `12,500`): a comma or a point is the decimal separator. `1.2e-5` is read in full. All numbers of a chart get the most decimals that any cell has, so `3.0` gives one decimal.
 - **Missing values.** A cell without a number (such as `n/a`) has no bar, and a line has a gap there.
 - **Presentation on the figure.** The table is just the data. How it is shown goes on the figure, such as `data-chart-highlight="North"` for the series that stands out. What a row or column *is* stays in the table: a total row (`data-kind="total"`), a short name (`data-short`), the groups (`data-group`) or notes (`data-note`).
 - **Only the attributes in the reference below.** An attribute that is not in it does nothing.
@@ -74,6 +74,42 @@ With more series:
 </figure>
 ```
 
+## Where the data comes from
+
+If the data is known when the page is made, a table in the figure is best: it is there without JavaScript too. If not, there are two other ways.
+
+**A file or an API.** `data-chart-src` has the address, and the figure needs no table:
+
+```html
+<figure data-chart="line" data-chart-src="/data/harvest.csv">
+  <figcaption><b>Harvest in tonnes</b></figcaption>
+</figure>
+```
+
+- **CSV:** the first line has the names of the columns. On each line after it, the first value is the name and the others are its values. The separator is a comma, a semicolon or a tab. The address ends in `.csv` or `.tsv`, or the server sends it as CSV.
+- **JSON:** `[{ "label": "Spring", "value": "58" }]`, with `"values": ["58", "30"]` for more series. With names for the columns: `{ "label": "Season", "series": ["North", "South"], "rows": [...] }`.
+- **Another structure, or more columns than the chart needs:** a transform changes the data first. For JSON it gets the parsed response, for CSV a list of lines, each a list of texts, with the names of the columns in the first one. It gives back one of the structures above, or a list of lines, and it cannot be `async`:
+
+```js
+const yearAndTemperature = (lines) => lines.map(([id, year, station, temperature]) => [year, temperature]);
+
+init({ transforms: { yearAndTemperature } });
+```
+
+```html
+<figure data-chart="line" data-chart-src="/data/stations.csv" data-chart-transform="yearAndTemperature">
+```
+
+- If the data cannot load, the figure shows a message instead of a chart, and the console has the cause. A page opened as `file://` cannot read a file.
+
+More: {{site}}data-from-a-file.html
+
+**Python or R.** The HTML of a pandas or polars DataFrame (`df.to_html()`), or of `knitr::kable(df, format = "html", row.names = FALSE)`, goes in the figure as it is, also inside other elements. The first column has the names. An index that only numbers the rows (0, 1, 2) is left out; an index with a name has the names of the chart. Data with one row for each measurement needs a `pivot()` first, with a column for each series.
+
+More: {{site}}data.html#a-table-from-python-or-r
+
+**Reveal.js and Quarto.** In a presentation, the plugin makes the charts, so there is no `init()`. Its options, also `transforms`, go under `tablechart` in `Reveal.initialize()`. In Quarto, a chart is a fenced div (`::: {data-chart="line"}`), which can have a Python or R cell in it, and transforms go in `window.tablechartTransforms`. See https://github.com/martinomagnifico/reveal.js-tablechart and https://github.com/martinomagnifico/quarto-tablechart.
+
 ## Which type
 
 | Data | Type |
@@ -100,7 +136,6 @@ Each type has a page with examples: {{site}}types/index.html
 - **Summary:** a text summary of a long table, with sentences that Tablechart fills in: {{site}}features/summary.html
 - **SVG export:** `toSvg()` and `downloadSvg()` from `@martinomagnifico/tablechart/svg` (or `tablechart-svg.js`) to export a chart as a standalone vector SVG: {{site}}features/export.html#export-as-svg
 - **Chart menu:** `data-chart-menu` (or `menu: true`) adds a top-right menu for the data table, CSV export and (with `useSvg(svg)`) SVG downloads: {{site}}features/export.html#chart-menu
-- **Data from a file:** `data-chart-src` with a JSON file or an API: {{site}}data-from-a-file.html
 - **Size:** as wide as its parent, with a height from `data-chart-aspect`; `data-chart-fit` for a box with a height, such as a dashboard tile.
 - **Styling:** CSS variables; for a style in the colours of a brand, see {{site}}ai/styling.md
 

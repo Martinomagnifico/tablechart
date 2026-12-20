@@ -1,6 +1,17 @@
 # Changelog
 
 
+## [2.0.7] - 2026-12-20
+
+### Added
+- `data-chart-src` reads CSV and TSV files. A transform gets the lines as lists, and can give them back.
+- A DataFrame of pandas or polars in a figure makes a chart. An index that only numbers the rows is left out.
+
+### Fixed
+- A table inside another element in the figure makes a chart.
+- Numbers such as `1.2e-5` and `.5` are read in full.
+
+
 ## [2.0.6] - 2026-12-18
 
 ### Changed

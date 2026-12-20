@@ -2,6 +2,7 @@
 import { type Config, defaultConfig, LIBRARY_NAME } from "./config";
 import { assignKeys } from "./source/read-table";
 import { loadSources } from "./source";
+import { readWrappedTables } from "./source/dataframe";
 import { adoptTables, readMarkdownRows } from "./source/sources";
 import { debug } from "./shared/debug";
 import type { TablechartChart, TablechartInstance } from "./chart-api";
@@ -37,6 +38,7 @@ const warnNotFigure = (figures: HTMLElement[]): void => {
 const make = async (elements: HTMLElement[], config: Config): Promise<TablechartChart[]> => {
 	const found = adoptTables(elements.filter((element) => !element.tablechart));
 	warnNotFigure(found);
+	readWrappedTables(found);
 	const failed = await loadSources(found, config);
 	const figures = found.filter((figure) => !failed.has(figure) && !figure.tablechart);
 	readMarkdownRows(figures);

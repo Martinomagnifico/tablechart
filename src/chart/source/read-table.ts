@@ -2,6 +2,7 @@ import { debug } from "../shared/debug";
 import { LIBRARY_NAME } from "../config";
 import type { Cell, Row, Series } from "../public-types";
 import { tableOf, tdCount } from "../shared/table";
+import { plainNumber } from "./plain-number";
 
 const EMPTY_CLASSES: string[] = [];
 const NUMBER_PATTERN = /^(.*?)(-?\d+(?:[.,]\d+)?)(.*)$/;
@@ -35,7 +36,7 @@ export const parseCellText = (raw: string): Cell => {
 		return { raw, number: raw, prefix: "", suffix: "", missing: false, value: Number(raw) };
 	}
 
-	const parts = NUMBER_PATTERN.exec(raw);
+	const parts = NUMBER_PATTERN.exec(plainNumber(raw));
 	return {
 		raw,
 		number: parts?.[2] ?? "",

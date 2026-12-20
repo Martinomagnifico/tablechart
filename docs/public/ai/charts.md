@@ -1,6 +1,6 @@
 # Tablechart: making a chart
 
-For Tablechart 2.0.5. This file is for an AI tool that makes charts with Tablechart, such as from a spreadsheet or from data in a page. The docs: https://martinomagnifico.github.io/tablechart/get-started.html
+For Tablechart 2.0.6. This file is for an AI tool that makes charts with Tablechart, such as from a spreadsheet or from data in a page. The docs: https://martinomagnifico.github.io/tablechart/get-started.html
 
 ## How Tablechart works
 
@@ -12,7 +12,7 @@ So a chart is HTML, not a canvas, an image or a JSON configuration. Each setting
 
 - **A `figure` with a `table`.** The element with `data-chart` is a `figure`. Its `figcaption` is the title of the chart; text after a `br` in it is the subtitle. The figure has the name of the chart for screen readers from the `figcaption`.
 - **Names and series.** The first cell of each row (a `th`) is the name of the category. The other cells are its values. With more than one value column, the table has a `thead`, and its headers are the names of the series.
-- **Numbers as written.** Tablechart reads the first number in each cell, and shows the text around it, such as `€ 12` or `45%`. A number has no thousands separator (`12500`, not `12,500`): a comma or a point is the decimal separator. All numbers of a chart get the most decimals that any cell has, so `3.0` gives one decimal.
+- **Numbers as written.** Tablechart reads the first number in each cell, and shows the text around it, such as `€ 12` or `45%`. A number has no thousands separator (`12500`, not `12,500`): a comma or a point is the decimal separator. `1.2e-5` is read in full. All numbers of a chart get the most decimals that any cell has, so `3.0` gives one decimal.
 - **Missing values.** A cell without a number (such as `n/a`) has no bar, and a line has a gap there.
 - **Presentation on the figure.** The table is just the data. How it is shown goes on the figure, such as `data-chart-highlight="North"` for the series that stands out. What a row or column *is* stays in the table: a total row (`data-kind="total"`), a short name (`data-short`), the groups (`data-group`) or notes (`data-note`).
 - **Only the attributes in the reference below.** An attribute that is not in it does nothing.
@@ -32,8 +32,8 @@ init();
 With a script tag, from jsDelivr:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@martinomagnifico/tablechart@2.0.5/dist/tablechart.css">
-<script src="https://cdn.jsdelivr.net/npm/@martinomagnifico/tablechart@2.0.5/dist/tablechart.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@martinomagnifico/tablechart@2.0.6/dist/tablechart.css">
+<script src="https://cdn.jsdelivr.net/npm/@martinomagnifico/tablechart@2.0.6/dist/tablechart.js"></script>
 <script>
   Tablechart.init();
 </script>
@@ -74,6 +74,42 @@ With more series:
 </figure>
 ```
 
+## Where the data comes from
+
+If the data is known when the page is made, a table in the figure is best: it is there without JavaScript too. If not, there are two other ways.
+
+**A file or an API.** `data-chart-src` has the address, and the figure needs no table:
+
+```html
+<figure data-chart="line" data-chart-src="/data/harvest.csv">
+  <figcaption><b>Harvest in tonnes</b></figcaption>
+</figure>
+```
+
+- **CSV:** the first line has the names of the columns. On each line after it, the first value is the name and the others are its values. The separator is a comma, a semicolon or a tab. The address ends in `.csv` or `.tsv`, or the server sends it as CSV.
+- **JSON:** `[{ "label": "Spring", "value": "58" }]`, with `"values": ["58", "30"]` for more series. With names for the columns: `{ "label": "Season", "series": ["North", "South"], "rows": [...] }`.
+- **Another structure, or more columns than the chart needs:** a transform changes the data first. For JSON it gets the parsed response, for CSV a list of lines, each a list of texts, with the names of the columns in the first one. It gives back one of the structures above, or a list of lines, and it cannot be `async`:
+
+```js
+const yearAndTemperature = (lines) => lines.map(([id, year, station, temperature]) => [year, temperature]);
+
+init({ transforms: { yearAndTemperature } });
+```
+
+```html
+<figure data-chart="line" data-chart-src="/data/stations.csv" data-chart-transform="yearAndTemperature">
+```
+
+- If the data cannot load, the figure shows a message instead of a chart, and the console has the cause. A page opened as `file://` cannot read a file.
+
+More: https://martinomagnifico.github.io/tablechart/data-from-a-file.html
+
+**Python or R.** The HTML of a pandas or polars DataFrame (`df.to_html()`), or of `knitr::kable(df, format = "html", row.names = FALSE)`, goes in the figure as it is, also inside other elements. The first column has the names. An index that only numbers the rows (0, 1, 2) is left out; an index with a name has the names of the chart. Data with one row for each measurement needs a `pivot()` first, with a column for each series.
+
+More: https://martinomagnifico.github.io/tablechart/data.html#a-table-from-python-or-r
+
+**Reveal.js and Quarto.** In a presentation, the plugin makes the charts, so there is no `init()`. Its options, also `transforms`, go under `tablechart` in `Reveal.initialize()`. In Quarto, a chart is a fenced div (`::: {data-chart="line"}`), which can have a Python or R cell in it, and transforms go in `window.tablechartTransforms`. See https://github.com/martinomagnifico/reveal.js-tablechart and https://github.com/martinomagnifico/quarto-tablechart.
+
 ## Which type
 
 | Data | Type |
@@ -100,7 +136,6 @@ Each type has a page with examples: https://martinomagnifico.github.io/tablechar
 - **Summary:** a text summary of a long table, with sentences that Tablechart fills in: https://martinomagnifico.github.io/tablechart/features/summary.html
 - **SVG export:** `toSvg()` and `downloadSvg()` from `@martinomagnifico/tablechart/svg` (or `tablechart-svg.js`) to export a chart as a standalone vector SVG: https://martinomagnifico.github.io/tablechart/features/export.html#export-as-svg
 - **Chart menu:** `data-chart-menu` (or `menu: true`) adds a top-right menu for the data table, CSV export and (with `useSvg(svg)`) SVG downloads: https://martinomagnifico.github.io/tablechart/features/export.html#chart-menu
-- **Data from a file:** `data-chart-src` with a JSON file or an API: https://martinomagnifico.github.io/tablechart/data-from-a-file.html
 - **Size:** as wide as its parent, with a height from `data-chart-aspect`; `data-chart-fit` for a box with a height, such as a dashboard tile.
 - **Styling:** CSS variables; for a style in the colours of a brand, see https://martinomagnifico.github.io/tablechart/ai/styling.md
 
@@ -146,14 +181,14 @@ A chart works if:
 | `data-chart-sequence` | On an element around charts: the charts build one after the other. See [One after the other](https://martinomagnifico.github.io/tablechart/styling/animation.html#one-after-the-other). |
 | `data-chart-shape="smooth"` | Makes a line or area chart a curve through every point. `data-chart-shape="straight"` makes it straight when the `shape` option is `"smooth"`. |
 | `data-chart-shape="step"` | Makes each value flat across its row, in a line or area chart |
-| `data-chart-src` | Reads the data from a JSON file or API endpoint. See [Data from a file or API](https://martinomagnifico.github.io/tablechart/data-from-a-file.html). |
+| `data-chart-src` | Reads the data from a JSON file, a CSV file or an API endpoint. See [Data from a file or API](https://martinomagnifico.github.io/tablechart/data-from-a-file.html). |
 | `data-chart-stack` | Puts the values of a category on top of each other, in a column, bar, line or area chart |
 | `data-chart-summary="auto"` | When the summary is shown: `always`, `print`, `auto` (in print, if the table is not printed) or `never`. See [Summary](https://martinomagnifico.github.io/tablechart/features/summary.html). |
 | `data-chart-table="auto"` | When the table is shown under the chart: `always`, `print`, `auto` (in print, if the table is not too long) or `never` |
 | `data-chart-ticks="false"` | Omits the ticks above the names under a line or area chart |
 | `data-chart-tooltip="auto"` | The tooltip of the chart: `auto` only when the chart does not show all its values, `false` never, `true` always, `crosshair` a line through the place you hover over, with its values at the side, on a line, area or candlestick chart. |
 | `data-chart-touchdrag` | Sets the `touchdrag` option for this chart: `false`, or JSON such as `{"angle": 45}`. See [On a touch screen](https://martinomagnifico.github.io/tablechart/features/tooltips.html#on-a-touch-screen). |
-| `data-chart-transform` | The transform for the JSON of `data-chart-src`, by its name in the `transforms` option. `none` reads the JSON as it is. See [What if my API gives other JSON?](https://martinomagnifico.github.io/tablechart/data-from-a-file.html#what-if-my-api-gives-other-json) |
+| `data-chart-transform` | The transform for the data of `data-chart-src`, by its name in the `transforms` option. `none` reads the data as it is. See [Change the data with a transform](https://martinomagnifico.github.io/tablechart/data-from-a-file.html#change-the-data-with-a-transform) |
 | `data-chart-values="auto"` | The values that a line or area chart shows: `auto`, `all`, `none`, or a set such as `first last highest lowest outliers`. `auto last` shows all if they fit, and else the last. See [Shown values](https://martinomagnifico.github.io/tablechart/types/line.html#shown-values). On a stacked column, bar or diverging chart: `auto`, `parts`, `total`, `all` or `none`. See [Values in a stack](https://martinomagnifico.github.io/tablechart/types/column.html#values-in-a-stack). |
 | `data-entrance-at="0.25"` | On an element that animates in: how far it is in before the charts inside it build, from `0` to `1`. See [Animated parents](https://martinomagnifico.github.io/tablechart/features/animated-parents.html). |
 | `data-fragment` | On the figure, every row is a step; on a row, a column header or an annotation, that one is. See [Step by step](https://martinomagnifico.github.io/tablechart/features/steps.html). |
@@ -279,7 +314,7 @@ The options go to `init()`. Options that you leave out keep their default. Most 
 | `totallabel` | `"Total"` | The name of the total of a donut without a total row, for screen readers |
 | `touchdrag` | `true` | With a tooltip or crosshair, a finger that starts to move sideways over the chart, or presses it for a moment, drags along the chart (also up and down), and the page does not scroll. `false` turns it off. An object changes the angle, the distance and the time of the press, such as `{ angle: 45, distance: 8, hold: 500 }`. `data-chart-touchdrag` on a figure sets it for one chart. See [On a touch screen](https://martinomagnifico.github.io/tablechart/features/tooltips.html#on-a-touch-screen). |
 | `transform` | `null` | The name of the transform for every figure with `data-chart-src` and no `data-chart-transform`. |
-| `transforms` | `{}` | Functions that turn JSON in another structure into rows, by name. A figure picks one with `data-chart-transform`. See [What if my API gives other JSON?](https://martinomagnifico.github.io/tablechart/data-from-a-file.html#what-if-my-api-gives-other-json) |
+| `transforms` | `{}` | Functions that turn JSON or CSV in another structure into rows, by name. A figure picks one with `data-chart-transform`. See [Change the data with a transform](https://martinomagnifico.github.io/tablechart/data-from-a-file.html#change-the-data-with-a-transform) |
 | `values` | `"auto"` | The values that a chart shows. On a line or area chart: `"auto"`, `"all"`, `"none"`, or a set such as `"first last highest lowest outliers"`. On a stacked column, bar or diverging chart: `"auto"`, `"parts"`, `"total"`, `"all"` or `"none"`. `data-chart-values` on a figure sets it for one chart. See [Shown values](https://martinomagnifico.github.io/tablechart/types/line.html#shown-values) and [Values in a stack](https://martinomagnifico.github.io/tablechart/types/column.html#values-in-a-stack). |
 | `watch` | `true` | If `false`, a chart does not build when it scrolls into view. A script then calls `show()` and `hide()`. See [Build from a script](https://martinomagnifico.github.io/tablechart/reference/api.html#build-from-a-script). |
 

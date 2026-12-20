@@ -2,7 +2,7 @@ extends /views/templates/layouts/_base
 
 append variables
 	- pagetitle = "Data | From a file or API"
-	- pagedescription = "A chart in Tablechart from a JSON file or an API endpoint, a transform for JSON in another structure, and what happens if the data cannot load."
+	- pagedescription = "A chart in Tablechart from a JSON file, a CSV file or an API endpoint, a transform for data in another structure, and what happens if the data cannot load."
 
 block content
 	.lane
@@ -10,7 +10,7 @@ block content
 			.page-header
 				h1 Data from a file or API
 
-				p.lead A table from a JSON file or an API.
+				p.lead A table from a JSON file, a CSV file or an API.
 
 	+section("A JSON file or endpoint")
 
@@ -72,9 +72,38 @@ block content
 				</table>
 			</figure>
 
-	+section("What if my API gives other JSON?")
+	+section("A CSV file")
 
-		p Tablechart reads the structures above. Many APIs send their data in another structure, for example with every column in a separate list:
+		p The address in #[code data-chart-src] can also be a CSV file, such as an export from a spreadsheet or a dataset:
+
+		+chart(null, '1')
+			figure(data-chart="line", data-chart-legend, data-chart-src=url('/data/harvest.csv'))
+				figcaption: b Harvest in tonnes
+
+		p The first line has the names of the columns. On each line after it, the first value is the name, and the others are its values:
+
+		+codeblock('CSV', 'harvest.csv').
+			Year,Apples,Pears
+			2019,41.5,18.2
+			2020,44.0,17.6
+
+		ul
+			li The file is read as CSV if its address ends in #[code .csv] or #[code .tsv], or if the server sends it as CSV.
+			li The values can have a comma, a semicolon or a tab between them.
+			li A value with a comma in it can be in quotes, such as #[code "Smith, J."].
+			li Empty lines are skipped, and so are lines that start with #[code #] above the names of the columns. Further down, a line with #[code #] is data, such as #[code #apples,120].
+			li An empty value, or a text without a number (such as #[code NA]), is missing.
+			li A comma in a number is read as the decimal separator, as in a table: #[code "12,500"] is 12.5. See #[a(href=url('/features/numbers.html')) Numbers].
+
+		p If the first line has no names but data, that line is not in the chart. A #[a(href="#csv-with-more-columns") transform] can add the names.
+
+	+section("Change the data with a <code>transform</code>")
+
+		p Tablechart reads the JSON and CSV structures above. If a file or an API has another structure, or more data than the chart needs, a #[em transform] can change it first. A transform is a small function of your own. It gets the data, and gives back rows in one of the structures above.
+
+		h3#json-in-another-structure JSON in another structure
+
+		p Many APIs send their data in another structure, for example with every column in a separate list:
 
 		+codeblock('JSON').
 			{
@@ -82,7 +111,7 @@ block content
 				"rain": [67, 56, 53, 41, 58, 65]
 			}
 
-		p The names and the values are in two separate lists, so it is not clear which value belongs to which name. A #[em transform] puts them together. A transform is a small function of your own. It gets the JSON, and gives back rows in one of the structures above. This one makes a row of each month, with the rain of that month as its value:
+		p The names and the values are in two separate lists, so it is not clear which value belongs to which name. A transform puts them together. This one makes a row of each month, with the rain of that month as its value:
 
 		+codeblock('JS').
 			const perMonth = (data) =>
@@ -103,6 +132,26 @@ block content
 
 		p The file has no column names. A screen reader reads the chart as a table, and uses the header row to say what each value is: "Rain (mm), 67" instead of only "67". So the header row is written in the figure, and the rows of the transform go under it. See #[a(href="#missing-names") Missing names].
 
+		h3#csv-with-more-columns CSV with more columns
+
+		p Datasets often have more columns than a chart needs. If the file is CSV, the transform gets a list of lines, each with its values as text. The names of the columns are the first line:
+
+		+codeblock('CSV', 'stations.csv').
+			id,year,station,temperature
+			1,2024,North,11.2
+			2,2025,North,11.6
+
+		p This transform keeps only the year and the temperature, also of the first line:
+
+		+codeblock('JS').
+			const yearAndTemperature = (lines) =>
+				lines.map(([id, year, station, temperature]) => [year, temperature]);
+
+			init({ transforms: { yearAndTemperature } });
+
+		+codeblock('HTML').
+			<figure data-chart="line" data-chart-src="stations.csv" data-chart-transform="yearAndTemperature">
+
 		h3#one-transform-for-every-chart One transform for every chart
 
 		p If every endpoint on a page has the same structure, #[code transform] sets one transform for every figure with #[code data-chart-src]. The transforms themselves are only an option.
@@ -111,10 +160,10 @@ block content
 
 		p If a file is already in one of the structures above, #[code data-chart-transform="none"] on its figure reads the file as it is.
 
-		h3#a-transform A transform
+		h3#a-transform Rules for a transform
 		ul
-			li It runs after the response is read as JSON, and before the table is made.
-			li It gives back one of the structures above. Anything else, such as a text, a number or nothing, counts as an error: see #[a(href="#data-that-cannot-load") When the data cannot load].
+			li It runs after the response is read as JSON or CSV, and before the table is made.
+			li It gives back one of the structures above, or a list of lines as from a CSV file. Anything else, such as a text, a number or nothing, counts as an error: see #[a(href="#data-that-cannot-load") When the data cannot load].
 			li It runs at once, so it cannot fetch a second response.
 			li A header row written in the figure is kept, and the rows of the transform go under it.
 

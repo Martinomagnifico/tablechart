@@ -1,4 +1,4 @@
-// The table made from the rows of a JSON file or a transform.
+// The table made from the rows of a file or a transform.
 import { type SourceRow, valuesOf } from "./rows";
 
 // The header row of a new table, from the column names in the file, if it has them.

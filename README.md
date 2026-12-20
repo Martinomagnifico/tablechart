@@ -9,7 +9,7 @@
 
 ## What is it?
 
-Tablechart makes simple charts from a table: an HTML table, a Markdown table or a JSON file. You write the table, Tablechart shows it as a chart.
+Tablechart makes simple charts from a table: an HTML table, a Markdown table, or a JSON or CSV file. You write the table, Tablechart shows it as a chart.
 
 * **Chart types:** column, bar, line, area, waterfall, donut and pie, and scatter and candlestick as additional types
 * **The table:** the table is hidden from sight, but screen readers, search engines and translation scripts still read it.

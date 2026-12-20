@@ -1,8 +1,9 @@
-// `data-chart-src`: a table from a JSON file or an API endpoint, made before anything is built.
+// `data-chart-src`: a table from a JSON or CSV file or an API endpoint, made before anything is built.
 import { type Config, defaultConfig } from "../config";
 import { debug } from "../shared/debug";
 import { checkRows } from "./checks";
 import { fail, FAILURE_CLASS } from "./failure";
+import { isCsv, readCsv } from "./read-csv";
 import { rowsOf } from "./rows";
 import { tableFrom } from "./table";
 import { transformFor } from "./transform";
@@ -17,7 +18,7 @@ class Failure extends Error {
 	}
 }
 
-const fetchJson = async (src: string): Promise<unknown> => {
+const fetchData = async (src: string): Promise<unknown> => {
 	let response: Response;
 
 	try {
@@ -27,6 +28,8 @@ const fetchJson = async (src: string): Promise<unknown> => {
 	}
 
 	if (!response.ok) throw new Failure("fetch", `${response.status} ${response.statusText}`.trim());
+
+	if (isCsv(src, response.headers.get("content-type") ?? "")) return readCsv(await response.text());
 
 	try {
 		return await response.json();
@@ -56,7 +59,7 @@ const loadOne = async (figure: HTMLElement, config: Config): Promise<boolean> =>
 	const authored = tables.find((one) => one.tHead) ?? null;
 
 	try {
-		const data = transformed(figure, config, await fetchJson(src));
+		const data = transformed(figure, config, await fetchData(src));
 		const source = rowsOf(data);
 		if (!source) throw new Failure("check", "it is not a list of rows, an object with rows, or names with their values");
 		const problem = checkRows(source.rows, source.series, authored);

@@ -1,4 +1,4 @@
-// The structures of a JSON file that Tablechart reads: a list of rows, names with values, or an object with `rows`.
+// The structures that Tablechart reads: a list of rows, names with values, an object with `rows`, or lists of cells, as from a CSV file.
 
 export type Value = string | number | null;
 
@@ -35,8 +35,18 @@ const namedRows = (data: unknown): SourceRow[] | undefined => {
 	return entries.map(([label, value]) => (Array.isArray(value) ? { label, values: value as Value[] } : { label, value: value as Value }));
 };
 
+const isCells = (data: unknown): data is Value[][] => Array.isArray(data) && data.length > 0 && data.every((row) => Array.isArray(row) && row.every(isValue));
+
+/** Lists of cells: the first list has the names of the columns, and each other list a name and its values. */
+const cellRows = ([head, ...body]: Value[][]): SourceTable | null => {
+	if (head.length < 2) return null;
+	const rows = body.map(([label, ...values]) => ({ label: String(label ?? ""), values }));
+	return { rows, series: head.slice(1).map((name) => String(name ?? "")), label: String(head[0] ?? "") };
+};
+
 /** The rows, column names and corner label in a response, or null if it has none of the structures. */
 export const rowsOf = (data: unknown): SourceTable | null => {
+	if (isCells(data)) return cellRows(data);
 	const object = data && typeof data === "object" && !Array.isArray(data) ? (data as Record<string, unknown>) : null;
 
 	let rows: SourceRow[] | undefined;

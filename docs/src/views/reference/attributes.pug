@@ -102,7 +102,7 @@ block content
 					td Makes each value flat across its row, in a line or area chart
 				tr
 					td: code data-chart-src
-					td Reads the data from a JSON file or API endpoint. See #[a(href=url('/data-from-a-file.html')) Data from a file or API].
+					td Reads the data from a JSON file, a CSV file or an API endpoint. See #[a(href=url('/data-from-a-file.html')) Data from a file or API].
 				tr
 					td: code data-chart-stack
 					td Puts the values of a category on top of each other, in a column, bar, line or area chart
@@ -123,7 +123,7 @@ block content
 					td Sets the #[code touchdrag] option for this chart: #[code false], or JSON such as #[code {"angle": 45}]. See #[a(href=url('/features/tooltips.html#on-a-touch-screen')) On a touch screen].
 				tr
 					td: code data-chart-transform
-					td The transform for the JSON of #[code data-chart-src], by its name in the #[code transforms] option. #[code none] reads the JSON as it is. See #[a(href=url('/data-from-a-file.html#what-if-my-api-gives-other-json')) What if my API gives other JSON?]
+					td The transform for the data of #[code data-chart-src], by its name in the #[code transforms] option. #[code none] reads the data as it is. See #[a(href=url('/data-from-a-file.html#change-the-data-with-a-transform')) Change the data with a transform]
 				tr
 					td: code data-chart-values="auto"
 					td The values that a line or area chart shows: #[code auto], #[code all], #[code none], or a set such as #[code first last highest lowest outliers]. #[code auto last] shows all if they fit, and else the last. See #[a(href=url('/types/line.html#shown-values')) Shown values]. On a stacked column, bar or diverging chart: #[code auto], #[code parts], #[code total], #[code all] or #[code none]. See #[a(href=url('/types/column.html#values-in-a-stack')) Values in a stack].

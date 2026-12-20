@@ -44,7 +44,7 @@ block content
 
 	+section("Thousands")
 
-		p Numbers in the table have no thousands separator, such as #[code 12500]. Tablechart adds the separator of the language of the page. A comma or a point in a number is read as the decimal separator, so #[code 12,500] is read as 12.5.
+		p Numbers in the table have no thousands separator, such as #[code 12500]. Tablechart adds the separator of the language of the page. A comma or a point in a number is read as the decimal separator, so #[code 12,500] is read as 12.5. A number such as #[code 1.2e-5] is read and shown in full: 0.000012.
 
 		+chart(null, '5-7')
 			figure(data-chart="bar")
