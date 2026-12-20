@@ -22,6 +22,30 @@ block content
 				legend: true
 			});
 
+		h3#in-reveal-js-and-quarto In Reveal.js and Quarto
+
+		p In a presentation, the plugin calls #[code init()], so there is no call of your own. With #[a(href="https://github.com/martinomagnifico/reveal.js-tablechart") reveal.js-tablechart], the same options go in #[code tablechart] in the settings of Reveal:
+
+		+codeblock('JS').
+			Reveal.initialize({
+				tablechart: {
+					legend: true
+				},
+				plugins: [Tablechart]
+			});
+
+		p With #[a(href="https://github.com/martinomagnifico/quarto-tablechart") quarto-tablechart], they go under #[code tablechart] in the YAML header:
+
+		+codeblock('YAML').
+			format:
+			  revealjs:
+			    tablechart:
+			      legend: true
+			revealjs-plugins:
+			  - tablechart
+
+		p YAML cannot have functions, so in Quarto #[code transforms] go in #[code window.tablechartTransforms]. Some options have another default in a presentation, such as #[code controls] (#[code false]) and #[code replay] (#[code true]).
+
 	+section("All options")
 		table
 			thead

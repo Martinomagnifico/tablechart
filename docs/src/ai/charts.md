@@ -108,7 +108,7 @@ More: {{site}}data-from-a-file.html
 
 More: {{site}}data.html#a-table-from-python-or-r
 
-**Reveal.js and Quarto.** In a presentation, the plugin makes the charts, so there is no `init()`. Its options, also `transforms`, go under `tablechart` in `Reveal.initialize()`. In Quarto, a chart is a fenced div (`::: {data-chart="line"}`), which can have a Python or R cell in it, and transforms go in `window.tablechartTransforms`. See https://github.com/martinomagnifico/reveal.js-tablechart and https://github.com/martinomagnifico/quarto-tablechart.
+**Reveal.js and Quarto.** In a presentation, the plugin makes the charts, so there is no `init()`. Its options, also `transforms`, go under `tablechart` in `Reveal.initialize()`. In Quarto, a chart is a fenced div (`::: {data-chart="line"}`), which can have a Python or R cell in it. The options go in the YAML header, under `format: revealjs: tablechart:` (such as `legend: true`), and transforms go in `window.tablechartTransforms`. See https://github.com/martinomagnifico/reveal.js-tablechart and https://github.com/martinomagnifico/quarto-tablechart.
 
 ## Which type
 

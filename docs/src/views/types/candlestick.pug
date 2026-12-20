@@ -84,6 +84,8 @@ block content
 
 		p A candlestick chart has the numbers along its value axis by default, as a candle has no numbers on it. If you want them on the right, as in many trading charts, set #[code data-chart-axis="right"]. #[code data-chart-axis="false"] turns them off.
 
+		+setting('init({ axis: "right" });', '<figure data-chart="candlestick" data-chart-axis="right">')
+
 	+section("What if the candles do not fit?")
 
 		p A candle needs at least 4 pixels: a free pixel, then its body with an outline of a pixel on each side. If the candles do not all fit, the chart is cropped.

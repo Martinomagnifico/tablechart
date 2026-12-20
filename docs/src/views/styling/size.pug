@@ -65,6 +65,8 @@ block content
 
 	+section("Height from the width")
 
+		+setting('init({ aspect: 0.5 });', '<figure data-chart-aspect="0.5">')
+
 		p The height of a chart is its width times #[code data-chart-aspect]. #[code --tablechart-min-height] and #[code --tablechart-max-height] limit that height: the chart is never lower than the minimum height, and never higher than the maximum height. Only #[code data-chart-fit] on a figure with a height can change that.
 
 		p In this example, #[code data-chart-aspect] is #[code 1], the minimum height is #[code(data-clamp="min") 200px] and the maximum height is #[code(data-clamp="max") 250px]. If you move the slider, the width of the chart changes, and the text under it shows what happens to the height.

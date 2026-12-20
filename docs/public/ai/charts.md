@@ -1,6 +1,6 @@
 # Tablechart: making a chart
 
-For Tablechart 2.0.6. This file is for an AI tool that makes charts with Tablechart, such as from a spreadsheet or from data in a page. The docs: https://martinomagnifico.github.io/tablechart/get-started.html
+For Tablechart 2.0.7. This file is for an AI tool that makes charts with Tablechart, such as from a spreadsheet or from data in a page. The docs: https://martinomagnifico.github.io/tablechart/get-started.html
 
 ## How Tablechart works
 
@@ -32,8 +32,8 @@ init();
 With a script tag, from jsDelivr:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@martinomagnifico/tablechart@2.0.6/dist/tablechart.css">
-<script src="https://cdn.jsdelivr.net/npm/@martinomagnifico/tablechart@2.0.6/dist/tablechart.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@martinomagnifico/tablechart@2.0.7/dist/tablechart.css">
+<script src="https://cdn.jsdelivr.net/npm/@martinomagnifico/tablechart@2.0.7/dist/tablechart.js"></script>
 <script>
   Tablechart.init();
 </script>
@@ -108,7 +108,7 @@ More: https://martinomagnifico.github.io/tablechart/data-from-a-file.html
 
 More: https://martinomagnifico.github.io/tablechart/data.html#a-table-from-python-or-r
 
-**Reveal.js and Quarto.** In a presentation, the plugin makes the charts, so there is no `init()`. Its options, also `transforms`, go under `tablechart` in `Reveal.initialize()`. In Quarto, a chart is a fenced div (`::: {data-chart="line"}`), which can have a Python or R cell in it, and transforms go in `window.tablechartTransforms`. See https://github.com/martinomagnifico/reveal.js-tablechart and https://github.com/martinomagnifico/quarto-tablechart.
+**Reveal.js and Quarto.** In a presentation, the plugin makes the charts, so there is no `init()`. Its options, also `transforms`, go under `tablechart` in `Reveal.initialize()`. In Quarto, a chart is a fenced div (`::: {data-chart="line"}`), which can have a Python or R cell in it. The options go in the YAML header, under `format: revealjs: tablechart:` (such as `legend: true`), and transforms go in `window.tablechartTransforms`. See https://github.com/martinomagnifico/reveal.js-tablechart and https://github.com/martinomagnifico/quarto-tablechart.
 
 ## Which type
 
@@ -268,6 +268,12 @@ For the options of `init()`, see [Options](https://martinomagnifico.github.io/ta
 ### Set options
 
 The options go to `init()`. Options that you leave out keep their default. Most options also have an attribute for one figure, such as `data-chart-legend` for `legend`. If a figure has the attribute, the attribute wins over the option.
+
+In a presentation, the plugin calls `init()`, so there is no call of your own. With [reveal.js-tablechart](https://github.com/martinomagnifico/reveal.js-tablechart), the same options go in `tablechart` in the settings of Reveal:
+
+With [quarto-tablechart](https://github.com/martinomagnifico/quarto-tablechart), they go under `tablechart` in the YAML header:
+
+YAML cannot have functions, so in Quarto `transforms` go in `window.tablechartTransforms`. Some options have another default in a presentation, such as `controls` (`false`) and `replay` (`true`).
 
 ### All options
 

@@ -77,9 +77,13 @@ block content
 			+codeblock('HTML')
 				figure(data-chart="column", data-chart-labels="inside")
 
+		+setting('init({ labels: "inside" });', '<figure data-chart-labels="inside">')
+
 	+section("Height")
 
 		p The height of a chart is a share of its width, set with #[code data-chart-aspect]. The default is #[code 0.38].
+
+		+setting('init({ aspect: 0.5 });', '<figure data-chart-aspect="0.5">')
 
 		p On a narrow screen, a chart is never less high than #[code --tablechart-min-height]: #[code 200px] by default. Below that width, the height does not change. It can be in #[code px], #[code em] or #[code rem], or #[code none] for no minimum. On a wide screen, #[code --tablechart-max-height] does the same at the top. See #[a(href=url('/styling/size.html')) Size and layout].
 

@@ -96,6 +96,8 @@ block content
 
 		p By default, a diverging chart has no totals. If you want them, set #[code data-chart-values="all"]. Each bar then has the sum of its left side before its left end, and the sum of its right side after its right end. The neutral answer is part of neither sum. If you want only these sums, without the values inside the parts, set #[code data-chart-values="total"]. See #[a(href=url('/types/column.html#values-in-a-stack')) Values in a stack].
 
+		+setting('init({ values: "all" });', '<figure data-chart="diverging" data-chart-values="all">')
+
 		p The tooltip shows the net share: the right side minus the left side. The neutral answer is not part of it, because its two halves cancel each other out. If more people answered on the left, the net share is negative.
 
 	+section("The scale and the axis")
