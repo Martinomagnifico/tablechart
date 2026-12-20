@@ -91,7 +91,8 @@ export const resolveColor = (cssValue: string | null | undefined): ColorValue | 
 /** Resolves a CSS colour expression (such as `var(--_backdrop)` or `Canvas`) against a live element's context. */
 export const resolveElementColor = (host: Element, cssExpression: string): ColorValue | null => {
 	const probe = document.createElement("span");
-	probe.style.cssText = `position:absolute;visibility:hidden;pointer-events:none;color:${cssExpression}`;
+	// Not `position: absolute`: in a grid, Safari then gives the figure the width of the whole grid.
+	probe.style.cssText = `display:none;color:${cssExpression}`;
 	host.append(probe);
 	const computed = getComputedStyle(probe).color;
 	probe.remove();

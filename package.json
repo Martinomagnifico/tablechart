@@ -1,6 +1,6 @@
 {
   "name": "@martinomagnifico/tablechart",
-  "version": "2.0.7",
+  "version": "2.0.8",
   "description": "Simple charts from an HTML or Markdown table: column, bar, line, area, pie, waterfall and donut. Scatter, candlestick and diverging (Likert) too. Accessibility first.",
   "type": "module",
   "sideEffects": [
@@ -63,6 +63,7 @@
     "test:stack-values": "node test/stack-values.test.mjs",
     "test:scatter-toggles": "node test/scatter-toggles.test.mjs",
     "test:surface": "node test/surface.test.mjs",
+    "test:pattern-halo": "node test/pattern-halo.test.mjs",
     "test:border-scale": "node test/border-scale.test.mjs",
     "test:label-scale": "node test/label-scale.test.mjs",
     "test:bar-groups": "node test/bar-groups.test.mjs",

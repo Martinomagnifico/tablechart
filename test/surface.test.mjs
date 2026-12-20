@@ -79,7 +79,7 @@ const wcag = document.getElementById("wcag");
 wcag.scrollIntoView();
 for (let i = 0; i < 300 && !wcag.classList.contains("is-shown"); i++) await frames(1);
 await frames(5);
-const valueInks = () => Array.from(wcag.querySelectorAll(".tablechart-value")).map((node) => getComputedStyle(node).color);
+const valueInks = () => Array.from(wcag.querySelectorAll(".tablechart-value")).map((node) => getComputedStyle(node).webkitTextFillColor);
 const wcag2 = valueInks();
 wcag.style.setProperty("--tablechart-contrast-wcag", "3");
 wcag.tablechart.refresh();
@@ -107,7 +107,7 @@ const valueAliases = document.getElementById("value-aliases");
 valueAliases.scrollIntoView();
 for (let i = 0; i < 300 && !valueAliases.classList.contains("is-shown"); i++) await frames(1);
 await frames(2);
-const aliasInks = Array.from(valueAliases.querySelectorAll('.tablechart-value[data-place="inside"]:not(.tablechart-probe)')).map((node) => getComputedStyle(node).color);
+const aliasInks = Array.from(valueAliases.querySelectorAll('.tablechart-value[data-place="inside"]:not(.tablechart-probe)')).map((node) => getComputedStyle(node).webkitTextFillColor);
 
 window.done = { onDark, onLight, light, dark: darkColumns, wcag2, apca, tileInfo, legendSquares, aliasInks };
 `;

@@ -2,7 +2,7 @@
 import { LIBRARY_NAME } from "../config";
 import { surfaceOf } from "../colour/colour";
 import { methodWithWords } from "../colour/contrast";
-import { type Colour, over, resolve, rgbOf } from "../colour/core/rgb";
+import { type Colour, over, resolve, rgbOf, textColourOf } from "../colour/core/rgb";
 import { inkOf } from "../charts/common";
 import { isMuted } from "../highlight";
 import { isInside, type Scene, type Text } from "../scene";
@@ -38,7 +38,7 @@ export const checkTextContrast = (figure: HTMLElement, layer: HTMLElement, scene
 		if (text.data?.place) probe.setAttribute("data-place", text.data.place);
 		probe.textContent = text.text;
 		const style = getComputedStyle(probe);
-		const look = { color: style.color, needed: method.isLarge(Number.parseFloat(style.fontSize), Number(style.fontWeight)) ? method.large : method.text };
+		const look = { color: textColourOf(style), needed: method.isLarge(Number.parseFloat(style.fontSize), Number(style.fontWeight)) ? method.large : method.text };
 		looks.set(key, look);
 		return look;
 	};

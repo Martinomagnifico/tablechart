@@ -572,7 +572,9 @@ figure[data-chart="waterfall"] {
 /* Inside a part of a stack: black on a light part, white on a dark one. They switch at the lightness where both have the same
    contrast, so one of them always has at least 4.5:1 with the part. */
 .tablechart-value[data-place="inside"] {
-	color: var(--_ink, var(--_inside, oklch(from var(--_color) clamp(0, (0.564 - l) * 1000, 1) 0 0)));
+	/* Not `color`: a part without a colour of its own has `currentColor`, and so has the halo of its number. */
+	color: inherit;
+	-webkit-text-fill-color: var(--_ink, var(--_inside, oklch(from var(--_color) clamp(0, (0.564 - l) * 1000, 1) 0 0)));
 	font-weight: var(--tablechart-value-inside-weight, inherit);
 }
 
@@ -580,7 +582,7 @@ figure[data-chart="waterfall"] {
 @media (prefers-reduced-motion: no-preference) {
 	.tablechart-value[data-row]:not([style*="--_over"]) {
 		--_recolour: calc(0.08s / var(--tablechart-animation-speed, 1));
-		transition: color var(--_recolour) linear;
+		transition: color var(--_recolour) linear, -webkit-text-fill-color var(--_recolour) linear;
 	}
 }
 

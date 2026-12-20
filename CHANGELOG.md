@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [2.0.8] - 2026-12-20
+
+### Fixed
+- A number on a pattern can be read in a chart without a colour of its own. Its halo had the colour of the number.
+- The SVG export of a chart in a CSS grid has its legend in the right place in Safari.
+
+
 ## [2.0.7] - 2026-12-20
 
 ### Added

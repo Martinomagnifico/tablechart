@@ -1,3 +1,4 @@
+import { textColourOf } from "../chart/colour/core/rgb";
 import { rectToBox, type Box, type Frame } from "./config";
 import { escapeXml, fontMetrics, parseInsetClip, resolveColor, round, splitTopLevel, tag } from "./xml";
 
@@ -219,7 +220,7 @@ const emitText = (
 	frame: Frame,
 	options: { suppressUnderline?: boolean; transform?: string } = {},
 ): string => {
-	const ink = resolveColor(style.color);
+	const ink = resolveColor(textColourOf(style));
 	if (!ink) return "";
 
 	const shared: Record<string, string | number | undefined> = {

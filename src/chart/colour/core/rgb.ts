@@ -24,6 +24,9 @@ export const resolve = (element: HTMLElement, color: string): [number, number, n
 	return value;
 };
 
+/** The colour that a text shows: a number inside a part has it as its fill, see tablechart.css. */
+export const textColourOf = (style: CSSStyleDeclaration): string => style.webkitTextFillColor || style.color;
+
 /** A colour with alpha as it is seen over an opaque background. */
 export const over = ([red, green, blue, alpha = 1]: Colour, background: Colour): Colour =>
 	[red, green, blue].map((value, channel) => value * alpha + background[channel] * (1 - alpha));
