@@ -146,11 +146,15 @@
 	}
 }
 
-// The overview of chart types: each type with its heading, an example and a link to its page. Two side by side, also on a phone.
+// The overview of chart types: each type with its heading, an example and a link to its page. Three side by side on a wide screen, two on a smaller one and on a phone.
 .overview-charts {
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
 	gap: 1.5rem;
+
+	@media (min-width: 1100px) {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
 
 	@media (max-width: 600px) {
 		gap: 1.5rem 0.75rem;
@@ -165,9 +169,13 @@
 		}
 	}
 
-	// The last type, if it is alone in its row, takes the whole row.
-	.overview-type:last-child:nth-child(odd) {
+	// A type that is alone in its section takes the whole row, with a wide area.
+	.overview-type:only-child {
 		grid-column: 1 / -1;
+
+		.demo {
+			aspect-ratio: 2 / 1;
+		}
 	}
 
 	.overview-type {
@@ -183,18 +191,17 @@
 		align-self: flex-start;
 	}
 
-	// Side by side, the pink areas fill their card, so the two in a row are as tall as each other.
+	// Each pink area is square, and its chart fills it with `data-chart-fit="fill"`, so every chart in a row is as high.
 	.demo {
-		flex: 1;
 		display: flex;
 		flex-direction: column;
+		aspect-ratio: 1;
+		min-height: 0;
 
-		// The figure fills the area and centres its chart, so the menu button is in the top right corner of each area.
+		// The figure fills the area, so the menu button is in the top right corner of each area.
 		> [data-chart] {
 			flex: 1;
-			display: flex;
-			flex-direction: column;
-			justify-content: center;
+			min-height: 0;
 			width: 100%;
 		}
 	}

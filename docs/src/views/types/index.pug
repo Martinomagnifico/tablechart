@@ -46,35 +46,35 @@ block content
 	+section("", "charts")
 		.overview-charts
 			+type("Area", "/types/area.html")
-				figure(data-chart="area", data-chart-shape="smooth", data-chart-animate="grow", aria-label="Area chart")
+				figure(data-chart="area", data-chart-fit="fill", data-chart-shape="smooth", data-chart-animate="grow", aria-label="Area chart")
 					+simple([2, 1, 3])
 
 			+type("Bar", "/types/bar.html")
-				figure(data-chart="bar", aria-label="Bar chart")
+				figure(data-chart="bar", data-chart-fit="fill", aria-label="Bar chart")
 					+simple([1, 2, 3])
 
 			+type("Column", "/types/column.html")
-				figure(data-chart="column", data-chart-aspect="0.6", aria-label="Column chart")
+				figure(data-chart="column", data-chart-fit="fill", aria-label="Column chart")
 					+simple([1, 2, 3])
 
 			+type("Donut", "/types/donut.html")
-				figure(data-chart="donut", aria-label="Donut chart")
+				figure(data-chart="donut", data-chart-fit="fill", aria-label="Donut chart")
 					+simple([1, 2, 3])
 
 			+type("Line", "/types/line.html")
-				figure(data-chart="line", data-chart-shape="smooth", data-chart-animate="grow", aria-label="Line chart")
+				figure(data-chart="line", data-chart-fit="fill", data-chart-shape="smooth", data-chart-animate="grow", aria-label="Line chart")
 					+simple([1, 3, 2])
 
 			+type("Pie", "/types/pie.html")
-				figure(data-chart="pie", aria-label="Pie chart")
+				figure(data-chart="pie", data-chart-fit="fill", aria-label="Pie chart")
 					+simple([1, 2, 3])
 
 			+type("Radial", "/types/polar.html")
-				figure(data-chart="column", data-chart-polar, aria-label="Rose chart")
+				figure(data-chart="column", data-chart-fit="fill", data-chart-polar, aria-label="Rose chart")
 					+simple([2, 4, 3, 1])
 
 			+type("Waterfall", "/types/waterfall.html")
-				figure(data-chart="waterfall", aria-label="Waterfall chart")
+				figure(data-chart="waterfall", data-chart-fit="fill", aria-label="Waterfall chart")
 					+simple([1, 2, 3], ['total', null, 'total'])
 
 	+section("Additional types")
@@ -83,19 +83,19 @@ block content
 
 		.overview-charts
 			+type("Scatter", "/types/scatter.html")
-				figure(data-chart="scatter", aria-label="Scatter chart")
+				figure(data-chart="scatter", data-chart-fit="fill", aria-label="Scatter chart")
 					+rows(['', 'Width', 'Height'], [['One', 1, 2], ['Two', 2, 3], ['Three', 3, 1]])
 
 			+type("Candlestick", "/types/candlestick.html")
-				figure(data-chart="candlestick", aria-label="Candlestick chart")
+				figure(data-chart="candlestick", data-chart-fit="fill", aria-label="Candlestick chart")
 					+rows(['', 'Open', 'High', 'Low', 'Close'], [['One', 2, 3, 1, 1.5], ['Two', 1.5, 2.5, 1, 2], ['Three', 2, 3.5, 1.5, 3]])
 
 			+type("Diverging", "/types/diverging.html")
-				figure(data-chart="diverging", aria-label="Diverging chart")
+				figure(data-chart="diverging", data-chart-fit="fill", aria-label="Diverging chart")
 					+rows(['', { text: 'No', side: 'left' }, { text: 'Maybe', side: 'middle' }, 'Yes'], [['One', '10%', '20%', '70%'], ['Two', '25%', '25%', '50%'], ['Three', '40%', '30%', '30%']])
 
 	+section("", "combining")
 		.overview-charts
 			+type("Combining charts", "/types/combo.html", "Combined charts")
-				figure(data-chart="column", aria-label="Columns with a line")
+				figure(data-chart="column", data-chart-fit="fill", aria-label="Columns with a line")
 					+rows(['', 'A', { text: 'B', line: true }], [['One', 1, 2], ['Two', 2, 3], ['Three', 3, 1]])

@@ -256,7 +256,10 @@ export const sideways = (data: Data, ask: Ask, layer: Element, gutter: number, t
 	const height = bottom + (ask.axis ? line * 1.4 : 0);
 	const [low, high] = agreedReach(data, ask);
 	const format = data.formats[0] ?? { prefix: "", suffix: "", decimals: 0 };
-	const roomAfter = Math.max(textWidth(written(high, format), layer, "tablechart-value"), classedWidth(data, !!ask.stacked, layer)) + line;
+	// A stack of its own, as on a diverging chart, has its numbers inside its parts, and the sums of its sides past its ends only if totals show.
+	const sums = !!data.stack && (ask.pick?.stack === "total" || ask.pick?.stack === "all");
+	const numberAfter = !data.stack || sums ? Math.max(textWidth(written(high, format), layer, "tablechart-value"), classedWidth(data, !!ask.stacked, layer)) : 0;
+	const roomAfter = numberAfter + line;
 	const end = ask.width - roomAfter - (ask.outerRoom ?? 0);
 	const free = niceScale(low, high, ask.width, line * STEP_ACROSS);
 	// A scale of its own is the same on both sides, so its ends hardly change when a series goes off.
@@ -274,9 +277,7 @@ export const sideways = (data: Data, ask: Ask, layer: Element, gutter: number, t
 		ask.axis || ask.grid ? clearScale(low, high, nice, end - start, sizeOf) : bareScale(low, high, 1);
 
 	// Below zero, a bar has its number before its end, apart from the bar and the names; the plot starts later only as far as that needs.
-	// A stack of its own, as on a diverging chart, has the sum of its left side before its left end, if totals show.
-	const leftSums = !!data.stack && (ask.pick?.stack === "total" || ask.pick?.stack === "all");
-	const needed = low < 0 && (!data.stack || leftSums) ? textWidth(written(data.stack ? -low : low, format), layer, "tablechart-value") + 2 * BAR_VALUE_GAP : 0;
+	const needed = low < 0 && (!data.stack || sums) ? textWidth(written(data.stack ? -low : low, format), layer, "tablechart-value") + 2 * BAR_VALUE_GAP : 0;
 	const share = (scale: Scale) => (low - scale.min) / (scale.max - scale.min);
 	const startFor = (scale: Scale) => Math.max(gutter, (needed + gutter - share(scale) * end) / (1 - share(scale)));
 	const start = startFor(scaleFor(gutter));
