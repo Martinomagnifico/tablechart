@@ -301,7 +301,7 @@ export const paint = (canvas: Canvas, scene: Scene): void => {
 	elements.set(canvas.svg, made);
 
 	if (canvas.svg.getAttribute("width") !== String(scene.width) || canvas.svg.getAttribute("height") !== String(scene.height)) {
-		set(canvas.svg, { viewBox: `0 0 ${scene.width} ${scene.height}`, width: scene.width, height: scene.height });
+		set(canvas.svg, { viewBox: `0 0 ${scene.width} ${scene.height}`, width: scene.width, height: scene.height, preserveAspectRatio: "xMinYMin slice" });
 		canvas.layer.style.setProperty("--_w", String(scene.width));
 		canvas.layer.style.setProperty("--_h", String(scene.height));
 	}

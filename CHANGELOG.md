@@ -26,6 +26,7 @@
 
 ### Fixed
 - A chart in a `data-chart-sequence` and a legend fade in smoothly in Safari. During a scroll, a fade could stay faint and then jump to full.
+- A chart no longer shakes while the window gets narrower. Between renders, its drawing got smaller for a frame.
 
 
 ## [2.0.8] - 2026-12-20

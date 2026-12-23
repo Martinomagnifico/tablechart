@@ -143,12 +143,11 @@ figure[data-chart][data-fitted] > :not(table, .chart-summary, figcaption) {
 	position: relative;
 }
 
-/* No wider than its plot, so a chart in a narrow grid column does not keep the width it was first rendered at. */
+/* No wider than its plot; at a new width its drawing keeps its size until it is rendered again, so it stays in step with its numbers. */
 .tablechart-plot svg {
 	display: block;
 	overflow: visible;
 	max-width: 100%;
-	height: auto;
 }
 
 .tablechart-values {
@@ -621,6 +620,7 @@ figure[data-chart="waterfall"] {
 @media print {
 	.tablechart-plot svg {
 		width: 100%;
+		height: auto;
 	}
 
 	.tablechart-values > [style*="--_x"] {
