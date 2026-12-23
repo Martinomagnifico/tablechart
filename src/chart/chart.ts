@@ -151,6 +151,8 @@ export const makeChart = (figure: HTMLElement, config: Config = defaultConfig): 
 	// Lines and areas rise as a whole with `data-chart-animate="grow"`, at the build and at each step; else they sweep in from the left.
 	const motion = motionOf(figure, config);
 	const grows = !staggered && motion === "grow";
+	// A round line or area that gets a whole series at a step grows it from the middle, unless it sweeps.
+	const roundLines = isPolar(type) && !!type.lines && motion !== "sweep";
 	const boxes = !!type.boxes;
 
 	// Lines, also over columns, have the look of each line from the headers or `data-chart-lines`.
@@ -243,7 +245,7 @@ export const makeChart = (figure: HTMLElement, config: Config = defaultConfig): 
 		off,
 		agreed,
 		muted,
-		grows,
+		grows: grows || roundLines,
 		empty,
 		hidden: groups === null ? undefined : hiddenRows(data, off),
 		waiting: waitingCells(),
@@ -609,8 +611,10 @@ export const makeChart = (figure: HTMLElement, config: Config = defaultConfig): 
 		}
 
 		const arriving = stepper.arriving(from);
-		const [timed, time] = stepForward(target, groups === null ? arriving : (_series, row) => arriving(0, row), data, staggered, grows, settingsOf(figure));
-		go(timed, stepStart(move.shown(), timed, staggered || grows), timing(timed, time));
+		const cells = groups === null ? arriving : (_series: number, row: number) => arriving(0, row);
+		const rises = grows || (roundLines && data.series.every((_one, series) => new Set(data.names.map((_name, row) => cells(series, row) !== null)).size === 1));
+		const [timed, time] = stepForward(target, cells, data, staggered && !rises, rises, settingsOf(figure));
+		go(timed, stepStart(move.shown(), timed, staggered || rises), timing(timed, time));
 	});
 
 	// Pointing at a row or tapping it shows its values: in a tooltip, or on a line or area chart in a crosshair.

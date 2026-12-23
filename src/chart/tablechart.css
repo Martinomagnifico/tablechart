@@ -737,6 +737,13 @@ figure[data-chart="waterfall"] {
 	fill: none;
 }
 
+/* The middle of a round chart, where its spokes meet. */
+.tablechart-grid.tablechart-polar-hub {
+	stroke: none;
+	fill: var(--tablechart-grid-color, currentColor);
+	fill-opacity: var(--tablechart-grid-opacity, var(--_grid-opacity, 0.09));
+}
+
 /* The short mark above each name under a line or an area, a little stronger than a gridline, as it is short. */
 .tablechart-row-mark {
 	stroke: var(

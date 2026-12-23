@@ -1,13 +1,17 @@
 // The frame of a polar chart: a spoke per category, rings or polygons at the numbers of the scale, the numbers, and the names round the outside.
 import { type Ask, type Data, nameOpacity } from "../../data";
-import { textHeight, textWidth } from "../../measure";
+import { strokeWidthOf, textHeight, textWidth } from "../../measure";
 import type { Arc, Mark, Run, Segment, Text } from "../../scene";
 import { nameKey } from "../common";
 import { type Circle, NAME_GAP, placeAt, TURN } from "./circle";
 
-const spokeOf = (circle: Circle, row: number): Segment => {
+/** Where the sides of spokes of `width` stop overlapping: their faint lines would add up to a bright dot in the middle. */
+const hubOf = (circle: Circle, width: number): number => Math.min(Math.max((width / 2) / Math.tan(Math.min(circle.band, Math.PI) / 2), 0), circle.radius);
+
+const spokeOf = (circle: Circle, row: number, start: number): Segment => {
+	const [x1, y1] = placeAt(circle, circle.angles[row], start);
 	const [x2, y2] = placeAt(circle, circle.angles[row], circle.radius);
-	return { kind: "segment", key: `spoke|${row}`, class: "tablechart-grid", style: "", row: 0, opacity: 1, frame: true, x1: circle.cx, y1: circle.cy, x2, y2 };
+	return { kind: "segment", key: `spoke|${row}`, class: "tablechart-grid", style: "", row: 0, opacity: 1, frame: true, x1, y1, x2, y2 };
 };
 
 const ringOf = (circle: Circle, value: number, radius: number): Arc => ({
@@ -25,6 +29,9 @@ const ringOf = (circle: Circle, value: number, radius: number): Arc => ({
 	start: 0,
 	span: TURN,
 });
+
+// Fills the middle once, where the spokes would overlap.
+const centreOf = (circle: Circle, radius: number): Arc => ({ ...ringOf(circle, 0, radius), key: "hub", class: "tablechart-grid tablechart-polar-hub" });
 
 const polygonOf = (circle: Circle, value: number, radius: number): Run => ({
 	kind: "run",
@@ -67,5 +74,7 @@ export const polarFrame = (data: Data, ask: Ask, circle: Circle, layer: Element,
 	const grid = levels.map((value) => gridOf(circle, value, circle.radiusOf(value)));
 	const ticks = ask.axis ? circle.ticks.filter((value) => value > 0).map((value) => tickOf(circle, value, round)) : [];
 	const names = data.names.map((_name, row) => nameOf(data, ask, circle, row, layer));
-	return { under: [...data.names.map((_name, row) => spokeOf(circle, row)), ...grid], over: [...ticks, ...names] };
+	const hub = hubOf(circle, strokeWidthOf(layer, "tablechart-grid"));
+	const spokes = data.names.map((_name, row) => spokeOf(circle, row, hub));
+	return { under: [...(hub > 0.01 ? [centreOf(circle, hub)] : []), ...spokes, ...grid], over: [...ticks, ...names] };
 };

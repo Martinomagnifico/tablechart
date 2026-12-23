@@ -10,7 +10,9 @@ import { type Circle, placeAt } from "./circle";
 const POINTS_APART = 3;
 
 export const polarLines = (data: Data, ask: Ask, circle: Circle, area: boolean): (Run | Point)[] => {
-	const levels = levelsOf(data, ask);
+	// A series that comes on a step as a whole rests in the middle until then, and rises from there.
+	const risesAt = (series: number) => !!ask.grows && data.names.every((_name, row) => !!ask.waiting?.(series, row));
+	const levels = levelsOf(data, { ...ask, waiting: (series) => risesAt(series) });
 	const polar = { cx: circle.cx, cy: circle.cy };
 	const pointRadius = radiusOf(ask);
 	const roomy = circle.band * circle.radius >= (pointRadius + 1) * POINTS_APART;
@@ -24,12 +26,14 @@ export const polarLines = (data: Data, ask: Ask, circle: Circle, area: boolean):
 		const style = inkOf(series);
 		const gaps = values.map((value) => !ask.stacked && value === null);
 		const tops = levels[series].map(({ to }) => circle.radiusOf(to));
-		const reveal = revealOf(values.length, (row) => !!ask.waiting?.(series, row));
+		const reveal = risesAt(series) ? undefined : revealOf(values.length, (row) => !!ask.waiting?.(series, row));
 		const look: LineLook = { series, xs: circle.angles, tops, gaps, smooth: ask.smooth, style, stay, reveal };
-		const line: Run = { ...lineOf(look, data.series[series].line, off ? 0 : 1), polar };
+		// Before its build or step, a series is a dot in the middle, so it is not shown.
+		const unseen = !!ask.empty || risesAt(series);
+		const line: Run = { ...lineOf(look, data.series[series].line, off || unseen ? 0 : 1), polar };
 		const marker = markerOf(data.series, series);
 
-		if (area) areas.push({ ...line, key: `area|${series}`, class: "tablechart-area", data: undefined, bottoms: levels[series].map(({ from }) => circle.radiusOf(from)), gaps: values.map(() => false), reveal: undefined, opacity: stay ? 0 : 1 });
+		if (area) areas.push({ ...line, key: `area|${series}`, class: "tablechart-area", data: undefined, bottoms: levels[series].map(({ from }) => circle.radiusOf(from)), gaps: values.map(() => false), reveal: undefined, opacity: stay || unseen ? 0 : 1 });
 		lines.push(line);
 
 		values.forEach((value, row) => {

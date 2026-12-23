@@ -49,6 +49,9 @@ export const dashOf = (layer: Element, className: string): number[] => {
 	return dash.split(/[\s,]+/).map(Number.parseFloat).filter(Number.isFinite);
 };
 
+/** The `stroke-width` of a line of `className` in pixels. */
+export const strokeWidthOf = (layer: Element, className: string): number => Number.parseFloat(getComputedStyle(probeOf(layer, className)).strokeWidth) || 1;
+
 // The radius of the inside of a "0" per font, as a share of the font size.
 const counters = new Map<string, number>();
 
