@@ -149,7 +149,7 @@ export interface ChartType {
 		/** The arrow keys go through the rows in the order of the table, as round a circle. */
 		inOrder?: boolean;
 
-		/** The tooltip goes at the marker or wedge nearest the pointer, and its series is in bold, as on a radar chart. */
+		/** The tooltip goes at the marker or wedge nearest the pointer, never under the pointer, and its series is in bold, as on a radar chart. */
 		nearest?: boolean;
 	};
 

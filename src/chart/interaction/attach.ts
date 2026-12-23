@@ -98,8 +98,10 @@ export const attachPointing = (chart: PointChart, view: View): Pointing => {
 
 	const show = ([row, y, near]: Pointed): void => {
 		const scene = chart.scene();
-		const area = near?.area ?? (scene && areasOf(scene).get(row));
-		if (!area) return close();
+		const found = near?.area ?? (scene && areasOf(scene).get(row));
+		if (!found) return close();
+		// Round, the marker can be under the pointer; the tooltip then goes above the pointer, where a finger does not cover it.
+		const area = chart.own?.()?.nearest && y < found.top ? { ...found, top: y } : found;
 		pointedSeries = near?.series;
 		markPointed(plot, row, near?.series);
 		view.show(row, y, area, near?.series);

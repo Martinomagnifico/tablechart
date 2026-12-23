@@ -23,6 +23,7 @@
 - A donut or pie with one value gets no hidden total row, as it would only repeat the value.
 - On a window narrower than 572px, the least height of a chart is 35vw (200px before).
 - A diverging chart keeps room after its bars only if the sums of its sides show, so its bars are wider.
+- The pointer moves through a tooltip without anything to click in it, so the part under it gets the tooltip.
 
 ### Fixed
 - A chart in a `data-chart-sequence` and a legend fade in smoothly in Safari. During a scroll, a fade could stay faint and then jump to full.

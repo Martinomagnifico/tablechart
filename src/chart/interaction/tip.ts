@@ -130,6 +130,7 @@ export const showTip = (chart: TipOwner, row: number, nodes: Node[], anchor: DOM
 	if (leaving || (owner && owner.figure !== chart.figure)) hideTip();
 	tip ??= make();
 	content.replaceChildren(...nodes);
+	tip.toggleAttribute("data-clickable", !!content.querySelector("a[href], button, input, select, textarea, summary, [tabindex]"));
 
 	const style = getComputedStyle(chart.figure);
 

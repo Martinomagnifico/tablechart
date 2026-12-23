@@ -1241,7 +1241,7 @@ figure[data-chart] {
 /* One tooltip for the page, a child of body by default, so no parent clips it. Its variables are copied from the chart it is for. */
 .tablechart-tooltip {
 	position: fixed;
-	pointer-events: auto;
+	pointer-events: none;
 	text-align: start;
 	z-index: 1000;
 	top: 0;
@@ -1340,6 +1340,11 @@ figure[data-chart] {
 	top: 0;
 	border-right-color: transparent;
 	border-bottom-color: transparent;
+}
+
+/* Only with something to click in it, the pointer can move onto the tooltip; else the part under it gets the pointer. */
+.tablechart-tooltip[data-clickable] {
+	pointer-events: auto;
 }
 
 @media print {
