@@ -47,7 +47,7 @@ block content
 
 	+section("The axis on the right")
 
-		p If you want the numbers of the value axis on the right, set #[code axis] to #[code "right"]. That works on a column, line, area or waterfall chart. On a line chart, the names at the ends of the lines go between the lines and the axis, and the gridlines reach the axis. With a #[a(href=url('/features/tooltips.html#crosshair')) crosshair], the values go over the numbers on the right.
+		p If you want the numbers of the value axis on the right, set #[code axis] to #[code "right"]. That works on a column, line, area or waterfall chart. On a line chart, the names at the ends of the lines go between the lines and the axis, and the gridlines reach the axis. With a #[a(href=url('/features/tooltips.html#crosshair')) crosshair], the values of the crosshair go over the numbers of the axis on the right.
 
 		+setting('init({ axis: "right" });', '<figure data-chart-axis="right">')
 
@@ -84,7 +84,7 @@ block content
 								th= row[0]
 								td= row[1]
 
-		p If a value is higher than the end of your scale, the scale goes on to that value, so the bar or marker is shown whole.
+		p If a value is higher than the end of your scale, the scale goes on to that value, so the bar or the point is inside the chart.
 
 		p On a column, bar, line, area or waterfall chart, the scale always includes zero. On a scatter chart it does not. There #[code data-chart-scale] sets the axis up, and #[code data-chart-scale-x] the axis across.
 
@@ -109,10 +109,16 @@ block content
 					td The colour of the numbers and titles along the axes: the text colour by default
 				tr
 					td: code --tablechart-grid-color
-					td The colour of the gridlines: the text colour by default
+					td The colour of the gridlines: the text colour by default. For another colour in dark mode, it can be a #[code light-dark()] colour.
 				tr
 					td: code --tablechart-grid-opacity
-					td The opacity of the gridlines: #[code 0.09] by default
+					td The opacity of the gridlines, on every background
+				tr
+					td: code --tablechart-grid-opacity-on-light
+					td The opacity of the gridlines on a light background: #[code 0.12] by default
+				tr
+					td: code --tablechart-grid-opacity-on-dark
+					td The opacity of the gridlines on a dark background: #[code 0.2] by default, so they look about as strong as on a light background
 				tr
 					td: code --tablechart-grid-width
 					td The width of the gridlines: #[code 1px] by default

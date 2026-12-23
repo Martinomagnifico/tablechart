@@ -36,7 +36,7 @@ block content
 		p The choice comes down to whether your chart fits on one value scale from zero, with each category having its own shapes:
 		ul
 			li #[b Shapes with #[code draw()]]: your function gets one category at a time and returns its lines, circles, rectangles and numbers. Tablechart builds the scale, axis, category names, label spacing, build animation, toggles and steps automatically (along with colours, legend, tooltips, keyboard and print). This API is stable.
-			li #[b Full scene with #[code scene()]]: your function returns every mark of the chart in pixels, including any scale, axes, gridlines and category names (either by calling helpers in #[code Tablechart.kit] or by building your own). You need a scene when shapes connect from one category to the next, when the chart has two axes or a scale without zero, or when categories go in another geometry (such as round a centre). Tablechart still handles transitions between scenes, colours, legend, tooltips, keyboard and print automatically. This part of the API can still change in a minor version.
+			li #[b Full scene with #[code scene()]]: your function returns every shape of the chart in pixels, including any scale, axes, gridlines and category names (either by calling helpers in #[code Tablechart.kit] or by building your own). You need a scene when shapes connect from one category to the next, when the chart has two axes or a scale without zero, or when categories go in another geometry (such as round a centre). Tablechart still handles transitions between scenes, colours, legend, tooltips, keyboard and print automatically. This part of the API can still change in a minor version.
 
 		p Below you will find a short guide to pick the right approach, a summary of when #[code draw()] is enough and when #[code scene()] is needed, a walkthrough of #[code draw()] with a live lollipop chart, the basics of #[code scene()], and what applies to both (#[code base], script tags and TypeScript).
 
@@ -106,7 +106,7 @@ block content
 					div(role="tabpanel", id="wiz-scene", hidden)
 						p.wizard-kicker Recommendation
 						h3 Full scene with #[code scene()]
-						p Write a #[code scene(data, ask, layer)] function that returns every mark of the chart in pixels, including its scale, axes and names (using helpers in #[code Tablechart.kit] or your own code). Tablechart still handles transitions between scenes, colours, legend, tooltips, keyboard and print automatically.
+						p Write a #[code scene(data, ask, layer)] function that returns every shape of the chart in pixels, including its scale, axes and names (using helpers in #[code Tablechart.kit] or your own code). Tablechart still handles transitions between scenes, colours, legend, tooltips, keyboard and print automatically.
 						p.wizard-note This part of the API can still change in a minor version.
 						.wizard-actions
 							a.wizard-cta(href="#full-scene-with-scene") Read Full scene with scene()
@@ -129,7 +129,7 @@ block content
 				tr
 					th Your code
 					td #[code draw(row, chart)]: the shapes of one category
-					td #[code scene(data, ask, layer)]: every mark of the chart
+					td #[code scene(data, ask, layer)]: every shape of the chart
 				tr
 					th Place of a category
 					td In its own slot along the category axis (upright or horizontal)
@@ -141,7 +141,7 @@ block content
 				tr
 					th Shapes
 					td Lines, circles, rectangles and numbers
-					td Boxes, lines, areas, points, arcs and texts
+					td Boxes, lines, areas, markers, arcs and texts
 				tr
 					th Automatic from Tablechart
 					td Scale, axis, names, spacing, build, toggles, steps, colours, legend, tooltip, keyboard and print
@@ -309,7 +309,7 @@ block content
 						td Centred in the first circle, in black or white for contrast (only if it fits)
 					tr
 						td: code [x, y]
-						td At that exact point
+						td At that exact place
 
 		+collapse('h3', 'Reference: tooltips, crosshair and type settings')
 			p Tooltips work without extra code: with the default #[code tooltip: "auto"], the tooltip appears when any number is omitted or when #[code draw()] has no #[code chart.number()]. With #[code data-chart-tooltip="true"], it is always active.
@@ -347,7 +347,7 @@ block content
 
 	+section("Full scene with <code>scene()</code>", "full scene with scene")
 
-		p If your chart needs two axes, a scale without zero, radial geometry, or shapes that connect across categories, write a #[code scene(data, ask, layer)] function instead of #[code draw()]. Tablechart calls #[code scene()] for every state (the start of a build, the full chart, a toggled series, a step) and animates every mark between the old scene and the new one.
+		p If your chart needs two axes, a scale without zero, radial geometry, or shapes that connect across categories, write a #[code scene(data, ask, layer)] function instead of #[code draw()]. Tablechart calls #[code scene()] for every state (the start of a build, the full chart, a toggled series, a step) and animates every shape between the old scene and the new one.
 
 		table
 			thead
@@ -368,13 +368,13 @@ block content
 		h3#rules-of-a-scene Rules of a scene
 
 		ul
-			li Each mark needs a #[code key] that is unique in the scene and stays the same across states (such as #[code point|0|3]). Marks with the same key animate from old to new; marks in only one scene fade in or out.
-			li When #[code ask.empty] is true, give marks #[code opacity: 0] and their starting position (such as zero).
-			li Give series marks #[code source: { series, row }] and leave #[code style] empty so colours come from CSS.
-			li The array order of #[code marks] is the stacking order: the first mark is at the back.
+			li Each shape needs a #[code key] that is unique in the scene and stays the same across states (such as #[code point|0|3]). Shapes with the same key animate from old to new; shapes in only one scene fade in or out.
+			li When #[code ask.empty] is true, give shapes #[code opacity: 0] and their starting position (such as zero).
+			li Give the shapes of a series #[code source: { series, row }] and leave #[code style] empty so colours come from CSS.
+			li The array order of #[code marks] is the stacking order: the first shape is at the back.
 
 		+collapse('h3', 'Example: a minimal scene() type')
-			p This example uses #[code kit.upright()] and #[code kit.rowsAndAxes()] to build a frame and return point marks. (A plain dot plot can also be written with #[code draw()]; this shows the structure of #[code scene()].)
+			p This example uses #[code kit.upright()] and #[code kit.rowsAndAxes()] to build a frame and return markers. (A plain dot plot can also be written with #[code draw()]; this shows the structure of #[code scene()].)
 
 			+codeblock('JS').
 				import { addType, init, kit } from "@martinomagnifico/tablechart";
@@ -419,7 +419,7 @@ block content
 
 				init();
 
-		p Because the #[code scene()] API can still change in a minor version, its full reference is kept in #[a(href=url('/ai/full-control.md')) full-control.md] (every rule, the TypeScript definitions for scenes, marks and #[code kit], and links to the built-in chart types).
+		p Because the #[code scene()] API can still change in a minor version, its full reference is kept in #[a(href=url('/ai/full-control.md')) full-control.md] (every rule, the TypeScript definitions for scenes, shapes and #[code kit], and links to the built-in chart types).
 
 	+section("For both")
 

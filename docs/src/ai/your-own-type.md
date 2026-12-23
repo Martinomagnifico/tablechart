@@ -77,7 +77,7 @@ With a script tag, `addType` is on `Tablechart`: `Tablechart.addType("lollipop",
 | `"left"` | Just left of the shapes (on its side: just above them) |
 | `"right"` | Just right of the shapes (on its side: just under them) |
 | `"inside"` | In the middle of the first circle, in black or white for contrast with its colour; only if the number fits in it |
-| `[x, y]` | At that point |
+| `[x, y]` | At that place |
 
 Without places, the number goes above the shapes, or under them for a value below zero.
 
@@ -126,7 +126,7 @@ A type works if, on a page with its figure and table:
 - the chart builds when it scrolls into view, and each shape grows from zero;
 - with `data-chart-legend="toggle"` and two series, a click on a name moves the shapes of that series away and back;
 - on a narrow screen, numbers without room are left out and the tooltip shows them;
-- Tab goes to the chart while it has a tooltip, and the arrow keys show the tooltip of each row;
+- Tab goes to the chart while it has a tooltip, and the arrow keys show the tooltip of each category;
 - in dark mode the shapes have the colour of the series in dark mode;
 - the console has no warnings.
 

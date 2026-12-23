@@ -26,11 +26,12 @@ export const AXIS_GAP = 6;
 export const VIEWBOX_WIDTH = 1000;
 
 /** One item of the chart options menu. */
-export type MenuAction = "table" | "csv" | "svg" | "plot";
+export type MenuAction = "replay" | "table" | "csv" | "svg" | "plot";
 
 /** Labels for the chart options menu and its actions. */
 export interface MenuLabels {
 	button: string;
+	replay: string;
 	showTable: string;
 	hideTable: string;
 	csv: string;
@@ -83,7 +84,7 @@ export interface Config {
 	/** A tick above each name under a line or area chart, at the place of its row. A figure overrides it with `data-chart-ticks`. */
 	ticks: boolean;
 
-	/** How a line or area runs between points: `straight`, `step` or `smooth`. A figure overrides it with `data-chart-shape`. */
+	/** How a line or area runs between its values: `straight`, `step` or `smooth`. A figure overrides it with `data-chart-shape`. */
 	shape: "straight" | "step" | "smooth";
 
 	/** Names of several lines in a legend instead of at the end of each line; `"toggle"` also lets a click turn a series off and on. A figure overrides it with `data-chart-legend`. */
@@ -101,6 +102,9 @@ export interface Config {
 	/** The name of each marker beside it, on a scatter chart. A figure overrides it with `data-chart-names`. */
 	names: boolean;
 
+	/** Column, line and area charts in a circle: the categories go round, the values go out from the middle. `data-chart-polar` on a figure sets it for one chart. */
+	polar: boolean;
+
 	/** Patterns on columns, bars and slices, to tell series apart without colour: `true` for the built-in order, or a list such as `["stripes", "dots"]`. `data-chart-patterns` on a figure or a parent sets it for those charts. */
 	patterns: boolean | string[];
 
@@ -110,8 +114,8 @@ export interface Config {
 	/** The warnings in the console: `true` all, `false` none, or an object such as `{ similarcolours: false }`; parts that are not in the object are `true`. A figure overrides it with `data-chart-checks`, also as JSON. */
 	checks: boolean | Partial<Record<CheckPart, boolean>>;
 
-	/** A tooltip with the values of a row that is pointed at or tapped: `"auto"`, the default, only on a chart that does not show all its numbers; `true` always; `false` never. `"crosshair"`, on a line or area chart, shows a line through the row with its values at the side. A figure overrides it with `data-chart-tooltip`. */
-	tooltip: boolean | "auto" | "crosshair";
+	/** A tooltip with the values of a row that is pointed at or tapped: `"auto"`, the default, only on a chart that does not show all its numbers; `true` always; `false` never. `"crosshair"`, on a line or area chart, shows a line through the row with its values at the side. `"point"` shows only the value under the pointer (a point on a line, a column or a wedge). A figure overrides it with `data-chart-tooltip`. */
+	tooltip: boolean | "auto" | "crosshair" | "point";
 
 	/** Where the tooltip goes in the page: an element or a selector, `body` by default. In a scaled element, such as the slides of a presentation, the tooltip has their scale. */
 	tooltipparent: HTMLElement | string | null;
@@ -173,7 +177,7 @@ export interface Config {
 	/** The message in a figure whose data could not load. */
 	loaderror: string;
 
-	/** A small top-right menu with table, CSV and (when `useSvg()` was called) SVG download actions: `true`, `false`, or a list such as `["table", "csv", "svg"]`. A figure overrides it with `data-chart-menu`. */
+	/** A small top-right menu with table, CSV and (when `useSvg()` was called) SVG download actions: `true`, `false`, or a list such as `["replay", "table", "csv", "svg"]`. A figure overrides it with `data-chart-menu`. */
 	menu: boolean | MenuAction[];
 
 	/** Custom text for the chart menu button and its items, for other languages. */
@@ -203,6 +207,7 @@ export const defaultConfig: Config = {
 	autocontrast: true,
 	checks: true,
 	patterns: false,
+	polar: false,
 	tooltip: "auto",
 	tooltipparent: null,
 	touchdrag: true,

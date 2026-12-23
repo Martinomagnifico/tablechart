@@ -1,31 +1,31 @@
 # Tablechart: full control
 
-For Tablechart 2.0.7. This file is for an AI tool that writes a full scene chart type, with `scene()` instead of `draw()`.
+For Tablechart 2.0.8. This file is for an AI tool that writes a full scene chart type, with `scene()` instead of `draw()`.
 
 **This part of the API can change in a minor version.** A type made with it fits the version above. If each category has its own shapes on one value scale from zero, `draw()` is the stable way: https://martinomagnifico.github.io/tablechart/ai/your-own-type.md
 
 ## When it is needed
 
-`draw()` fits charts where each category has its own shapes along one value scale from zero (upright or horizontal), without shapes connecting across categories. A chart needs `scene(data, ask, layer)` when shapes connect from one category to the next (lines, areas), when it needs two axes (scatter), a scale without zero (candlestick), or another geometry (donut, pie). Unlike `draw()`, your `scene()` function returns every mark itself, including any scale, axes, gridlines and category names (by calling optional helpers in `Tablechart.kit`, or writing your own). Tablechart still handles transitions between scenes, colours, legend, tooltips, keyboard and print automatically. The built-in types all work this way.
+`draw()` fits charts where each category has its own shapes along one value scale from zero (upright or horizontal), without shapes connecting across categories. A chart needs `scene(data, ask, layer)` when shapes connect from one category to the next (lines, areas), when it needs two axes (scatter), a scale without zero (candlestick), or another geometry (donut, pie). Unlike `draw()`, your `scene()` function returns every shape itself, including any scale, axes, gridlines and category names (by calling optional helpers in `Tablechart.kit`, or writing your own). Tablechart still handles transitions between scenes, colours, legend, tooltips, keyboard and print automatically. The built-in types all work this way.
 
 ## How it works
 
-Tablechart calls `scene(data, ask, layer)` for every state of the chart, and gets back a `Scene`: every mark of the chart, with its place in pixels.
+Tablechart calls `scene(data, ask, layer)` for every state of the chart, and gets back a `Scene`: every shape of the chart, with its place in pixels.
 
 - `data` is the table as numbers: names, series, values by series and row, and formats.
 - `ask` is the state: `ask.empty` at the start of a build, `ask.off` for series that are toggled off, `ask.waiting(series, row)` for a value that waits for its step, `ask.width` for the width.
 - `layer` is an element of the chart, for measuring text with `kit.textWidth` and `kit.textHeight`.
 
-Between two scenes, Tablechart moves each mark from its place in the first to its place in the second. A mark with the same `key` in both scenes moves. A mark in only one of them fades in or out.
+Between two scenes, Tablechart moves each shape from its place in the first to its place in the second. A shape with the same `key` in both scenes moves. A shape in only one of them fades in or out.
 
 ## Rules
 
-- **Keys.** Each mark has a `key` that is unique in the scene and stays the same in every state, such as `point|${series}|${row}`.
-- **The start of a build.** With `ask.empty`, a mark has `opacity: 0` and the place it grows from, such as zero. It is the same mark, with the same key, as in the whole chart.
-- **Colours.** A mark of a series has `source: { series, row }`. Tablechart sets `data-series` from it, and the CSS gives the colour. `style` stays `""` for colours. The class says what the mark is, such as `tablechart-point` or `tablechart-bar`, so the CSS variables for that part apply.
-- **Text.** A number or a name is a `Text` mark. Its width comes from `kit.textWidth(text, layer, className)`, so it has room.
-- **A value axis.** `kit.upright(data, ask, layer)` gives a `Frame`: the scale, `frame.at(value)` and the edges of the plot. `kit.rowsAndAxes(frame, data, ask, layer, { across: false, band, gutter: 0 })` gives the axis, gridlines, names and the marks under them.
-- **What the scene tells.** `plot` is the box of the marks (for a legend inside the chart). `value` is the scale (for reference lines and the crosshair; set `atY` too on a two-axis chart such as scatter). `needs` is the room the chart needs (for charts side by side in a group).
+- **Keys.** Each shape has a `key` that is unique in the scene and stays the same in every state, such as `point|${series}|${row}`.
+- **The start of a build.** With `ask.empty`, a shape has `opacity: 0` and the place it grows from, such as zero. It is the same shape, with the same key, as in the whole chart.
+- **Colours.** A shape of a series has `source: { series, row }`. Tablechart sets `data-series` from it, and the CSS gives the colour. `style` stays `""` for colours. The class says what the shape is, such as `tablechart-point` or `tablechart-bar`, so the CSS variables for that part apply.
+- **Text.** A number or a name is a `Text` shape. Its width comes from `kit.textWidth(text, layer, className)`, so it has room.
+- **A value axis.** `kit.upright(data, ask, layer)` gives a `Frame`: the scale, `frame.at(value)` and the edges of the plot. `kit.rowsAndAxes(frame, data, ask, layer, { across: false, band, gutter: 0 })` gives the axis, gridlines, names and the shapes under them.
+- **What the scene tells.** `plot` is the box of the shapes (for a legend inside the chart). `value` is the scale (for reference lines and the crosshair; set `atY` too on a two-axis chart such as scatter). `needs` is the room the chart needs (for charts side by side in a group).
 - **Settings.** Next to `scene`, a type has `build` (`"rows"` or `"sweep"`), and can have the other settings of `ChartType` below.
 
 ## An example
@@ -78,7 +78,7 @@ The order of `marks` is the order on the screen: the first is at the back.
 
 The source of the built-in types shows every part in use:
 
-- Candlestick, a mark per row with a scale for the prices: https://github.com/martinomagnifico/tablechart/blob/main/src/chart/charts/candlestick.ts
+- Candlestick, a shape per row with a scale for the prices: https://github.com/martinomagnifico/tablechart/blob/main/src/chart/charts/candlestick.ts
 - Scatter, two value axes and a place per row: https://github.com/martinomagnifico/tablechart/blob/main/src/chart/charts/scatter.ts
 - Donut and pie: https://github.com/martinomagnifico/tablechart/blob/main/src/chart/charts/ring.ts
 - How the additional types are added: https://github.com/martinomagnifico/tablechart/blob/main/src/chart/additional-types.ts
@@ -145,12 +145,18 @@ export interface ChartType {
 
 		/** Whether the scene leaves something out that the tooltip shows, such as a name without room. */
 		leavesOut?: (scene: Scene) => boolean;
+
+		/** The arrow keys go through the rows in the order of the table, as round a circle. */
+		inOrder?: boolean;
+
+		/** The tooltip goes at the marker or wedge nearest the pointer, and its series is in bold, as on a radar chart. */
+		nearest?: boolean;
 	};
 
 	/** Whether the scene omits a number besides the values, such as the weight of a drawn type; the tooltip then shows too. */
 	omits?: (scene: Scene) => boolean;
 
-	/** A crosshair (`data-chart-tooltip="crosshair"`): `true` for the one of lines, through each point `point|series|row`; or its own, as on a candlestick. */
+	/** A crosshair (`data-chart-tooltip="crosshair"`): `true` for the one of lines, through each marker `point|series|row`; or its own, as on a candlestick. */
 	crosshair?: boolean | ((scene: Scene, ask: CrossAsk) => Scene);
 
 	/** The lines of the tooltip of a row, from those it would have: a value per series that shows, and the total of a stack. */
@@ -238,6 +244,12 @@ export interface Run extends Base {
 	/** How much of it is shown, from its first row to its last, as when a line sweeps in from the left; all of it without. */
 	reveal?: number;
 
+	/** In a circle round this middle, as on a polar chart: `xs` are then angles, clockwise from the top, and the heights are radii. */
+	polar?: { cx: number; cy: number };
+
+	/** When each row starts and how long it takes, as shares of its time, as a polar line that grows out one category after the other. */
+	rowTimes?: [delay: number, length: number][];
+
 	/** An area that fades towards zero, as in the published library: where zero is, as a share of its height from its top. */
 	fade?: number;
 }
@@ -304,9 +316,13 @@ export interface Arc extends Base {
 	start: number;
 	span: number;
 
-	/** The width of the gap at each side, and the radius of its corners, in pixels. */
+	/** The width of the gap at each side, and the radius of its corners, in pixels: at its start, and at its end if other. */
 	gap?: number;
 	corner?: number;
+	cornerEnd?: number;
+
+	/** On a track, the end radius of the slice before it, which its start curves round. */
+	follow?: number;
 }
 
 /** A number, a name or a label, centred on its place. */
@@ -477,7 +493,7 @@ export interface Ask {
 	/** The series that are fainter, as others stand out; on lines and areas, without numbers. */
 	muted?: ReadonlySet<number>;
 
-	/** The scene of the whole chart, if series are off or wait: a number keeps its place beside its point from there where it can. */
+	/** The scene of the whole chart, if series are off or wait: a number keeps its place beside its marker from there where it can. */
 	whole?: Scene | null;
 	stacked: boolean;
 	smooth: boolean;
@@ -490,7 +506,7 @@ export interface Ask {
 	/** `data-chart-names-entrance="in-sequence"`: each name comes in with its row, rather than being there before the build. */
 	namesInSequence?: boolean;
 
-	/** The series with `data-chart="line"`: a line over the columns, on the same scale; and whether it and its points have a halo. */
+	/** The series with `data-chart="line"`: a line over the columns, on the same scale; and whether it and its markers have a halo. */
 	lines?: ReadonlySet<number>;
 	lineHalos?: { line: boolean; point: boolean };
 
@@ -517,6 +533,9 @@ export interface Ask {
 	/** Which values are shown, from `data-chart-values`; and whether the rows are in order (`data-chart-ordered`). */
 	pick?: Pick;
 	ordered?: boolean;
+
+	/** The markers of a line show also without their numbers, for a tooltip of one marker (`data-chart-tooltip="point"`). */
+	markers?: boolean;
 
 	/** Where a number inside a column goes first, from `--tablechart-value-align`: at its end without, or in the middle in a stack. */
 	valueAlign?: "start" | "center" | "end";

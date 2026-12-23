@@ -24,6 +24,16 @@ const body = `
 	<table><tbody><tr><th>A</th><td>10</td></tr><tr><th>B</th><td>20</td></tr></tbody></table>
 </figure>
 
+<figure id="replay-menu" data-chart="column" data-chart-menu="csv replay">
+	<figcaption><b>Replay first</b></figcaption>
+	<table><tbody><tr><th>A</th><td>10</td></tr><tr><th>B</th><td>20</td></tr></tbody></table>
+</figure>
+
+<figure id="replay-only" data-chart="column" data-chart-menu="replay">
+	<figcaption><b>Replay only</b></figcaption>
+	<table><tbody><tr><th>A</th><td>10</td></tr><tr><th>B</th><td>20</td></tr></tbody></table>
+</figure>
+
 <figure id="always-table" data-chart="column" data-chart-table="always">
 	<figcaption><b>Always table</b></figcaption>
 	<table><tbody><tr><th>A</th><td>10</td></tr><tr><th>B</th><td>20</td></tr></tbody></table>
@@ -56,10 +66,15 @@ const actionsOf = (id) => {
 	const btn = fig.querySelector(".tablechart-menu-button");
 	if (!btn) return null;
 	btn.click();
-	const items = [...fig.querySelectorAll('.tablechart-menu-list [role="menuitem"]')].map((el) => ({ action: el.dataset.action, label: el.textContent }));
+	const items = [...fig.querySelectorAll('.tablechart-menu-list [role="menuitem"]')].map((el) => ({ action: el.dataset.action, label: el.innerText }));
 	btn.click();
 	return items;
 };
+
+// The items are in the page before the menu opens, with translation keys, for a page translator or a translation script.
+const closedItems = [...document.querySelectorAll('#default-menu .tablechart-menu-list [role="menuitem"]')];
+const keysBeforeOpen = closedItems.flatMap((item) => [...item.querySelectorAll("[data-i18n]")].map((span) => span.getAttribute("data-i18n")));
+const buttonKey = document.querySelector("#default-menu .tablechart-menu-button [data-i18n]")?.getAttribute("data-i18n");
 
 // Before useSvg(): no SVG actions appear.
 const beforeSvg = actionsOf("default-menu");
@@ -133,6 +148,28 @@ const outOfTabOrder = [...defFig.querySelectorAll('[role="menuitem"]')].every((i
 document.activeElement?.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true }));
 const closedOnTab = defFig.querySelector(".tablechart-menu-list").hidden;
 
+// Replay comes first in a menu, and as the only action the button builds the chart again without a menu.
+const replays = [];
+for (const id of ["replay-menu", "replay-only"]) {
+	const fig = document.getElementById(id);
+	const own = fig.tablechart.replay;
+	fig.tablechart.replay = () => {
+		replays.push(id);
+		own();
+	};
+}
+const replayMenu = actionsOf("replay-menu");
+const replayFig = document.getElementById("replay-menu");
+replayFig.querySelector(".tablechart-menu-button").click();
+replayFig.querySelector('[data-action="replay"]').click();
+const onlyButton = document.getElementById("replay-only").querySelector(".tablechart-menu-button");
+const replayOnly = {
+	label: onlyButton?.textContent,
+	popup: onlyButton?.hasAttribute("aria-haspopup"),
+	list: Boolean(document.getElementById("replay-only").querySelector(".tablechart-menu-list")),
+};
+onlyButton?.click();
+
 // Exported SVG must not include menu chrome.
 const exported = toSvg(defFig);
 
@@ -153,6 +190,11 @@ window.done = {
 	lastFocused,
 	outOfTabOrder,
 	closedOnTab,
+	replayMenu,
+	keysBeforeOpen,
+	buttonKey,
+	replayOnly,
+	replays,
 	svgHasMenuText: exported.includes("Chart options") || exported.includes("Download CSV"),
 };
 `;
@@ -197,6 +239,19 @@ check(
 	`Chart-only SVG download should omit title: ${plotDl?.filename}.`,
 );
 check(result.firstFocused === "table" && result.secondFocused === "csv" && result.closedOnEscape, `Keyboard navigation failed (${result.firstFocused}, ${result.secondFocused}, ${result.closedOnEscape}).`);
+check(
+	result.keysBeforeOpen.join() === "tablechart-menu-show-table,tablechart-menu-hide-table,tablechart-menu-csv" && result.buttonKey === "tablechart-menu-button",
+	`Menu texts should exist before opening, with keys, got ${JSON.stringify([result.keysBeforeOpen, result.buttonKey])}.`,
+);
+check(
+	result.replayMenu?.map((item) => item.action).join(",") === "replay,csv" && result.replayMenu[0].label === "Build again",
+	`data-chart-menu="csv replay" should put Build again first, got ${JSON.stringify(result.replayMenu)}.`,
+);
+check(
+	result.replayOnly.label === "Build again" && !result.replayOnly.popup && !result.replayOnly.list,
+	`data-chart-menu="replay" should be one reload button without a menu, got ${JSON.stringify(result.replayOnly)}.`,
+);
+check(result.replays.join(",") === "replay-menu,replay-only", `Build again should call replay(), got ${JSON.stringify(result.replays)}.`);
 check(result.lastFocused === "plot" && result.outOfTabOrder && result.closedOnTab, `Arrow keys and Tab failed (${result.lastFocused}, ${result.outOfTabOrder}, ${result.closedOnTab}).`);
 check(!result.svgHasMenuText, `Exported SVG should not include menu UI text.`);
 

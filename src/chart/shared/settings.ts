@@ -49,12 +49,15 @@ export const printWidthOf = (figure: HTMLElement): number | null => {
 	return Math.round(amount * size);
 };
 
+// Without a set minimum height: 200px, or 35vw on a narrow window, as in the CSS.
+const plainLeast = (): string => `${Math.round(Math.min(200, window.innerWidth * 0.35))}px`;
+
 /** The least and the most a chart may be high; `--tablechart-height` is both. A ceiling from `fitIn` wins over the minimum. */
 export const heightRange = (figure: HTMLElement, unit: number): [number, number] => {
 	const fixed = cssLength(figure, unit, "--tablechart-height", "none");
 	if (fixed !== null) return [fixed, fixed];
 
-	const least = cssLength(figure, unit, "--tablechart-min-height", "200px") ?? 0;
+	const least = cssLength(figure, unit, "--tablechart-min-height", plainLeast()) ?? 0;
 	const most = cssLength(figure, unit, "--tablechart-max-height", "none") ?? Number.POSITIVE_INFINITY;
 	const ceiling = ceilingOf(figure);
 	if (ceiling === undefined) return [least, most];

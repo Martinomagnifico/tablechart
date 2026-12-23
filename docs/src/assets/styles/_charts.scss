@@ -5,8 +5,8 @@
 	--tablechart-value-contrast: 7;
 }
 
-// A donut or pie on its own is no higher than this, unless the example needs the room.
-.demo:not(.wide-demo) :is([data-chart="donut"], [data-chart="pie"]) {
+// A donut, pie or round chart on its own is no higher than this, unless the example needs the room.
+.demo:not(.wide-demo) :is([data-chart="donut"], [data-chart="pie"], [data-chart-polar]:not([data-chart-polar="false"])) {
 	--tablechart-max-height: 21rem;
 }
 
@@ -146,18 +146,41 @@
 	}
 }
 
-// The overview of chart types: each type in a card of its own, with a link to its page.
+// The overview of chart types: each type with its heading, an example and a link to its page. Two side by side, also on a phone.
 .overview-charts {
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
 	gap: 1.5rem;
 
-	@media (max-width: 900px) {
-		grid-template-columns: minmax(0, 1fr);
+	@media (max-width: 600px) {
+		gap: 1.5rem 0.75rem;
+		font-size: 0.85rem;
+
+		.demo {
+			padding: 0.5rem 0.25rem;
+		}
+
+		.tablechart-legend {
+			column-gap: 0.8em;
+		}
 	}
 
-	.card {
+	// The last type, if it is alone in its row, takes the whole row.
+	.overview-type:last-child:nth-child(odd) {
+		grid-column: 1 / -1;
+	}
+
+	.overview-type {
+		display: flex;
+		flex-direction: column;
 		gap: 0.75rem;
+	}
+
+	.overview-more {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3em;
+		align-self: flex-start;
 	}
 
 	// Side by side, the pink areas fill their card, so the two in a row are as tall as each other.
@@ -165,9 +188,13 @@
 		flex: 1;
 		display: flex;
 		flex-direction: column;
-		justify-content: center;
 
+		// The figure fills the area and centres its chart, so the menu button is in the top right corner of each area.
 		> [data-chart] {
+			flex: 1;
+			display: flex;
+			flex-direction: column;
+			justify-content: center;
 			width: 100%;
 		}
 	}

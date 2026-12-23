@@ -4,7 +4,8 @@ import { anchoredEnds } from "./anchored";
 
 export const between = (from: number, to: number, progress: number): number => from + (to - from) * progress;
 
-const rowsBetween = (from: number[], to: number[], progress: number): number[] => to.map((value, index) => between(from[index] ?? value, value, progress));
+const rowsBetween = (from: number[], to: number[], progress: number, rows?: number[]): number[] =>
+	to.map((value, index) => between(from[index] ?? value, value, rows?.[index] ?? progress));
 
 const TURN = 2 * Math.PI;
 
@@ -124,7 +125,7 @@ const textAngle = (from: Text, to: Text, progress: number): number | undefined =
 };
 
 /** `to` at `progress` of the way from `from`, after `time` of the move; marks of another kind do not blend, and are `to` at once. */
-export const blend = (from: Mark, to: Mark, progress: number, time = progress): Mark => {
+export const blend = (from: Mark, to: Mark, progress: number, time = progress, rows?: number[]): Mark => {
 	// By time, not progress, so an ease that goes past its end, such as an elastic marker, is not cut off there.
 	if (time >= 1 || from.kind !== to.kind) return to;
 
@@ -164,9 +165,9 @@ export const blend = (from: Mark, to: Mark, progress: number, time = progress): 
 		return {
 			...to,
 			opacity,
-			xs: rowsBetween(from.xs, to.xs, progress),
-			tops: rowsBetween(from.tops, to.tops, progress),
-			bottoms: to.bottoms && rowsBetween(from.bottoms ?? to.bottoms, to.bottoms, progress),
+			xs: rowsBetween(from.xs, to.xs, progress, rows),
+			tops: rowsBetween(from.tops, to.tops, progress, rows),
+			bottoms: to.bottoms && rowsBetween(from.bottoms ?? to.bottoms, to.bottoms, progress, rows),
 			reveal: from.reveal === undefined && to.reveal === undefined ? undefined : between(from.reveal ?? 1, to.reveal ?? 1, progress),
 		};
 	}
@@ -202,6 +203,8 @@ export const blend = (from: Mark, to: Mark, progress: number, time = progress): 
 			span: at(from.span, to.span),
 			gap: at(from.gap ?? 0, to.gap ?? 0),
 			corner: at(from.corner ?? 0, to.corner ?? 0),
+			cornerEnd: at(from.cornerEnd ?? from.corner ?? 0, to.cornerEnd ?? to.corner ?? 0),
+			follow: at(from.follow ?? 0, to.follow ?? 0),
 		};
 	}
 

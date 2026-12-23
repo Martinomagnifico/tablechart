@@ -105,6 +105,11 @@
                     "href": "/types/pie.html"
                 },
                 {
+                    "text": "Chart types | Radial",
+                    "label": "Radial",
+                    "href": "/types/polar.html"
+                },
+                {
                     "text": "Chart types | Waterfall",
                     "label": "Waterfall",
                     "href": "/types/waterfall.html"

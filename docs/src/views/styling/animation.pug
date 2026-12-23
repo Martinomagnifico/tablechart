@@ -187,10 +187,10 @@ block content
 			tbody
 				tr
 					td: code grow
-					td Each element grows from zero, one after the other. The default for columns, bars, waterfalls and donuts. A waterfall's columns come one after the other.
+					td Each element grows from zero, one after the other. The default for columns, bars, waterfalls, donuts and round charts. A waterfall's columns come one after the other.
 				tr
 					td: code sweep
-					td The chart is revealed in one movement. The default for lines and areas. A donut ring is shown in one sweep, and a waterfall builds at one speed. Columns and bars grow together at one speed.
+					td The chart is revealed in one movement. The default for lines and areas that are not round. A donut ring is shown in one sweep, and a waterfall builds at one speed. Columns and bars grow together at one speed.
 
 		+setting('init({ animate: "grow" });', '<figure data-chart-animate="grow">')
 
@@ -398,6 +398,54 @@ block content
 
 
 
+		h3 Round charts
+
+		p A round chart (#[code data-chart-polar]) builds from the middle. With #[code sweep] (the default), the categories grow out one after the other, clockwise from the top. With #[code grow], each series grows out as a whole, one series after the other.
+
+		+compare
+			div
+				.demo
+					figure(data-chart="line", data-chart-polar, data-chart-animate="grow")
+						figcaption: b Grow
+						table
+							thead
+								tr
+									th
+									th Bramley
+									th Discovery
+							tbody
+								each row in [['Taste', '6', '8'], ['Juice', '9', '6'], ['Storage', '8', '3'], ['Yield', '7', '6'], ['Size', '9', '5'], ['Colour', '4', '9']]
+									tr
+										th= row[0]
+										td= row[1]
+										td= row[2]
+				+codeblock('HTML', null, '1').
+					<figure data-chart="line" data-chart-polar data-chart-animate="grow">
+						<figcaption><b>Grow</b></figcaption>
+						<table>…</table>
+					</figure>
+			div
+				.demo
+					figure(data-chart="line", data-chart-polar, data-chart-animate="sweep")
+						figcaption: b Sweep
+						table
+							thead
+								tr
+									th
+									th Bramley
+									th Discovery
+							tbody
+								each row in [['Taste', '6', '8'], ['Juice', '9', '6'], ['Storage', '8', '3'], ['Yield', '7', '6'], ['Size', '9', '5'], ['Colour', '4', '9']]
+									tr
+										th= row[0]
+										td= row[1]
+										td= row[2]
+				+codeblock('HTML', null, '1').
+					<figure data-chart="line" data-chart-polar data-chart-animate="sweep">
+						<figcaption><b>Sweep</b></figcaption>
+						<table>…</table>
+					</figure>
+
 	+section("One after the other")
 
 		p If charts are side by side, they can build one after the other. With #[code data-chart-sequence] on an element around the charts, the first chart builds when it comes into view, and each next chart 0.3s after the one before. If a chart comes into view later (such as further down on a phone), it builds at once.
@@ -456,7 +504,7 @@ block content
 
 	+section("Names with their rows")
 
-		p By default, the names under a chart are there before it builds. If the figure has #[code data-chart-names-entrance="in-sequence"], each name comes in with its row.
+		p By default, the names under a chart are there before it builds. If the figure has #[code data-chart-names-entrance="in-sequence"], each name comes in with its category.
 
 		+buildAgain
 		.card

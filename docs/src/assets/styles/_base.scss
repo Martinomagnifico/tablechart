@@ -39,11 +39,12 @@ body {
 	border-radius: 4px;
 	background: var(--bg-surface);
 	color: var(--text-default);
-	box-shadow: 0 4px 12px var(--special-shadow-dark);
 	translate: 0 calc(-100% - 1rem);
 
+	// Only in view: out of view, the shadow would still reach the top of the page.
 	&:focus {
 		translate: none;
+		box-shadow: 0 4px 12px var(--special-shadow-dark);
 	}
 
 	@media (prefers-reduced-motion: reduce) {

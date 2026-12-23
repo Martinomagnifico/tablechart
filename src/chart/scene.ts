@@ -79,6 +79,12 @@ export interface Run extends Base {
 	/** How much of it is shown, from its first row to its last, as when a line sweeps in from the left; all of it without. */
 	reveal?: number;
 
+	/** In a circle round this middle, as on a polar chart: `xs` are then angles, clockwise from the top, and the heights are radii. */
+	polar?: { cx: number; cy: number };
+
+	/** When each row starts and how long it takes, as shares of its time, as a polar line that grows out one category after the other. */
+	rowTimes?: [delay: number, length: number][];
+
 	/** An area that fades towards zero, as in the published library: where zero is, as a share of its height from its top. */
 	fade?: number;
 }
@@ -166,9 +172,13 @@ export interface Arc extends Base {
 	start: number;
 	span: number;
 
-	/** The width of the gap at each side, and the radius of its corners, in pixels. */
+	/** The width of the gap at each side, and the radius of its corners, in pixels: at its start, and at its end if other. */
 	gap?: number;
 	corner?: number;
+	cornerEnd?: number;
+
+	/** On a track, the end radius of the slice before it, which its start curves round. */
+	follow?: number;
 }
 
 /** A number, a name or a label, centred on its place. */

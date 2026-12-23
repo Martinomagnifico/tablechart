@@ -32,7 +32,7 @@ const touches = (mark: Mark, box: Box, sizeOf: (text: Text) => [number, number])
 	if (!mark.opacity) return false;
 	if (mark.kind === "box") return overlaps([mark.x, mark.y, mark.width, mark.height], box);
 	if (mark.kind === "point") return overlaps([mark.x - mark.size - 1, mark.y - mark.size - 1, 2 * mark.size + 2, 2 * mark.size + 2], box);
-	if (mark.kind === "run") return runTouches(mark, box, 2);
+	if (mark.kind === "run") return !mark.polar && runTouches(mark, box, 2);
 
 	if (mark.kind === "text") {
 		const [width, height] = sizeOf(mark);

@@ -117,25 +117,27 @@ More: {{site}}data.html#a-table-from-python-or-r
 | Categories, such as products or regions | `column`, or `bar` for long names or many categories |
 | A value over time | `line`, or `area` for a quantity |
 | Parts of a whole | `donut` or `pie`, with a few parts; else a `bar`. A row with `data-kind="total"` is the number in the middle of a donut |
+| One value out of a whole, such as 72% done, or a gauge | `donut` with `data-chart-scale="0 100"`: the rest of the ring is a track. `--tablechart-circle-angle: 180deg` makes a half ring, `240deg` a gauge |
 | Steps between a start and an end, such as a budget | `waterfall`, with `data-kind="total"` on the total rows |
 | Parts that add up per category | `column` or `bar` with `data-chart-stack` |
 | Columns with a line, or two scales | `column` with `data-chart="line"` or `data-axis="right"` on a column header (combo) |
 | Two values per row, and a size | `scatter` (additional type) |
 | Open, high, low and close | `candlestick` (additional type) |
 | Answers on a scale, such as a survey | `diverging` (additional type) |
+| A radar, spider, polar area, rose or wind rose chart | `line`, `area` or `column` with `data-chart-polar` (no separate type): {{site}}types/polar.html |
 
 Each type has a page with examples: {{site}}types/index.html
 
 ## Features
 
 - **Legend:** `data-chart-legend`, with `"toggle"` to turn series off and on.
-- **Tooltip:** on by default when a chart has to omit values; `data-chart-tooltip="true"` always, `"crosshair"` on lines.
+- **Tooltip:** on by default when a chart has to omit values; `data-chart-tooltip="true"` always, `"crosshair"` on lines, `"point"` for only the value under the pointer (a point on a line, a column or a wedge). It does not matter if the point has a marker.
 - **Axis and gridlines:** `data-chart-axis` and `data-chart-grid`; the scale with `data-chart-scale`.
 - **Annotations:** reference lines, brackets, trend arrows and scale breaks, as `span` elements with `data-annotation` in a `div.chart-annotations` in the figure: {{site}}features/annotations.html
 - **Step by step:** `data-fragment` on the figure or a row, with Previous and Next buttons: {{site}}features/steps.html
 - **Summary:** a text summary of a long table, with sentences that Tablechart fills in: {{site}}features/summary.html
 - **SVG export:** `toSvg()` and `downloadSvg()` from `@martinomagnifico/tablechart/svg` (or `tablechart-svg.js`) to export a chart as a standalone vector SVG: {{site}}features/export.html#export-as-svg
-- **Chart menu:** `data-chart-menu` (or `menu: true`) adds a top-right menu for the data table, CSV export and (with `useSvg(svg)`) SVG downloads: {{site}}features/export.html#chart-menu
+- **Chart menu:** `data-chart-menu` (or `menu: true`) adds a top-right menu for the data table, CSV export and (with `useSvg(svg)`) SVG downloads. `data-chart-menu="replay"` gives a button that builds the chart again. The texts come from `menulabels`, and have translation keys such as `tablechart-menu-csv`: {{site}}features/export.html#chart-menu
 - **Size:** as wide as its parent, with a height from `data-chart-aspect`; `data-chart-fit` for a box with a height, such as a dashboard tile.
 - **Styling:** CSS variables; for a style in the colours of a brand, see {{site}}ai/styling.md
 

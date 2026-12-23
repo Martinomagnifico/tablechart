@@ -7,11 +7,11 @@ import { slicesOf } from "./readers/slices";
 import { kindsOf } from "./readers/kinds";
 import { writeTotal } from "./readers/total-row";
 import { type Mover, mover } from "./engine/mover";
-import { stagger } from "./engine/stagger";
+import { stagger, staggerSeries } from "./engine/stagger";
 import { buildStart, resizeStart, stepStart } from "./engine/starts";
 import { notesLast } from "./engine/notes-last";
 import { sweepOf } from "./engine/sweep";
-import { ringSweep } from "./engine/ring-sweep";
+import { ringSweep, trackLast } from "./engine/ring-sweep";
 import { waterfallBuild } from "./engine/waterfall-build";
 import { barSweep } from "./engine/bar-sweep";
 import { makeLegend, markLegend, renameLegend } from "./legend";
@@ -53,6 +53,7 @@ import { snapOf } from "./snap";
 import { paintPatterns, paperPatterns, patternId, patternsOf } from "./patterns";
 import { withGridHalos } from "./grid-halos";
 import { cssSettingsOf, PLAIN_CSS } from "./css-settings";
+import { isPolar, polarTypeOf } from "./charts/polar";
 import { type Scene, type Timing, withRowClasses } from "./scene";
 import { risingTime, settingsOf, staggeredTime, sweepTime } from "./timing";
 import { type Stepper, stepperOf } from "./steps/stepper";
@@ -81,6 +82,20 @@ addBuiltInTypes();
 const kindAsked = (figure: HTMLElement, kind: string): string => {
 	const asked = getComputedStyle(figure).getPropertyValue("--tablechart-type").trim();
 	return (kind === "column" || kind === "bar") && (asked === "column" || asked === "bar") ? asked : kind;
+};
+
+/** The type of the chart now: in a circle with `data-chart-polar` or the `polar` option, if the type can be. */
+const typeNow = (figure: HTMLElement, kind: string, config: Config): ChartType | undefined => {
+	const asked = typeOf(kindAsked(figure, kind));
+	return asked && turnedOn(figure, "data-chart-polar", config.polar) ? (polarTypeOf(asked, kind) ?? asked) : asked;
+};
+
+/** Reference lines, trend arrows, a break and notes: none on a polar chart, which has no straight value axis for them. */
+const annotationsOf = (figure: HTMLElement, polar: boolean) => {
+	const found = { references: referencesOf(figure), changes: changesOf(figure), breakSpec: breakOf(figure), notes: notesOf(figure) };
+	if (!polar) return found;
+	if (found.references.length || found.changes.length || found.breakSpec || found.notes.length) console.warn("[Tablechart] A polar chart has no reference lines, trend arrows, breaks or notes.", figure);
+	return { references: [], changes: [], breakSpec: null, notes: [] };
 };
 
 /** The data of the table; on a donut or pie, its rows as slices; on a waterfall, a series per kind of column. */
@@ -114,6 +129,9 @@ export const makeChart = (figure: HTMLElement, config: Config = defaultConfig): 
 	// Before any `getComputedStyle`, so the browser does not lay out thousands of hidden rows.
 	figure.toggleAttribute("data-huge", bodyRowCount(tableOf(figure)) > HUGE_TABLE);
 
+	// For the summary, which reads the categories of a polar chart as without an order.
+	const typeAsked = typeNow(figure, figure.getAttribute("data-chart") || "column", config);
+	figure.toggleAttribute("data-polar", !!typeAsked && isPolar(typeAsked));
 	// Its table is ready, so a summary can read it, also if there is no chart of its type.
 	figure.dispatchEvent(new CustomEvent("tablechart:table", { bubbles: true }));
 	nameChart(figure);
@@ -126,9 +144,9 @@ export const makeChart = (figure: HTMLElement, config: Config = defaultConfig): 
 		return null;
 	}
 
-	let type: ChartType = typeOf(kindAsked(figure, kind)) ?? named;
+	let type: ChartType = typeNow(figure, kind, config) ?? named;
 
-	// Columns and bars build one row after the other; lines and areas sweep in, or rise with all their points at once.
+	// Columns and bars build one row after the other; lines and areas sweep in, or rise with all their values at once.
 	const staggered = type.build === "rows";
 	// Lines and areas rise as a whole with `data-chart-animate="grow"`, at the build and at each step; else they sweep in from the left.
 	const motion = motionOf(figure, config);
@@ -147,12 +165,9 @@ export const makeChart = (figure: HTMLElement, config: Config = defaultConfig): 
 	const shape = shapeOf(figure, config);
 
 	// Reference lines, read once; the scale reaches the values that are set.
-	const references = referencesOf(figure);
+	const { references, changes, breakSpec, notes } = annotationsOf(figure, isPolar(type));
 	const reach = setValuesOf(references, data.points ? true : undefined);
 	const reachX = data.points ? setValuesOf(references, false) : undefined;
-	const changes = changesOf(figure);
-	const breakSpec = breakOf(figure);
-	const notes = notesOf(figure);
 	if (breakSpec && (breakSpec.from !== null || breakSpec.to !== null) && !type.boxes) console.warn("[tablechart] This kind of chart cannot break its scale.");
 
 	// The room a trend arrow or a bracket took at the last layout, which the start of a build keeps, so its scale does not jump.
@@ -258,6 +273,7 @@ export const makeChart = (figure: HTMLElement, config: Config = defaultConfig): 
 		valueAlign: valueAlignOf(figure),
 		labels: labelsOf(figure, config),
 		pick,
+		markers: tooltipOf(figure, config) === "point",
 		scale: readScale(figure.dataset.chartScaleY ?? figure.dataset.chartScale) ?? undefined,
 		scaleX: readScale(figure.dataset.chartScaleX) ?? undefined,
 		names: figure.hasAttribute("data-chart-names") ? figure.getAttribute("data-chart-names") !== "false" : config.names,
@@ -409,6 +425,8 @@ export const makeChart = (figure: HTMLElement, config: Config = defaultConfig): 
 		const settings = settingsOf(figure);
 		const rows = scene.marks.reduce((most, mark) => Math.max(most, mark.row + 1), 1);
 		const start = buildStart(sceneOf(true), since === undefined ? move.shown() : null, scene);
+		// A round chart grows by default; it only goes round the circle when asked to sweep.
+		const round = !isPolar(type) ? null : motion === "sweep" ? "sweep" : "grow";
 
 		// A donut or pie that sweeps goes round in one motion.
 		if (type.slices && motion === "sweep") {
@@ -431,7 +449,7 @@ export const makeChart = (figure: HTMLElement, config: Config = defaultConfig): 
 		}
 
 		// Columns and bars that sweep grow from zero at one speed, all at once.
-		const swept = staggered && motion === "sweep" ? barSweep(scene, settings, rows) : null;
+		const swept = !round && staggered && motion === "sweep" ? barSweep(scene, settings, rows) : null;
 		if (swept) {
 			const [from, target] = notesLast(start, swept[0], swept[1].ease);
 			const began = since ?? performance.now();
@@ -443,8 +461,12 @@ export const makeChart = (figure: HTMLElement, config: Config = defaultConfig): 
 
 		// Lines and areas sweep in from the left, or with `data-chart-animate="grow"` rise as a whole.
 		const sweeps = !staggered && !grows;
-		const time = sweeps ? sweepTime(settings, rows) : staggered ? staggeredTime(settings, rows) : risingTime(settings);
-		const built = staggered ? stagger(scene, time.stagger / time.duration) : scene;
+		// A round chart that grows builds one series after the other, each with all its categories at once.
+		const bySeries = round === "grow";
+		const steps = bySeries ? data.series.length : rows;
+		const time = sweeps ? sweepTime(settings, rows) : staggered ? staggeredTime(settings, steps) : risingTime(settings);
+		const step = time.stagger / time.duration;
+		const built = trackLast(bySeries ? staggerSeries(scene, step) : staggered ? stagger(scene, step) : scene);
 		const [from, target] = sweeps ? notesLast(...sweepOf(start, scene, sweepTime(settings, rows)), settings.ease) : notesLast(start, built, settings.ease);
 		const began = since ?? performance.now();
 		const moving = timing(target, { duration: time.duration, ease: settings.ease, since: began });
@@ -575,7 +597,8 @@ export const makeChart = (figure: HTMLElement, config: Config = defaultConfig): 
 	stepper =stepperOf(figure, config, legend || null, data.slices?.rows, data.points ? rowsOfGroup : null, (from) => {
 		if (waiting || !stepper) return;
 		const target = sceneOf();
-		if (stepper.step < from) return go(target, null, timing(target));
+		// A donut or pie also steps forward as a toggle, so each number moves round with its slice.
+		if (stepper.step < from || type.slices) return go(target, null, timing(target));
 
 		// The one step of a scatter chart is its build: the markers come from left to right.
 		if (data.points) {
@@ -676,7 +699,7 @@ export const makeChart = (figure: HTMLElement, config: Config = defaultConfig): 
 		// A new width is a new layout: every mark is at its new place at once, and only a text that comes or goes fades.
 		resized: () => {
 			// A column chart can be a bar chart on a narrow screen: `--tablechart-type: bar` in a container or media query.
-			const asked = typeOf(kindAsked(figure, kind));
+			const asked = typeNow(figure, kind, config);
 			if (asked && asked !== type) {
 				type = asked;
 				whole = null;

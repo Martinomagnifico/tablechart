@@ -198,8 +198,8 @@ const write = (svg: SVGSVGElement, element: Element, mark: Mark): void => {
 
 	if (mark.kind !== "text") {
 		set(element, geometryOf(mark));
-		// A line is cut short; an area, which also has a bottom, gets the clip.
-		if (mark.kind === "run" && mark.bottoms) writeReveal(style, widthShown(mark));
+		// A line is cut short; an area, which also has a bottom, gets the clip, except round a circle.
+		if (mark.kind === "run" && mark.bottoms && !mark.polar) writeReveal(style, widthShown(mark));
 	} else {
 		if (mark.markup) writeMarkup(element, mark);
 		else if (mark.hang && HANGING.test(mark.text)) writeHanging(element, mark.text);

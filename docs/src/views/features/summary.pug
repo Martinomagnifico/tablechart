@@ -536,7 +536,7 @@ block content
 
 	+section("Rank")
 
-		p In a long table, a listener cannot remember whether a value heard a minute ago was more or less. #[code {rank}] is the place of a value among all values of its column: 1 for the highest. #[code {rank.low}] counts from the lowest. Equal values share a place, and #[code {values}] is the number of values.
+		p In a long table, a listener cannot remember whether a value heard a minute ago was more or less. #[code {rank}] is the place of a value among all values of its series: 1 for the highest. #[code {rank.low}] counts from the lowest. Equal values share a place, and #[code {values}] is the number of values.
 
 		p #[code {rank}] and #[code {rank.low}] are there for each item of #[code data-each="outliers"] and #[code data-each="notes"]. An item of a note also has #[code {value}].
 
@@ -709,7 +709,7 @@ block content
 
 		+setting('init({ table: "auto" });', '<figure data-chart-table="auto">')
 
-		p The #[code tablelimit] option sets the number. It is only an option.
+		p The #[code tablelimit] option sets the number. It has no attribute.
 
 		+codeblock('JS').
 			init({ tablelimit: 24 });

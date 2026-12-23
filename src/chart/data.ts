@@ -68,7 +68,7 @@ export interface Ask {
 	/** The series that are fainter, as others stand out; on lines and areas, without numbers. */
 	muted?: ReadonlySet<number>;
 
-	/** The scene of the whole chart, if series are off or wait: a number keeps its place beside its point from there where it can. */
+	/** The scene of the whole chart, if series are off or wait: a number keeps its place beside its marker from there where it can. */
 	whole?: Scene | null;
 	stacked: boolean;
 	smooth: boolean;
@@ -81,7 +81,7 @@ export interface Ask {
 	/** `data-chart-names-entrance="in-sequence"`: each name comes in with its row, rather than being there before the build. */
 	namesInSequence?: boolean;
 
-	/** The series with `data-chart="line"`: a line over the columns, on the same scale; and whether it and its points have a halo. */
+	/** The series with `data-chart="line"`: a line over the columns, on the same scale; and whether it and its markers have a halo. */
 	lines?: ReadonlySet<number>;
 	lineHalos?: { line: boolean; point: boolean };
 
@@ -108,6 +108,9 @@ export interface Ask {
 	/** Which values are shown, from `data-chart-values`; and whether the rows are in order (`data-chart-ordered`). */
 	pick?: Pick;
 	ordered?: boolean;
+
+	/** The markers of a line show also without their numbers, for a tooltip of one marker (`data-chart-tooltip="point"`). */
+	markers?: boolean;
 
 	/** Where a number inside a column goes first, from `--tablechart-value-align`: at its end without, or in the middle in a stack. */
 	valueAlign?: "start" | "center" | "end";

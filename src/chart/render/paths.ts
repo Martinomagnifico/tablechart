@@ -2,13 +2,14 @@
 import { monotoneTangents } from "../draw/smooth";
 import type { Box, Elbow, Run, Segment } from "../scene";
 import { simplifyRows } from "./simplify";
+import { polarPath } from "./polar-path";
 
 const short = (value: number): string => String(Math.round(value * 1000) / 1000);
 
 const at = (start: number, end: number, share: number): number => start + (end - start) * share;
 
 /** The first part of a curve, up to `share` of it, by de Casteljau: its own start, two controls and end. */
-const firstPart = (curve: number[][], share: number): number[][] => {
+export const firstPart = (curve: number[][], share: number): number[][] => {
 	const [p0, p1, p2, p3] = curve;
 	const mix = (first: number[], second: number[]) => [at(first[0], second[0], share), at(first[1], second[1], share)];
 	const [a, b, c] = [mix(p0, p1), mix(p1, p2), mix(p2, p3)];
@@ -147,10 +148,12 @@ export const widthShown = (run: Run): number | undefined => {
 	return (row + progressAt(shown, row, steps).across) / (run.xs.length / 2);
 };
 
-export const runPath = (run: Run): string =>
-	piecesOf(run)
+export const runPath = (run: Run): string => {
+	if (run.polar) return polarPath(run);
+	return piecesOf(run)
 		.map((rows) => (run.flat && !run.bottoms ? flatPiece(run, rows) : pieceOf(run, rows)))
 		.join("");
+};
 
 // ---------------------------------------------------------------------------------------------------------------------------------
 

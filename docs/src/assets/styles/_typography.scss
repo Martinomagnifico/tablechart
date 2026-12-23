@@ -477,6 +477,11 @@ hr {
 		border-bottom: 1px solid var(--border-default);
 		text-align: left;
 		vertical-align: top;
+
+		// On a small screen, long code breaks anywhere, so the table is never wider than the page.
+		@media (max-width: 768px) {
+			overflow-wrap: anywhere;
+		}
 	}
 
 	th {

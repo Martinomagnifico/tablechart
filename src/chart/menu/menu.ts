@@ -1,21 +1,15 @@
-import type { Config, MenuAction, MenuLabels } from "../config";
+import type { Config, MenuAction } from "../config";
 import { tableOf } from "../shared/table";
 import { onSvgReady, svgExporter } from "../svg-hook";
 import { downloadCsv, slugOf } from "./csv";
+import { dotsIcon, replayIcon } from "./icons";
+import { DEFAULT_MENU_LABELS, itemOf, type MenuTexts, textOf } from "./items";
 
-const SVG_NS = "http://www.w3.org/2000/svg";
 const ALL_ACTIONS: readonly MenuAction[] = ["table", "csv", "svg", "plot"];
+// `replay` only comes when asked for by name, so `data-chart-menu` without a list keeps the same menu.
+const KNOWN_ACTIONS: readonly MenuAction[] = ["replay", ...ALL_ACTIONS];
 
-export const DEFAULT_MENU_LABELS: MenuLabels = {
-	button: "Chart options",
-	showTable: "Show data table",
-	hideTable: "Hide data table",
-	csv: "Download CSV",
-	svg: "Download SVG",
-	plot: "Download SVG (chart only)",
-};
-
-const isAction = (value: string): value is MenuAction => (ALL_ACTIONS as readonly string[]).includes(value);
+const isAction = (value: string): value is MenuAction => (KNOWN_ACTIONS as readonly string[]).includes(value);
 
 /** Resolves the menu actions requested for `figure` via `data-chart-menu` or `config.menu`. */
 export const menuActionsOf = (figure: HTMLElement, config: Config): MenuAction[] => {
@@ -35,30 +29,14 @@ export const menuActionsOf = (figure: HTMLElement, config: Config): MenuAction[]
 
 // ---------------------------------------------------------------------------------------------------------------------------------
 
-const dotsIcon = (): SVGSVGElement => {
-	const svg = document.createElementNS(SVG_NS, "svg");
-	svg.setAttribute("aria-hidden", "true");
-	svg.setAttribute("viewBox", "0 0 16 16");
-	svg.setAttribute("width", "16");
-	svg.setAttribute("height", "16");
-
-	for (const cx of [3, 8, 13]) {
-		const circle = document.createElementNS(SVG_NS, "circle");
-		circle.setAttribute("cx", String(cx));
-		circle.setAttribute("cy", "8");
-		circle.setAttribute("r", "1.4");
-		svg.append(circle);
-	}
-
-	return svg;
-};
-
 const availableActions = (figure: HTMLElement, requested: MenuAction[]): MenuAction[] => {
 	const hasTable = Boolean(tableOf(figure));
 	const alwaysTable = figure.getAttribute("data-table") === "always";
 	const hasSvg = Boolean(svgExporter());
+	const ordered = requested.includes("replay") ? ["replay" as const, ...requested.filter((action) => action !== "replay")] : requested;
 
-	return requested.filter((action) => {
+	return ordered.filter((action) => {
+		if (action === "replay") return true;
 		if (action === "table") return hasTable && !alwaysTable;
 		if (action === "csv") return hasTable;
 		if (action === "svg" || action === "plot") return hasSvg;
@@ -73,11 +51,12 @@ export const attachMenu = (figure: HTMLElement, config: Config): (() => void) =>
 	const requested = menuActionsOf(figure, config);
 	if (!requested.length) return () => {};
 
-	const labels: MenuLabels = { ...DEFAULT_MENU_LABELS, ...config.menulabels };
+	const texts: MenuTexts = { labels: { ...DEFAULT_MENU_LABELS, ...config.menulabels }, keyAttribute: config.langattribute };
 	let wrapper: HTMLDivElement | null = null;
 	let trigger: HTMLButtonElement | null = null;
 	let list: HTMLDivElement | null = null;
 	let open = false;
+	let alone = false;
 
 	const close = (returnFocus = false): void => {
 		if (!open || !trigger || !list) return;
@@ -88,7 +67,9 @@ export const attachMenu = (figure: HTMLElement, config: Config): (() => void) =>
 	};
 
 	const runAction = (action: MenuAction): void => {
-		if (action === "table") {
+		if (action === "replay") {
+			figure.tablechart?.replay();
+		} else if (action === "table") {
 			figure.toggleAttribute("data-menu-table");
 		} else if (action === "csv") {
 			downloadCsv(figure);
@@ -100,33 +81,18 @@ export const attachMenu = (figure: HTMLElement, config: Config): (() => void) =>
 		close(true);
 	};
 
-	const labelOf = (action: MenuAction): string => {
-		if (action === "table") return figure.hasAttribute("data-menu-table") ? labels.hideTable : labels.showTable;
-		if (action === "csv") return labels.csv;
-		if (action === "svg") return labels.svg;
-		return labels.plot;
-	};
+	const itemsOf = (): HTMLButtonElement[] => Array.from(list?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? []);
 
-	const fillItems = (): HTMLButtonElement[] => {
-		if (!list) return [];
+	// Only when the actions change (SVG after `useSvg()`), so translated items stay as they are.
+	const fillItems = (): void => {
 		const actions = availableActions(figure, requested);
-		const buttons = actions.map((action) => {
-			const item = document.createElement("button");
-			item.type = "button";
-			item.setAttribute("role", "menuitem");
-			item.tabIndex = -1;
-			item.dataset.action = action;
-			item.textContent = labelOf(action);
-			item.addEventListener("click", () => runAction(action));
-			return item;
-		});
-		list.replaceChildren(...buttons);
-		return buttons;
+		if (!list || actions.join() === itemsOf().map((item) => item.dataset.action).join()) return;
+		list.replaceChildren(...actions.map((action) => itemOf(texts, action, () => runAction(action))));
 	};
 
 	const openMenu = (focus: "first" | "last" | null): void => {
 		if (!trigger || !list) return;
-		const items = fillItems();
+		const items = itemsOf();
 		if (!items.length) return;
 		open = true;
 		trigger.setAttribute("aria-expanded", "true");
@@ -140,7 +106,7 @@ export const attachMenu = (figure: HTMLElement, config: Config): (() => void) =>
 
 	const onKeyDown = (event: KeyboardEvent): void => {
 		if (!open || !list) return;
-		const items = Array.from(list.querySelectorAll<HTMLButtonElement>('[role="menuitem"]'));
+		const items = itemsOf();
 		if (!items.length) return;
 
 		// Tab leaves the menu (its items are not in the Tab order), and closes it, also on the way back to the button.
@@ -171,8 +137,37 @@ export const attachMenu = (figure: HTMLElement, config: Config): (() => void) =>
 		}
 	};
 
+	// With `replay` as the only action, the button builds the chart again at once, without a menu.
+	const mountReplay = (): void => {
+		wrapper = document.createElement("div");
+		wrapper.className = "tablechart-menu";
+
+		const button = document.createElement("button");
+		button.type = "button";
+		button.className = "tablechart-menu-button";
+		button.append(replayIcon(), textOf(texts, "replay", "tablechart-sr"));
+		button.addEventListener("click", () => figure.tablechart?.replay());
+
+		wrapper.append(button);
+		figure.setAttribute("data-menu", "");
+		figure.prepend(wrapper);
+	};
+
+	const unmount = (): void => {
+		close(false);
+		document.removeEventListener("click", onOutsideClick);
+		wrapper?.remove();
+		wrapper = trigger = list = null;
+	};
+
 	const mount = (): void => {
-		if (wrapper || !availableActions(figure, requested).length) return;
+		const actions = availableActions(figure, requested);
+		const replayOnly = actions.length === 1 && actions[0] === "replay";
+		if (wrapper && replayOnly === alone) return fillItems();
+		unmount();
+		alone = replayOnly;
+		if (!actions.length) return;
+		if (alone) return mountReplay();
 
 		wrapper = document.createElement("div");
 		wrapper.className = "tablechart-menu";
@@ -182,8 +177,7 @@ export const attachMenu = (figure: HTMLElement, config: Config): (() => void) =>
 		trigger.className = "tablechart-menu-button";
 		trigger.setAttribute("aria-haspopup", "menu");
 		trigger.setAttribute("aria-expanded", "false");
-		trigger.setAttribute("aria-label", labels.button);
-		trigger.append(dotsIcon());
+		trigger.append(dotsIcon(), textOf(texts, "button", "tablechart-sr"));
 
 		list = document.createElement("div");
 		list.className = "tablechart-menu-list";
@@ -209,6 +203,7 @@ export const attachMenu = (figure: HTMLElement, config: Config): (() => void) =>
 		});
 
 		wrapper.append(trigger, list);
+		fillItems();
 		figure.setAttribute("data-menu", "");
 		figure.prepend(wrapper);
 		document.addEventListener("click", onOutsideClick);
@@ -219,8 +214,7 @@ export const attachMenu = (figure: HTMLElement, config: Config): (() => void) =>
 
 	return () => {
 		stopSvgWatch();
-		document.removeEventListener("click", onOutsideClick);
-		wrapper?.remove();
+		unmount();
 		figure.removeAttribute("data-menu");
 		figure.removeAttribute("data-menu-table");
 	};

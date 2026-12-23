@@ -6,7 +6,7 @@ import { tipNodes, type TipRow } from "./tip-content";
 import { hideTipSoon, releaseTip, scaleOf, showTip, tipOwner, tipRow } from "./tip";
 
 /** A tooltip above the marks of the row, with the lines of `tipOf`. */
-export const tipView = (figure: HTMLElement, plot: HTMLElement, config: Config, tipOf: (row: number) => TipRow | null): View => {
+export const tipView = (figure: HTMLElement, plot: HTMLElement, config: Config, tipOf: (row: number, series?: number) => TipRow | null): View => {
 	// From pixels of the plot to the screen.
 	const anchorOf = (area: Area): DOMRect => {
 		const box = plot.getBoundingClientRect();
@@ -15,9 +15,9 @@ export const tipView = (figure: HTMLElement, plot: HTMLElement, config: Config, 
 	};
 
 	return {
-		show: (row, _y, area) => {
-			const tip = tipOf(row);
-			if (tip) showTip({ figure, plot }, row, tipNodes(tip), anchorOf(area), config);
+		show: (row, _y, area, series) => {
+			const tip = tipOf(row, series);
+			if (tip) showTip({ figure, plot }, row, tipNodes(tip), anchorOf(area), config, series);
 			else releaseTip(figure);
 		},
 		hide: () => releaseTip(figure),

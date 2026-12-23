@@ -5,7 +5,7 @@ import type { Data } from "../data";
 import { written } from "../format";
 
 /** The cell the sum goes in: the one with `{total}` in the total row, or that of a row added at the foot; null for a stated total. */
-const totalCell = (figure: HTMLElement, config: Config): HTMLTableCellElement | null => {
+const totalCell = (figure: HTMLElement, config: Config, single: boolean): HTMLTableCellElement | null => {
 	const table = tableOf(figure);
 	if (!table) return null;
 	const stated = table.querySelector<HTMLTableCellElement>('tbody tr[data-kind="total"] td');
@@ -19,6 +19,9 @@ const totalCell = (figure: HTMLElement, config: Config): HTMLTableCellElement | 
 
 	const made = table.querySelector<HTMLTableCellElement>("tfoot [data-chart-total]");
 	if (made) return made;
+
+	// One value is its own total, so a row with the sum would only say it again.
+	if (single) return null;
 
 	const row = (table.tFoot ?? table.createTFoot()).insertRow();
 	const name = document.createElement("th");
@@ -34,7 +37,7 @@ const totalCell = (figure: HTMLElement, config: Config): HTMLTableCellElement | 
 
 /** Writes the sum of the slices that are on in the table. */
 export const writeTotal = (figure: HTMLElement, data: Data, off: ReadonlySet<number>, config: Config): void => {
-	const cell = totalCell(figure, config);
+	const cell = totalCell(figure, config, data.series.length < 2);
 	if (!cell) return;
 	const sum = data.values.reduce((all, values, series) => all + (off.has(series) ? 0 : Math.abs(values[0] ?? 0)), 0);
 	const text = written(sum, data.formats[0] ?? { prefix: "", suffix: "", decimals: 0 });

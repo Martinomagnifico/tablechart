@@ -72,22 +72,25 @@ block content
 					td The look of each next line, as a JSON list, also on an element around the figure. See #[a(href=url('/types/line.html#your-own-order')) Your own order]
 				tr
 					td #[code data-chart-menu] #[+v2]
-					td Adds a top-right menu with table toggle, CSV export and (when #[code useSvg()] has been called) SVG downloads. Pass a space-separated list such as #[code "table csv"] to pick actions, or #[code "false"] to turn it off for one chart. See #[a(href=url('/features/export.html#chart-menu')) Chart menu].
+					td Adds a top-right menu with table toggle, CSV export and (when #[code useSvg()] has been called) SVG downloads. Pass a space-separated list such as #[code "table csv"] to pick actions (#[code replay] adds a button that builds the chart again), or #[code "false"] to turn it off for one chart. See #[a(href=url('/features/export.html#chart-menu')) Chart menu].
 				tr
 					td: code data-chart-names="false"
 					td Turns off the names next to the markers of a scatter chart
 				tr
 					td #[code data-chart-names-entrance] #[+v2]
-					td When the names of the rows come: #[code together] (the default), before the build, or #[code in-sequence], each with its row. See #[a(href=url('/styling/animation.html#names-with-their-rows')) Names with their rows].
+					td When the names of the rows come: #[code together] (the default), before the build, or #[code in-sequence], each with its category. See #[a(href=url('/styling/animation.html#names-with-their-rows')) Names with their rows].
 				tr
 					td: code data-chart-ordered
-					td Says that the categories are in order (such as months), so a summary can have a change, a trend and outliers. Line, area and candlestick charts are always in order.
+					td Says that the categories are in order (such as months), so a summary can have a change, a trend and outliers. Line, area and candlestick charts are always in order, unless they are round (#[code data-chart-polar]).
 				tr
 					td #[code data-chart-patterns] #[+v2]
 					td Patterns on columns, bars and slices, in the built-in order without a value, or in the order of a JSON list such as #[code ["stripes", "dots"]]. Also on an element around the figure. See #[a(href=url('/features/patterns.html')) Patterns].
 				tr
+					td: code data-chart-polar
+					td Shows a column, line or area chart in a circle, as a radar, polar area or rose chart. See #[a(href=url('/types/polar.html')) Radial charts].
+				tr
 					td: code data-chart-scale="0 100"
-					td Where the value axis starts and ends, or with three numbers or more, the numbers along it. On a scatter chart it is the axis up, and #[code data-chart-scale-y] is another name for it. See #[a(href=url('/styling/axes.html#the-scale')) The scale].
+					td Where the value axis starts and ends, or with three numbers or more, the numbers along it. On a scatter chart it is the axis up, and #[code data-chart-scale-y] is another name for it. On a donut or pie, the end is the whole of the ring. See #[a(href=url('/styling/axes.html#the-scale')) The scale].
 				tr
 					td: code data-chart-scale-x="0 100"
 					td The same, for the axis across
@@ -96,7 +99,7 @@ block content
 					td On an element around charts: the charts build one after the other. See #[a(href=url('/styling/animation.html#one-after-the-other')) One after the other].
 				tr
 					td: code data-chart-shape="smooth"
-					td Makes a line or area chart a curve through every point. #[code data-chart-shape="straight"] makes it straight when the #[code shape] option is #[code "smooth"].
+					td Makes a line or area chart a curve through every value. #[code data-chart-shape="straight"] makes it straight when the #[code shape] option is #[code "smooth"].
 				tr
 					td: code data-chart-shape="step"
 					td Makes each value flat across its row, in a line or area chart
@@ -117,7 +120,7 @@ block content
 					td Omits the ticks above the names under a line or area chart
 				tr
 					td: code data-chart-tooltip="auto"
-					td The tooltip of the chart: #[code auto] only when the chart does not show all its values, #[code false] never, #[code true] always, #[code crosshair] a line through the place you hover over, with its values at the side, on a line, area or candlestick chart.
+					td The tooltip of the chart: #[code auto] only when the chart does not show all its values, #[code false] never, #[code true] always, #[code crosshair] a line through the place you hover over, with its values at the side, on a line, area or candlestick chart, #[code point] only the value under the pointer (a point on a line, a column or a wedge).
 				tr
 					td #[code data-chart-touchdrag] #[+v2]
 					td Sets the #[code touchdrag] option for this chart: #[code false], or JSON such as #[code {"angle": 45}]. See #[a(href=url('/features/tooltips.html#on-a-touch-screen')) On a touch screen].
@@ -184,7 +187,7 @@ block content
 					td Sets the marker of the line: #[code circle], #[code square] or #[code diamond], with #[code open] for an open marker, or #[code none] for no markers. See #[a(href=url('/types/line.html#your-own-order')) Your own order]
 				tr
 					td: code data-note
-					td The cells of this column are notes, not values: each one is a note at its row on the chart. See #[a(href=url('/features/annotations.html#notes')) Notes].
+					td The cells of this column are notes, not values: each one is a note at its category on the chart. See #[a(href=url('/features/annotations.html#notes')) Notes].
 				tr
 					td #[code data-pattern] #[+v2]
 					td Sets the pattern of the columns, bars or parts of this column: #[code stripes], #[code backstripes], #[code cross], #[code dots], #[code rings], #[code triangles], #[code none], or an image with #[code url()]: an SVG, or a PNG or WebP with a transparent background. See #[a(href=url('/features/patterns.html#one-series')) One series]

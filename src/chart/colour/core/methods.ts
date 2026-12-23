@@ -60,3 +60,10 @@ export const contrastOf = (method: Method, text: Colour, background: Colour): nu
 /** The method from `--tablechart-contrast-wcag`: 3 for APCA, else WCAG 2. */
 export const methodOf = (figure: HTMLElement): Method =>
 	getComputedStyle(figure).getPropertyValue("--tablechart-contrast-wcag").trim() === "3" ? APCA : WCAG;
+
+/** A contrast goal: the variable for the method of the chart, or else the plain one. */
+export const goalOf = (figure: HTMLElement, method: Method, [plain, wcag2, apca]: [string, string, string]): number => {
+	const style = getComputedStyle(figure);
+	const own = Number.parseFloat(style.getPropertyValue(method === APCA ? apca : wcag2));
+	return Number.isNaN(own) ? Number.parseFloat(style.getPropertyValue(plain)) : own;
+};

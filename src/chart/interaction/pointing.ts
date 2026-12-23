@@ -9,6 +9,7 @@ import { attachPointing, type Pointing, type View } from "./attach";
 import { withCrosshair } from "./crosshair";
 import { type KeyAsk, tipKeyOf } from "./tip-keys";
 import { tipRowOf, tipSliceOf, titleOf } from "./tip-rows";
+import type { TipRow } from "./tip-content";
 import { crossView, tipView } from "./views";
 
 export interface PointingAsk {
@@ -42,6 +43,12 @@ export interface PointingAsk {
 	inks: () => string[];
 }
 
+/** The series pointed at in bold; with `data-chart-tooltip="point"`, only that series. */
+const pointedIn = (tip: TipRow, series: number, only: boolean): TipRow => {
+	const lines = tip.lines.map((line) => ({ ...line, focus: line.series === series && tip.lines.length > 1 }));
+	return { ...tip, lines: only ? lines.filter((line) => line.series === series).map((line) => ({ ...line, focus: false })) : lines };
+};
+
 /** Attaches the tooltip, or the crosshair; null if the chart has neither. */
 export const attachTooltip = (ask: PointingAsk): Pointing | null => {
 	const { figure, plot, layer, config, tooltip, data, move } = ask;
@@ -72,16 +79,17 @@ export const attachTooltip = (ask: PointingAsk): Pointing | null => {
 		crossed = null;
 	};
 
-	const tipOf = (row: number) => {
+	const tipOf = (row: number, series?: number) => {
 		const asked = { figure, data, off: ask.off, waiting: ask.waiting(), stacked: ask.stacked, totalLabel: config.totallabel, keyOf: (series: number) => tipKeyOf(ask.keys(), series), own: ask.own() };
 		const rows = ask.ownRows();
 		if (rows?.tip) return rows.tip(data, row, { off: ask.off, title: (other) => titleOf(figure, data, other), keyOf: asked.keyOf, scene: plainGoal() ?? undefined });
-		return ask.slices ? tipSliceOf(asked, row) : tipRowOf(asked, row);
+		const tip = ask.slices ? tipSliceOf(asked, row) : tipRowOf(asked, row);
+		return tip && series !== undefined ? pointedIn(tip, series, tooltip === "point") : tip;
 	};
 
 	const view: View = crosses ? crossView(plot, cross, uncross) : tipView(figure, plot, config, tipOf);
 	const auto = tooltip === "auto";
-	const pointing = attachPointing({ figure, plot, auto, scene: plainGoal, rows: data.names.length, across: ask.across, moving: move.moving, label: config.keyslabel, lines: crosses, slices: ask.slices, own: ask.ownRows }, view);
+	const pointing = attachPointing({ figure, plot, auto, scene: plainGoal, rows: data.names.length, across: ask.across, moving: move.moving, label: config.keyslabel, lines: crosses, slices: ask.slices, own: ask.ownRows, point: tooltip === "point" }, view);
 	attachTouchDrag(plot, figure, config, () => !auto || figure.hasAttribute("data-left-out"), pointing.at);
 	return pointing;
 };

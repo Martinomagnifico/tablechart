@@ -8,7 +8,7 @@ export const POINT_LAG = 0.048;
 export const NUMBER_LAG = 0.096;
 
 const kindOf = (mark: Mark): "line" | "area" | "point" | "number" | "name" | null => {
-	if (mark.kind === "run") return mark.bottoms ? "area" : "line";
+	if (mark.kind === "run" && !mark.frame) return mark.bottoms ? "area" : "line";
 	if (mark.kind === "point") return "point";
 	if (mark.kind === "text" && mark.frame) return mark.key.startsWith("name|") ? "name" : null;
 	return mark.kind === "text" ? "number" : null;

@@ -46,12 +46,55 @@ export interface CssSettings {
 	sliceGap: number;
 	sliceRadius: number;
 
+	/** The corners where a slice starts and where it ends (`--tablechart-slice-radius-start` and `-end`), if set. */
+	sliceRadiusStart?: number;
+	sliceRadiusEnd?: number;
+
+	/** The most share of its room that the circle of a pie or donut takes (`--tablechart-circle-size`); 1 is all of it. */
+	circleSize?: number;
+
+	/** How far round the ring of a pie or donut goes (`--tablechart-circle-angle`), in radians, centred on the top. */
+	circleAngle?: number;
+
+	/** The gridlines of a polar chart (`--tablechart-polar-grid`): circles, or polygons through the spokes; without, polygons for lines and circles for columns. */
+	polarGrid?: "circle" | "polygon";
+
+	/** The share of its angle that the wedges of a category fill on a polar column chart (`--tablechart-polar-fill`); 1 leaves no gap. */
+	polarFill?: number;
+
+	/** The width of a line (`--tablechart-series-width`), for the outer edge of wedges that touch. */
+	seriesWidth?: number;
+
 	/** On a scatter chart: half of `--tablechart-marker-size`, of `--tablechart-bubble-min` and `-max`, and the ease of a marker. */
 	scatter: { radius: number; least: number; most: number; ease: string };
 }
 
 /** The settings without a page, such as in the tests: the defaults of tablechart.css. */
 export const PLAIN_CSS: CssSettings = { heights: [200, Number.POSITIVE_INFINITY], nameMax: { share: 0.4 }, pointRadius: 3, barMax: 60, stackGap: 1, barRadius: 0, legendInset: 8, sliceGap: 4, sliceRadius: 0, scatter: { radius: 5, least: 3, most: 12, ease: "" } };
+
+const polarGridOf = (figure: HTMLElement): CssSettings["polarGrid"] => {
+	const asked = cssVar(figure, "--tablechart-polar-grid");
+	return asked === "circle" || asked === "polygon" ? asked : undefined;
+};
+
+const polarFillOf = (figure: HTMLElement): number | undefined => {
+	const asked = Number.parseFloat(cssVar(figure, "--tablechart-polar-fill"));
+	return asked > 0 ? Math.min(asked, 1) : undefined;
+};
+
+const circleSizeOf = (figure: HTMLElement): number | undefined => {
+	const asked = Number.parseFloat(cssVar(figure, "--tablechart-circle-size"));
+	return asked > 0 ? Math.min(asked, 1) : undefined;
+};
+
+// In degrees, with or without `deg`.
+const circleAngleOf = (figure: HTMLElement): number | undefined => {
+	const asked = Number.parseFloat(cssVar(figure, "--tablechart-circle-angle"));
+	return asked > 0 && asked < 360 ? (asked * Math.PI) / 180 : undefined;
+};
+
+// A length only if its variable is set, so another one stays the fallback.
+const ownLength = (figure: HTMLElement, name: string): number | undefined => (cssVar(figure, name) ? (cssLength(figure, 1, name, "0px") ?? 0) : undefined);
 
 const nameMaxOf = (figure: HTMLElement): CssSettings["nameMax"] => {
 	const asked = cssVar(figure, "--tablechart-name-max");
@@ -97,6 +140,13 @@ export const cssSettingsOf = (figure: HTMLElement): CssSettings => ({
 	waterfallRadius: cssVar(figure, "--tablechart-waterfall-radius") ? (cssLength(figure, 1, "--tablechart-waterfall-radius", "") ?? 0) : undefined,
 	legendInset: cssLength(figure, 1, "--tablechart-legend-inset", "8px") ?? 8,
 	sliceGap: sliceGapOf(figure),
+	polarGrid: polarGridOf(figure),
+	polarFill: polarFillOf(figure),
+	seriesWidth: cssLength(figure, 1, "--tablechart-series-width", "2px") ?? 2,
 	sliceRadius: cornerOf(figure, 1, "--tablechart-slice-radius"),
+	sliceRadiusStart: ownLength(figure, "--tablechart-slice-radius-start"),
+	sliceRadiusEnd: ownLength(figure, "--tablechart-slice-radius-end"),
+	circleSize: circleSizeOf(figure),
+	circleAngle: circleAngleOf(figure),
 	scatter: scatterSizes(figure),
 });

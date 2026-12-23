@@ -21,7 +21,7 @@ export interface KeyChart {
 	across: () => boolean;
 	lines: boolean;
 
-	/** The rows are slices, in the order of the table round the ring. */
+	/** The rows go in the order of the table, as the slices round a ring. */
 	slices: boolean;
 	moving: () => boolean;
 }

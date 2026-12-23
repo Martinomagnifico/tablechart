@@ -64,6 +64,7 @@ block scripts
 			usePatterns(patterns);
 			useSummary(summary);
 			useSvg(svg);
-			init({ debug: true, transforms: window.docsTransforms });
+			//- Only on the dev server: a button on each chart that builds it again.
+			init({ debug: true, menu: ['replay'], transforms: window.docsTransforms });
 			// As in the build, where tablechart.js gives it: for a page that makes a chart later, such as the summary and SVG demos.
 			window.Tablechart = { create, toSvg, downloadSvg };

@@ -1,6 +1,6 @@
 # Tablechart: making a chart
 
-For Tablechart 2.0.7. This file is for an AI tool that makes charts with Tablechart, such as from a spreadsheet or from data in a page. The docs: https://martinomagnifico.github.io/tablechart/get-started.html
+For Tablechart 2.0.8. This file is for an AI tool that makes charts with Tablechart, such as from a spreadsheet or from data in a page. The docs: https://martinomagnifico.github.io/tablechart/get-started.html
 
 ## How Tablechart works
 
@@ -32,8 +32,8 @@ init();
 With a script tag, from jsDelivr:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@martinomagnifico/tablechart@2.0.7/dist/tablechart.css">
-<script src="https://cdn.jsdelivr.net/npm/@martinomagnifico/tablechart@2.0.7/dist/tablechart.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@martinomagnifico/tablechart@2.0.8/dist/tablechart.css">
+<script src="https://cdn.jsdelivr.net/npm/@martinomagnifico/tablechart@2.0.8/dist/tablechart.js"></script>
 <script>
   Tablechart.init();
 </script>
@@ -117,25 +117,27 @@ More: https://martinomagnifico.github.io/tablechart/data.html#a-table-from-pytho
 | Categories, such as products or regions | `column`, or `bar` for long names or many categories |
 | A value over time | `line`, or `area` for a quantity |
 | Parts of a whole | `donut` or `pie`, with a few parts; else a `bar`. A row with `data-kind="total"` is the number in the middle of a donut |
+| One value out of a whole, such as 72% done, or a gauge | `donut` with `data-chart-scale="0 100"`: the rest of the ring is a track. `--tablechart-circle-angle: 180deg` makes a half ring, `240deg` a gauge |
 | Steps between a start and an end, such as a budget | `waterfall`, with `data-kind="total"` on the total rows |
 | Parts that add up per category | `column` or `bar` with `data-chart-stack` |
 | Columns with a line, or two scales | `column` with `data-chart="line"` or `data-axis="right"` on a column header (combo) |
 | Two values per row, and a size | `scatter` (additional type) |
 | Open, high, low and close | `candlestick` (additional type) |
 | Answers on a scale, such as a survey | `diverging` (additional type) |
+| A radar, spider, polar area, rose or wind rose chart | `line`, `area` or `column` with `data-chart-polar` (no separate type): https://martinomagnifico.github.io/tablechart/types/polar.html |
 
 Each type has a page with examples: https://martinomagnifico.github.io/tablechart/types/index.html
 
 ## Features
 
 - **Legend:** `data-chart-legend`, with `"toggle"` to turn series off and on.
-- **Tooltip:** on by default when a chart has to omit values; `data-chart-tooltip="true"` always, `"crosshair"` on lines.
+- **Tooltip:** on by default when a chart has to omit values; `data-chart-tooltip="true"` always, `"crosshair"` on lines, `"point"` for only the value under the pointer (a point on a line, a column or a wedge). It does not matter if the point has a marker.
 - **Axis and gridlines:** `data-chart-axis` and `data-chart-grid`; the scale with `data-chart-scale`.
 - **Annotations:** reference lines, brackets, trend arrows and scale breaks, as `span` elements with `data-annotation` in a `div.chart-annotations` in the figure: https://martinomagnifico.github.io/tablechart/features/annotations.html
 - **Step by step:** `data-fragment` on the figure or a row, with Previous and Next buttons: https://martinomagnifico.github.io/tablechart/features/steps.html
 - **Summary:** a text summary of a long table, with sentences that Tablechart fills in: https://martinomagnifico.github.io/tablechart/features/summary.html
 - **SVG export:** `toSvg()` and `downloadSvg()` from `@martinomagnifico/tablechart/svg` (or `tablechart-svg.js`) to export a chart as a standalone vector SVG: https://martinomagnifico.github.io/tablechart/features/export.html#export-as-svg
-- **Chart menu:** `data-chart-menu` (or `menu: true`) adds a top-right menu for the data table, CSV export and (with `useSvg(svg)`) SVG downloads: https://martinomagnifico.github.io/tablechart/features/export.html#chart-menu
+- **Chart menu:** `data-chart-menu` (or `menu: true`) adds a top-right menu for the data table, CSV export and (with `useSvg(svg)`) SVG downloads. `data-chart-menu="replay"` gives a button that builds the chart again. The texts come from `menulabels`, and have translation keys such as `tablechart-menu-csv`: https://martinomagnifico.github.io/tablechart/features/export.html#chart-menu
 - **Size:** as wide as its parent, with a height from `data-chart-aspect`; `data-chart-fit` for a box with a height, such as a dashboard tile.
 - **Styling:** CSS variables; for a style in the colours of a brand, see https://martinomagnifico.github.io/tablechart/ai/styling.md
 
@@ -171,22 +173,23 @@ A chart works if:
 | `data-chart-legend` | Puts the names of the lines in a legend. `data-chart-legend="false"` turns it off. With `data-chart-legend="toggle"`, a click on a name turns its series off and on. See [Clickable legends](https://martinomagnifico.github.io/tablechart/features/legends.html#clickable-legends). |
 | `data-chart-legend-place` | Where the legend goes: `below` (the default), `top` or `inside`, in a corner of the chart where it touches nothing. See [Location of the legend](https://martinomagnifico.github.io/tablechart/features/legends.html#location-of-the-legend). |
 | `data-chart-lines` | The look of each next line, as a JSON list, also on an element around the figure. See [Your own order](https://martinomagnifico.github.io/tablechart/types/line.html#your-own-order) |
-| `data-chart-menu` | Adds a top-right menu with table toggle, CSV export and (when `useSvg()` has been called) SVG downloads. Pass a space-separated list such as `"table csv"` to pick actions, or `"false"` to turn it off for one chart. See [Chart menu](https://martinomagnifico.github.io/tablechart/features/export.html#chart-menu). |
+| `data-chart-menu` | Adds a top-right menu with table toggle, CSV export and (when `useSvg()` has been called) SVG downloads. Pass a space-separated list such as `"table csv"` to pick actions (`replay` adds a button that builds the chart again), or `"false"` to turn it off for one chart. See [Chart menu](https://martinomagnifico.github.io/tablechart/features/export.html#chart-menu). |
 | `data-chart-names="false"` | Turns off the names next to the markers of a scatter chart |
-| `data-chart-names-entrance` | When the names of the rows come: `together` (the default), before the build, or `in-sequence`, each with its row. See [Names with their rows](https://martinomagnifico.github.io/tablechart/styling/animation.html#names-with-their-rows). |
-| `data-chart-ordered` | Says that the categories are in order (such as months), so a summary can have a change, a trend and outliers. Line, area and candlestick charts are always in order. |
+| `data-chart-names-entrance` | When the names of the rows come: `together` (the default), before the build, or `in-sequence`, each with its category. See [Names with their rows](https://martinomagnifico.github.io/tablechart/styling/animation.html#names-with-their-rows). |
+| `data-chart-ordered` | Says that the categories are in order (such as months), so a summary can have a change, a trend and outliers. Line, area and candlestick charts are always in order, unless they are round (`data-chart-polar`). |
 | `data-chart-patterns` | Patterns on columns, bars and slices, in the built-in order without a value, or in the order of a JSON list such as `["stripes", "dots"]`. Also on an element around the figure. See [Patterns](https://martinomagnifico.github.io/tablechart/features/patterns.html). |
-| `data-chart-scale="0 100"` | Where the value axis starts and ends, or with three numbers or more, the numbers along it. On a scatter chart it is the axis up, and `data-chart-scale-y` is another name for it. See [The scale](https://martinomagnifico.github.io/tablechart/styling/axes.html#the-scale). |
+| `data-chart-polar` | Shows a column, line or area chart in a circle, as a radar, polar area or rose chart. See [Radial charts](https://martinomagnifico.github.io/tablechart/types/polar.html). |
+| `data-chart-scale="0 100"` | Where the value axis starts and ends, or with three numbers or more, the numbers along it. On a scatter chart it is the axis up, and `data-chart-scale-y` is another name for it. On a donut or pie, the end is the whole of the ring. See [The scale](https://martinomagnifico.github.io/tablechart/styling/axes.html#the-scale). |
 | `data-chart-scale-x="0 100"` | The same, for the axis across |
 | `data-chart-sequence` | On an element around charts: the charts build one after the other. See [One after the other](https://martinomagnifico.github.io/tablechart/styling/animation.html#one-after-the-other). |
-| `data-chart-shape="smooth"` | Makes a line or area chart a curve through every point. `data-chart-shape="straight"` makes it straight when the `shape` option is `"smooth"`. |
+| `data-chart-shape="smooth"` | Makes a line or area chart a curve through every value. `data-chart-shape="straight"` makes it straight when the `shape` option is `"smooth"`. |
 | `data-chart-shape="step"` | Makes each value flat across its row, in a line or area chart |
 | `data-chart-src` | Reads the data from a JSON file, a CSV file or an API endpoint. See [Data from a file or API](https://martinomagnifico.github.io/tablechart/data-from-a-file.html). |
 | `data-chart-stack` | Puts the values of a category on top of each other, in a column, bar, line or area chart |
 | `data-chart-summary="auto"` | When the summary is shown: `always`, `print`, `auto` (in print, if the table is not printed) or `never`. See [Summary](https://martinomagnifico.github.io/tablechart/features/summary.html). |
 | `data-chart-table="auto"` | When the table is shown under the chart: `always`, `print`, `auto` (in print, if the table is not too long) or `never` |
 | `data-chart-ticks="false"` | Omits the ticks above the names under a line or area chart |
-| `data-chart-tooltip="auto"` | The tooltip of the chart: `auto` only when the chart does not show all its values, `false` never, `true` always, `crosshair` a line through the place you hover over, with its values at the side, on a line, area or candlestick chart. |
+| `data-chart-tooltip="auto"` | The tooltip of the chart: `auto` only when the chart does not show all its values, `false` never, `true` always, `crosshair` a line through the place you hover over, with its values at the side, on a line, area or candlestick chart, `point` only the value under the pointer (a point on a line, a column or a wedge). |
 | `data-chart-touchdrag` | Sets the `touchdrag` option for this chart: `false`, or JSON such as `{"angle": 45}`. See [On a touch screen](https://martinomagnifico.github.io/tablechart/features/tooltips.html#on-a-touch-screen). |
 | `data-chart-transform` | The transform for the data of `data-chart-src`, by its name in the `transforms` option. `none` reads the data as it is. See [Change the data with a transform](https://martinomagnifico.github.io/tablechart/data-from-a-file.html#change-the-data-with-a-transform) |
 | `data-chart-values="auto"` | The values that a line or area chart shows: `auto`, `all`, `none`, or a set such as `first last highest lowest outliers`. `auto last` shows all if they fit, and else the last. See [Shown values](https://martinomagnifico.github.io/tablechart/types/line.html#shown-values). On a stacked column, bar or diverging chart: `auto`, `parts`, `total`, `all` or `none`. See [Values in a stack](https://martinomagnifico.github.io/tablechart/types/column.html#values-in-a-stack). |
@@ -213,7 +216,7 @@ A chart works if:
 | `data-kind="focus"` | Highlights the line or the bars of this column. The others are shown fainter. `data-chart-highlight` on the figure does the same, and counts if both are there. |
 | `data-line` | Makes the line `dashed`, `dotted` or `dash-dot`. See [Your own order](https://martinomagnifico.github.io/tablechart/types/line.html#your-own-order) |
 | `data-marker` | Sets the marker of the line: `circle`, `square` or `diamond`, with `open` for an open marker, or `none` for no markers. See [Your own order](https://martinomagnifico.github.io/tablechart/types/line.html#your-own-order) |
-| `data-note` | The cells of this column are notes, not values: each one is a note at its row on the chart. See [Notes](https://martinomagnifico.github.io/tablechart/features/annotations.html#notes). |
+| `data-note` | The cells of this column are notes, not values: each one is a note at its category on the chart. See [Notes](https://martinomagnifico.github.io/tablechart/features/annotations.html#notes). |
 | `data-pattern` | Sets the pattern of the columns, bars or parts of this column: `stripes`, `backstripes`, `cross`, `dots`, `rings`, `triangles`, `none`, or an image with `url()`: an SVG, or a PNG or WebP with a transparent background. See [One series](https://martinomagnifico.github.io/tablechart/features/patterns.html#one-series) |
 | `data-side` | On a diverging chart: `left` puts this column to the left of zero, `middle` makes it the neutral answer, split across zero. Without it, the column goes to the right. See [The sides](https://martinomagnifico.github.io/tablechart/types/diverging.html#the-sides). |
 
@@ -283,7 +286,7 @@ YAML cannot have functions, so in Quarto `transforms` go in `window.tablechartTr
 | `aspect` | `0.38` | The height of a chart as a share of its width. `data-chart-aspect` on a figure sets it for one chart. |
 | `autocontrast` | `true` | What Tablechart adjusts for contrast: `true` all, `false` nothing, or an object with the parts that are off, such as `{ textcolor: false }`. `data-chart-autocontrast` on a figure sets it for one chart. See [Autocontrast](https://martinomagnifico.github.io/tablechart/styling/colours.html#autocontrast). |
 | `axis` | `false` | If `true`, a column, bar, line, area or waterfall chart has numbers along its value axis. If `"right"`, they are on the right of a column, line, area or waterfall chart. `data-chart-axis` on a figure sets it for one chart. |
-| `barfill` | `0.58` | The share of its row that a bar takes, up to `--tablechart-bar-max` |
+| `barfill` | `0.58` | The share of its category that a bar takes, up to `--tablechart-bar-max` |
 | `checks` | `true` | The warnings in the console: `true` all, `false` none, or an object with the parts that are off: `contrast` and `similarcolours`. `data-chart-checks` on a figure sets it for one chart. |
 | `controls` | `true` | Previous and Next buttons under a chart that steps. `false` leaves them out. See [Step by step](https://martinomagnifico.github.io/tablechart/features/steps.html). |
 | `croptext` | `"Showing the last {shown} of {rows} rows. The table still contains all rows."` | The line under a chart whose first candles are cropped, with `{shown}` and `{rows}`: a text for all charts, or an object with a text per chart type and `default` for the others, such as `{ candlestick: "…", default: "…" }`. `data-chart-croptext` on a figure sets it for one chart. See [Cropping](https://martinomagnifico.github.io/tablechart/types/candlestick.html#the-chart-will-be-cropped). |
@@ -298,24 +301,25 @@ YAML cannot have functions, so in Quarto `transforms` go in `window.tablechartTr
 | `lines` | `null` | The look of each next line, instead of the 24 default looks: a list of items with `marker`, `open` and `line`. `data-chart-lines` on a figure or an element around it sets it for those charts. See [Your own order](https://martinomagnifico.github.io/tablechart/types/line.html#your-own-order). |
 | `loaderror` | `"The data for this chart could not be loaded."` | The message in a figure whose data could not load. See [Data that cannot load](https://martinomagnifico.github.io/tablechart/data-from-a-file.html#data-that-cannot-load). |
 | `locale` | Not set | The language for numbers, such as `"nl"`. If not set, the `lang` attribute of the page is used. |
-| `menu` | `false` | A small top-right menu with data table, CSV and (when `useSvg()` has been called) SVG download actions: `true`, `false`, or a list of `"table"`, `"csv"`, `"svg"` and `"plot"`. `data-chart-menu` on a figure sets it for one chart. See [Chart menu](https://martinomagnifico.github.io/tablechart/features/export.html#chart-menu). |
-| `menulabels` | `{}` | Custom text for the chart menu button and its items (`button`, `showTable`, `hideTable`, `csv`, `svg`, `plot`), for other languages |
+| `menu` | `false` | A small top-right menu with data table, CSV and (when `useSvg()` has been called) SVG download actions: `true`, `false`, or a list of `"replay"`, `"table"`, `"csv"`, `"svg"` and `"plot"`. `data-chart-menu` on a figure sets it for one chart. See [Chart menu](https://martinomagnifico.github.io/tablechart/features/export.html#chart-menu). |
+| `menulabels` | `{}` | Custom text for the chart menu button and its items (`button`, `replay`, `showTable`, `hideTable`, `csv`, `svg`, `plot`), for other languages |
 | `names` | `true` | If `false`, a scatter chart shows no names next to its markers, and the tooltip shows them. `data-chart-names` on a figure sets it for one chart. |
-| `namesEntrance` | `"together"` | When the names of the rows come: `"together"`, before the build, or `"in-sequence"`, each with its row. `data-chart-names-entrance` on a figure sets it for one chart. See [Names with their rows](https://martinomagnifico.github.io/tablechart/styling/animation.html#names-with-their-rows). |
+| `namesEntrance` | `"together"` | When the names of the rows come: `"together"`, before the build, or `"in-sequence"`, each with its category. `data-chart-names-entrance` on a figure sets it for one chart. See [Names with their rows](https://martinomagnifico.github.io/tablechart/styling/animation.html#names-with-their-rows). |
 | `nextlabel` | `"Next"` | The text of the Next button |
 | `patterns` | `false` | Patterns on columns, bars and slices: `true` for the built-in order, or a list such as `["stripes", "dots"]`. Needs the script of the patterns. `data-chart-patterns` on a figure or a parent sets it for those charts. See [Patterns](https://martinomagnifico.github.io/tablechart/features/patterns.html). |
+| `polar` | `false` | Column, line and area charts in a circle, as radar, polar area and rose charts. `data-chart-polar` on a figure sets it for one chart. See [Radial charts](https://martinomagnifico.github.io/tablechart/types/polar.html). |
 | `previouslabel` | `"Previous"` | The text of the Previous button |
 | `replay` | `false` | If `true`, a chart builds again each time it scrolls back into view |
 | `ringfill` | `0.42` | The share of the radius of a donut that the ring takes. A pie takes the whole radius. |
 | `selector` | `"[data-chart]"` | The figures that become charts |
-| `shape` | `"straight"` | How a line or area chart runs from one point to the next: `"straight"`, `"step"` or `"smooth"`. `data-chart-shape` on a figure sets it for one chart. |
+| `shape` | `"straight"` | How a line or area chart runs from one value to the next: `"straight"`, `"step"` or `"smooth"`. `data-chart-shape` on a figure sets it for one chart. |
 | `stephint` | `"step of the chart"` | Text for screen readers after the text of each button, so they hear "Next step of the chart" |
 | `summary` | `"auto"` | When the summary is shown: `"always"`, only in `"print"`, in print if the table is not printed (`"auto"`), or `"never"`, for screen readers only. `data-chart-summary` on a figure sets it for one chart. See [Summary](https://martinomagnifico.github.io/tablechart/features/summary.html). |
 | `table` | `"never"` | When the table is shown under the chart: `"always"`, only in `"print"`, in print if the table is not too long (`"auto"`), or `"never"`. `data-chart-table` on a figure sets it for one chart. See [In print and PDF](https://martinomagnifico.github.io/tablechart/accessibility/keyboard-and-print.html#in-print-and-pdf). |
 | `tablelimit` | `15` | With `table: "auto"`, the most values a printed table has, rows times value columns. A longer table is not printed, and the summary is printed instead. See [Summary](https://martinomagnifico.github.io/tablechart/features/summary.html#on-paper). |
 | `threshold` | `0.5` | How much of a chart must be in view before it builds, from `0` to `1` |
-| `ticks` | `true` | A tick above each name under a line or area chart, at the place of its row. `data-chart-ticks` on a figure sets it for one chart. |
-| `tooltip` | `"auto"` | A tooltip with the values of a category, if you hover over its place in the chart or tap it. `"auto"`: only on a chart that does not show all its values. `true`: always. `false`: never. `"crosshair"`: on a line or area chart, a line through the place you hover over, with its values at the side; on other charts, a tooltip. `data-chart-tooltip` on a figure sets it for one chart. |
+| `ticks` | `true` | A tick above each name under a line or area chart, at the place of its category. `data-chart-ticks` on a figure sets it for one chart. |
+| `tooltip` | `"auto"` | A tooltip with the values of a category, if you hover over its place in the chart or tap it. `"auto"`: only on a chart that does not show all its values. `true`: always. `false`: never. `"crosshair"`: on a line or area chart, a line through the place you hover over, with its values at the side; on other charts, a tooltip. `"point"`: only the value under the pointer (a point on a line, a column or a wedge). `data-chart-tooltip` on a figure sets it for one chart. |
 | `tooltipparent` | `null` | Where the tooltip goes in the page: an element or a selector. By default it is the end of `body`. In an element that is scaled (such as the slides of a presentation), the tooltip has the same scale. |
 | `totallabel` | `"Total"` | The name of the total of a donut without a total row, for screen readers |
 | `touchdrag` | `true` | With a tooltip or crosshair, a finger that starts to move sideways over the chart, or presses it for a moment, drags along the chart (also up and down), and the page does not scroll. `false` turns it off. An object changes the angle, the distance and the time of the press, such as `{ angle: 45, distance: 8, hold: 500 }`. `data-chart-touchdrag` on a figure sets it for one chart. See [On a touch screen](https://martinomagnifico.github.io/tablechart/features/tooltips.html#on-a-touch-screen). |

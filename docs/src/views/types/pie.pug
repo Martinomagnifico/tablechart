@@ -47,6 +47,19 @@ block content
 
 		p The values inside all have one colour. It gets to be the one with enough contrast on the most slices, with the same settings as a value inside a bar. On a slice where that colour has too little contrast, the value is next to the slice. If you want all values next to their slices, add #[code data-chart-labels="outside"] to the figure.
 
+	+section("Part of a whole")
+
+		p As on a #[a(href=url('/types/donut.html#part-of-a-whole')) donut], #[code data-chart-scale] sets the whole: with #[code "0 100"], the pie is 100, and the rest of it is a track. #[code --tablechart-circle-angle] makes a half pie or a part of one.
+
+		+chart(null, '1')
+			figure(data-chart="pie", data-chart-scale="0 100")
+				table
+					tbody
+						each row in [['Elstar', '34%'], ['Jonagold', '21%']]
+							tr
+								th= row[0]
+								td= row[1]
+
 	+section("A total row")
 
 		p A pie has no middle, so it does not show a total. If a row has #[code data-kind="total"], it is not a slice. Screen readers read it in the table. If there is no total row, Tablechart adds a hidden row with the sum, as on a #[a(href=url('/types/donut.html#the-central-value')) donut].

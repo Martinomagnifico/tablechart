@@ -1,6 +1,6 @@
 # Tablechart: styling
 
-For Tablechart 2.0.7. This file is for an AI tool that makes a style for Tablechart charts, such as one in the colours and fonts of a brand. The docs: https://martinomagnifico.github.io/tablechart/styling/index.html
+For Tablechart 2.0.8. This file is for an AI tool that makes a style for Tablechart charts, such as one in the colours and fonts of a brand. The docs: https://martinomagnifico.github.io/tablechart/styling/index.html
 
 ## How styling works
 
@@ -42,7 +42,7 @@ A style works if:
 
 | Variable | Default | Sets |
 | --- | --- | --- |
-| `--tablechart-color` | The text colour | The colour of text and marks |
+| `--tablechart-color` | The text colour | The colour of text and shapes |
 | `--tablechart-color-1` | None | The palette, for donut slices and several lines. The numbers go on: `--tablechart-color-2`, `--tablechart-color-3` and so on |
 | `--tablechart-contrast-wcag` | `2` | How contrast is measured: `2` for the ratio of WCAG 2, `3` for APCA |
 | `--tablechart-font-size` | `1em` | All text in a chart. The other sizes are relative to it |
@@ -50,7 +50,7 @@ A style works if:
 | `--tablechart-line-height` | `1.25` | The line height of all text in a chart |
 | `--tablechart-margin` | `0` | The space around a chart |
 | `--tablechart-max-height` | `none` | The most height that the aspect gives, for a wide chart. Above it, a chart only gets wider |
-| `--tablechart-min-height` | `200px` | The least height that the aspect gives, for a narrow chart. A box with `data-chart-fit` can make a chart lower |
+| `--tablechart-min-height` | `200px`, or `35vw` on a window narrower than 572px | The least height that the aspect gives, for a narrow chart. A box with `data-chart-fit` can make a chart lower |
 | `--tablechart-print-width` | `auto` | The width of a chart on paper, for Safari, such as `300px` or `80mm`. It only works outside `@media print` |
 | `--tablechart-surface` | The measured background | The background colour, for lighter lines and slices. Only needed on an image or a gradient |
 | `--tablechart-type` | None | Shows a column chart as a bar chart, or a bar chart as a column chart: `bar` or `column` |
@@ -96,7 +96,9 @@ A style works if:
 | `--tablechart-corner-radius` | `0` | How round the corners of columns, bars and slices are, in `px` or `em` |
 | `--tablechart-value-color-on-dark` | The measured background; the text colour on a dark background | The colour of a value inside a dark bar |
 | `--tablechart-value-color-on-light` | The text colour; the measured background on a dark background | The colour of a value inside a light bar |
-| `--tablechart-value-contrast` | `5`, or `60` with APCA | The contrast a value inside a bar needs, as in 5:1 or Lc 60. If its colour has less, the value gets to be black or white, to achieve better contrast |
+| `--tablechart-value-contrast` | `5`, or `60` with APCA | The contrast a value inside a bar needs, as in 5:1 or Lc 60. If its colour has less, the value gets to be black or white, to achieve better contrast. The number is in the units of the contrast method, so it needs to change if the method changes |
+| `--tablechart-value-contrast-wcag2` | As `--tablechart-value-contrast` | The same, used only with WCAG 2, as a ratio (such as `7` for 7:1) |
+| `--tablechart-value-contrast-apca` | As `--tablechart-value-contrast` | The same, used only with APCA, as an Lc value (such as `75`) |
 | `--tablechart-value-on-dark` | `--tablechart-value-color-on-dark` | Alias of `--tablechart-value-color-on-dark` |
 | `--tablechart-value-on-light` | `--tablechart-value-color-on-light` | Alias of `--tablechart-value-color-on-light` |
 | `--tablechart-waterfall-radius` | `--tablechart-bar-radius` | How round the corners of a waterfall step off the baseline are, on every side, in `px` or `em`. If it is `0`, such a step has square corners |
@@ -149,6 +151,8 @@ A style works if:
 | --- | --- | --- |
 | `--tablechart-centre-color` | The text colour | The central value of a donut |
 | `--tablechart-centre-size` | `1.6em` | The size of that value |
+| `--tablechart-circle-angle` | `360deg` | How far round the ring of a donut or pie goes, centred on the top. `180deg` is a half ring |
+| `--tablechart-circle-size` | `0.8` | The most share of its room that the circle of a pie or donut takes. Numbers outside the ring can make it smaller. `1` is all of the room |
 | `--tablechart-leader-color` | The text colour | The line from a slice to its value |
 | `--tablechart-leader-opacity` | `0.45` | The opacity of that line |
 | `--tablechart-leader-width` | `1px` | The width of that line |
@@ -159,6 +163,9 @@ A style works if:
 | `--tablechart-slice-gap` | `4` | The gap between slices. It grows with the ring |
 | `--tablechart-slice-min` | `20%` | The lightest a slice may be |
 | `--tablechart-slice-radius` | `--tablechart-corner-radius` | How round the corners of a slice are, in `px` or `em` |
+| `--tablechart-slice-radius-end` | `--tablechart-slice-radius-start` | How round the corners are where a slice ends |
+| `--tablechart-slice-radius-start` | `--tablechart-slice-radius` | How round the corners are where a slice starts |
+| `--tablechart-track-color` | The first slice colour at 10% | The rest of the ring, with `data-chart-scale` |
 | `--tablechart-stack-gap` | `1px` | The gap between the parts of a stacked column or bar, in the background colour |
 
 ### Legend
@@ -228,9 +235,13 @@ A style works if:
 | `--tablechart-axis-text-color` | The text colour | The colour of the numbers and titles along the axes |
 | `--tablechart-axis-width` | `1px` | The width of the lines of the axes |
 | `--tablechart-grid-cap` | `butt` | The ends of the gridlines and their dashes, as `stroke-linecap` |
-| `--tablechart-grid-color` | The text colour | The gridlines, with `data-chart-grid` |
-| `--tablechart-grid-opacity` | `0.09` | The opacity of the gridlines |
+| `--tablechart-grid-color` | The text colour | The gridlines, with `data-chart-grid`. For another colour in dark mode, it can be a `light-dark()` colour |
+| `--tablechart-grid-opacity` | From the two below | The opacity of the gridlines, on every background |
+| `--tablechart-grid-opacity-on-dark` | `0.2` | The opacity of the gridlines on a dark background. It is higher than on a light background, so the gridlines look about as strong |
+| `--tablechart-grid-opacity-on-light` | `0.12` | The opacity of the gridlines on a light background |
 | `--tablechart-grid-width` | `1px` | The width of the gridlines |
+| `--tablechart-polar-fill` | The `barfill` option | The share of its angle that the wedges of a category fill on a column chart with `data-chart-polar`. `1` leaves no gap, and the wedges are filled as an area |
+| `--tablechart-polar-grid` | Polygons on a line or area chart, circles on a column chart | The shape of the rings of a chart with `data-chart-polar`: `circle` or `polygon` |
 | `--tablechart-tick-cap` | As the gridlines | The ends of those ticks, as `stroke-linecap` |
 | `--tablechart-tick-color` | The gridline colour, at `--tablechart-tick-opacity` | The colour of the ticks above the names under a line or area chart |
 | `--tablechart-tick-length` | From the baseline to the names | The length of those ticks |

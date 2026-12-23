@@ -2,14 +2,38 @@ extends /views/templates/layouts/_base
 
 append variables
 	- pagetitle = "Chart types | All types"
-	- pagedescription = "All Tablechart chart types on one page: area, bar, column, donut, line, pie, waterfall, combo, and the additional types scatter, candlestick and diverging."
+	- pagedescription = "All Tablechart chart types on one page: area, bar, column, donut, line, pie, waterfall, combo, radial (radar, polar and rose), and the additional types scatter, candlestick and diverging."
 
-mixin type(name, href)
-	.card
+//- Names and numbers as on the home page, so the shape of each type is what stands out.
+mixin simple(values, kinds)
+	table
+		tbody
+			each name, index in ['One', 'Two', 'Three', 'Four'].slice(0, values.length)
+				tr(data-kind=kinds && kinds[index])
+					th= name
+					td= values[index]
+
+mixin rows(names, rows)
+	table
+		thead
+			tr
+				each name in names
+					th(data-chart=name.line ? 'line' : false, data-side=name.side)= name.text || name
+		tbody
+			each row in rows
+				tr
+					th= row[0]
+					each value in row.slice(1)
+						td= value
+
+mixin type(name, href, more)
+	.overview-type
 		h2: a(href=url(href))= name
 		.demo
 			block
-		a(href=url(href)) #{name} charts →
+		a.overview-more(href=url(href))
+			| #{more || name + ' charts'}
+			+linkarrow
 
 block content
 	.lane
@@ -22,82 +46,36 @@ block content
 	+section("", "charts")
 		.overview-charts
 			+type("Area", "/types/area.html")
-				figure(data-chart="area", data-chart-shape="smooth", data-chart-animate="grow", aria-label="Visitors to the orchard, in thousands")
-					table
-						tbody
-							each row in [['2021', '12'], ['2022', '18'], ['2023', '15'], ['2024', '24'], ['2025', '29']]
-								tr
-									th= row[0]
-									td= row[1]
+				figure(data-chart="area", data-chart-shape="smooth", data-chart-animate="grow", aria-label="Area chart")
+					+simple([2, 1, 3])
 
 			+type("Bar", "/types/bar.html")
-				figure(data-chart="bar", aria-label="Juice pressed by variety, in thousands of litres")
-					table
-						tbody
-							each row in [['Bramley seedling', '31.4'], ['Cox’s orange pippin', '27.8'], ['Egremont russet', '18.2'], ['Discovery', '12.6'], ['Worcester pearmain', '9.1']]
-								tr
-									th= row[0]
-									td= row[1]
+				figure(data-chart="bar", aria-label="Bar chart")
+					+simple([1, 2, 3])
 
 			+type("Column", "/types/column.html")
-				figure(data-chart="column", data-chart-aspect="0.6", aria-label="Apples picked per season")
-					table
-						tbody
-							each row in [['Spring', '58'], ['Summer', '72'], ['Autumn', '70']]
-								tr
-									th= row[0]
-									td= row[1]
+				figure(data-chart="column", data-chart-aspect="0.6", aria-label="Column chart")
+					+simple([1, 2, 3])
 
 			+type("Donut", "/types/donut.html")
-				figure(data-chart="donut", aria-label="Where the crop went, in thousands of apples")
-					table
-						tbody
-							each row in [['Juiced', '38.2'], ['Eaten fresh', '18.1'], ['Sold whole', '12.4'], ['Composted', '5.8']]
-								tr
-									th= row[0]
-									td= row[1]
+				figure(data-chart="donut", aria-label="Donut chart")
+					+simple([1, 2, 3])
 
 			+type("Line", "/types/line.html")
-				figure(data-chart="line", data-chart-shape="smooth", data-chart-animate="grow", aria-label="Rainfall at the orchard, in millimetres")
-					table
-						tbody
-							each row in [['Jan', '84'], ['Feb', '71'], ['Mar', '76'], ['Apr', '58'], ['May', '61'], ['Jun', '47'], ['Jul', '39'], ['Aug', '52']]
-								tr
-									th= row[0]
-									td= row[1]
+				figure(data-chart="line", data-chart-shape="smooth", data-chart-animate="grow", aria-label="Line chart")
+					+simple([1, 3, 2])
 
 			+type("Pie", "/types/pie.html")
-				figure(data-chart="pie", aria-label="Apples sold per variety, in percent")
-					table
-						tbody
-							each row in [['Elstar', '42'], ['Jonagold', '28'], ['Braeburn', '18'], ['Gala', '12']]
-								tr
-									th= row[0]
-									td= row[1]
+				figure(data-chart="pie", aria-label="Pie chart")
+					+simple([1, 2, 3])
+
+			+type("Radial", "/types/polar.html")
+				figure(data-chart="column", data-chart-polar, aria-label="Rose chart")
+					+simple([2, 4, 3, 1])
 
 			+type("Waterfall", "/types/waterfall.html")
-				figure(data-chart="waterfall", aria-label="What happened to the crop, in thousands of apples")
-					table
-						tbody
-							each row in [['Picked', '74.5', 'total'], ['Lost', '-29.4'], ['Pressed', '45.1', 'total']]
-								tr(data-kind=row[2])
-									th= row[0]
-									td= row[1]
-
-			+type("Combining charts", "/types/combo.html")
-				figure(data-chart="column", data-chart-aspect="0.6", aria-label="Budget and spend, in thousands of euros")
-					table
-						thead
-							tr
-								th Month
-								th Budget
-								th(data-chart="line") Spent
-						tbody
-							each row in [['Jan', '40', '36'], ['Feb', '42', '45'], ['Mar', '45', '41'], ['Apr', '45', '52']]
-								tr
-									th= row[0]
-									td= row[1]
-									td= row[2]
+				figure(data-chart="waterfall", aria-label="Waterfall chart")
+					+simple([1, 2, 3], ['total', null, 'total'])
 
 	+section("Additional types")
 
@@ -105,56 +83,19 @@ block content
 
 		.overview-charts
 			+type("Scatter", "/types/scatter.html")
-				figure(data-chart="scatter", aria-label="Harvest per tree and price per kilo, per variety")
-					table
-						thead
-							tr
-								th Variety
-								th Harvest (kg)
-								th Price (€)
-						tbody
-							each row in [['Elstar', '62', '1.20'], ['Jonagold', '75', '1.05'], ['Braeburn', '48', '1.45'], ['Cox', '35', '1.85'], ['Boskoop', '70', '0.95']]
-								tr
-									th= row[0]
-									td= row[1]
-									td= row[2]
+				figure(data-chart="scatter", aria-label="Scatter chart")
+					+rows(['', 'Width', 'Height'], [['One', 1, 2], ['Two', 2, 3], ['Three', 3, 1]])
 
 			+type("Candlestick", "/types/candlestick.html")
-				figure(data-chart="candlestick", aria-label="Open, high, low and close of an orchard share, per day")
-					table
-						thead
-							tr
-								th Day
-								th Open
-								th High
-								th Low
-								th Close
-						tbody
-							each row in [['2 Mar', '24.00', '24.55', '23.16', '23.34'], ['3 Mar', '23.40', '23.95', '23.05', '23.62'], ['4 Mar', '23.70', '24.42', '23.28', '24.08'], ['5 Mar', '24.12', '24.75', '23.90', '24.61'], ['6 Mar', '24.66', '25.02', '24.27', '24.98'], ['9 Mar', '25.00', '25.10', '24.40', '24.55'], ['10 Mar', '24.60', '25.70', '24.52', '25.62']]
-								tr
-									th= row[0]
-									td= row[1]
-									td= row[2]
-									td= row[3]
-									td= row[4]
+				figure(data-chart="candlestick", aria-label="Candlestick chart")
+					+rows(['', 'Open', 'High', 'Low', 'Close'], [['One', 2, 3, 1, 1.5], ['Two', 1.5, 2.5, 1, 2], ['Three', 2, 3.5, 1.5, 3]])
 
 			+type("Diverging", "/types/diverging.html")
-				figure(data-chart="diverging", aria-label="How important taste, price and packaging are when people buy apples")
-					table
-						thead
-							tr
-								th Choice
-								th(data-side="left") Not at all important
-								th(data-side="left") Not very important
-								th(data-side="middle") Somewhat important
-								th Important
-								th Very important
-						tbody
-							each row in [['Taste', '1', '2', '7', '22', '68'], ['Price', '4', '8', '18', '35', '35'], ['Packaging', '30', '28', '22', '12', '8']]
-								tr
-									th= row[0]
-									td #{row[1]}%
-									td #{row[2]}%
-									td #{row[3]}%
-									td #{row[4]}%
-									td #{row[5]}%
+				figure(data-chart="diverging", aria-label="Diverging chart")
+					+rows(['', { text: 'No', side: 'left' }, { text: 'Maybe', side: 'middle' }, 'Yes'], [['One', '10%', '20%', '70%'], ['Two', '25%', '25%', '50%'], ['Three', '40%', '30%', '30%']])
+
+	+section("", "combining")
+		.overview-charts
+			+type("Combining charts", "/types/combo.html", "Combined charts")
+				figure(data-chart="column", aria-label="Columns with a line")
+					+rows(['', 'A', { text: 'B', line: true }], [['One', 1, 2], ['Two', 2, 3], ['Three', 3, 1]])

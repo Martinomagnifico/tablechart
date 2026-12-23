@@ -38,6 +38,7 @@ export const tipRowOf = ({ figure, data, off, waiting, stacked, totalLabel, keyO
 		name: several ? data.series[series].name : (data.rowGroups?.[row] ?? ""),
 		value: written(data.values[series][row] ?? 0, data.formats[series]),
 		key: several ? keyOf(series) : undefined,
+		series,
 	}));
 
 	if (stacked && lines.length > 1) {

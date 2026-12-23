@@ -1,6 +1,29 @@
 # Changelog
 
 
+## [2.0.9] - 2026-12-23
+
+### Added
+- `data-chart-polar` and the `polar` option show a column, line or area chart in a circle, as a radar, rose or wind rose chart.
+- `data-chart-tooltip="point"` shows only the value under the pointer.
+- `--tablechart-polar-fill` sets the share of its angle that a wedge fills. With `1`, a rose has no gaps, and its wedges are filled as an area.
+- `--tablechart-grid-opacity-on-light` and `--tablechart-grid-opacity-on-dark`.
+- `--tablechart-circle-size` sets the most share of its room that the circle of a pie or donut takes.
+- `data-chart-scale` on a donut or pie sets the whole of the ring; the rest is a track in `--tablechart-track-color`.
+- `--tablechart-circle-angle` makes a half ring or a gauge.
+- `--tablechart-slice-radius-start` and `--tablechart-slice-radius-end` round only one end of a slice.
+- `replay` in `data-chart-menu` or `menu` adds "Build again" to the chart menu. As the only action, it is a reload button.
+- The texts of the chart menu have translation keys, such as `tablechart-menu-csv`, and are in the page before the menu opens, so translators find them.
+- `-wcag2` and `-apca` versions of `--tablechart-value-contrast` set a goal for one contrast method, so a switch keeps the right one.
+
+### Changed
+- Gridlines are stronger: 0.12 on a light background and 0.2 on a dark one (0.09 before).
+- A pie, or a donut without numbers outside, takes at most 0.8 of its room, so pies and donuts are the same size.
+- A step forward on a donut or pie moves as a step back, so the numbers and their lines come with their slices.
+- A donut or pie with one value gets no hidden total row, as it would only repeat the value.
+- On a window narrower than 572px, the least height of a chart is 35vw (200px before).
+
+
 ## [2.0.8] - 2026-12-20
 
 ### Fixed
@@ -47,7 +70,7 @@
 - `--tablechart-value-color-on-dark` and `--tablechart-value-color-on-light` as clearer names for `--tablechart-value-on-dark` and `--tablechart-value-on-light` (the old names stay supported as aliases).
 
 ### Changed
-- Pattern lines and shapes use a lighter or darker OKLab shade of each mark's own hue instead of translucent white or black, so patterns keep the colour of their series rather than turning grey.
+- Pattern lines and shapes use a lighter or darker OKLab shade of the hue of each shape instead of translucent white or black, so patterns keep the colour of their series rather than turning grey.
 - Pattern tiles and exported SVGs round numbers to two decimal places (and snap the exported SVG `viewBox` and dimensions to whole pixels), removing long floating-point dimensions and sub-pixel screen-snapping noise.
 - Donut and pie charts size their radius to the actual room their outside labels need at their angles, filling compact cards cleanly while keeping the ring centred with full legend spacing below it.
 - Bar and diverging charts with `data-chart-fit` now squeeze to fit at full width: tightening bar gaps first, then thinning bars down to 4px, then scaling or omitting values and category names before overflowing.
@@ -143,7 +166,7 @@
 - With legend toggles, the name of the last series that is on cannot be clicked or focused, because it cannot be turned off.
 - `refresh()` animates when values in the table change, and stays instant when only text changes.
 - In print and PDF, `table: "auto"` prints every short table (up to `tablelimit`), and `summary: "auto"` prints whenever the table is not printed.
-- Straight lines and areas with more than 64 points drop points within a quarter pixel, for smaller SVGs and PDFs.
+- Straight lines and areas with more than 64 values leave out the ones within a quarter pixel, for smaller SVGs and PDFs.
 - Dashed lines use flat ends in print, so PDFs from Chrome stay small.
 
 ### Removed
@@ -152,7 +175,7 @@
 ### Fixed
 - In a scaled element, such as a slide in fullscreen, the line of a reference goes on to its label. The labels were measured with the scale, so the line stopped short of them.
 - The numbers around a donut or pie are all at the same distance from the ring. Numbers at the top and bottom were further out, and wide numbers on a diagonal nearly touched it.
-- On a legend toggle, points and their numbers move in step with their lines and areas, also after a quick second click. Lines and areas first made a small step back.
+- On a legend toggle, markers and their numbers move in step with their lines and areas, also after a quick second click. Lines and areas first made a small step back.
 - On a bar chart with several series, a reference line stays vertical after a legend toggle. It went across the chart.
 - On a stacked chart, a mean or median line counts the totals of the parts that are on.
 - The scale reaches a reference line at a set value, such as a target, so the line stays in the chart.
@@ -163,7 +186,7 @@
 - The label of a horizontal reference line stays clear of other labels, also on a low chart. Without room, it went on top of the first label.
 - The gaps between the slices of a donut or pie grow with the ring, not with the width of the chart.
 - The last slice of a donut that sweeps slows down evenly, without a jump at the end.
-- A point that goes on a toggle shrinks where it was, also when the chart gets another scale or width.
+- A marker that goes on a toggle shrinks where it was, also when the chart gets another scale or width.
 - A number that goes on a toggle keeps its size while it fades, also when the numbers that stay get larger.
 - Borders follow the colours a chart is shown with, such as on a slide after a dark one that changed them.
 - Parts with a border line up again when a chart is scaled after it is rendered, such as a slide in fullscreen.
@@ -173,7 +196,7 @@
 - A chart keeps its height when a legend toggle turns a series off or on.
 - On a bar chart, the label of a reference line goes above the first bar. On the bars, a label taller than a bar cut that bar in two.
 - On a bar chart, the labels of reference lines are boxes in the colour of the line, in one row above the bars, and move apart if they would touch. A label on a bar cut a hole in it, which disappeared and came back with each legend toggle.
-- A legend toggle in Safari moves at full speed. The holes under labels now wait until the marks have moved, as in the build.
+- A legend toggle in Safari moves at full speed. The holes under labels now wait until the shapes have moved, as in the build.
 - Numbers inside bars get their colour again when the chart is shown. If the bar colours changed after the chart was built, the numbers could get the same colour as their bars.
 - Summary sentences merge adjacent text nodes, so a screen reader in a tagged PDF reads each sentence in one go.
 
@@ -186,10 +209,10 @@
 - With APCA, large text is 36px, or 24px bold, as in its Bronze simple mode.
 
 ### Fixed
-- A line that arrives on a step reaches each point when that point appears, as in the build.
+- A line that arrives on a step reaches each value when its marker appears, as in the build.
 - A step back fades out what goes all at once, instead of in reverse.
 - Fast clicks on Previous and Next no longer select the chart.
-- Resizing a chart with steps no longer shows the marks of later steps for a moment.
+- Resizing a chart with steps no longer shows the shapes of later steps for a moment.
 
 
 ## [1.5.2] - 2026-11-18
@@ -213,7 +236,7 @@
 - A column, bar or slice with less than 3:1 contrast with the background gets an edge with enough, as WCAG 1.4.11 asks.
 
 ### Changed
-- A line over columns and its points get an edge in the background colour, `--tablechart-halo-width`.
+- A line over columns and its markers get an edge in the background colour, `--tablechart-halo-width`.
 - A number of that line gets the edge where it touches a column or the line. Fully inside a column, it gets the colour of the column numbers.
 - If the line covers a number inside a column, that number moves to the foot of the column.
 - Numbers inside bars are semibold, `--tablechart-value-inside-weight`.
@@ -231,7 +254,7 @@
 ## [1.4.3] - 2026-11-17
 
 ### Fixed
-- The names under a line chart with a value axis line up with the points again when the names of the lines are at their ends.
+- The names under a line chart with a value axis line up with the markers again when the names of the lines are at their ends.
 - A pie with many slices no longer shows part of its last slice as a wedge at the top.
 - A drag over a chart on a phone, for the tooltip or the crosshair, no longer selects the table and the text around the chart.
 - The totals of a stacked chart with many rows no longer overlap: only the largest totals that are clear of the others are shown.
@@ -258,7 +281,7 @@
 - `groups` in a summary, a short table of the rows in groups, each with its lowest, average and highest value.
 - `{rank}` and `{rank.low}` for each outlier and note in a summary, and `{values}`, the number of values.
 - Summary settings per chart, with `data-summary-` and the name, or as JSON in `data-summary-options` on the figure or a parent.
-- `tooltip: "crosshair"` and `data-chart-tooltip="crosshair"`, lines through the row and the nearest point of a line or area chart, with its values at the side.
+- `tooltip: "crosshair"` and `data-chart-tooltip="crosshair"`, lines through the row and the nearest marker of a line or area chart, with its values at the side.
 - Rows next to each other with the same short name show it once under the chart, from the first of them, such as a year over its months.
 - `pie`, a donut without a hole. A pie, really. 
 - `candlestick`, an additional type with the open, high, low and close of each row.
@@ -270,12 +293,12 @@
 - The value axis of a line chart reaches the line under the chart.
 - A line chart without numbers keeps no room for them above and below its lines.
 - A chart keeps room for the top number of its value axis.
-- A legend comes in with the first marks.
+- A legend comes in with the first shapes.
 - `Summary.fill(figure)` uses the settings of `Summary.init()`.
 - A table inside a summary is not read as the data of the chart.
 - On a crowded column or bar chart, the numbers of the largest values stay, where they are clear of the other columns.
 - On a crowded line or area chart, the last number of each line goes next to its name.
-- A number that does not fit next to its point is left out, not placed a line further away.
+- A number that does not fit next to its marker is left out, not placed a line further away.
 
 
 ## [1.3.0] - 2026-11-10
@@ -321,15 +344,15 @@
 
 ### Fixed
 
-- A number on a stacked area no longer covers a point.
+- A number on a stacked area no longer covers a marker.
 
 ## [1.2.4] - 2026-11-05
 
 ### Added
 
-- `lines` and `data-chart-lines`, the order of the points and dashes of lines.
+- `lines` and `data-chart-lines`, the order of the markers and dashes of lines.
 - `data-line="dash-dot"`, a third line style.
-- `marker: "none"` and `data-marker="none"`, a line without points.
+- `marker: "none"` and `data-marker="none"`, a line without markers.
 
 ### Changed
 
@@ -339,16 +362,16 @@
 ### Fixed
 
 - Columns and bars side by side follow `data-chart-labels="inside"`.
-- Minimum build time for a line with few points.
+- Minimum build time for a line with few values.
 - Contrast of names next to lines.
 - Names at the ends of lines keep clear of the last numbers.
 - The contrast check also measures text on the background.
 - A chart measures its background again after a theme switch.
-- Filled and open points have the same outer size.
-- Points in the legend and the tooltip have the same size and shape as on the chart.
+- Filled and open markers have the same outer size.
+- Markers in the legend and the tooltip have the same size and shape as on the chart.
 - The legend and the tooltip show `--tablechart-point-color`.
 - A value of a chosen set that finds a place is shown.
-- A value moved away from its point gets no other line in between.
+- A value moved away from its marker gets no other line in between.
 
 ## [1.2.3] - 2026-10-31
 
@@ -415,7 +438,7 @@
 
 ### Changed
 
-- Values on a line keep clear of the line, the points and each other, if possible.
+- Values on a line keep clear of the line, the markers and each other, if possible.
 - Line and area charts have a tick above each name. `data-chart-ticks="false"` turns them off.
 - Scatter markers have an edge in the background colour, so they stand apart from lines and each other.
 - Bars put their numbers after the bar by default, as columns put them above. `data-chart-labels="inside"` puts them inside, as on columns.
@@ -426,7 +449,7 @@
 
 - Holes in a line come with the line, not after the build.
 - A legend box is no longer shown empty before its names.
-- Triangle markers are centred on their point.
+- Triangle markers are centred on their value.
 - Names of a long line no longer wait seconds after the build.
 - Grouped columns and bars no longer grow after the first resize.
 
@@ -439,8 +462,8 @@
 - Fixes charts that should be shown directly. Labels and annotations now also show immediately.
 - Trend and bracket lines stop at their badge from the start. Before, they ran through it until the chart was built.
 - Gridlines leave a gap for a badge, as they do for text. The gap appears with the badge.
-- Badge backgrounds no longer fade in. A fading background showed as a grey box over the marks.
-- The mask under a badge goes on when the marks under it are done. Before, it waited for the whole chart.
+- Badge backgrounds no longer fade in. A fading background showed as a grey box over the shapes.
+- The mask under a badge goes on when the shapes under it are done. Before, it waited for the whole chart.
 
 ### Added
 
@@ -501,7 +524,7 @@
 
 ### Changed
 
-- A line chart with three lines or more now shows its numbers where there is room, above or below the point. Before, they were all left out, so you only saw them in the tooltip.
+- A line chart with three lines or more now shows its numbers where there is room, above or below the marker. Before, they were all left out, so you only saw them in the tooltip.
 
 ### Removed
 
@@ -524,7 +547,7 @@
 ### Fixed
 
 - After a scroll, a tooltip could show at the top of the window, for a row that had scrolled away.
-- The arrow of a tooltip points at the middle of its row and stops just short of it, at every size. It was a little to the right, and on a large screen it covered the mark.
+- The arrow of a tooltip points at the middle of its row and stops just short of it, at every size. It was a little to the right, and on a large screen it covered the column or marker.
 
 
 
@@ -616,7 +639,7 @@
 
 ### Added
 
-- Point by point steps: `data-fragment` on a cell. Cells go column by column, so one line is shown point by point before the next.
+- Value by value steps: `data-fragment` on a cell. Cells go column by column, so one line is shown value by value before the next.
 - This works on any chart with several value columns. Stacks are built piece by piece, and the total comes with the last piece.
 
 ### Fixed
@@ -675,7 +698,7 @@ Now at version 1!
 
 ### Added
 
-- Smooth lines and areas: `data-chart-shape="smooth"`, or the `shape` option for every chart. The curve goes through every point and never overshoots them (monotone cubic interpolation), so it shows no peak or dip that is not in the data. A missing value still splits the line, and in a stack each area follows the curve of the one below it.
+- Smooth lines and areas: `data-chart-shape="smooth"`, or the `shape` option for every chart. The curve goes through every value and never overshoots them (monotone cubic interpolation), so it shows no peak or dip that is not in the data. A missing value still splits the line, and in a stack each area follows the curve of the one below it.
 - The `shape` option: `"straight"` (the default), `"step"` or `"smooth"`. `data-chart-shape` on a figure overrides it, so `data-chart-shape="straight"` turns a chart back.
 - Lines and areas that grow up from zero: `data-chart-animate="up"`, or `animate: "up"` for every chart. `data-chart-animate="across"` is the opposite. Other chart types are not affected.
 - The moment a chart builds inside an element that animates in can be set: `data-chart-entrance` on a figure, or the `entrance` option, from `0` (when the element starts to move) to `1` (when it is in). It is `0.5`, halfway, by default, as before.
@@ -684,7 +707,7 @@ Now at version 1!
 ### Fixed
 
 - A step line (`data-chart-shape="step"`) now takes as long to build as other lines. Its rises and drops are drawn quickly, so the line no longer stops moving to the right while it goes up or down.
-- A line or area with more than seven points takes no longer to build than one with seven: six stagger steps in all. It was one step per point, so a long line was much slower than a short one.
+- A line or area with more than seven values takes no longer to build than one with seven: six stagger steps in all. It was one step per value, so a long line was much slower than a short one.
 - The fill of an area fades in at an even speed while its line builds, so it is no longer there before the line.
 - A line or bar chart with many rows renders much faster. A layout now reads the size of every number and name at once, before it places anything: 10,000 rows took 23 to 65 seconds and now take well under a second.
 - A chart with about 100,000 rows or more no longer stops with an error.
@@ -706,7 +729,7 @@ Now at version 1!
 ### Added
 
 - The legend of an area chart has a square in front of each name.
-- Each line of a chart with several lines has its own point: a filled circle, an open circle, a filled square, an open square, a filled diamond and an open diamond, then from the start again. `data-marker` on a column header sets another, such as `square` or `diamond open`. The legend shows the same points. Points have `data-marker` with their shape, and `data-open` when they are open.
+- Each line of a chart with several lines has its own marker: a filled circle, an open circle, a filled square, an open square, a filled diamond and an open diamond, then from the start again. `data-marker` on a column header sets another, such as `square` or `diamond open`. The legend shows the same points. Points have `data-marker` with their shape, and `data-open` when they are open.
 - `data-line="dashed"` or `data-line="dotted"` on a column header makes a dashed or dotted line. It is shown from left to right when the chart builds. The legend shows the same line. `--tablechart-dash` and `--tablechart-dot` set the pattern.
 
 
@@ -750,7 +773,7 @@ Now at version 1!
 
 - Area chart, `data-chart="area"`: a line chart with the space between each line and zero filled. `--tablechart-area-opacity` and `--tablechart-area-color` set the fill.
 - `data-chart-stack` on a column, bar, line or area chart with several value columns: the values of a row are on top of each other. Columns and bars show the total of the row. A number is shown inside its part if it fits.
-- `data-chart-shape="step"` on a line or area chart: each value is flat across its row. A step chart has no points and shows a number only where the value changes. A number wider than its rows is left out.
+- `data-chart-shape="step"` on a line or area chart: each value is flat across its row. A step chart has no markers and shows a number only where the value changes. A number wider than its rows is left out.
 
 
 
@@ -762,13 +785,13 @@ Now at version 1!
 - A chart builds when it scrolls into view. `threshold` sets how much of it must be in view, and `replay` builds it again each time it comes back into view.
 - If a chart is inside something that animates in, it builds when that animation is halfway. If that element is still invisible (opacity 0) when the chart scrolls into view, the chart waits until the element starts to animate in, or becomes visible.
 - `--tablechart-bar-max` sets the widest a column, step or bar may be: 60px by default, in `px`, `%`, `em` or `rem`, or `none` for no maximum.
-- Row and line numbers in the markup start at 1: a bracket's `data-from` and `data-to`, an annotation's `data-series`, and the `data-series` and `data-slice` attributes on lines, points, names and slices.
+- Row and line numbers in the markup start at 1: a bracket's `data-from` and `data-to`, an annotation's `data-series`, and the `data-series` and `data-slice` attributes on lines, markers, names and slices.
 - A break in the scale is cut out of the bars with a mask, so the background behind the chart shows through the gap, whatever it is.
 - The gaps between donut slices are cut out of the ring with a mask, so the background shows through. `--tablechart-slice-gap` sets their width. `--tablechart-slice-gap-color` is gone.
 - A class on a table row is copied to its bar, slice, number and name, so one class styles everything drawn for that row. Bars have `data-row`, counted from 1.
 - A number inside a bar is dark or light, whichever reads on the colour of the bar. The ink variables still set it.
 - `--tablechart-surface` is the browser's page background by default (`Canvas`), so it follows `color-scheme`: white in light mode and dark in dark mode. Only the lighter colours of lines and slices are mixed with it.
-- Open points on a line and the callout of a bracket or trend arrow are cut out of the marks under them with a mask, so the background behind the chart shows through. `--tablechart-badge-surface` has no default.
+- Open markers on a line and the callout of a bracket or trend arrow are cut out of the shapes under them with a mask, so the background behind the chart shows through. `--tablechart-badge-surface` has no default.
 - Grouped column and bar charts: if the table has more than one value column, each row is a group with one bar per column, and the names are in a legend.
 - A bar chart is at least tall enough for a number beside every bar, so it gets taller on a narrow screen instead of hiding its numbers.
 - `--tablechart-min-height`: on a narrow screen, a chart is never less high than this, 200px by default. Below that width, the height stays the same.

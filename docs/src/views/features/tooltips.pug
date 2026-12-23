@@ -45,7 +45,7 @@ block content
 			li The tooltip uses the names and values of the chart, so it has the same number format and the same translations.
 			li It goes above the category, or below it if there is no room above. It stays inside the window.
 			li Pressing any key, tapping somewhere else, or moving the pointer away closes the tooltip. On a touch device, a second tap on the same place closes it too.
-			li If the page scrolls, the tooltip moves along with its row and fades out.
+			li If the page scrolls, the tooltip moves along with its category and fades out.
 			li Only a mouse that moves opens a tooltip. If the page changes under a mouse that rests, for example when a key shows the next slide of a presentation or the page scrolls, no tooltip opens.
 			li The text has the size of the chart's text on the screen, also when the chart is scaled.
 			li On a chart with steps, a category that has not arrived yet has no tooltip.
@@ -65,9 +65,51 @@ block content
 								th= row[0]
 								td= row[1]
 
-		p #[code tooltip] can be #[code "auto"], the default, #[code true], #[code false] or #[code "crosshair"].
+		p #[code tooltip] can be #[code "auto"], the default, #[code true], #[code false], #[code "crosshair"] or #[code "point"].
 
 		+setting('init({ tooltip: true });', '<figure data-chart-tooltip="true">')
+
+	+section("One value at a time")
+
+		p With #[code data-chart-tooltip="point"], the tooltip shows only the value under the pointer (a point on a line, a column or a wedge), not all the values of its category. It does not matter if a point on a line has a marker or not. If the pointer is not on a point, a column or a wedge, there is no tooltip. If a line has room for markers, it keeps them, also with #[code data-chart-values="none"]. With the keyboard, the tooltip still shows the whole category.
+
+		+chart(null, '1')
+			figure(data-chart="line", data-chart-tooltip="point", data-chart-values="none", data-chart-legend)
+				figcaption
+					b Apples sold
+					br
+					span thousands
+				table
+					thead
+						tr
+							th
+							th Bramley
+							th Discovery
+					tbody
+						each row in [['2021', '12', '8'], ['2022', '18', '11'], ['2023', '15', '14'], ['2024', '24', '17'], ['2025', '29', '22']]
+							tr
+								th= row[0]
+								td= row[1]
+								td= row[2]
+
+		p It works the same on a round chart, such as a radar chart.
+
+		+chart(null, '1')
+			figure(data-chart="line", data-chart-polar, data-chart-tooltip="point")
+				table
+					thead
+						tr
+							th
+							th Bramley
+							th Discovery
+					tbody
+						each row in [['Taste', '6', '8'], ['Juice', '9', '6'], ['Storage', '8', '3'], ['Yield', '7', '6'], ['Size', '9', '5'], ['Colour', '4', '9']]
+							tr
+								th= row[0]
+								td= row[1]
+								td= row[2]
+
+		+setting('init({ tooltip: "point" });', '<figure data-chart-tooltip="point">')
 
 	-
 		const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -80,9 +122,9 @@ block content
 		});
 	+section("Crosshair")
 
-		p With #[code data-chart-tooltip="crosshair"], a line or area chart shows a crosshair instead of a tooltip: a thin line down through the place you hover over, and one across through the marker nearest to the pointer. Each line gets a dot, and its value at the side of the value axis, in the colour of its line. The name of the row is under the line down. With a finger, the name goes above the plot instead, so the thumb does not cover it. Values that would touch are pushed apart.
+		p With #[code data-chart-tooltip="crosshair"], a line or area chart shows a crosshair instead of a tooltip: a thin line down through the place you hover over, and one across through the point nearest to the pointer. Each line gets a dot, and its value at the side of the value axis, in the colour of its line. The name of the category is under the line down. With a finger, the name goes above the plot instead, so the thumb does not cover it. Values that would touch are pushed apart.
 
-		p Together with #[code data-chart-values="none"] and #[code data-chart-axis], the chart shows clean lines, and exact values only where you hover or tap. This chart has #[code data-chart-axis="right"], so the values go over the numbers on the right. See #[a(href=url('/styling/axes.html')) Axes and gridlines].
+		p Together with #[code data-chart-values="none"] and #[code data-chart-axis], the chart shows clean lines, and exact values only where you hover or tap. This chart has #[code data-chart-axis="right"], so the values of the crosshair go over the numbers of the axis on the right. See #[a(href=url('/styling/axes.html')) Axes and gridlines].
 
 		+chart(null, '1')
 			figure(data-chart="line", data-chart-tooltip="crosshair", data-chart-values="none", data-chart-axis="right", data-chart-grid, data-chart-legend, data-chart-scale="1.2 2.2", data-chart-shape="smooth")
@@ -116,7 +158,7 @@ block content
 
 	+section("On a touch screen")
 
-		p If a finger touches a chart (with a tooltip or crosshair needed or just enabled), the chart can take over the drag in two ways. Then the page will not scroll, and the tooltip or crosshair follows the finger until it lifts (also if it then moves up or down).
+		p If a finger touches a chart (with a tooltip or a crosshair), the chart can take over the drag in two ways. Then the page will not scroll, and the tooltip or crosshair follows the finger until it lifts (also if it then moves up or down).
 
 		.grid-2
 			div
@@ -131,7 +173,7 @@ block content
 					p After that, the finger can move in any direction, also up and down.
 
 		h3#vertical-or-horizontal Sideways start: adjusting the angle and distance
-		p The direction of the first 4 pixels counts. When it is measured to be mostly horizontally, then it is considered a horizontal drag. 'Mostly horizontal' means within the angle set by #[code touchdrag]: 90° by default, so up to 45° above or below horizontal. If you want another angle or distance, set #[code touchdrag]. If you want the page to scroll in every direction, set it to #[code false].
+		p The direction of the first 4 pixels counts. If it is mostly horizontal, the drag is horizontal. 'Mostly horizontal' means within the angle set by #[code touchdrag]: 90° by default, so up to 45° above or below horizontal. If you want another angle or distance, set #[code touchdrag]. If you want the page to scroll in every direction, set it to #[code false].
 
 		p With an angle of 180°, every drag that starts on the chart goes to the chart, in any direction. The page then only scrolls if the finger starts outside the chart.
 

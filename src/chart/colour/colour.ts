@@ -1,7 +1,9 @@
 import { type AutocontrastPart } from "../config";
-import { contrastOf, luminance, methodOf } from "./core/methods";
+import { contrastOf, goalOf, luminance, methodOf } from "./core/methods";
 import { blackOrWhite, BLACK, pick, WHITE } from "./core/pick";
 import { css, over, resolve, rgbOf } from "./core/rgb";
+
+const VALUE_GOAL: [string, string, string] = ["--tablechart-value-contrast", "--tablechart-value-contrast-wcag2", "--tablechart-value-contrast-apca"];
 
 /** Whether Tablechart adjusts this part of a chart for contrast: on unless `autocontrast` turns it off. */
 export const adjusts = (figure: HTMLElement, part: AutocontrastPart): boolean =>
@@ -10,7 +12,7 @@ export const adjusts = (figure: HTMLElement, part: AutocontrastPart): boolean =>
 /**
  * Measures the colour behind a chart, as `--_surface`: the first background up from the figure that is not see-through, with
  * any see-through ones in front of it mixed in. A slide in Reveal.js has its colour in `data-background-color`, or in
- * `data-background` if that is a colour rather than an image.
+ * `data-background` if that is a colour rather than an image. The gridlines get the light or dark opacity from it, as `--_grid-opacity`.
  */
 export const measureSurface = (figure: HTMLElement): boolean => {
 	const layers: number[][] = [];
@@ -30,10 +32,16 @@ export const measureSurface = (figure: HTMLElement): boolean => {
 	for (const layer of layers.reverse()) color = over(layer, color);
 
 	const measured = css(color.map(Math.round));
+	const surface = resolve(figure, `var(--tablechart-surface, ${measured})`);
+	figure.style.setProperty("--_grid-opacity", gridOpacityOn(surface));
 	if (figure.style.getPropertyValue("--_surface") === measured) return false;
 	figure.style.setProperty("--_surface", measured);
 	return true;
 };
+
+/** On a dark background, a gridline needs more opacity to look as strong as on a light one (from APCA, then a bit lower). */
+const gridOpacityOn = (surface: number[]): string =>
+	luminance(surface.slice(0, 3)) > 0.179 ? "var(--tablechart-grid-opacity-on-light, 0.12)" : "var(--tablechart-grid-opacity-on-dark, 0.2)";
 
 /** The background of a chart: `--tablechart-surface` if it is set, or else the measured one. */
 export const surfaceOf = (figure: HTMLElement): [number, number, number, number] =>
@@ -74,7 +82,7 @@ const inkSetup = (figure: HTMLElement) => {
 	};
 
 	const method = methodOf(figure);
-	const needed = Number.parseFloat(getComputedStyle(figure).getPropertyValue("--tablechart-value-contrast")) || method.goal;
+	const needed = goalOf(figure, method, VALUE_GOAL) || method.goal;
 	const text = rgbOf(getComputedStyle(figure).color).slice(0, 3);
 	const onDark = own(["--tablechart-value-color-on-dark", "--tablechart-value-on-dark"], lightSurface ? surface : text);
 	const onLight = own(["--tablechart-value-color-on-light", "--tablechart-value-on-light"], lightSurface ? text : surface);

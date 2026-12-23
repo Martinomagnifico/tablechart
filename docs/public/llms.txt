@@ -1,6 +1,6 @@
 # Tablechart
 
-> Tablechart makes a chart from a table on a web page: a `figure` with `data-chart` and a `table`. The chart is SVG with real text, and the table stays in the page for screen readers and print. For Tablechart 2.0.7.
+> Tablechart makes a chart from a table on a web page: a `figure` with `data-chart` and a `table`. The chart is SVG with real text, and the table stays in the page for screen readers and print. For Tablechart 2.0.8.
 
 ## Files for AI tools
 
@@ -27,9 +27,10 @@
 - [Combo](https://martinomagnifico.github.io/tablechart/types/combo.html): Combo charts in Tablechart: columns with a line, and charts with a second value axis on the right.
 - [Diverging](https://martinomagnifico.github.io/tablechart/types/diverging.html): Diverging charts (also called Likert charts) in Tablechart: survey answers on a scale, such as from not important to very important, around a line at zero.
 - [Donut](https://martinomagnifico.github.io/tablechart/types/donut.html): Donut charts in Tablechart: parts of a whole as a ring, with an optional total in the middle.
-- [All types](https://martinomagnifico.github.io/tablechart/types/index.html): All Tablechart chart types on one page: area, bar, column, donut, line, pie, waterfall, combo, and the additional types scatter, candlestick and diverging.
+- [All types](https://martinomagnifico.github.io/tablechart/types/index.html): All Tablechart chart types on one page: area, bar, column, donut, line, pie, waterfall, combo, radial (radar, polar and rose), and the additional types scatter, candlestick and diverging.
 - [Line](https://martinomagnifico.github.io/tablechart/types/line.html): Line charts in Tablechart: a line through the values, or several lines, each named at its end.
 - [Pie](https://martinomagnifico.github.io/tablechart/types/pie.html): Pie charts in Tablechart: parts of a whole as slices of a circle.
+- [Radial](https://martinomagnifico.github.io/tablechart/types/polar.html): Radar, spider, polar area, rose and wind rose charts in Tablechart: column, line and area charts in a circle, with data-chart-polar.
 - [Scatter](https://martinomagnifico.github.io/tablechart/types/scatter.html): Scatter and bubble charts in Tablechart: two values per row, as a marker with its name, on two axes.
 - [Waterfall](https://martinomagnifico.github.io/tablechart/types/waterfall.html): Waterfall charts in Tablechart: steps between totals, with the totals shown as you wrote them.
 - [Your own type](https://martinomagnifico.github.io/tablechart/types/your-own-type.html): How to make a chart type of your own for Tablechart: shapes with draw(), a full scene with scene(), or an extension of an existing type.

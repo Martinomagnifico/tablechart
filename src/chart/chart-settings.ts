@@ -42,7 +42,7 @@ export const tooltipOf = (figure: HTMLElement, config: Config): Config["tooltip"
 	const own = figure.getAttribute("data-chart-tooltip");
 	if (own === null) return config.tooltip;
 	if (own === "false") return false;
-	return own === "auto" || own === "crosshair" ? own : true;
+	return own === "auto" || own === "crosshair" || own === "point" ? own : true;
 };
 
 // From `beforeprint` to `afterprint`: a chart that comes into view then is built at once, so a phone does not print half a build.

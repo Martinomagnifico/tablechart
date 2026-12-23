@@ -66,12 +66,18 @@ export interface ChartType {
 
 		/** Whether the scene leaves something out that the tooltip shows, such as a name without room. */
 		leavesOut?: (scene: Scene) => boolean;
+
+		/** The arrow keys go through the rows in the order of the table, as round a circle. */
+		inOrder?: boolean;
+
+		/** The tooltip goes at the marker or wedge nearest the pointer, and its series is in bold, as on a radar chart. */
+		nearest?: boolean;
 	};
 
 	/** Whether the scene omits a number besides the values, such as the weight of a drawn type; the tooltip then shows too. */
 	omits?: (scene: Scene) => boolean;
 
-	/** A crosshair (`data-chart-tooltip="crosshair"`): `true` for the one of lines, through each point `point|series|row`; or its own, as on a candlestick. */
+	/** A crosshair (`data-chart-tooltip="crosshair"`): `true` for the one of lines, through each marker `point|series|row`; or its own, as on a candlestick. */
 	crosshair?: boolean | ((scene: Scene, ask: CrossAsk) => Scene);
 
 	/** The lines of the tooltip of a row, from those it would have: a value per series that shows, and the total of a stack. */

@@ -3,6 +3,7 @@ import { tapOf } from "./tap";
 import type { Scene } from "../scene";
 import { type Area, rowAreas, rowAt, sliceAreas, sliceAt } from "./rows";
 import { attachKeys } from "./keys";
+import { type Near, nearestIn } from "./near";
 import { mouseStill, pointerMoves, pointerRests, scaleOf, watchPointer } from "./tip";
 
 export interface PointChart {
@@ -28,13 +29,16 @@ export interface PointChart {
 	slices: boolean;
 
 	/** The rows of the type itself, such as the markers of a scatter chart. */
-	own?: () => { rowAt?: (scene: Scene, x: number, y: number) => number | null; areas?: (scene: Scene) => Map<number, Area> } | undefined;
+	own?: () => { rowAt?: (scene: Scene, x: number, y: number) => number | null; areas?: (scene: Scene) => Map<number, Area>; inOrder?: boolean; nearest?: boolean } | undefined;
+
+	/** Only the series of the mark under the pointer (`data-chart-tooltip="point"`), not the whole row. */
+	point: boolean;
 }
 
 /** What shows the values of a row: a tooltip or a crosshair. */
 export interface View {
-	/** `y` is where the pointer is up the plot, and `area` the box of the marks of the row, in pixels of the plot. */
-	show: (row: number, y: number, area: Area) => void;
+	/** `y` is where the pointer is up the plot, and `area` the box of the marks of the row, in pixels of the plot; `series` is the one pointed at. */
+	show: (row: number, y: number, area: Area, series?: number) => void;
 	hide: () => void;
 
 	/** The mouse has left the plot, or a touch was cancelled. */
@@ -54,6 +58,18 @@ export interface Pointing {
 
 // ---------------------------------------------------------------------------------------------------------------------------------
 
+// With `data-chart-tooltip="point"`, the pointer is on a mark up to this many pixels from it.
+const POINT_REACH = 6;
+
+type Pointed = [row: number, y: number, near?: Near];
+
+/** The marker that the tooltip is about gets `data-pointed`, so it can be larger; null takes it away. */
+const markPointed = (plot: HTMLElement, row: number | null, series?: number): void => {
+	for (const point of plot.querySelectorAll(".tablechart-point[data-pointed]")) point.removeAttribute("data-pointed");
+	if (row === null || series === undefined) return;
+	plot.querySelector(`.tablechart-point[data-series="${series + 1}"][data-row="${row + 1}"]`)?.setAttribute("data-pointed", "");
+};
+
 export const attachPointing = (chart: PointChart, view: View): Pointing => {
 	const { figure, plot } = chart;
 	plot.setAttribute("data-hover", "");
@@ -71,21 +87,28 @@ export const attachPointing = (chart: PointChart, view: View): Pointing => {
 		return known.areas;
 	};
 
-	const close = () => (view.shown() === null ? undefined : view.hide());
+	const close = () => {
+		markPointed(plot, null);
+		if (view.shown() !== null) view.hide();
+	};
 
-	// The row the pointer is on and its height, which show once a move that runs has ended.
-	let pointed: [number, number] | null = null;
+	// The row the pointer is on, its height, and the marker, column or wedge nearest to it, which show once a move that runs has ended.
+	let pointed: Pointed | null = null;
+	let pointedSeries: number | undefined;
 
-	const show = ([row, y]: [number, number]): void => {
+	const show = ([row, y, near]: Pointed): void => {
 		const scene = chart.scene();
-		const area = scene && areasOf(scene).get(row);
-		return area ? view.show(row, y, area) : close();
+		const area = near?.area ?? (scene && areasOf(scene).get(row));
+		if (!area) return close();
+		pointedSeries = near?.series;
+		markPointed(plot, row, near?.series);
+		view.show(row, y, area, near?.series);
 	};
 
 	const tap = tapOf(plot);
 
 	// The row at a place on the screen and the height there in the plot, or null; it closes what shows if there is none.
-	const rowAtPoint = (clientX: number, clientY: number): [number, number] | null => {
+	const rowAtPoint = (clientX: number, clientY: number): Pointed | null => {
 		const scene = chart.scene();
 		if (!scene || figure.hasAttribute("data-waiting")) return null;
 
@@ -108,8 +131,10 @@ export const attachPointing = (chart: PointChart, view: View): Pointing => {
 		const [atX, atY] = [within(x, plotArea.left, plotArea.right), within(y, plotArea.top, plotArea.bottom)];
 		const own = chart.own?.();
 		const row = own?.rowAt ? own.rowAt(scene, atX, atY) : chart.slices ? sliceAt(scene, atX, atY) : rowAt(areasOf(scene), scene, atX, atY, chart.across());
-		pointed = row === null ? null : [row, y];
-		if (row !== null && !chart.moving()) return [row, y];
+		const near = row === null || chart.slices || !(chart.point || own?.nearest) ? undefined : (nearestIn(scene, row, atX, atY) ?? undefined);
+		const missed = chart.point && (!near || near.distance > POINT_REACH);
+		pointed = row === null || missed ? null : [row, y, near];
+		if (pointed && !chart.moving()) return pointed;
 		close();
 		return null;
 	};
@@ -129,17 +154,18 @@ export const attachPointing = (chart: PointChart, view: View): Pointing => {
 		if (row === null) return;
 
 		// A second short tap on the open row closes it.
-		if (touch && touched !== "drag" && view.shown() === row[0]) return touched === "short" ? view.hide() : undefined;
+		if (touch && touched !== "drag" && view.shown() === row[0] && pointedSeries === row[2]?.series) return touched === "short" ? close() : undefined;
 		show(row);
 	};
 
-	attachKeys({ figure, plot, label: chart.label, auto: chart.auto, scene: chart.scene, areas: areasOf, rows: chart.rows, across: chart.across, lines: chart.lines, slices: chart.slices, moving: chart.moving }, view);
+	attachKeys({ figure, plot, label: chart.label, auto: chart.auto, scene: chart.scene, areas: areasOf, rows: chart.rows, across: chart.across, lines: chart.lines, slices: chart.slices || !!chart.own?.()?.inOrder, moving: chart.moving }, view);
 	plot.addEventListener("pointermove", point);
 	plot.addEventListener("pointerdown", point);
 	plot.addEventListener("pointerup", point);
 
 	plot.addEventListener("pointercancel", (event) => {
 		tap(event);
+		markPointed(plot, null);
 		if (view.shown() !== null) view.leave();
 	});
 
@@ -147,6 +173,7 @@ export const attachPointing = (chart: PointChart, view: View): Pointing => {
 		// A tap ends with the pointer leaving; it stays until the next tap elsewhere.
 		if (event.pointerType !== "mouse") return;
 		pointed = null;
+		markPointed(plot, null);
 		if (view.shown() !== null) view.leave();
 	});
 

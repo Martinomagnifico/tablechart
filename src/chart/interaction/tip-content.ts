@@ -16,6 +16,10 @@ export interface TipLine {
 	name: string;
 	value: string;
 	key?: TipKey;
+
+	/** The series of the value, and whether it is the one pointed at, in bold. */
+	series?: number;
+	focus?: boolean;
 }
 
 export interface TipRow {
@@ -43,9 +47,10 @@ const keyOf = (key: TipKey): HTMLElement => {
 	return node;
 };
 
-const lineOf = (name: string, value: string, title = false, key?: TipKey): HTMLElement => {
+const lineOf = (name: string, value: string, title = false, key?: TipKey, focus = false): HTMLElement => {
 	const node = document.createElement("div");
 	node.className = `${TIP_CLASS}-line`;
+	if (focus) node.dataset.focus = "";
 	if (key) node.append(keyOf(key));
 
 	const label = document.createElement("span");
@@ -71,7 +76,7 @@ export const tipNodes = ({ title, lines, note }: TipRow): Node[] => {
 	const single = lines.length === 1 && !lines[0].name;
 	// Without a title, such as names with the keys of their groups.
 	const head = title ? [lineOf(title, single ? lines[0].value : "", true)] : [];
-	const rest = single ? [] : lines.map((line) => lineOf(line.name, line.value, false, line.key));
+	const rest = single ? [] : lines.map((line) => lineOf(line.name, line.value, false, line.key, line.focus));
 	const noted = note ? [Object.assign(document.createElement("div"), { className: `${TIP_CLASS}-note`, textContent: note })] : [];
 	return [...head, ...rest, ...noted];
 };

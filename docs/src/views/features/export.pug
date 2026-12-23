@@ -46,7 +46,11 @@ block content
 
 		p If you want only some actions, pass a list of names (#[code table], #[code csv], #[code svg], #[code plot]), such as #[code data-chart-menu="table csv"]. Set #[code data-chart-menu="false"] to turn the menu off for one chart when #[code menu] is on globally. The menu is hidden in print and omitted from exported SVGs.
 
-		p If the page is in another language, set #[code menulabels] in #[code init()] to replace the button name and item labels.
+		p If you want a way to see the build of a chart again, add #[code replay], such as #[code data-chart-menu="replay csv"]. #[strong Build again] is then the first item of the menu. It is not part of #[code true] or an empty #[code data-chart-menu]. If #[code replay] is the only action, the menu button gets to be a reload button, which builds the chart again at once.
+
+		+setting('init({ menu: ["replay"] });', '<figure data-chart-menu="replay">')
+
+		p If the page is in another language, set #[code menulabels] in #[code init()] to replace the button name and item labels. A translation script can also translate them by their translation keys. See #[a(href=url('/features/translation.html#chart-menu')) Translation].
 
 	+section("Export as SVG")
 

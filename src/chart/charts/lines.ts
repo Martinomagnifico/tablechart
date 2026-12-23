@@ -1,4 +1,4 @@
-// Lines and areas, side by side or stacked: per series an area, a line along its top, a point per row and its number.
+// Lines and areas, side by side or stacked: per series an area, a line along its top, a marker per row and its number.
 import { classedHeight, valueClassOf, valueHeightOf } from "../value-class";
 import { markerOf } from "../draw/markers";
 import { type Ask, type Data, levelsOf } from "../data";
@@ -39,7 +39,7 @@ const fadeOf = (tops: number[], gaps: boolean[], baseline: number): number => {
 	return bottom > top ? (baseline - top) / (bottom - top) : 1;
 };
 
-/** A series that shows only its important numbers has only the points of those. */
+/** A series that shows only its important numbers has only the markers of those. */
 const withoutBarePoints = (scene: Scene): Scene => {
 	const texts = scene.marks.filter((mark): mark is Text => mark.kind === "text" && mark.key.startsWith("value|"));
 	const keyed = new Set(texts.flatMap((text) => (text.keyed ? [text.source?.series] : [])));
@@ -50,7 +50,7 @@ const withoutBarePoints = (scene: Scene): Scene => {
 
 export const lineScene = (table: Data, ask: Ask, layer: Element, area: boolean): Scene => {
 	const data = compactRuns(table, ask, lineGroupSizeOf(table.names.length, ask.width));
-	// Room above the plot for a number over the highest point, as in the published library.
+	// Room above the plot for a number over the highest marker, as in the published library.
 	const radius = radiusOf(ask);
 	const numberHeight = textHeight(layer, "tablechart-value");
 	const gap = NUMBER_GAP + radius - 3;
@@ -67,7 +67,7 @@ export const lineScene = (table: Data, ask: Ask, layer: Element, area: boolean):
 	const frameFor = (room: number) => upright(data, { ...ask, openFoot: !ask.stacked, headroom: noNumbers ? NO_NUMBERS : Math.max(numberHeight, classedHeight(data, layer)) * 1.6 + 6, footroom, endRoom: Math.max(room, ask.endRoom ?? 0) }, layer);
 	const bandOf = ({ left, right }: { left: number; right: number }): number => (right - left) / data.names.length;
 
-	// Rows too close together for their points have none; the room counts half the stroke too. A larger point lifts its number.
+	// Rows too close together for their markers have none; the room counts half the stroke too. A larger marker lifts its number.
 	const isRoomy = (band: number): boolean => band >= (radius + 1) * POINTS_APART;
 	const isKeys = (band: number): boolean => pick.mode === "set" || (pick.mode === "auto" && !ask.flat && (ask.stacked ? widest > band - 4 : !isRoomy(band)));
 
@@ -80,7 +80,7 @@ export const lineScene = (table: Data, ask: Ask, layer: Element, area: boolean):
 	const xs = data.names.map((_name, row) => frame.left + (row + 0.5) * band);
 	// Each series rests on the baseline: at zero, or at the foot of a scale without zero, of its own axis.
 	const baseOf = (low: number, high: number) => Math.min(Math.max(0, low), high);
-	// On a chart that steps, a line grows to a point that comes; the point does not rise. Not when rows are grouped, as on a long table.
+	// On a chart that steps, a line grows to a marker that comes; the marker does not rise. Not when rows are grouped, as on a long table.
 	const waiting = data === table ? ask.waiting : undefined;
 	const second = frame.second;
 	const floorOf = (series: number) => (second && frame.atOf(series) === second.at ? baseOf(second.low, second.high) : baseOf(frame.low, frame.high));
@@ -100,7 +100,7 @@ export const lineScene = (table: Data, ask: Ask, layer: Element, area: boolean):
 	const widthOf = (series: number, row: number, value: number | null) => textWidth(numberOf(series, value), layer, valueClassOf(data, row));
 	const heightOf = (row: number) => (data.classes[row]?.length ? valueHeightOf(data, row, layer) : numberHeight);
 
-	// Side by side, each number goes above its point or below it, as in the published library.
+	// Side by side, each number goes above its marker or below it, as in the published library.
 	const on = data.series.flatMap((_one, series) => (ask.off.has(series) || ask.stacked || muted.has(series) ? [] : [series]));
 	const baseline = frame.at(baseOf(frame.low, frame.high));
 	const sides = numberSides({ lines: on.map((series) => ({ ys: topsOf(series), values: data.values[series] })), area });
@@ -176,11 +176,11 @@ export const lineScene = (table: Data, ask: Ask, layer: Element, area: boolean):
 			const key = keyIn(row);
 			const picked = (!onlyKeys || key !== undefined) && !muted.has(series) && starts(row) && wideEnough(row, value);
 			const importance = key ?? (pick.mode === "all" ? NOT_KEY + row : null);
-			// A point goes with its number where only some are shown, such as with `data-chart-values`.
-			const pointed = pick.mode === "set" || (onlyKeys && !ask.stacked) ? key !== undefined : roomy;
+			// A marker goes with its number where only some are shown, such as with `data-chart-values`.
+			const pointed = !ask.markers && (pick.mode === "set" || (onlyKeys && !ask.stacked)) ? key !== undefined : roomy;
 			points.push(pointOf(look, row, marker, radius, shown && !ask.flat && pointed ? 1 : 0));
 
-			// Side by side, a point has its number if there is room for points and for the number; in a stack, the gaps say the same.
+			// Side by side, a marker has its number if there is room for markers and for the number; in a stack, the gaps say the same.
 			const text = numberOf(series, value);
 			if (ask.stacked) {
 				const middle = middleOf(middles, series, row, widthOf(series, row, value), onlyKeys || ask.flat);

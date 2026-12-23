@@ -35,7 +35,7 @@ block content
 		p Every variable is optional. They can be set on #[code :root], on a class or on a chart. See #[a(href=url('/styling/index.html')) Styling]. Variables that set the same part of a chart start the same way, such as #[code --tablechart-name-] for all names.
 
 		+vars([
-			['--tablechart-color', 'The text colour', 'The colour of text and marks'],
+			['--tablechart-color', 'The text colour', 'The colour of text and shapes'],
 			['--tablechart-color-1', 'None', 'The palette, for donut slices and several lines. The numbers go on: <code>--tablechart-color-2</code>, <code>--tablechart-color-3</code> and so on'],
 			['--tablechart-contrast-wcag', '<code>2</code>', 'How contrast is measured: <code>2</code> for the ratio of WCAG 2, <code>3</code> for APCA'],
 			['--tablechart-font-size', '<code>1em</code>', 'All text in a chart. The other sizes are relative to it'],
@@ -43,7 +43,7 @@ block content
 			['--tablechart-line-height', '<code>1.25</code>', 'The line height of all text in a chart'],
 			['--tablechart-margin', '<code>0</code>', 'The space around a chart'],
 			['--tablechart-max-height', '<code>none</code>', 'The most height that the aspect gives, for a wide chart. Above it, a chart only gets wider'],
-			['--tablechart-min-height', '<code>200px</code>', 'The least height that the aspect gives, for a narrow chart. A box with <code>data-chart-fit</code> can make a chart lower'],
+			['--tablechart-min-height', '<code>200px</code>, or <code>35vw</code> on a window narrower than 572px', 'The least height that the aspect gives, for a narrow chart. A box with <code>data-chart-fit</code> can make a chart lower'],
 			['--tablechart-print-width', '<code>auto</code>', 'The width of a chart on paper, for Safari, such as <code>300px</code> or <code>80mm</code>. It only works outside <code>@media print</code>', true],
 			['--tablechart-surface', 'The measured background', 'The background colour, for lighter lines and slices. Only needed on an image or a gradient'],
 			['--tablechart-type', 'None', 'Shows a column chart as a bar chart, or a bar chart as a column chart: <code>bar</code> or <code>column</code>'],
@@ -70,7 +70,7 @@ block content
 
 	+section("Values")
 
-		p A value is the number on a bar, column or marker.
+		p A value is the number on a bar or column, or at a point on a line.
 
 		+vars([
 			['--tablechart-value-align', '<code>end</code>, <code>center</code> on a waterfall', 'Where a value inside its bar goes: <code>start</code>, <code>center</code> or <code>end</code>'],
@@ -91,7 +91,9 @@ block content
 			['--tablechart-corner-radius', '<code>0</code>', 'How round the corners of columns, bars and slices are, in <code>px</code> or <code>em</code>'],
 			['--tablechart-value-color-on-dark', 'The measured background; the text colour on a dark background', 'The colour of a value inside a dark bar'],
 			['--tablechart-value-color-on-light', 'The text colour; the measured background on a dark background', 'The colour of a value inside a light bar'],
-			['--tablechart-value-contrast', '<code>5</code>, or <code>60</code> with APCA', 'The contrast a value inside a bar needs, as in 5:1 or Lc 60. If its colour has less, the value gets to be black or white, to achieve better contrast'],
+			['--tablechart-value-contrast', '<code>5</code>, or <code>60</code> with APCA', 'The contrast a value inside a bar needs, as in 5:1 or Lc 60. If its colour has less, the value gets to be black or white, to achieve better contrast. The number is in the units of the contrast method, so it needs to change if the method changes'],
+			['--tablechart-value-contrast-wcag2', 'As <code>--tablechart-value-contrast</code>', 'The same, used only with WCAG 2, as a ratio (such as <code>7</code> for 7:1)'],
+			['--tablechart-value-contrast-apca', 'As <code>--tablechart-value-contrast</code>', 'The same, used only with APCA, as an Lc value (such as <code>75</code>)'],
 			['--tablechart-value-on-dark', '<code>--tablechart-value-color-on-dark</code>', 'Alias of <code>--tablechart-value-color-on-dark</code>'],
 			['--tablechart-value-on-light', '<code>--tablechart-value-color-on-light</code>', 'Alias of <code>--tablechart-value-color-on-light</code>'],
 			['--tablechart-waterfall-radius', '<code>--tablechart-bar-radius</code>', 'How round the corners of a waterfall step off the baseline are, on every side, in <code>px</code> or <code>em</code>. If it is <code>0</code>, such a step has square corners'],
@@ -140,6 +142,8 @@ block content
 		+vars([
 			['--tablechart-centre-color', 'The text colour', 'The central value of a donut'],
 			['--tablechart-centre-size', '<code>1.6em</code>', 'The size of that value'],
+			['--tablechart-circle-angle', '<code>360deg</code>', 'How far round the ring of a donut or pie goes, centred on the top. <code>180deg</code> is a half ring'],
+			['--tablechart-circle-size', '<code>0.8</code>', 'The most share of its room that the circle of a pie or donut takes. Numbers outside the ring can make it smaller. <code>1</code> is all of the room'],
 			['--tablechart-leader-color', 'The text colour', 'The line from a slice to its value'],
 			['--tablechart-leader-opacity', '<code>0.45</code>', 'The opacity of that line'],
 			['--tablechart-leader-width', '<code>1px</code>', 'The width of that line'],
@@ -150,6 +154,9 @@ block content
 			['--tablechart-slice-gap', '<code>4</code>', 'The gap between slices. It grows with the ring'],
 			['--tablechart-slice-min', '<code>20%</code>', 'The lightest a slice may be'],
 			['--tablechart-slice-radius', '<code>--tablechart-corner-radius</code>', 'How round the corners of a slice are, in <code>px</code> or <code>em</code>'],
+			['--tablechart-slice-radius-end', '<code>--tablechart-slice-radius-start</code>', 'How round the corners are where a slice ends'],
+			['--tablechart-slice-radius-start', '<code>--tablechart-slice-radius</code>', 'How round the corners are where a slice starts'],
+			['--tablechart-track-color', 'The first slice colour at 10%', 'The rest of the ring, with <code>data-chart-scale</code>'],
 			['--tablechart-stack-gap', '<code>1px</code>', 'The gap between the parts of a stacked column or bar, in the background colour'],
 		])
 
@@ -218,9 +225,13 @@ block content
 			['--tablechart-axis-text-color', 'The text colour', 'The colour of the numbers and titles along the axes'],
 			['--tablechart-axis-width', '<code>1px</code>', 'The width of the lines of the axes'],
 			['--tablechart-grid-cap', '<code>butt</code>', 'The ends of the gridlines and their dashes, as <code>stroke-linecap</code>', true],
-			['--tablechart-grid-color', 'The text colour', 'The gridlines, with <code>data-chart-grid</code>'],
-			['--tablechart-grid-opacity', '<code>0.09</code>', 'The opacity of the gridlines'],
+			['--tablechart-grid-color', 'The text colour', 'The gridlines, with <code>data-chart-grid</code>. For another colour in dark mode, it can be a <code>light-dark()</code> colour'],
+			['--tablechart-grid-opacity', 'From the two below', 'The opacity of the gridlines, on every background'],
+			['--tablechart-grid-opacity-on-dark', '<code>0.2</code>', 'The opacity of the gridlines on a dark background. It is higher than on a light background, so the gridlines look about as strong'],
+			['--tablechart-grid-opacity-on-light', '<code>0.12</code>', 'The opacity of the gridlines on a light background'],
 			['--tablechart-grid-width', '<code>1px</code>', 'The width of the gridlines'],
+			['--tablechart-polar-fill', 'The <code>barfill</code> option', 'The share of its angle that the wedges of a category fill on a column chart with <code>data-chart-polar</code>. <code>1</code> leaves no gap, and the wedges are filled as an area'],
+			['--tablechart-polar-grid', 'Polygons on a line or area chart, circles on a column chart', 'The shape of the rings of a chart with <code>data-chart-polar</code>: <code>circle</code> or <code>polygon</code>'],
 			['--tablechart-tick-cap', 'As the gridlines', 'The ends of those ticks, as <code>stroke-linecap</code>', true],
 			['--tablechart-tick-color', 'The gridline colour, at <code>--tablechart-tick-opacity</code>', 'The colour of the ticks above the names under a line or area chart'],
 			['--tablechart-tick-length', 'From the baseline to the names', 'The length of those ticks'],

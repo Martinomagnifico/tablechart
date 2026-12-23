@@ -129,8 +129,9 @@ export const analyse = (figure: HTMLElement, seriesIndex: number, config: Summar
 		},
 	};
 
-	// Change, trend and outliers need rows in order, such as months.
-	if (!ORDERED.includes(kindOf(figure)) && !figure.hasAttribute("data-chart-ordered")) return { chart, notes, extremes, range };
+	// Change, trend and outliers need rows in order, such as months; the categories round a polar chart are in order only if it says so.
+	const ordered = figure.hasAttribute("data-chart-ordered") || (ORDERED.includes(kindOf(figure)) && !figure.hasAttribute("data-polar"));
+	if (!ordered) return { chart, notes, extremes, range };
 	if (points.length < 2) return { chart, notes, extremes, range, change: null, trend: null, outliers: null, groups: null };
 
 	// An overview of a long table: the rows in groups, each with its lowest, average and highest value.

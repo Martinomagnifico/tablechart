@@ -44,6 +44,66 @@ block content
 								th= row[0]
 								td= row[1]
 
+	+section("Part of a whole")
+
+		p If the values are a part of a whole, such as percentages, #[code data-chart-scale] sets that whole: with #[code "0 100"], the ring is 100. The slices then fill their share of it, and the rest of the ring is a track. With one value, the middle shows that value, without a slice number or a legend.
+
+		p The track is the first slice colour at 10%. If you want another colour, set #[code --tablechart-track-color]. Between the slices and the track is the same gap as between two slices. If you want no gap, set #[code --tablechart-slice-gap] to #[code 0].
+
+		+chart(null, '1')
+			figure(data-chart="donut", data-chart-scale="0 100")
+				table
+					tbody
+						tr
+							th Trees picked
+							td 72%
+
+		p #[code --tablechart-slice-radius] rounds both ends of a slice. If you want only one end round, set #[code --tablechart-slice-radius-start] or #[code --tablechart-slice-radius-end]. A radius of half the ring or more gives a round end. The track then curves round that end, with the same gap.
+
+		+style.
+			.round-end {
+				--tablechart-slice-radius-end: 100px;
+			}
+
+		+chart(null, '1')
+			figure.round-end(data-chart="donut", data-chart-scale="0 100", data-chart-animate="sweep")
+				table
+					tbody
+						tr
+							th Trees picked
+							td 72%
+
+	+section("Half rings and gauges")
+
+		p #[code --tablechart-circle-angle] sets how far round the ring goes, centred on the top: #[code 180deg] is a half ring, and #[code 240deg] looks like a speed gauge. The chart is then only as high as the ring needs. On a half ring, the value in the middle goes above the line of the ends.
+
+		+style.
+			.half-ring {
+				--tablechart-circle-angle: 180deg;
+			}
+
+		+chart(null, '1')
+			figure.half-ring(data-chart="donut", data-chart-scale="0 100")
+				table
+					tbody
+						tr
+							th Trees picked
+							td 72%
+
+		+style.
+			.gauge {
+				--tablechart-circle-angle: 240deg;
+			}
+
+		+chart(null, '1')
+			figure.gauge(data-chart="donut", data-chart-scale="0 100")
+				table
+					tbody
+						each row in [['Elstar', '34%'], ['Jonagold', '21%']]
+							tr
+								th= row[0]
+								td= row[1]
+
 	+section("Turn slices off and on")
 
 		p With #[code data-chart-legend="toggle"], the names under the ring are buttons. If you click a name, its slice shrinks to nothing where it is, and the other slices turn to fill the ring. If you click it again, the slice grows back. The last slice that is on stays on.
@@ -61,7 +121,7 @@ block content
 
 	+section("A sweep, step by step")
 
-		p With #[code data-chart-animate="sweep"] and steps, the slices of one step start together, at the same speed. Slices of one step that are next to each other sweep as one. Here the first and third slice are there from the start, and the other two arrive together on the next step, with the same #[code data-fragment-index]. See #[a(href=url('/features/steps.html')) Step by step] and #[a(href=url('/styling/animation.html#grow-or-sweep')) Grow or sweep]. This example is slower, so you can follow it.
+		p With #[code data-chart-animate="sweep"], the chart sweeps in. With steps, the slices of a step grow where they are, with their numbers and lines, as when a slice is turned on in the legend. A step back moves the same way. Here the first and third slice are there from the start, and the other two arrive together on the next step, with the same #[code data-fragment-index]. See #[a(href=url('/features/steps.html')) Step by step] and #[a(href=url('/styling/animation.html#grow-or-sweep')) Grow or sweep]. This example is slower, so you can follow it.
 
 		+chartStyle.
 			.slow-sweep {

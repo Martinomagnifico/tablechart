@@ -1,0 +1,191 @@
+extends /views/templates/layouts/_base
+
+append variables
+	- pagetitle = "Chart types | Radial"
+	- pagedescription = "Radar, spider, polar area, rose and wind rose charts in Tablechart: column, line and area charts in a circle, with data-chart-polar."
+
+block content
+	.lane
+		.container
+			.page-header
+				h1 Radial charts
+
+				p.lead Radar, polar and rose charts: column, line and area charts in a circle.
+
+	+section("Round charts")
+
+		p A radar chart, a spider chart, a polar area chart, a rose and a wind rose are not types of their own in Tablechart. Each one is a column, line or area chart in a circle. The categories go round, clockwise from the top, and the values go out from the middle.
+
+		p If a figure has #[code data-chart-polar], its chart is round.
+
+		+setting('init({ polar: true });', '<figure data-chart="line" data-chart-polar>')
+
+		table
+			thead
+				tr
+					th Name
+					th In Tablechart
+			tbody
+				tr
+					td Radar chart, spider chart, web chart, star chart
+					td A line chart with #[code data-chart-polar]
+				tr
+					td Filled radar chart
+					td An area chart with #[code data-chart-polar]
+				tr
+					td Polar area chart, rose chart, coxcomb
+					td A column chart with #[code data-chart-polar]
+				tr
+					td Wind rose
+					td A stacked column chart with #[code data-chart-polar]
+				tr
+					td Seamless rose
+					td A column chart with #[code data-chart-polar] and #[code --tablechart-polar-fill: 1]
+
+		p A table for a round chart is the same as for a flat one. If you remove #[code data-chart-polar], the chart is flat again.
+
+	+section("Radar chart")
+
+		p A line chart in a circle. Each series is a closed line through a value per category.
+
+		+chart(null, '1')
+			figure(data-chart="line", data-chart-polar)
+				figcaption
+					b Two apple varieties
+					br
+					span score out of 10
+				table
+					thead
+						tr
+							th
+							th Bramley
+							th Discovery
+					tbody
+						each row in [['Taste', '6', '8'], ['Juice', '9', '6'], ['Storage', '8', '3'], ['Yield', '7', '6'], ['Size', '9', '5'], ['Colour', '4', '9']]
+							tr
+								th= row[0]
+								td= row[1]
+								td= row[2]
+
+		p An area chart in a circle is a filled radar chart. With #[code data-chart-stack], each area starts on top of the one before it, as on a flat area chart.
+
+		+chart(null, '1')
+			figure(data-chart="area", data-chart-polar)
+				table
+					thead
+						tr
+							th
+							th Bramley
+							th Discovery
+					tbody
+						each row in [['Taste', '6', '8'], ['Juice', '9', '6'], ['Storage', '8', '3'], ['Yield', '7', '6'], ['Size', '9', '5'], ['Colour', '4', '9']]
+							tr
+								th= row[0]
+								td= row[1]
+								td= row[2]
+
+	+section("Rose chart")
+
+		p A column chart in a circle is a polar area chart, also called a rose or a coxcomb. Each column is a wedge. The area of a wedge grows with its value, so a value twice as large has a wedge twice as large (not twice as long).
+
+		+chart(null, '1')
+			figure(data-chart="column", data-chart-polar, data-chart-ordered)
+				figcaption
+					b Rain per month
+					br
+					span millimetres
+				table
+					tbody
+						each row in [['Jan', '80'], ['Feb', '60'], ['Mar', '55'], ['Apr', '40'], ['May', '45'], ['Jun', '50'], ['Jul', '70'], ['Aug', '75'], ['Sep', '65'], ['Oct', '85'], ['Nov', '95'], ['Dec', '90']]
+							tr
+								th= row[0]
+								td= row[1]
+
+		p If there is more than one series, the wedges of a category are side by side in its part of the circle.
+
+	+section("Wedges without gaps")
+
+		p A wedge fills the same share of its angle as a column fills its category (the #[code barfill] option). If you want wedges without gaps between them, set #[code --tablechart-polar-fill] to #[code 1]. The rose then looks like an area in steps: the wedges get the light fill of an area (#[code --tablechart-area-opacity]), with a line along their outer edge (#[code --tablechart-series-width]).
+
+		+chartStyle.
+			.seamless {
+				--tablechart-polar-fill: 1;
+			}
+
+		+chart(null, '1')
+			figure.seamless(data-chart="column", data-chart-polar, data-chart-ordered)
+				table
+					tbody
+						each row in [['Jan', '80'], ['Feb', '60'], ['Mar', '55'], ['Apr', '40'], ['May', '45'], ['Jun', '50'], ['Jul', '70'], ['Aug', '75'], ['Sep', '65'], ['Oct', '85'], ['Nov', '95'], ['Dec', '90']]
+							tr
+								th= row[0]
+								td= row[1]
+
+	+section("Wind rose")
+
+		p A stacked column chart in a circle is a wind rose: a category per direction, and a series per range of wind speed.
+
+		+chart(null, '1')
+			figure(data-chart="column", data-chart-polar, data-chart-stack)
+				figcaption
+					b Wind in the orchard
+					br
+					span days per year
+				table
+					thead
+						tr
+							th
+							th 0–5 km/h
+							th 5–15 km/h
+							th Over 15 km/h
+					tbody
+						each row in [['N', '5', '8', '3'], ['NE', '3', '4', '1'], ['E', '4', '6', '2'], ['SE', '2', '3', '1'], ['S', '6', '9', '4'], ['SW', '8', '12', '7'], ['W', '7', '10', '6'], ['NW', '4', '6', '2']]
+							tr
+								th= row[0]
+								td= row[1]
+								td= row[2]
+								td= row[3]
+
+	+section("Values")
+
+		p A round chart shows no values on its lines or wedges, as there is no room for them. If you hover over a category (or tap it on a touch device), a tooltip shows its values. The tooltip goes at the point or wedge nearest the pointer. The marker of that point gets larger, and the name of its series is bold in the tooltip. The table has the values too.
+
+		p If you want the tooltip to show only the value under the pointer (a point on a line or a wedge), set #[code data-chart-tooltip="point"]. See #[a(href=url('/features/tooltips.html#one-value-at-a-time')) One value at a time].
+
+	+section("Axis and gridlines")
+
+		p If a figure has #[code data-chart-grid], there is a ring at each number of the scale. If it has #[code data-chart-axis], the numbers are along the spoke at the top.
+
+		+setting('init({ axis: true, grid: true });', '<figure data-chart-polar data-chart-axis data-chart-grid>')
+
+		p The rings are polygons on a line or area chart, and circles on a column chart. If you want the other shape, set #[code --tablechart-polar-grid] to #[code circle] or #[code polygon].
+
+		+chartStyle.
+			.round-grid {
+				--tablechart-polar-grid: circle;
+			}
+
+		+chart(null, '1')
+			figure.round-grid(data-chart="line", data-chart-polar, data-chart-axis, data-chart-grid)
+				table
+					thead
+						tr
+							th
+							th Bramley
+							th Discovery
+					tbody
+						each row in [['Taste', '6', '8'], ['Juice', '9', '6'], ['Storage', '8', '3'], ['Yield', '7', '6'], ['Size', '9', '5'], ['Colour', '4', '9']]
+							tr
+								th= row[0]
+								td= row[1]
+								td= row[2]
+
+	+section("Build")
+
+		p A round chart grows from the middle: each series as a whole, one series after the other. If the categories are in order (such as months or wind directions), and you want them to grow out one after the other, clockwise from the top, set #[code data-chart-animate="sweep"]. See #[a(href=url('/styling/animation.html#grow-or-sweep')) Grow or sweep].
+
+	+section("What a round chart leaves out")
+
+		p A round chart has no straight value axis. Because of that, it has no reference lines, trend arrows, notes or scale breaks. If a figure with #[code data-chart-polar] has one of those, the console shows a warning. A series with #[code data-chart="line"] on its header is a column like the others, with a warning in the console.
+
+		p Only column, line and area charts can be round. A bar chart, a donut, a pie and the additional types stay as they are, and the console shows a warning.

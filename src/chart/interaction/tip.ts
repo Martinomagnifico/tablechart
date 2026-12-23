@@ -31,6 +31,7 @@ let content: HTMLElement;
 let arrow: HTMLElement;
 let owner: TipOwner | null = null;
 let shownRow: number | null = null;
+let shownSeries: number | undefined;
 let timer = 0;
 
 // While the tooltip fades out after a scroll, it follows its chart.
@@ -50,6 +51,7 @@ export const hideTip = (): void => {
 	tip.style.removeProperty("translate");
 	owner = null;
 	shownRow = null;
+	shownSeries = undefined;
 };
 
 /** Fades the tooltip out, and keeps it next to its row while the page moves. */
@@ -122,9 +124,9 @@ const make = (): HTMLElement => {
 // ---------------------------------------------------------------------------------------------------------------------------------
 
 /** Opens the tooltip for `row` of a chart with `nodes`, beside `anchor`, a box on the screen. */
-export const showTip = (chart: TipOwner, row: number, nodes: Node[], anchor: DOMRect, config: Config): void => {
+export const showTip = (chart: TipOwner, row: number, nodes: Node[], anchor: DOMRect, config: Config, series?: number): void => {
 	clearTimeout(timer);
-	if (owner?.figure === chart.figure && shownRow === row && !leaving) return;
+	if (owner?.figure === chart.figure && shownRow === row && shownSeries === series && !leaving) return;
 	if (leaving || (owner && owner.figure !== chart.figure)) hideTip();
 	tip ??= make();
 	content.replaceChildren(...nodes);
@@ -145,6 +147,7 @@ export const showTip = (chart: TipOwner, row: number, nodes: Node[], anchor: DOM
 	if (tip.parentElement !== parent) parent.append(tip);
 	owner = chart;
 	shownRow = row;
+	shownSeries = series;
 	tip.hidden = false;
 
 	// At the top left of its parent, where it is measured: so it does not wrap where it was last time, and to read its parent's scale.
