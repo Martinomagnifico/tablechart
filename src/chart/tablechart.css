@@ -946,29 +946,38 @@ figure[data-chart] {
 	outline-offset: var(--tablechart-legend-focus-offset, 2px);
 }
 
+/* A fade changes this number instead of `opacity`, so it runs on the main thread in Safari and does not stall during a scroll. */
+@property --_opacity {
+	syntax: "<number>";
+	inherits: false;
+	initial-value: 1;
+}
+
 /* The legend comes in with the build; on a chart that steps, a name in it comes with the first step of its series. */
 :where(figure)[data-chart] .tablechart-legend {
+	opacity: var(--_opacity);
 	transition:
-		opacity calc(0.4s / var(--tablechart-animation-speed, 1)),
+		--_opacity calc(0.4s / var(--tablechart-animation-speed, 1)),
 		visibility calc(0.4s / var(--tablechart-animation-speed, 1));
 }
 
 @media screen {
 	:where(figure)[data-chart][data-waiting] .tablechart-legend {
-		opacity: 0;
+		--_opacity: 0;
 		visibility: hidden;
 	}
 }
 
 .tablechart-legend > * {
+	opacity: var(--_opacity);
 	transition:
 		--m calc(0.4s / var(--tablechart-animation-speed, 1)),
-		opacity calc(0.4s / var(--tablechart-animation-speed, 1)),
+		--_opacity calc(0.4s / var(--tablechart-animation-speed, 1)),
 		visibility calc(0.4s / var(--tablechart-animation-speed, 1));
 }
 
 .tablechart-legend > [data-waiting] {
-	opacity: 0;
+	--_opacity: 0;
 	visibility: hidden;
 }
 
@@ -1129,13 +1138,14 @@ figure[data-chart] {
 @media screen and (prefers-reduced-motion: no-preference) {
 	:where([data-chart-sequence]) :where(figure)[data-chart] {
 		--_sequence-duration: var(--tablechart-animation-sequence-duration, calc(0.4s / var(--tablechart-animation-speed, 1)));
+		opacity: var(--_opacity);
 		transition:
-			opacity var(--_sequence-duration) ease,
+			--_opacity var(--_sequence-duration) ease,
 			translate var(--_sequence-duration) ease;
 	}
 
 	:where([data-chart-sequence]) :where(figure)[data-chart]:not(.is-shown) {
-		opacity: 0;
+		--_opacity: 0;
 		translate: var(--tablechart-animation-sequence-translate, none);
 		animation: tablechart-sequence-fallback var(--_sequence-duration) 2s ease forwards;
 	}
@@ -1148,7 +1158,7 @@ figure[data-chart] {
 
 @keyframes tablechart-sequence-fallback {
 	to {
-		opacity: 1;
+		--_opacity: 1;
 		translate: none;
 	}
 }

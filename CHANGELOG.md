@@ -23,6 +23,9 @@
 - A donut or pie with one value gets no hidden total row, as it would only repeat the value.
 - On a window narrower than 572px, the least height of a chart is 35vw (200px before).
 
+### Fixed
+- A chart in a `data-chart-sequence` and a legend fade in smoothly in Safari. During a scroll, a fade could stay faint and then jump to full.
+
 
 ## [2.0.8] - 2026-12-20
 
